@@ -1,0 +1,880 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.18"
+  }
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+  public: {
+    Tables: {
+      ai_usage: {
+        Row: {
+          created_at: string
+          feature: string
+          finished_at: string | null
+          id: string
+          input_tokens: number | null
+          model: string | null
+          org_id: string
+          output_tokens: number | null
+          succeeded: boolean | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          feature: string
+          finished_at?: string | null
+          id?: string
+          input_tokens?: number | null
+          model?: string | null
+          org_id: string
+          output_tokens?: number | null
+          succeeded?: boolean | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          feature?: string
+          finished_at?: string | null
+          id?: string
+          input_tokens?: number | null
+          model?: string | null
+          org_id?: string
+          output_tokens?: number | null
+          succeeded?: boolean | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_usage_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      answers: {
+        Row: {
+          auto_correct: boolean | null
+          game_id: string
+          is_close_match: boolean
+          org_id: string
+          override: boolean | null
+          payload: Json
+          question_id: string
+          submitted_at: string
+          team_id: string
+        }
+        Insert: {
+          auto_correct?: boolean | null
+          game_id: string
+          is_close_match?: boolean
+          org_id: string
+          override?: boolean | null
+          payload: Json
+          question_id: string
+          submitted_at?: string
+          team_id: string
+        }
+        Update: {
+          auto_correct?: boolean | null
+          game_id?: string
+          is_close_match?: boolean
+          org_id?: string
+          override?: boolean | null
+          payload?: Json
+          question_id?: string
+          submitted_at?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "answers_game_id_question_id_fkey"
+            columns: ["game_id", "question_id"]
+            isOneToOne: false
+            referencedRelation: "game_questions"
+            referencedColumns: ["game_id", "question_id"]
+          },
+          {
+            foreignKeyName: "answers_team_id_org_id_fkey"
+            columns: ["team_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id", "org_id"]
+          },
+        ]
+      }
+      disputes: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          game_id: string
+          id: string
+          note: string
+          org_id: string
+          question_id: string
+          reply: string
+          status: string
+          team_id: string
+        }
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          game_id: string
+          id?: string
+          note?: string
+          org_id: string
+          question_id: string
+          reply?: string
+          status?: string
+          team_id: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          game_id?: string
+          id?: string
+          note?: string
+          org_id?: string
+          question_id?: string
+          reply?: string
+          status?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "disputes_game_id_question_id_fkey"
+            columns: ["game_id", "question_id"]
+            isOneToOne: false
+            referencedRelation: "game_questions"
+            referencedColumns: ["game_id", "question_id"]
+          },
+          {
+            foreignKeyName: "disputes_team_id_org_id_fkey"
+            columns: ["team_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id", "org_id"]
+          },
+        ]
+      }
+      game_questions: {
+        Row: {
+          game_id: string
+          org_id: string
+          position: number
+          question_id: string
+          round_number: number
+          round_topic: string
+        }
+        Insert: {
+          game_id: string
+          org_id: string
+          position: number
+          question_id: string
+          round_number: number
+          round_topic: string
+        }
+        Update: {
+          game_id?: string
+          org_id?: string
+          position?: number
+          question_id?: string
+          round_number?: number
+          round_topic?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_questions_game_id_org_id_fkey"
+            columns: ["game_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "game_questions_question_id_org_id_fkey"
+            columns: ["question_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "questions"
+            referencedColumns: ["id", "org_id"]
+          },
+        ]
+      }
+      games: {
+        Row: {
+          closed_at: string | null
+          created_at: string
+          created_by: string
+          current_round: number
+          id: string
+          marked_rounds: number
+          night_id: string
+          org_id: string
+          phase: string
+          pin: string
+          shown: number
+          updated_at: string
+        }
+        Insert: {
+          closed_at?: string | null
+          created_at?: string
+          created_by?: string
+          current_round?: number
+          id?: string
+          marked_rounds?: number
+          night_id: string
+          org_id: string
+          phase?: string
+          pin: string
+          shown?: number
+          updated_at?: string
+        }
+        Update: {
+          closed_at?: string | null
+          created_at?: string
+          created_by?: string
+          current_round?: number
+          id?: string
+          marked_rounds?: number
+          night_id?: string
+          org_id?: string
+          phase?: string
+          pin?: string
+          shown?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "games_night_id_org_id_fkey"
+            columns: ["night_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "nights"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "games_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      nights: {
+        Row: {
+          created_at: string
+          id: string
+          imported: boolean
+          night_date: string
+          org_id: string
+          owner_id: string
+          status: string
+          title: string
+          updated_at: string
+          venue: string | null
+          venue_key: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          imported?: boolean
+          night_date: string
+          org_id: string
+          owner_id?: string
+          status?: string
+          title: string
+          updated_at?: string
+          venue?: string | null
+          venue_key?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          imported?: boolean
+          night_date?: string
+          org_id?: string
+          owner_id?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          venue?: string | null
+          venue_key?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nights_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organization_members: {
+        Row: {
+          created_at: string
+          org_id: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          org_id: string
+          role?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          org_id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_members_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organizations: {
+        Row: {
+          ai_daily_request_limit: number
+          created_at: string
+          id: string
+          name: string
+        }
+        Insert: {
+          ai_daily_request_limit?: number
+          created_at?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          ai_daily_request_limit?: number
+          created_at?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      question_uses: {
+        Row: {
+          night_id: string
+          org_id: string
+          question_id: string
+          used_on: string
+          venue_key: string
+        }
+        Insert: {
+          night_id: string
+          org_id: string
+          question_id: string
+          used_on: string
+          venue_key: string
+        }
+        Update: {
+          night_id?: string
+          org_id?: string
+          question_id?: string
+          used_on?: string
+          venue_key?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "question_uses_night_id_fkey"
+            columns: ["night_id"]
+            isOneToOne: false
+            referencedRelation: "nights"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "question_uses_night_org_fkey"
+            columns: ["night_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "nights"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "question_uses_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "question_uses_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "questions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "question_uses_question_org_fkey"
+            columns: ["question_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "questions"
+            referencedColumns: ["id", "org_id"]
+          },
+        ]
+      }
+      questions: {
+        Row: {
+          ai_check: Json | null
+          answer: Json
+          body: string | null
+          created_at: string
+          id: string
+          night_id: string
+          options: Json | null
+          org_id: string
+          owner_id: string
+          position: number
+          round_id: string | null
+          source: string
+          status: string
+          text: string
+          times_correct: number
+          times_played: number
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          ai_check?: Json | null
+          answer?: Json
+          body?: string | null
+          created_at?: string
+          id?: string
+          night_id: string
+          options?: Json | null
+          org_id: string
+          owner_id?: string
+          position?: number
+          round_id?: string | null
+          source: string
+          status?: string
+          text: string
+          times_correct?: number
+          times_played?: number
+          type: string
+          updated_at?: string
+        }
+        Update: {
+          ai_check?: Json | null
+          answer?: Json
+          body?: string | null
+          created_at?: string
+          id?: string
+          night_id?: string
+          options?: Json | null
+          org_id?: string
+          owner_id?: string
+          position?: number
+          round_id?: string | null
+          source?: string
+          status?: string
+          text?: string
+          times_correct?: number
+          times_played?: number
+          type?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "questions_night_id_fkey"
+            columns: ["night_id"]
+            isOneToOne: false
+            referencedRelation: "nights"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "questions_night_org_fkey"
+            columns: ["night_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "nights"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "questions_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "questions_round_id_night_id_fkey"
+            columns: ["round_id", "night_id"]
+            isOneToOne: false
+            referencedRelation: "rounds"
+            referencedColumns: ["id", "night_id"]
+          },
+        ]
+      }
+      rejections: {
+        Row: {
+          answer: string
+          created_at: string
+          id: string
+          note: string
+          org_id: string
+          owner_id: string
+          question_text: string
+          reasons: string[]
+          topic: string
+        }
+        Insert: {
+          answer?: string
+          created_at?: string
+          id?: string
+          note?: string
+          org_id: string
+          owner_id?: string
+          question_text: string
+          reasons?: string[]
+          topic?: string
+        }
+        Update: {
+          answer?: string
+          created_at?: string
+          id?: string
+          note?: string
+          org_id?: string
+          owner_id?: string
+          question_text?: string
+          reasons?: string[]
+          topic?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rejections_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rounds: {
+        Row: {
+          ai_notes: string
+          created_at: string
+          id: string
+          night_id: string
+          org_id: string
+          planned_count: number
+          position: number
+          topic: string
+        }
+        Insert: {
+          ai_notes?: string
+          created_at?: string
+          id?: string
+          night_id: string
+          org_id: string
+          planned_count: number
+          position: number
+          topic: string
+        }
+        Update: {
+          ai_notes?: string
+          created_at?: string
+          id?: string
+          night_id?: string
+          org_id?: string
+          planned_count?: number
+          position?: number
+          topic?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rounds_night_id_fkey"
+            columns: ["night_id"]
+            isOneToOne: false
+            referencedRelation: "nights"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rounds_night_org_fkey"
+            columns: ["night_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "nights"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "rounds_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      teams: {
+        Row: {
+          game_id: string
+          id: string
+          joined_at: string
+          name: string
+          name_key: string | null
+          org_id: string
+          token_hash: string
+        }
+        Insert: {
+          game_id: string
+          id?: string
+          joined_at?: string
+          name: string
+          name_key?: string | null
+          org_id: string
+          token_hash: string
+        }
+        Update: {
+          game_id?: string
+          id?: string
+          joined_at?: string
+          name?: string
+          name_key?: string | null
+          org_id?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teams_game_id_org_id_fkey"
+            columns: ["game_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id", "org_id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      finish_ai_request: {
+        Args: {
+          request_id: string
+          request_model: string
+          request_succeeded: boolean
+          used_input_tokens: number
+          used_output_tokens: number
+        }
+        Returns: undefined
+      }
+      flag_mark: {
+        Args: {
+          flag_note: string
+          flagged_question_id: string
+          team_token: string
+        }
+        Returns: undefined
+      }
+      import_quiz: {
+        Args: {
+          played_on: string
+          quiz_org_id: string
+          quiz_questions: Json
+          quiz_title: string
+        }
+        Returns: string
+      }
+      join_game: {
+        Args: { device_key: string; game_pin: string; team_name: string }
+        Returns: {
+          error_code: string
+          joined_game_id: string
+          team_token: string
+        }[]
+      }
+      player_game_data: { Args: { team_token: string }; Returns: Json }
+      reorder_questions: {
+        Args: { ordered_question_ids: string[]; target_round_id: string }
+        Returns: undefined
+      }
+      reorder_rounds: {
+        Args: { ordered_round_ids: string[]; target_night_id: string }
+        Returns: undefined
+      }
+      start_ai_request: {
+        Args: { request_feature: string; request_org_id: string }
+        Returns: string
+      }
+      submit_answer: {
+        Args: {
+          answer_payload: Json
+          answered_question_id: string
+          team_token: string
+        }
+        Returns: undefined
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
+  public: {
+    Enums: {},
+  },
+} as const
