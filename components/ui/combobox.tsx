@@ -31,7 +31,7 @@ function ComboboxTrigger({
       {...props}
     >
       {children}
-      <CaretDownIcon className="pointer-events-none size-4 text-ink-600" />
+      <CaretDownIcon aria-hidden className="pointer-events-none size-4 text-ink-600" />
     </ComboboxPrimitive.Trigger>
   )
 }
@@ -41,6 +41,7 @@ function ComboboxClear({ className, ...props }: Readonly<ComboboxPrimitive.Clear
     <ComboboxPrimitive.Clear
       data-slot="combobox-clear"
       render={<InputGroupButton variant="ghost" size="icon-sm" />}
+      aria-label="Clear"
       className={cn(className)}
       {...props}
     >
@@ -71,7 +72,7 @@ function ComboboxInput({
           <InputGroupButton
             size="icon-sm"
             variant="ghost"
-            render={<ComboboxTrigger />}
+            render={<ComboboxTrigger aria-label="Show suggestions" />}
             data-slot="input-group-button"
             className="group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent"
             disabled={disabled}

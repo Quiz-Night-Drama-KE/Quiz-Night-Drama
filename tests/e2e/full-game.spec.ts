@@ -28,8 +28,6 @@ async function joinAsTeam(browser: Browser, pin: string, teamName: string): Prom
 test("a host runs a full quiz night with two team phones", async ({ page: host, browser }) => {
   const stamp = Date.now().toString(36);
   const venue = `E2E Pub ${stamp}`;
-  // A date far in the future, so it never clashes with a real night at this venue.
-  const date = `2099-${String((Date.now() % 12) + 1).padStart(2, "0")}-15`;
 
   await test.step("sign in", async () => {
     await host.goto("/login");
@@ -45,7 +43,9 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     await host.getByRole("button", { name: "New quiz night" }).first().click();
     const dialog = host.getByRole("dialog", { name: "New quiz night" });
     await dialog.getByLabel("Venue").fill(venue);
-    await dialog.getByLabel("Date").fill(date);
+    // Close the venue suggestions, as a host would by moving on to the next field.
+    await dialog.getByLabel("Venue").press("Tab");
+    // The date picker defaults to the next quiz night; the venue is unique per run, so it can't clash.
     await dialog.getByRole("button", { name: "Create quiz night" }).click();
     await expect(dialog).toBeHidden();
     await host.getByRole("link", { name: new RegExp(venue) }).click();
@@ -61,19 +61,19 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     await expectNoAxeViolations(host, "question editor");
     await editor.getByRole("button", { name: "Type answer" }).click();
     await editor.getByLabel("Question", { exact: true }).fill("What is the capital of Kenya?");
-    await editor.getByLabel("Correct answer").fill("Nairobi");
+    await editor.getByLabel("Correct answer", { exact: true }).fill("Nairobi");
     await editor.getByRole("button", { name: "Save and next question" }).click();
     await expect(editor.getByText("Question 2 of 2")).toBeVisible();
 
     await editor.getByRole("button", { name: "Button" }).click();
     await editor.getByLabel("Question", { exact: true }).fill("Which is the longest river in Kenya?");
-    await editor.getByLabel("Correct answer").fill("Tana");
-    await editor.getByLabel("Wrong answer 1").fill("Athi");
-    await editor.getByLabel("Wrong answer 2").fill("Nzoia");
-    await editor.getByLabel("Wrong answer 3").fill("Ewaso Ng'iro");
+    await editor.getByLabel("Correct answer", { exact: true }).fill("Tana");
+    await editor.getByLabel("Wrong answer 1", { exact: true }).fill("Athi");
+    await editor.getByLabel("Wrong answer 2", { exact: true }).fill("Nzoia");
+    await editor.getByLabel("Wrong answer 3", { exact: true }).fill("Ewaso Ng'iro");
     await editor.getByRole("button", { name: "Save and finish round" }).click();
     await expect(editor).toBeHidden();
-    await expect(host.getByText("Ready to go live.")).toBeVisible();
+    await expect(host.getByText("Every round is full and reviewed.")).toBeVisible();
     await expectNoAxeViolations(host, "night plan with a full round");
   });
 
