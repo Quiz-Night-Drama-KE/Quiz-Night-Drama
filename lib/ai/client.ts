@@ -1,0 +1,65 @@
+import "server-only";
+
+import OpenAI from "openai";
+import { zodTextFormat } from "openai/helpers/zod";
+import type { z } from "zod";
+import { SYSTEM_PROMPT } from "./prompts";
+
+/** Set OPENAI_MODEL in .env to use a different model. */
+export const MODEL = process.env.OPENAI_MODEL ?? "gpt-5.5";
+
+// The key comes from OPENAI_API_KEY on the server; it never reaches the browser.
+const client = new OpenAI({ maxRetries: 2, timeout: 120_000 });
+
+/** What a request used, for the usage log. */
+export type AiUsage = { model: string; inputTokens: number; outputTokens: number };
+
+export type AiResult<T> = ({ data: T } | { error: string }) & { usage?: AiUsage };
+
+/**
+ * Asks the model for JSON matching the schema (structured outputs), validated before
+ * it's returned. Failures come back as a message the host can act on, never as a thrown error.
+ */
+export async function askForJson<Schema extends z.ZodType>(schema: Schema, prompt: string): Promise<AiResult<z.infer<Schema>>> {
+  try {
+    const response = await client.responses.parse({
+      model: MODEL,
+      instructions: SYSTEM_PROMPT,
+      input: prompt,
+      reasoning: { effort: "medium" },
+      text: { format: zodTextFormat(schema, "result") },
+    });
+
+    const usage: AiUsage = {
+      model: response.model,
+      inputTokens: response.usage?.input_tokens ?? 0,
+      outputTokens: response.usage?.output_tokens ?? 0,
+    };
+    const refused = response.output.some(
+      (item) => item.type === "message" && item.content.some((part) => part.type === "refusal"),
+    );
+    if (refused) {
+      return { error: "AI couldn’t help with this one. Try rewording it, or write it yourself.", usage };
+    }
+    if (response.status === "incomplete" || !response.output_parsed) {
+      return { error: "AI didn’t return a usable answer. Try again.", usage };
+    }
+    return { data: response.output_parsed as z.infer<Schema>, usage };
+  } catch (error) {
+    if (error instanceof OpenAI.RateLimitError) {
+      // 429 also covers an exhausted quota or billing limit.
+      console.error("OpenAI rate limit or quota", error.code, error.message);
+      return { error: "AI is busy right now. Wait a minute and try again." };
+    }
+    if (error instanceof OpenAI.AuthenticationError || error instanceof OpenAI.PermissionDeniedError) {
+      console.error("OpenAI credentials were rejected", error.status);
+      return { error: "AI isn’t set up correctly. Ask whoever runs Trivia Night to check the API key." };
+    }
+    if (error instanceof OpenAI.APIError) {
+      console.error("OpenAI API error", error.status, error.message);
+      return { error: "AI isn’t available right now. Try again, or carry on by hand." };
+    }
+    console.error("AI request failed", error);
+    return { error: "AI isn’t available right now. Try again, or carry on by hand." };
+  }
+}
