@@ -1,0 +1,57 @@
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
+import { Suspense } from "react";
+import { z } from "zod";
+import { AddRoundForm } from "@/features/night-plan/AddRoundForm";
+import { NightHeader } from "@/features/night-plan/NightHeader";
+import { ReadinessLine } from "@/features/night-plan/ReadinessLine";
+import { ReviewSection } from "@/features/night-plan/ReviewSection";
+import { RoundsSection } from "@/features/night-plan/RoundsSection";
+import { getNightPlan } from "@/features/night-plan/queries";
+import { listTopics, listVenues } from "@/features/nights/queries";
+import { ListSkeleton } from "@/features/shell/PageHeader";
+import { PRESET_TOPICS } from "@/lib/nights/topics";
+import { Notice } from "@/components/ui/notice";
+
+export const metadata: Metadata = { title: "Quiz night · Trivia Night" };
+
+type Params = Promise<{ nightId: string }>;
+
+async function NightPlanPage({ params }: { params: Params }) {
+  const { nightId } = await params;
+  if (!z.uuid().safeParse(nightId).success) notFound();
+
+  const [plan, venues, usedTopics] = await Promise.all([getNightPlan(nightId), listVenues(), listTopics()]);
+  if (!plan) notFound();
+  if (plan.status === "played") redirect("/quizzes");
+
+  const topics = [...new Set([...PRESET_TOPICS, ...usedTopics])].sort((a, b) => a.localeCompare(b));
+
+  return (
+    <>
+      <NightHeader plan={plan} venues={venues} />
+      <ReadinessLine readiness={plan.readiness} />
+      {plan.unreadableCount > 0 && (
+        <Notice tone="warning" role="alert" className="mt-3">
+          {plan.unreadableCount} question{plan.unreadableCount === 1 ? " couldn’t" : "s couldn’t"} be read and {plan.unreadableCount === 1 ? "is" : "are"} hidden.
+        </Notice>
+      )}
+      <ReviewSection nightId={plan.id} pending={plan.pending} rounds={plan.rounds} />
+      <section aria-labelledby="rounds-heading" className="mt-6 grid gap-3">
+        <h2 id="rounds-heading" className="font-display text-xl font-extrabold">
+          Rounds
+        </h2>
+        <RoundsSection nightId={plan.id} orgId={plan.orgId} rounds={plan.rounds} />
+        <AddRoundForm nightId={plan.id} roundCount={plan.rounds.length} topics={topics} />
+      </section>
+    </>
+  );
+}
+
+export default function Page({ params }: { params: Params }) {
+  return (
+    <Suspense fallback={<ListSkeleton />}>
+      <NightPlanPage params={params} />
+    </Suspense>
+  );
+}

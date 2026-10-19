@@ -1,0 +1,174 @@
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { QuestionSpec } from "@/lib/ai/questionSpec";
+import type { ImportInput, MissingAnswer } from "./actions";
+import { ImportDialog } from "./ImportDialog";
+
+const importQuiz = vi.fn<(input: ImportInput) => Promise<{ error?: string }>>();
+const listLibraryQuestionTexts = vi.fn<() => Promise<string[]>>();
+const parseFile = vi.fn<(file: File) => Promise<{ name: string; rows: string[][] }[]>>();
+
+const suggestMissingAnswers = vi.fn<(questions: MissingAnswer[]) => Promise<{ error?: string; answers?: (QuestionSpec | null)[] }>>();
+vi.mock("./actions", () => ({
+  importQuiz: (input: ImportInput) => importQuiz(input),
+  listLibraryQuestionTexts: () => listLibraryQuestionTexts(),
+  suggestMissingAnswers: (questions: MissingAnswer[]) => suggestMissingAnswers(questions),
+}));
+vi.mock("./parseFile", () => ({ parseFile: (file: File) => parseFile(file) }));
+
+const sheet = {
+  name: "Sheet1",
+  rows: [
+    ["Question", "Answer", "Options", "Date used"],
+    ["Capital of Kenya?", "Nairobi", "Mombasa|Nairobi|Kisumu|Nakuru", "2020-04-18"],
+    ["Who is the current Kenyan president?", "William Ruto", "", "2020-04-18"],
+    ["Name a Kenyan lake", "", "", "2020-04-18"],
+    ["Who sang Unbwogable?", "Gidi Gidi Maji Maji", "", "2020-04-18"],
+  ],
+};
+
+async function uploadFile(name = "quiz.csv") {
+  render(<ImportDialog />);
+  await userEvent.click(screen.getByRole("button", { name: "Import past questions" }));
+  const dialog = await screen.findByRole("dialog");
+  const input = dialog.querySelector<HTMLInputElement>("input[type=file]")!;
+  await userEvent.upload(input, new File(["x"], name, { type: "text/csv" }), { applyAccept: false });
+  return dialog;
+}
+
+describe("ImportDialog", () => {
+  beforeEach(() => {
+    importQuiz.mockReset().mockResolvedValue({});
+    listLibraryQuestionTexts.mockReset().mockResolvedValue(["Who sang “Unbwogable”?"]);
+    parseFile.mockReset().mockResolvedValue([sheet]);
+  });
+
+  it("rejects files that aren't spreadsheets without reading them", async () => {
+    await uploadFile("notes.pdf");
+    expect(await screen.findByRole("alert")).toHaveTextContent("“notes.pdf” isn’t a .csv, .xlsx or .xls file.");
+    expect(parseFile).not.toHaveBeenCalled();
+  });
+
+  it("shows a read error in the drop zone", async () => {
+    parseFile.mockRejectedValue(new Error("That file looks empty."));
+    await uploadFile();
+    expect(await screen.findByRole("alert")).toHaveTextContent("That file looks empty.");
+  });
+
+  it("summarises the file and titles the quiz from its date", async () => {
+    await uploadFile();
+    expect(await screen.findByRole("heading", { name: "Approve questions" })).toBeInTheDocument();
+    expect(screen.getByText("4 questions played on 18 Apr 2020")).toBeInTheDocument();
+    expect(screen.getByLabelText("Quiz title")).toHaveValue("Quiz on 18 Apr 2020");
+    expect(screen.getByText("1 ready")).toBeInTheDocument();
+    expect(screen.getByText("1 to review")).toBeInTheDocument();
+    expect(screen.getByText("1 likely duplicate")).toBeInTheDocument();
+    expect(screen.getByText("1 missing")).toBeInTheDocument();
+  });
+
+  it("needs every question decided, then imports the approved ones", async () => {
+    await uploadFile();
+    const card = await screen.findByRole("article", { name: "Question 1 of 3" });
+    expect(card).toHaveTextContent("Who is the current Kenyan president?");
+    // The likely duplicate and the missing answer start out rejected; the time-sensitive one needs a decision.
+    expect(screen.getByText("2 of 3 decided")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Import 1 question" })).toBeDisabled();
+
+    await userEvent.click(within(card).getByRole("button", { name: "Approve" }));
+
+    expect(screen.getByText("3 of 3 decided")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Import 2 questions" }));
+
+    await waitFor(() => expect(importQuiz).toHaveBeenCalledTimes(1));
+    expect(importQuiz.mock.calls[0][0]).toEqual({
+      title: "Quiz on 18 Apr 2020",
+      date: "2020-04-18",
+      questions: [
+        { question: { type: "button", text: "Capital of Kenya?", options: ["Mombasa", "Nairobi", "Kisumu", "Nakuru"], answer: "Nairobi" } },
+        { question: { type: "typeanswer", text: "Who is the current Kenyan president?", answer: "William Ruto", alts: [] } },
+      ],
+    });
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("lets the host add a missing answer and then approve it", async () => {
+    await uploadFile();
+    await userEvent.click(await screen.findByRole("button", { name: "Question 2: rejected" }));
+    const card = screen.getByRole("article", { name: "Question 2 of 3" });
+    expect(card).toHaveTextContent("The answer is missing.");
+
+    await userEvent.type(within(card).getByLabelText("Correct answer"), "Lake Victoria");
+    expect(card).toHaveTextContent("You added the answer.");
+    await userEvent.click(within(card).getByRole("button", { name: "Approve" }));
+
+    expect(screen.getByRole("button", { name: "Question 2: approved" })).toBeInTheDocument();
+  });
+
+  it("explains why an incomplete question can't be approved", async () => {
+    parseFile.mockResolvedValue([{ name: "Sheet1", rows: [["Question", "Answer", "Type", "Date"], ["How tall?", "tall", "Range", "2020-04-18"]] }]);
+    listLibraryQuestionTexts.mockResolvedValue([]);
+    await uploadFile();
+    const card = await screen.findByRole("article", { name: "Question 1 of 1" });
+
+    await userEvent.click(within(card).getByRole("button", { name: "Approve" }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Set the correct number and the accepted range.");
+  });
+
+  it("asks for the date when the file doesn't have one", async () => {
+    parseFile.mockResolvedValue([{ name: "Sheet1", rows: [["Question", "Answer"], ["Capital of Kenya?", "Nairobi"]] }]);
+    listLibraryQuestionTexts.mockResolvedValue([]);
+    await uploadFile();
+
+    expect(await screen.findByText("The file doesn’t say when it was played. Choose the date.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Import 1 question" })).toBeDisabled();
+
+    await userEvent.click(screen.getByRole("button", { name: /Date played|Choose the date played/ }));
+    const calendar = await screen.findByRole("grid");
+    await userEvent.click(within(calendar).getAllByRole("button").find((button) => button.textContent === "5" && !button.closest("[data-outside]"))!);
+    const today = new Date();
+    const expected = `Quiz on ${new Date(today.getFullYear(), today.getMonth(), 5, 12).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`;
+    expect(screen.getByLabelText("Quiz title")).toHaveValue(expected);
+    expect(screen.getByRole("button", { name: "Import 1 question" })).toBeEnabled();
+  });
+
+  it("shows the server's error and stays open", async () => {
+    importQuiz.mockResolvedValue({ error: "The quiz couldn’t be imported. Try again." });
+    parseFile.mockResolvedValue([{ name: "Sheet1", rows: [["Question", "Answer", "Date"], ["Capital of Kenya?", "Nairobi", "2020-04-18"]] }]);
+    listLibraryQuestionTexts.mockResolvedValue([]);
+    await uploadFile();
+
+    await userEvent.click(await screen.findByRole("button", { name: "Import 1 question" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("The quiz couldn’t be imported.");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("approves all remaining, the open question included, filling missing answers with AI", async () => {
+    parseFile.mockResolvedValue([
+      {
+        name: "Sheet1",
+        rows: [
+          ["Question", "Answer", "Options", "Date"],
+          ["Hottest place on earth?", "", "Lut Desert|Death Valley|Sahara|Danakil", "2020-04-18"],
+          ["Who is the current Kenyan president?", "William Ruto", "", "2020-04-18"],
+        ],
+      },
+    ]);
+    listLibraryQuestionTexts.mockResolvedValue([]);
+    suggestMissingAnswers.mockResolvedValue({
+      answers: [{ type: "button", question: "Hottest place on earth?", options: [], answer: "Death Valley", answers: [], items: [], value: null, min: null, max: null, unit: "", alternatives: [] }],
+    });
+    await uploadFile();
+    expect(await screen.findByRole("article", { name: "Question 1 of 2" })).toHaveTextContent("Hottest place on earth?");
+
+    await userEvent.click(screen.getByRole("button", { name: "Approve all remaining" }));
+
+    await waitFor(() => expect(screen.getByText("2 of 2 decided")).toBeInTheDocument());
+    expect(suggestMissingAnswers).toHaveBeenCalledWith([{ type: "button", text: "Hottest place on earth?", options: ["Lut Desert", "Death Valley", "Sahara", "Danakil"] }]);
+    expect(screen.getByText("Answer filled in by AI")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Import 2 questions" }));
+    await waitFor(() => expect(importQuiz.mock.calls[0][0].questions[0].question).toMatchObject({ answer: "Death Valley" }));
+  });
+});

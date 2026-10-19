@@ -1,0 +1,216 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { EditorHelpInput } from "@/features/ai/actions";
+import type { SaveQuestionInput } from "@/features/night-plan/actions";
+import type { QuestionSpec } from "@/lib/ai/questionSpec";
+import { type EditorTarget, QuestionEditor } from "./QuestionEditor";
+
+const saveQuestion = vi.fn<(input: SaveQuestionInput) => Promise<{ error?: string; venueRepeat?: { text: string; usedOn: string } }>>();
+vi.mock("@/features/night-plan/actions", () => ({ saveQuestion: (input: SaveQuestionInput) => saveQuestion(input) }));
+
+const suggestForEditor = vi.fn<(input: EditorHelpInput) => Promise<{ error?: string; spec?: QuestionSpec }>>();
+vi.mock("@/features/ai/actions", () => ({ suggestForEditor: (input: EditorHelpInput) => suggestForEditor(input) }));
+
+const spec = (fields: Partial<QuestionSpec>): QuestionSpec => ({
+  type: "button",
+  question: "",
+  options: [],
+  answer: "",
+  answers: [],
+  items: [],
+  value: null,
+  min: null,
+  max: null,
+  unit: "",
+  alternatives: [],
+  ...fields,
+});
+
+const NIGHT = "11111111-1111-4111-8111-111111111111";
+const ROUND = "22222222-2222-4222-8222-222222222222";
+const target: EditorTarget = { nightId: NIGHT, orgId: "00000000-0000-4000-8000-000000000001", roundId: ROUND, roundNumber: 2, topic: "Geography", plannedCount: 3, questionCount: 1 };
+
+describe("QuestionEditor", () => {
+  beforeEach(() => {
+    saveQuestion.mockReset().mockResolvedValue({});
+    suggestForEditor.mockReset();
+  });
+
+  it("shows the round and the question's place in it", async () => {
+    render(<QuestionEditor target={target} onClose={() => {}} />);
+    expect(await screen.findByRole("dialog", { name: "Round 2: Geography" })).toHaveTextContent("Question 2 of 3");
+    expect(screen.getByRole("button", { name: "Save and next question" })).toBeInTheDocument();
+  });
+
+  it("explains what's missing instead of saving", async () => {
+    render(<QuestionEditor target={target} onClose={() => {}} />);
+    await userEvent.type(await screen.findByLabelText("Question"), "Capital of Kenya?");
+    await userEvent.type(screen.getByLabelText("Correct answer"), "Nairobi");
+
+    await userEvent.click(screen.getByRole("button", { name: "Save and next question" }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Add all three wrong answers.");
+    expect(saveQuestion).not.toHaveBeenCalled();
+  });
+
+  it("saves a Button question and moves on to the next one", async () => {
+    render(<QuestionEditor target={target} onClose={() => {}} />);
+    await userEvent.type(await screen.findByLabelText("Question"), "Capital of Kenya?");
+    await userEvent.type(screen.getByLabelText("Correct answer"), "Nairobi");
+    await userEvent.type(screen.getByLabelText("Wrong answer 1"), "Mombasa");
+    await userEvent.type(screen.getByLabelText("Wrong answer 2"), "Kisumu");
+    await userEvent.type(screen.getByLabelText("Wrong answer 3"), "Nakuru");
+
+    await userEvent.click(screen.getByRole("button", { name: "Save and next question" }));
+
+    await waitFor(() => expect(saveQuestion).toHaveBeenCalledTimes(1));
+    expect(saveQuestion.mock.calls[0][0]).toEqual({
+      nightId: NIGHT,
+      roundId: ROUND,
+      questionId: undefined,
+      question: { type: "button", text: "Capital of Kenya?", answer: "Nairobi", options: ["Nairobi", "Mombasa", "Kisumu", "Nakuru"] },
+      allowVenueRepeat: false,
+    });
+    expect(await screen.findByText("Question 3 of 3")).toBeInTheDocument();
+    expect(screen.getByLabelText("Question")).toHaveValue("");
+    expect(screen.getByRole("button", { name: "Save and finish round" })).toBeInTheDocument();
+  });
+
+  it("switches type and saves a Range question", async () => {
+    render(<QuestionEditor target={target} onClose={() => {}} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Range" }));
+    expect(screen.getByRole("button", { name: "Range" })).toHaveAttribute("aria-pressed", "true");
+
+    await userEvent.type(screen.getByLabelText("Question"), "How tall is Mt Kenya?");
+    await userEvent.type(screen.getByLabelText("Correct number"), "5199");
+    await userEvent.type(screen.getByLabelText("Unit"), "m");
+    await userEvent.type(screen.getByLabelText("Accept from"), "5000");
+    await userEvent.type(screen.getByLabelText("Accept up to"), "5400");
+    await userEvent.click(screen.getByRole("button", { name: "Save and next question" }));
+
+    await waitFor(() =>
+      expect(saveQuestion.mock.calls[0]?.[0].question).toEqual({ type: "range", text: "How tall is Mt Kenya?", value: 5199, min: 5000, max: 5400, unit: "m" }),
+    );
+  });
+
+  it("marks Checkbox options correct or wrong", async () => {
+    render(<QuestionEditor target={target} onClose={() => {}} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Checkbox" }));
+    await userEvent.type(screen.getByLabelText("Question"), "Which are lakes?");
+    for (const [index, option] of ["Victoria", "Tana", "Turkana", "Athi"].entries()) {
+      await userEvent.type(screen.getByLabelText(`Option ${index + 1}`), option);
+    }
+    await userEvent.click(screen.getByRole("button", { name: "Option 3 is wrong. Change it." }));
+    await userEvent.click(screen.getByRole("button", { name: "Save and next question" }));
+
+    await waitFor(() => expect(saveQuestion.mock.calls[0]?.[0].question).toMatchObject({ answers: ["Victoria", "Turkana"] }));
+  });
+
+  it("edits an existing question and closes after saving", async () => {
+    const onClose = vi.fn();
+    const existing = { id: "33333333-3333-4333-8333-333333333333", question: { type: "typeanswer" as const, text: "Duo?", answer: "Gidi Gidi Maji Maji", alts: [] } };
+    render(<QuestionEditor target={{ ...target, existing }} onClose={onClose} />);
+
+    expect(await screen.findByText("Edit question")).toBeInTheDocument();
+    expect(screen.getByLabelText("Correct answer")).toHaveValue("Gidi Gidi Maji Maji");
+    await userEvent.type(screen.getByLabelText("Other accepted answer 1"), "Gidi Gidi");
+    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(saveQuestion.mock.calls[0][0]).toMatchObject({ questionId: existing.id, question: { alts: ["Gidi Gidi"] } });
+  });
+
+  it("shows a server error and keeps the dialog open", async () => {
+    saveQuestion.mockResolvedValue({ error: "The question couldn’t be saved. Try again." });
+    render(<QuestionEditor target={target} onClose={() => {}} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Type answer" }));
+    await userEvent.type(screen.getByLabelText("Question"), "Duo?");
+    await userEvent.type(screen.getByLabelText("Correct answer"), "Gidi Gidi Maji Maji");
+
+    await userEvent.click(screen.getByRole("button", { name: "Save and next question" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("The question couldn’t be saved.");
+    expect(screen.getByLabelText("Question")).toHaveValue("Duo?");
+  });
+
+  it("autocompletes the empty parts with AI and keeps what the host wrote", async () => {
+    suggestForEditor.mockResolvedValue({
+      spec: spec({ question: "Which city is Kenya's capital?", answer: "Nairobi", options: ["Nairobi", "Mombasa", "Kisumu", "Nakuru"] }),
+    });
+    render(<QuestionEditor target={target} onClose={() => {}} />);
+    await userEvent.type(await screen.findByLabelText("Question"), "Capital of Kenya?");
+
+    await userEvent.click(screen.getByRole("button", { name: "Autocomplete with AI" }));
+
+    await waitFor(() => expect(screen.getByLabelText("Correct answer")).toHaveValue("Nairobi"));
+    expect(screen.getByLabelText("Question")).toHaveValue("Capital of Kenya?");
+    expect(screen.getByLabelText("Wrong answer 3")).toHaveValue("Nakuru");
+    expect(suggestForEditor.mock.calls[0][0]).toMatchObject({ nightId: NIGHT, roundId: ROUND, task: "all", draft: { type: "button", text: "Capital of Kenya?" } });
+  });
+
+  it("generates one part with AI", async () => {
+    suggestForEditor.mockResolvedValue({ spec: spec({ type: "typeanswer", answer: "Nairobi", alternatives: ["Nai"] }) });
+    render(<QuestionEditor target={target} onClose={() => {}} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Type answer" }));
+    await userEvent.type(screen.getByLabelText("Question"), "Capital of Kenya?");
+    await userEvent.type(screen.getByLabelText("Correct answer"), "Nairobi");
+
+    await userEvent.click(screen.getByRole("button", { name: "Generate other accepted answers with AI" }));
+
+    await waitFor(() => expect(screen.getByLabelText("Other accepted answer 1")).toHaveValue("Nai"));
+    expect(suggestForEditor.mock.calls[0][0].task).toBe("alternatives");
+  });
+
+  it("shows an AI failure and lets the host carry on by hand", async () => {
+    suggestForEditor.mockResolvedValue({ error: "AI isn’t available right now. Try again, or carry on by hand." });
+    render(<QuestionEditor target={target} onClose={() => {}} />);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Generate question with AI" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("AI isn’t available right now.");
+    expect(screen.getByLabelText("Question")).toBeEnabled();
+  });
+
+  it("offers no AI help on info slides", async () => {
+    render(<QuestionEditor target={target} onClose={() => {}} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Info slide" }));
+    expect(screen.queryByRole("button", { name: /with AI/ })).not.toBeInTheDocument();
+  });
+
+  it("adds a check-in poll to an info slide", async () => {
+    render(<QuestionEditor target={target} onClose={() => {}} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Info slide" }));
+    await userEvent.type(screen.getByLabelText("Title"), "How's it going?");
+    await userEvent.click(screen.getByRole("checkbox", { name: "Ask teams a quick check-in on their phones" }));
+    expect(screen.getByLabelText("Check-in choice 1")).toHaveValue("Loving it");
+    await userEvent.clear(screen.getByLabelText("Check-in choice 4"));
+    await userEvent.click(screen.getByRole("button", { name: "Save and next question" }));
+
+    await waitFor(() =>
+      expect(saveQuestion.mock.calls[0]?.[0].question).toEqual({
+        type: "info",
+        text: "How's it going?",
+        body: "",
+        checkin: { on: true, options: ["Loving it", "All good", "Too hard"] },
+      }),
+    );
+  });
+
+  it("warns before repeating a question already asked at this venue, and can save anyway", async () => {
+    saveQuestion.mockResolvedValueOnce({ venueRepeat: { text: "What is the capital of Kenya?", usedOn: "2026-09-04" } }).mockResolvedValueOnce({});
+    render(<QuestionEditor target={target} onClose={() => {}} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Type answer" }));
+    await userEvent.type(screen.getByLabelText("Question"), "Capital of Kenya?");
+    await userEvent.type(screen.getByLabelText("Correct answer"), "Nairobi");
+    await userEvent.click(screen.getByRole("button", { name: "Save and next question" }));
+
+    expect(await screen.findByText("Already asked at this venue")).toBeInTheDocument();
+    expect(screen.getByText(/was asked here on 4 Sept 2026|was asked here on 4 Sep 2026/)).toBeInTheDocument();
+    expect(screen.getByText("Question 2 of 3")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Save anyway" }));
+    await waitFor(() => expect(saveQuestion.mock.calls[1]?.[0].allowVenueRepeat).toBe(true));
+    expect(await screen.findByText("Question 3 of 3")).toBeInTheDocument();
+  });
+});

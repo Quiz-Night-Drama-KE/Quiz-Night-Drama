@@ -1,0 +1,28 @@
+/** Quiz nights run on Wednesdays and Fridays. */
+const QUIZ_WEEKDAYS = [3, 5];
+
+export function toIsoDate(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+/** The next Wednesday or Friday, counting today, as "YYYY-MM-DD". */
+export function nextQuizDate(today: Date = new Date()): string {
+  for (let offset = 0; offset < 7; offset++) {
+    const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset);
+    if (QUIZ_WEEKDAYS.includes(day.getDay())) {
+      return toIsoDate(day);
+    }
+  }
+  return toIsoDate(today);
+}
+
+/** "Wednesday 21 October 2026", or "No date set". */
+export function formatLongDate(dateIso: string | null | undefined): string {
+  if (!dateIso) return "No date set";
+  // Built from parts: some engines put a comma after the weekday and some don't.
+  const date = new Date(`${dateIso}T12:00:00`);
+  const weekday = date.toLocaleDateString("en-GB", { weekday: "long" });
+  return `${weekday} ${date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}`;
+}
