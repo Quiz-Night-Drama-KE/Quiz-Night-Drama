@@ -63,13 +63,20 @@ export default function TermsPage() {
       <p>We aim to keep Trivia Night running, especially during live nights, but can’t promise it will always be available or error-free. Keep a backup plan for important events.</p>
 
       <h2>Ending your use</h2>
-      <p>You can stop using Trivia Night or ask us to delete your account at any time. We may suspend accounts that break these terms. After an organization cancels, you’ll have 90 days to export your questions before they are deleted.</p>
+      <p>
+        You can stop using Trivia Night at any time. An organization’s owner or admin can delete the organization from
+        Account settings. This deletes its quiz nights, questions, venue history, games, teams, answers and images for every
+        member straight away, and can’t be undone, so keep copies of anything you need first. We may suspend accounts that
+        break these terms.
+      </p>
 
       <h2>Liability</h2>
       <p>
-        To the extent the law allows, the service is provided “as is”, and our total liability to you is limited to [the fees
-        you paid in the 12 months before the claim, or KES 10,000 if you paid nothing]. We aren’t liable for indirect losses
-        such as lost profits or a cancelled event. Nothing here limits liability that cannot be limited by law.
+        Trivia Night is free to use during the pilot. Even so, a night can go wrong (an outage mid-game, a wrong AI answer
+        decides a prize), so these limits apply whether or not you pay. To the extent the law allows, the service is
+        provided “as is”. Our total liability to you is limited to [the fees you paid in the 12 months before the claim or,
+        if you haven’t paid anything, KES 10,000]. We aren’t liable for indirect losses such as lost profits, prizes or a
+        cancelled event. Nothing here limits liability that the law, including the Consumer Protection Act, 2012, doesn’t allow us to limit.
       </p>
 
       <h2>Law and disputes</h2>

@@ -6,14 +6,16 @@ import type { FormState } from "./actions";
 
 type Action = (previous: FormState, formData: FormData) => Promise<FormState>;
 const actions = { updateDisplayName: vi.fn<Action>(), updateEmail: vi.fn<Action>(), updatePassword: vi.fn<Action>(), updateOrganizationName: vi.fn<Action>() };
+const deleteOrganization = vi.fn<(name: string) => Promise<{ error?: string }>>();
 vi.mock("./actions", () => ({
   updateDisplayName: (previous: FormState, formData: FormData) => actions.updateDisplayName(previous, formData),
   updateEmail: (previous: FormState, formData: FormData) => actions.updateEmail(previous, formData),
   updatePassword: (previous: FormState, formData: FormData) => actions.updatePassword(previous, formData),
   updateOrganizationName: (previous: FormState, formData: FormData) => actions.updateOrganizationName(previous, formData),
+  deleteOrganization: (name: string) => deleteOrganization(name),
 }));
 
-const props = { displayName: "Imali", email: "host@example.com", organizationName: "Trivia Night", canRenameOrganization: true, role: "owner" as const };
+const props = { displayName: "Imali", email: "host@example.com", organizationName: "Trivia Night", role: "owner" as const };
 const section = (name: string) => screen.getByRole("region", { name });
 
 describe("AccountForms", () => {
@@ -60,7 +62,7 @@ describe("AccountForms", () => {
   });
 
   it("lets only owners and admins rename the organization", async () => {
-    const { rerender } = render(<AccountForms {...props} canRenameOrganization={false} role="host" />);
+    const { rerender } = render(<AccountForms {...props} role="host" />);
     expect(screen.getByLabelText("Organization name")).toHaveAttribute("readonly");
     expect(within(section("Organization")).getByRole("button", { name: "Save" })).toBeDisabled();
     expect(screen.getAllByText("Only an owner or admin can rename the organization.").length).toBeGreaterThan(0);
@@ -69,5 +71,23 @@ describe("AccountForms", () => {
     await userEvent.type(screen.getByLabelText("Organization name"), " Ltd");
     await userEvent.click(within(section("Organization")).getByRole("button", { name: "Save" }));
     await waitFor(() => expect(actions.updateOrganizationName.mock.calls[0][1].get("name")).toBe("Trivia Night Ltd"));
+  });
+
+  it("hides deleting the organization from hosts", () => {
+    render(<AccountForms {...props} role="host" />);
+    expect(screen.queryByRole("button", { name: "Delete organization" })).not.toBeInTheDocument();
+  });
+
+  it("deletes the organization only after its name is typed", async () => {
+    deleteOrganization.mockResolvedValue({ error: "Something went wrong." });
+    render(<AccountForms {...props} />);
+    await userEvent.click(screen.getByRole("button", { name: "Delete organization" }));
+    const dialog = await screen.findByRole("alertdialog");
+    const confirm = within(dialog).getByRole("button", { name: "Delete organization" });
+    expect(confirm).toBeDisabled();
+    await userEvent.type(within(dialog).getByLabelText(/Type Trivia Night to confirm/), "trivia night");
+    await userEvent.click(confirm);
+    expect(deleteOrganization).toHaveBeenCalledWith("Trivia Night");
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("Something went wrong.");
   });
 });

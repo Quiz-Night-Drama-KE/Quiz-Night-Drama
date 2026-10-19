@@ -139,8 +139,8 @@ export default function PrivacyPage() {
           <tr>
             <td>Team names, answers, scores and device tokens</td>
             <td>
-              90 days after the night closes, then deleted. Final standings
-              without team names may be kept for venue history.
+              Deleted automatically 90 days after the night closes, by a daily
+              clean-up job.
             </td>
           </tr>
           <tr>
@@ -152,7 +152,7 @@ export default function PrivacyPage() {
           </tr>
           <tr>
             <td>Rejection feedback for the AI</td>
-            <td>Up to 2 years, or until the host deletes it.</td>
+            <td>Deleted automatically after 2 years.</td>
           </tr>
           <tr>
             <td>Host accounts</td>
@@ -162,8 +162,11 @@ export default function PrivacyPage() {
             </td>
           </tr>
           <tr>
-            <td>Organization data after cancellation</td>
-            <td>90 days (so it can be exported), then deleted.</td>
+            <td>Everything in an organization, when an owner or admin deletes it</td>
+            <td>
+              Deleted straight away. Copies in backups are overwritten within
+              the backup cycle below.
+            </td>
           </tr>
           <tr>
             <td>Security and error logs</td>
@@ -174,7 +177,7 @@ export default function PrivacyPage() {
             <td>Overwritten on a rolling cycle of up to [7–30] days.</td>
           </tr>
           <tr>
-            <td>Billing records</td>
+            <td>Billing records (once paid plans exist)</td>
             <td>7 years, as Kenyan tax law requires.</td>
           </tr>
         </tbody>

@@ -22,7 +22,6 @@ async function Account() {
       displayName={displayName}
       email={host.email ?? ""}
       organizationName={organization?.name ?? ""}
-      canRenameOrganization={host.role !== "host"}
       role={host.role}
     />
   );

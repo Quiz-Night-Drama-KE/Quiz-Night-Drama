@@ -4,6 +4,7 @@ import * as React from "react"
 import { AlertDialog } from "@base-ui/react/alert-dialog"
 import { Trash2Icon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 
 type ConfirmDialogProps = {
   /** The button that opens the dialog. */
@@ -14,11 +15,16 @@ type ConfirmDialogProps = {
   confirmLabel: string
   /** Return an error message to keep the dialog open and show it. */
   onConfirm: () => Promise<{ error?: string } | void>
+  /** For the most destructive actions: the confirm button stays disabled until this exact text is typed. */
+  typeToConfirm?: string
 }
 
 /** Every delete asks first (design.md, section 5). Cancel has focus when it opens. */
-function ConfirmDialog({ trigger, title, description, confirmLabel, onConfirm }: ConfirmDialogProps) {
+function ConfirmDialog({ trigger, title, description, confirmLabel, onConfirm, typeToConfirm }: ConfirmDialogProps) {
   const [isOpen, setIsOpen] = React.useState(false)
+  const [typed, setTyped] = React.useState("")
+  const confirmFieldId = React.useId()
+  const isConfirmed = !typeToConfirm || typed.trim().toLowerCase() === typeToConfirm.trim().toLowerCase()
   const [error, setError] = React.useState("")
   const [isPending, startTransition] = React.useTransition()
   const cancelRef = React.useRef<HTMLButtonElement>(null)
@@ -38,7 +44,10 @@ function ConfirmDialog({ trigger, title, description, confirmLabel, onConfirm }:
       open={isOpen}
       onOpenChange={(open) => {
         setIsOpen(open)
-        if (open) setError("")
+        if (open) {
+          setError("")
+          setTyped("")
+        }
       }}
     >
       <AlertDialog.Trigger render={trigger} />
@@ -53,6 +62,14 @@ function ConfirmDialog({ trigger, title, description, confirmLabel, onConfirm }:
           </span>
           <AlertDialog.Title className="font-display text-2xl leading-tight font-extrabold">{title}</AlertDialog.Title>
           <AlertDialog.Description className="text-ink-600">{description}</AlertDialog.Description>
+          {typeToConfirm && (
+            <div className="grid gap-1.5">
+              <label htmlFor={confirmFieldId} className="text-sm font-bold">
+                Type <span className="font-extrabold">{typeToConfirm}</span> to confirm
+              </label>
+              <Input id={confirmFieldId} autoComplete="off" value={typed} onChange={(event) => setTyped(event.target.value)} />
+            </div>
+          )}
           {error && (
             <p role="alert" className="rounded-md bg-danger-bg px-3.5 py-2.5 text-[0.92rem] text-danger">
               {error}
@@ -60,7 +77,7 @@ function ConfirmDialog({ trigger, title, description, confirmLabel, onConfirm }:
           )}
           <div className="flex flex-wrap justify-end gap-2 border-t border-ink-200 pt-3">
             <AlertDialog.Close render={<Button ref={cancelRef} variant="outline" />}>Cancel</AlertDialog.Close>
-            <Button variant="destructive-solid" onClick={confirm} disabled={isPending}>
+            <Button variant="destructive-solid" onClick={confirm} disabled={isPending || !isConfirmed}>
               {isPending ? "Deleting…" : confirmLabel}
             </Button>
           </div>

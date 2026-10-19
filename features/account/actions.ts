@@ -2,9 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { email as emailSchema, newPassword } from "@/features/auth/schema";
+import { HOME_PATH } from "@/features/auth/routes";
 import { getHost } from "@/lib/auth/host";
+import { removeOrganizationImages } from "@/lib/storage/organizationImages";
 
 export type FormState = { error?: string; message?: string; savedCount?: number };
 
@@ -76,4 +79,17 @@ export async function updateOrganizationName(previous: FormState, formData: Form
   if (error || !data?.length) return { error: "The name couldn’t be saved. Try again." };
   revalidatePath("/", "layout");
   return saved(previous, "Organization name saved.");
+}
+
+/** Deletes the host's organization and everything in it. The database checks the role and the typed name again. */
+export async function deleteOrganization(confirmName: string): Promise<{ error?: string }> {
+  const host = await getHost();
+  if (!host) return { error: SIGNED_OUT };
+  if (host.role === "host") return { error: "Only an owner or admin can delete the organization." };
+  const imagesRemoved = await removeOrganizationImages(host.supabase, host.orgId);
+  if (!imagesRemoved) return { error: "The organization’s images couldn’t be removed, so nothing was deleted. Try again." };
+  const { error } = await host.supabase.rpc("delete_organization", { target_org_id: host.orgId, confirm_name: confirmName });
+  if (error) return { error: error.code === "22023" ? "The name you typed doesn’t match the organization." : "The organization couldn’t be deleted. Try again." };
+  revalidatePath("/", "layout");
+  redirect(HOME_PATH);
 }

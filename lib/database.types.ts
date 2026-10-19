@@ -727,6 +727,10 @@ export type Database = {
         Args: { ordered_question_ids: string[]; target_round_id: string }
         Returns: undefined
       }
+      delete_organization: {
+        Args: { confirm_name: string; target_org_id: string }
+        Returns: undefined
+      }
       reorder_rounds: {
         Args: { ordered_round_ids: string[]; target_night_id: string }
         Returns: undefined
