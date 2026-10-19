@@ -1,6 +1,6 @@
 type PageHeaderProps = { title: string; description?: string; actions?: React.ReactNode };
 
-export function PageHeader({ title, description, actions }: PageHeaderProps) {
+export function PageHeader({ title, description, actions }: Readonly<PageHeaderProps>) {
   return (
     <div className="mb-5 flex flex-wrap items-start justify-between gap-4 min-[860px]:items-end">
       <div className="grid gap-1">
@@ -20,7 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 type EmptyStateProps = { title: string; icon?: AppIcon; children: React.ReactNode; action?: React.ReactNode };
 
 /** What a list shows when it's empty: what it's for, and the one action that starts it. */
-export function EmptyState({ title, icon: Icon, children, action }: EmptyStateProps) {
+export function EmptyState({ title, icon: Icon, children, action }: Readonly<EmptyStateProps>) {
   return (
     <div className="grid justify-items-center gap-2 rounded-lg border-[1.5px] border-dashed border-ink-200 bg-ink-50 px-4 py-11 text-center text-ink-600">
       {Icon && (

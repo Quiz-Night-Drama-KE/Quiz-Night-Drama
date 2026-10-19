@@ -11,7 +11,7 @@ function Parts({ parts }: { parts: Inline[] }) {
 }
 
 /** Renders info slide text: paragraphs, **bold**, *italic* and bullet lists. Never renders HTML. */
-function SlideText({ text, className }: { text: string; className?: string }) {
+function SlideText({ text, className }: Readonly<{ text: string; className?: string }>) {
   return (
     <div className={cn("grid gap-2", className)}>
       {parseSlideText(text).map((block, index) =>

@@ -24,7 +24,7 @@ type DatePickerProps = {
 }
 
 /** A field that opens a calendar. Replaces the browser's date input, which differs on every device. */
-function DatePicker({ id, name, value, onValueChange, placeholder = "Pick a date", invalid, describedBy }: DatePickerProps) {
+function DatePicker({ id, name, value, onValueChange, placeholder = "Pick a date", invalid, describedBy }: Readonly<DatePickerProps>) {
   const [isOpen, setIsOpen] = React.useState(false)
   return (
     <>

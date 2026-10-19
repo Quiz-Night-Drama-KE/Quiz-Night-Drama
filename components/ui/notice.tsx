@@ -20,7 +20,7 @@ type NoticeProps = {
 }
 
 /** A banner with an icon: problems, things to check, and confirmations. Text stays dark for easy reading. */
-function Notice({ tone = "info", title, children, action, className, role }: NoticeProps) {
+function Notice({ tone = "info", title, children, action, className, role }: Readonly<NoticeProps>) {
   const { icon: Icon, box, icon_ } = TONES[tone]
   return (
     <div role={role} data-slot="notice" data-tone={tone} className={cn("flex gap-2.5 rounded-md border px-3.5 py-2.5 text-[0.92rem] text-ink-900", box, className)}>

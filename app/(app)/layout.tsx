@@ -5,7 +5,7 @@ import { CurrentAccount } from "@/features/shell/CurrentAccount";
 import { TabBar, TabBarLinks, TopNav, TopNavLinks } from "@/features/shell/MainNav";
 
 /** The signed-in app. The proxy sends signed-out visitors to /login before they get here. */
-export default function AppLayout({ children }: { children: React.ReactNode }) {
+export default function AppLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <>
       <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-ink-200 bg-white px-4 py-2 min-[860px]:gap-4 min-[860px]:px-5 min-[860px]:py-2.5">

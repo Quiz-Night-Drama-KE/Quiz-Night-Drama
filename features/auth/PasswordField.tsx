@@ -21,7 +21,7 @@ type PasswordFieldProps = {
   onChange?: () => void;
 };
 
-export function PasswordField({ id = "password", name = "password", label = "Password", autoComplete, error, showRules, labelAction, onChange }: PasswordFieldProps) {
+export function PasswordField({ id = "password", name = "password", label = "Password", autoComplete, error, showRules, labelAction, onChange }: Readonly<PasswordFieldProps>) {
   const [isVisible, setIsVisible] = useState(false);
   const [value, setValue] = useState("");
   const describedBy = [error ? `${id}-error` : "", showRules ? `${id}-rules` : ""].filter(Boolean).join(" ");

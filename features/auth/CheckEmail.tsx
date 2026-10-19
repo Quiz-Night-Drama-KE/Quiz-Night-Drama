@@ -4,7 +4,7 @@ import { buttonVariants } from "@/components/ui/button";
 
 type CheckEmailProps = { title: string; children: React.ReactNode; footnote?: React.ReactNode };
 
-export function CheckEmail({ title, children, footnote }: CheckEmailProps) {
+export function CheckEmail({ title, children, footnote }: Readonly<CheckEmailProps>) {
   return (
     <div className="grid gap-5">
       <span className="grid size-14 place-items-center rounded-full bg-success-bg text-success">

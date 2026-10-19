@@ -1,17 +1,16 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/brand/Wordmark";
-import { Notice } from "@/components/ui/notice";
 
 /** Shared shell for the Privacy Policy and Terms of Service. */
 export function LegalPage({
   title,
   updated,
   children,
-}: {
+}: Readonly<{
   title: string;
   updated: string;
   children: React.ReactNode;
-}) {
+}>) {
   return (
     <div className="min-h-dvh bg-secondary">
       <header className="border-b border-ink-200 px-5 py-4">

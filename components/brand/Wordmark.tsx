@@ -8,6 +8,6 @@ const SIZES = {
 };
 
 /** "Trivia Night" in Bagel Fat One: pink, a thick ink outline and a solid ink drop. No symbol. */
-export function Wordmark({ size = "md", className }: { size?: keyof typeof SIZES; className?: string }) {
+export function Wordmark({ size = "md", className }: Readonly<{ size?: keyof typeof SIZES; className?: string }>) {
   return <span className={cn("wordmark", SIZES[size], className)}>Trivia Night</span>;
 }

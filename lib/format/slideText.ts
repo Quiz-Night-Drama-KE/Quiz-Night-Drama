@@ -13,7 +13,7 @@ export function parseInline(line: string): Inline[] {
   let last = 0;
   for (const match of line.matchAll(pattern)) {
     if (match.index > last) parts.push({ text: line.slice(last, match.index) });
-    if (match[1] !== undefined) parts.push(...parseInline(match[1]).map((part) => ({ ...part, bold: true })));
+    if (match[1]) parts.push(...parseInline(match[1]).map((part) => ({ ...part, bold: true })));
     else parts.push({ text: match[2], italic: true });
     last = match.index + match[0].length;
   }

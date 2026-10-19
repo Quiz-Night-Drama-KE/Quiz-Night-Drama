@@ -4,7 +4,7 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { CreatableCombobox } from "./creatable-combobox";
 
-function Topic({ onCreate = vi.fn() }: { onCreate?: (value: string) => void }) {
+function Topic({ onCreate = vi.fn() }: Readonly<{ onCreate?: (value: string) => void }>) {
   const [value, setValue] = useState("");
   const [created, setCreated] = useState<string[]>([]);
   return (

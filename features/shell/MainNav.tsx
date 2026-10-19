@@ -11,7 +11,7 @@ export function TopNav() {
 }
 
 /** pathname is "" while the URL isn't known yet: the links render with none marked current. */
-export function TopNavLinks({ pathname }: { pathname: string }) {
+export function TopNavLinks({ pathname }: Readonly<{ pathname: string }>) {
   return (
     <nav aria-label="Main" className="hidden gap-0.5 rounded-pill bg-ink-100 p-1 min-[860px]:flex">
       {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
@@ -40,7 +40,7 @@ export function TabBar() {
   return <TabBarLinks pathname={usePathname()} />;
 }
 
-export function TabBarLinks({ pathname }: { pathname: string }) {
+export function TabBarLinks({ pathname }: Readonly<{ pathname: string }>) {
   return (
     <nav
       aria-label="Main"

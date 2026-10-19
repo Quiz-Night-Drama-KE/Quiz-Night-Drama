@@ -20,7 +20,7 @@ type ConfirmDialogProps = {
 }
 
 /** Every delete asks first (design.md, section 5). Cancel has focus when it opens. */
-function ConfirmDialog({ trigger, title, description, confirmLabel, onConfirm, typeToConfirm }: ConfirmDialogProps) {
+function ConfirmDialog({ trigger, title, description, confirmLabel, onConfirm, typeToConfirm }: Readonly<ConfirmDialogProps>) {
   const [isOpen, setIsOpen] = React.useState(false)
   const [typed, setTyped] = React.useState("")
   const confirmFieldId = React.useId()

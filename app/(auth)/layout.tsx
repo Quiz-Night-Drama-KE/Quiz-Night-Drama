@@ -3,9 +3,9 @@ import { Wordmark } from "@/components/brand/Wordmark";
 /** Sign-in pages: a brand panel beside the form from 860px; just the wordmark on phones. */
 export default function AuthLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   return (
     <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr] min-[860px]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] min-[860px]:grid-rows-1">
       <aside className="flex flex-col justify-between gap-10 bg-secondary border-b border-ink-200 px-5 py-4 min-[860px]:sticky min-[860px]:top-0 min-[860px]:h-dvh min-[860px]:min-h-140 min-[860px]:border-r min-[860px]:border-b-0 min-[860px]:px-[clamp(1.5rem,4vw,3.5rem)] min-[860px]:py-10">

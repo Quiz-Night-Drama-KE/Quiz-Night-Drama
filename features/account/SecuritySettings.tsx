@@ -9,7 +9,7 @@ import { updateEmail, updatePassword } from "./actions";
 import { CardForm, SettingsSection, useDirtyForm } from "./SettingsLayout";
 
 /** Changing the sign-in email and password. */
-export function SecuritySettings({ email }: { email: string }) {
+export function SecuritySettings({ email }: Readonly<{ email: string }>) {
   const emailForm = useDirtyForm(updateEmail);
   const password = useDirtyForm(updatePassword);
   return (

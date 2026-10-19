@@ -14,7 +14,7 @@ import { CardForm, SettingsSection, useDirtyForm } from "./SettingsLayout";
 type OrganizationSettingsProps = { organizationName: string; role: Role };
 
 /** Renaming the organization, and (for owners and admins) deleting it. */
-export function OrganizationSettings({ organizationName, role }: OrganizationSettingsProps) {
+export function OrganizationSettings({ organizationName, role }: Readonly<OrganizationSettingsProps>) {
   const organization = useDirtyForm(updateOrganizationName);
   const isManager = role !== "host";
   return (

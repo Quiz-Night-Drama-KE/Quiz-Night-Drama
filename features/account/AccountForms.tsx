@@ -13,7 +13,7 @@ import { CardForm, SettingsGroup, SettingsSection, useDirtyForm } from "./Settin
 
 type AccountFormsProps = { displayName: string; email: string; organizationName: string; role: Role };
 
-export function AccountForms({ displayName, email, organizationName, role }: AccountFormsProps) {
+export function AccountForms({ displayName, email, organizationName, role }: Readonly<AccountFormsProps>) {
   const name = useDirtyForm(updateDisplayName);
   const [nameValue, setNameValue] = useState(displayName);
 

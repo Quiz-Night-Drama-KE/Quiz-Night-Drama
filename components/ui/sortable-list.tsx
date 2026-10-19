@@ -34,7 +34,7 @@ type SortableListProps<Item extends { id: string }> = {
  * focus the handle, press Space, move with the arrow keys, press Space again.
  * The new order shows at once and is put back if saving fails.
  */
-function SortableList<Item extends { id: string }>({ items, itemLabel, onReorder, renderItem, className, as: List = "ol" }: SortableListProps<Item>) {
+function SortableList<Item extends { id: string }>({ items, itemLabel, onReorder, renderItem, className, as: List = "ol" }: Readonly<SortableListProps<Item>>) {
   const [order, setOrder] = React.useState(items)
   const [error, setError] = React.useState("")
   // Server data wins whenever it changes (after a save, or someone else's edit).
@@ -101,7 +101,7 @@ function SortableList<Item extends { id: string }>({ items, itemLabel, onReorder
   )
 }
 
-function SortableItem({ id, label, children }: { id: string; label: string; children: (handle: React.ReactElement) => React.ReactNode }) {
+function SortableItem({ id, label, children }: Readonly<{ id: string; label: string; children: (handle: React.ReactElement) => React.ReactNode }>) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id })
   const handle = (
     <button

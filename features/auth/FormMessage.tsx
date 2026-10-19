@@ -1,7 +1,7 @@
 import { Notice } from "@/components/ui/notice";
 
 /** A problem with the whole form rather than one field. */
-export function FormMessage({ children }: { children?: React.ReactNode }) {
+export function FormMessage({ children }: Readonly<{ children?: React.ReactNode }>) {
   if (!children) {
     return null;
   }

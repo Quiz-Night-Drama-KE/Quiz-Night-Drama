@@ -46,7 +46,7 @@ type DateRangePickerProps = {
 }
 
 /** Filter by a range of dates: quick picks, or any two days on the calendar. */
-function DateRangePicker({ value, onValueChange, years = [], className, label = "Date range" }: DateRangePickerProps) {
+function DateRangePicker({ value, onValueChange, years = [], className, label = "Date range" }: Readonly<DateRangePickerProps>) {
   const [isOpen, setIsOpen] = React.useState(false)
   const isSet = !!(value.from || value.to)
   const today = React.useMemo(() => new Date(), [])

@@ -46,7 +46,7 @@ function CreatableCombobox({
   createLabel = (text) => `Create “${text}”`,
   invalid,
   describedBy,
-}: CreatableComboboxProps) {
+}: Readonly<CreatableComboboxProps>) {
   const [query, setQuery] = React.useState(value)
   const trimmed = query.trim()
   const exists = options.some((option) => normalize(option) === normalize(trimmed))

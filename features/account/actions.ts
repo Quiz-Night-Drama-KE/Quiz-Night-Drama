@@ -39,6 +39,11 @@ export async function updateEmail(previous: FormState, formData: FormData): Prom
   return saved(previous, `Check ${parsed.data} for a link to confirm the change. Until then, keep signing in with your current email.`);
 }
 
+const PASSWORD_ERRORS: Record<string, string> = {
+  same_password: "Choose a password you haven’t used for this account.",
+  reauthentication_needed: "For security, sign out and back in, then change your password.",
+};
+
 export async function updatePassword(previous: FormState, formData: FormData): Promise<FormState> {
   const password = String(formData.get("password") ?? "");
   const parsed = newPassword.safeParse(password);
@@ -56,14 +61,7 @@ export async function updatePassword(previous: FormState, formData: FormData): P
   if (current === password) return { error: "Choose a password you haven’t used for this account." };
   const { error } = await host.supabase.auth.updateUser({ password: parsed.data });
   if (error) {
-    return {
-      error:
-        error.code === "same_password"
-          ? "Choose a password you haven’t used for this account."
-          : error.code === "reauthentication_needed"
-            ? "For security, sign out and back in, then change your password."
-            : "Your password couldn’t be changed. Try again.",
-    };
+    return { error: PASSWORD_ERRORS[error.code ?? ""] ?? "Your password couldn’t be changed. Try again." };
   }
   return saved(previous, "Password changed.");
 }

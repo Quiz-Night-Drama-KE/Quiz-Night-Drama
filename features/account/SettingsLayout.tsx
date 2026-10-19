@@ -9,7 +9,7 @@ import type { FormState } from "./actions";
 type Action = (previous: FormState, formData: FormData) => Promise<FormState>;
 
 /** A group of related settings, e.g. "Account details" or "Security". */
-export function SettingsGroup({ id, title, description, children }: { id: string; title: string; description: string; children: React.ReactNode }) {
+export function SettingsGroup({ id, title, description, children }: Readonly<{ id: string; title: string; description: string; children: React.ReactNode }>) {
   return (
     <section aria-labelledby={`${id}-group`} className="grid gap-2 rounded-lg border border-ink-200 bg-ink-50/60 px-4 pt-5 pb-2 min-[860px]:px-6">
       <div className="grid gap-1 border-b border-ink-200 pb-4">
@@ -24,7 +24,7 @@ export function SettingsGroup({ id, title, description, children }: { id: string
 }
 
 /** One settings section: what it is on the left, the form on the right (stacked on phones). */
-export function SettingsSection({ id, icon: Icon, title, description, children }: { id: string; icon: AppIcon; title: string; description: string; children: React.ReactNode }) {
+export function SettingsSection({ id, icon: Icon, title, description, children }: Readonly<{ id: string; icon: AppIcon; title: string; description: string; children: React.ReactNode }>) {
   return (
     <section aria-labelledby={`${id}-heading`} className="grid gap-4 border-t border-ink-200 py-8 first:border-t-0 first:pt-2 min-[860px]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] min-[860px]:gap-10">
       <div className="grid content-start gap-1.5">
@@ -51,7 +51,7 @@ type CardFormProps = {
 };
 
 /** A form card with a footer hint and a save button that stays disabled until something changes. */
-export function CardForm({ action, state, isPending, isDirty, hint, submitLabel, pendingLabel, children }: CardFormProps) {
+export function CardForm({ action, state, isPending, isDirty, hint, submitLabel, pendingLabel, children }: Readonly<CardFormProps>) {
   return (
     <form action={action} noValidate className="overflow-hidden rounded-lg border border-ink-200 bg-white">
       <div className="grid gap-4 p-4 min-[860px]:p-5">

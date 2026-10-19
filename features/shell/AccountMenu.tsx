@@ -17,7 +17,7 @@ import { initialsFor, ROLE_LABELS, type Role } from "@/lib/account/identity";
 
 const SIGN_OUT_FORM_ID = "sign-out-form";
 
-function Avatar({ label, size }: { label: string; size: "sm" | "md" }) {
+function Avatar({ label, size }: Readonly<{ label: string; size: "sm" | "md" }>) {
   return (
     <span
       aria-hidden
@@ -39,14 +39,14 @@ type AccountMenuProps = { email: string; name?: string; organizationName?: strin
  * and Sign out. Sign out submits a real form, so its server action's redirect to /login
  * runs as a form submission; the form sits outside the menu, which unmounts on choosing.
  */
-export function AccountMenu({ email, name, organizationName, role }: AccountMenuProps) {
+export function AccountMenu({ email, name, organizationName, role }: Readonly<AccountMenuProps>) {
   const label = name || email;
   return (
     <>
       <form id={SIGN_OUT_FORM_ID} action={signOut} hidden />
       <DropdownMenu>
         <DropdownMenuTrigger
-          aria-label={`Account: ${name ? `${name}, ` : ""}${email}`}
+          aria-label={`Account: ${[name, email].filter(Boolean).join(", ")}`}
           className="group flex cursor-pointer items-center gap-1 rounded-pill p-0.5 pr-1.5 outline-none hover:bg-ink-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring) data-popup-open:bg-ink-100"
         >
           <Avatar label={label} size="sm" />

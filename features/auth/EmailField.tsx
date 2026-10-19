@@ -3,7 +3,7 @@ import { Input } from "@/components/ui/input";
 
 type EmailFieldProps = { defaultValue?: string; error?: string; onChange?: () => void };
 
-export function EmailField({ defaultValue, error, onChange }: EmailFieldProps) {
+export function EmailField({ defaultValue, error, onChange }: Readonly<EmailFieldProps>) {
   return (
     <Field data-invalid={!!error}>
       <FieldLabel htmlFor="email">Email</FieldLabel>

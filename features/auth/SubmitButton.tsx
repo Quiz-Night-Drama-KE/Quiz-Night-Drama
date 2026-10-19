@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 
 type SubmitButtonProps = { isPending: boolean; pendingLabel: string; children: React.ReactNode };
 
-export function SubmitButton({ isPending, pendingLabel, children }: SubmitButtonProps) {
+export function SubmitButton({ isPending, pendingLabel, children }: Readonly<SubmitButtonProps>) {
   return (
     <Button type="submit" size="lg" disabled={isPending} aria-live="polite">
       {isPending ? (
