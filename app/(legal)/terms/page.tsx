@@ -1,0 +1,85 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { LegalPage } from "@/features/legal/LegalPage";
+
+export const metadata: Metadata = { title: "Terms of Service · Trivia Night" };
+
+export default function TermsPage() {
+  return (
+    <LegalPage title="Terms of Service" updated="19 October 2026">
+      <p>
+        These terms are an agreement between you and [Company legal name] (“we”, “us”) for using Trivia Night app. By creating an
+        account or joining a game you agree to them. If you use Trivia Night for an organization, you confirm you can agree
+        on its behalf.
+      </p>
+
+      <h2>The service</h2>
+      <p>
+        Trivia Night lets hosts plan quiz nights, import and store questions, get AI suggestions, and run live games that
+        teams play on their phones. We may change or improve features over time. We’ll give reasonable notice before removing
+        something important.
+      </p>
+
+      <h2>Accounts</h2>
+      <ul>
+        <li>You must be 18 or over to create a host account.</li>
+        <li>Keep your sign-in details safe and tell us if you think someone else has used your account.</li>
+        <li>You are responsible for what happens under your account and for the hosts you invite to your organization.</li>
+      </ul>
+
+      <h2>Your content</h2>
+      <ul>
+        <li>You own the questions, slides, images and other content you add. You give us a licence to store, copy and show it only to run the service for you.</li>
+        <li>You confirm you have the right to use what you upload or import, including past quiz files and images.</li>
+        <li>We don’t share your content with other organizations or use it to build questions for anyone else.</li>
+      </ul>
+
+      <h2>AI suggestions</h2>
+      <p>
+        AI-written questions and answers can be wrong. Check them before using them at a live night. You are responsible for
+        what you ask on the night, including the accuracy of answers and the outcome of any prizes.
+      </p>
+
+      <h2>Players</h2>
+      <p>
+        Players join with a game code and a team name. Team names must not be offensive, impersonate someone or include other
+        people’s personal details. Hosts may rename or remove a team. Scores and results are decided by the host.
+      </p>
+
+      <h2>Acceptable use</h2>
+      <p>Don’t use Trivia Night to break the law, upload harmful or infringing material, try to reach other organizations’ data, overload or reverse-engineer the service, or get around usage limits, including AI limits.</p>
+
+      <h2>Fees</h2>
+      <p>During the pilot the service is free. If paid plans apply, prices, billing periods and refunds will be shown before you pay.</p>
+
+      <h2>Data protection</h2>
+      <p>
+        Our <Link href="/privacy" className="font-bold text-indigo-700 underline">Privacy Policy</Link> explains how we handle
+        personal data, including how long we keep it. Where we process players’ data for your organization, we do so on your
+        instructions as your data processor, under [a data processing agreement].
+      </p>
+
+      <h2>Availability</h2>
+      <p>We aim to keep Trivia Night running, especially during live nights, but can’t promise it will always be available or error-free. Keep a backup plan for important events.</p>
+
+      <h2>Ending your use</h2>
+      <p>You can stop using Trivia Night or ask us to delete your account at any time. We may suspend accounts that break these terms. After an organization cancels, you’ll have 90 days to export your questions before they are deleted.</p>
+
+      <h2>Liability</h2>
+      <p>
+        To the extent the law allows, the service is provided “as is”, and our total liability to you is limited to [the fees
+        you paid in the 12 months before the claim, or KES 10,000 if you paid nothing]. We aren’t liable for indirect losses
+        such as lost profits or a cancelled event. Nothing here limits liability that cannot be limited by law.
+      </p>
+
+      <h2>Law and disputes</h2>
+      <p>These terms are governed by the laws of Kenya. We’ll first try to settle any dispute informally; if that fails, the courts of Kenya [or arbitration in Nairobi] will decide it.</p>
+
+      <h2>Changes and contact</h2>
+      <p>
+        We’ll tell you by email at least 30 days before significant changes take effect. Questions? Email{" "}
+        <a href="mailto:hello@[domain]" className="font-bold text-indigo-700 underline">hello@[domain]</a>.
+      </p>
+    </LegalPage>
+  );
+}
