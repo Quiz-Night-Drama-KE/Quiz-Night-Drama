@@ -1,0 +1,61 @@
+import { describe, expect, it } from "vitest";
+import { buildPlayerView } from "./playerView";
+
+const base = {
+  game: { id: "g", phase: "question", currentRound: 1, shown: 2, markedRounds: 1, title: "Friday trivia", venue: "Kilimani Taproom" },
+  team: { id: "t", name: "Brainiacs" },
+  rounds: [
+    { number: 0, topic: "Geography" },
+    { number: 1, topic: "Music" },
+  ],
+  questions: [
+    { id: "q1", round: 0, position: 0, type: "typeanswer", text: "Capital?", body: null, options: null, items: null, unit: null, answer: { value: "Nairobi", alts: [] } },
+    { id: "q2", round: 0, position: 1, type: "button", text: "Longest river?", body: null, options: ["Tana", "Nile", "Athi", "Congo"], items: null, unit: null, answer: { value: "Tana" } },
+    { id: "s1", round: 1, position: 0, type: "info", text: "Happy hour", body: "2-for-1", options: null, items: null, unit: null, answer: null },
+    { id: "q3", round: 1, position: 1, type: "reorder", text: "Oldest first", body: null, options: null, items: ["Moi", "Kenyatta"], unit: null, answer: null },
+  ],
+  answers: [
+    { questionId: "q1", payload: { value: "Nairobi" }, correct: true },
+    { questionId: "q2", payload: { value: "Nile" }, correct: false },
+    { questionId: "q3", payload: { value: ["Kenyatta", "Moi"] }, correct: null },
+  ],
+  disputes: [{ questionId: "q2", status: "open", reply: "" }],
+};
+
+describe("buildPlayerView", () => {
+  it("shows the open round's questions with the team's saved answers", () => {
+    const view = buildPlayerView(base)!;
+    expect(view.round).toEqual({ number: 1, topic: "Music" });
+    expect(view.current[0]).toMatchObject({ imageUrl: null, checkinOptions: null });
+    expect(view.current.map((question) => [question.id, question.number, question.myAnswer])).toEqual([
+      ["s1", null, null],
+      ["q3", 1, ["Kenyatta", "Moi"]],
+    ]);
+  });
+
+  it("shows marked rounds with marks, correct answers and flags, and totals the score", () => {
+    const view = buildPlayerView(base)!;
+    expect(view.score).toBe(1);
+    expect(view.marked).toEqual([
+      {
+        number: 0,
+        topic: "Geography",
+        score: 1,
+        total: 2,
+        questions: [
+          { id: "q1", number: 1, text: "Capital?", myAnswer: "Nairobi", isCorrect: true, correctAnswer: "Nairobi", dispute: null },
+          { id: "q2", number: 2, text: "Longest river?", myAnswer: "Nile", isCorrect: false, correctAnswer: "Tana", dispute: { status: "open", reply: "" } },
+        ],
+      },
+    ]);
+  });
+
+  it("shows no open questions outside a round", () => {
+    expect(buildPlayerView({ ...base, game: { ...base.game, phase: "marking" } })!.current).toEqual([]);
+  });
+
+  it("rejects data that doesn't match", () => {
+    expect(buildPlayerView(null)).toBeNull();
+    expect(buildPlayerView({ ...base, game: { ...base.game, phase: "dancing" } })).toBeNull();
+  });
+});

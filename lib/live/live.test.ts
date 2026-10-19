@@ -1,0 +1,109 @@
+import { describe, expect, it } from "vitest";
+import { markAnswer, type OpenQuestion, validAnswer } from "./answers";
+import { formatPin, generatePin } from "./pin";
+import { isMarkedCorrect, standings } from "./scoring";
+import { advanceGame, type GameState } from "./state";
+
+const lobby: GameState = { phase: "lobby", currentRound: 0, shown: 0, markedRounds: 0 };
+const sizes = [2, 3];
+
+function run(steps: Parameters<typeof advanceGame>[1][]) {
+  let state = lobby;
+  for (const step of steps) {
+    const result = advanceGame(state, step, sizes);
+    if ("error" in result) return result;
+    state = result.state;
+  }
+  return { state };
+}
+
+describe("advanceGame", () => {
+  it("plays a whole night in order", () => {
+    expect(run(["startRound"])).toEqual({ state: { phase: "question", currentRound: 0, shown: 1, markedRounds: 0 } });
+    expect(run(["startRound", "revealNext", "endRound"])).toEqual({ state: { phase: "marking", currentRound: 0, shown: 2, markedRounds: 1 } });
+    expect(run(["startRound", "revealNext", "endRound", "nextRound", "revealNext", "revealNext", "endRound", "finish"])).toEqual({
+      state: { phase: "final", currentRound: 1, shown: 3, markedRounds: 2 },
+    });
+  });
+
+  it("stops at the end of a round", () => {
+    expect(run(["startRound", "revealNext", "revealNext"])).toEqual({ error: "That was the last question in this round. End the round to mark it." });
+  });
+
+  it("requires marking before moving on, and finishing only after the last round", () => {
+    expect(run(["startRound", "nextRound"])).toEqual({ error: "Mark this round first." });
+    expect(run(["startRound", "endRound", "finish"])).toEqual({ error: "There are rounds still to play." });
+    expect(run(["startRound", "endRound", "nextRound", "endRound", "nextRound"])).toEqual({ error: "That was the last round. Finish the quiz instead." });
+    expect(run(["startRound", "startRound"])).toEqual({ error: "The game has already started." });
+  });
+
+  it("can't start a night without questions", () => {
+    expect(advanceGame(lobby, "startRound", [])).toEqual({ error: "This night has no questions to play." });
+  });
+});
+
+describe("scoring", () => {
+  it("lets the host's override win", () => {
+    expect(isMarkedCorrect({ autoCorrect: false, override: true })).toBe(true);
+    expect(isMarkedCorrect({ autoCorrect: true, override: false })).toBe(false);
+    expect(isMarkedCorrect({ autoCorrect: true, override: null })).toBe(true);
+    expect(isMarkedCorrect(undefined)).toBe(false);
+  });
+
+  it("ranks teams, sharing ranks on ties, and counts only scored questions", () => {
+    const teams = [
+      { id: "a", name: "Quizlamic State" },
+      { id: "b", name: "Brainiacs" },
+      { id: "c", name: "Cheetahs" },
+    ];
+    const right = { autoCorrect: true, override: null };
+    const marks = [
+      { teamId: "a", questionId: "q1", mark: right },
+      { teamId: "a", questionId: "q2", mark: right },
+      { teamId: "b", questionId: "q1", mark: right },
+      { teamId: "c", questionId: "q1", mark: right },
+      { teamId: "c", questionId: "info", mark: right },
+    ];
+    expect(standings(teams, marks, new Set(["q1", "q2"]))).toEqual([
+      { teamId: "a", name: "Quizlamic State", score: 2, rank: 1 },
+      { teamId: "b", name: "Brainiacs", score: 1, rank: 2 },
+      { teamId: "c", name: "Cheetahs", score: 1, rank: 2 },
+    ]);
+  });
+});
+
+describe("answers", () => {
+  const open = (fields: Partial<OpenQuestion>): OpenQuestion => ({ id: "q", type: "typeanswer", text: "?", body: null, options: null, items: null, unit: null, ...fields });
+
+  it("accepts only answers that fit the question", () => {
+    const button = open({ type: "button", options: ["Nairobi", "Mombasa", "Kisumu", "Nakuru"] });
+    expect(validAnswer(button, "Nairobi")).toEqual({ value: "Nairobi" });
+    expect(validAnswer(button, "Eldoret")).toBeNull();
+    const checkbox = open({ type: "checkbox", options: ["Victoria", "Tana", "Turkana", "Athi"] });
+    expect(validAnswer(checkbox, ["Turkana", "Victoria"])).toEqual({ value: ["Victoria", "Turkana"] });
+    expect(validAnswer(checkbox, ["Nile"])).toBeNull();
+    const reorder = open({ type: "reorder", items: ["Moi", "Kibaki", "Kenyatta"] });
+    expect(validAnswer(reorder, ["Kenyatta", "Moi", "Kibaki"])).toEqual({ value: ["Kenyatta", "Moi", "Kibaki"] });
+    expect(validAnswer(reorder, ["Kenyatta", "Kenyatta", "Kibaki"])).toBeNull();
+    expect(validAnswer(open({}), "  Gidi Gidi ")).toEqual({ value: "Gidi Gidi" });
+    expect(validAnswer(open({}), "")).toBeNull();
+    expect(validAnswer(open({}), "x".repeat(101))).toBeNull();
+    expect(validAnswer(open({ type: "info" }), "hi")).toBeNull();
+    const checkin = open({ type: "info", checkinOptions: ["Loving it", "Too hard"] });
+    expect(validAnswer(checkin, "Loving it")).toEqual({ value: "Loving it" });
+    expect(validAnswer(checkin, "Meh")).toBeNull();
+  });
+
+  it("marks stored answers with the grading rules", () => {
+    expect(markAnswer({ value: "nairobbi" }, { type: "typeanswer", text: "?", answer: "Nairobi", alts: [] })).toEqual({ correct: true, isCloseMatch: true });
+    expect(markAnswer({ value: "5199" }, { type: "range", text: "?", value: 5199, min: 5000, max: 5400 })).toEqual({ correct: true, isCloseMatch: false });
+    expect(markAnswer(null, { type: "typeanswer", text: "?", answer: "Nairobi", alts: [] })).toEqual({ correct: false, isCloseMatch: false });
+  });
+});
+
+describe("pins", () => {
+  it("makes 6-digit PINs and formats them in two halves", () => {
+    for (let index = 0; index < 50; index++) expect(generatePin()).toMatch(/^[1-9][0-9]{5}$/);
+    expect(formatPin("482913")).toBe("482 913");
+  });
+});

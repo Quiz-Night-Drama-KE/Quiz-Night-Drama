@@ -1,0 +1,80 @@
+"use server";
+
+import { randomBytes } from "node:crypto";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { validAnswer } from "@/lib/live/answers";
+import { createClient } from "@/lib/supabase/server";
+import { cookieOptions, DEVICE_COOKIE, loadPlayerView, TEAM_COOKIE, teamToken } from "./session";
+
+export type JoinState = { error?: string; field?: "pin" | "name"; pin?: string; name?: string };
+
+const JOIN_ERRORS: Record<string, { field?: JoinState["field"]; message: string }> = {
+  TNP01: { message: "Too many attempts. Wait a few minutes, then try again." },
+  TNP02: { field: "pin", message: "No game is running with that PIN. Check the venue screen." },
+  TNP03: { field: "name", message: "Another team already has that name. Try another." },
+  TNP04: { field: "pin", message: "This game has finished, so teams can’t join any more." },
+};
+
+export async function joinGame(_previous: JoinState, formData: FormData): Promise<JoinState> {
+  const pin = String(formData.get("pin") ?? "").replace(/\D/g, "");
+  const name = String(formData.get("name") ?? "").trim();
+  if (pin.length !== 6) return { error: "Enter all 6 digits of the game PIN.", field: "pin", pin, name };
+  if (!name) return { error: "Enter a team name.", field: "name", pin, name };
+  if (name.length > 30) return { error: "Keep the team name to 30 characters.", field: "name", pin, name };
+
+  const cookieStore = await cookies();
+  let deviceKey = cookieStore.get(DEVICE_COOKIE)?.value;
+  if (!deviceKey) {
+    deviceKey = randomBytes(16).toString("hex");
+    cookieStore.set(DEVICE_COOKIE, deviceKey, { ...cookieOptions, maxAge: 60 * 60 * 24 * 365 });
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("join_game", { game_pin: pin, team_name: name, device_key: deviceKey });
+  const row = data?.[0];
+  const code = error?.code ?? row?.error_code ?? undefined;
+  if (code || !row?.team_token) {
+    const known = code ? JOIN_ERRORS[code] : undefined;
+    if (!known) console.error("Couldn't join game", error?.code, error?.message);
+    return { error: known?.message ?? "You couldn’t join right now. Try again.", field: known?.field, pin, name };
+  }
+
+  // A night lasts a few hours; the token stops working when the game closes anyway.
+  cookieStore.set(TEAM_COOKIE, row.team_token, { ...cookieOptions, maxAge: 60 * 60 * 12 });
+  redirect("/play");
+}
+
+export type PlayResult = { error?: string };
+
+/** Saves the team's answer to an open question. Teams can change answers until the round ends. */
+export async function submitAnswer(questionId: string, value: unknown): Promise<PlayResult> {
+  const token = await teamToken();
+  const view = await loadPlayerView();
+  if (!token || !view) return { error: "This game has ended." };
+  const question = view.current.find((item) => item.id === questionId);
+  if (!question) return { error: "Answers for this question are closed." };
+  const payload = validAnswer(question, value);
+  if (!payload) return { error: question.type === "range" ? "Enter a number." : "Choose or type an answer first." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("submit_answer", { team_token: token, answered_question_id: questionId, answer_payload: payload });
+  if (error) return { error: error.code === "TNP06" ? "Answers for this question are closed." : "Your answer couldn’t be saved. Try again." };
+  return {};
+}
+
+/** Flags a mark the team thinks is wrong. The host settles it before the final scores. */
+export async function flagMark(questionId: string, note: string): Promise<PlayResult> {
+  const token = await teamToken();
+  if (!token || !z.uuid().safeParse(questionId).success) return { error: "This game has ended." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("flag_mark", { team_token: token, flagged_question_id: questionId, flag_note: note.slice(0, 300) });
+  if (error) return { error: "Your flag couldn’t be sent. Try again." };
+  return {};
+}
+
+export async function leaveGame(): Promise<void> {
+  (await cookies()).delete(TEAM_COOKIE);
+  redirect("/join");
+}

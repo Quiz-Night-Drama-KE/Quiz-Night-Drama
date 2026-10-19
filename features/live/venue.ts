@@ -1,0 +1,91 @@
+import "server-only";
+
+import { headers } from "next/headers";
+import QRCode from "qrcode";
+import { scrambledItems } from "@/lib/live/scramble";
+import { slideImageUrl } from "@/lib/storage/slideImages";
+import type { Standing } from "@/lib/live/scoring";
+import type { GamePhase } from "@/lib/live/state";
+import { getRunningGame, type HostGame } from "./queries";
+
+export type VenueQuestion = {
+  number: number | null;
+  type: string;
+  text: string;
+  body: string | null;
+  options: string[] | null;
+  items: string[] | null;
+  unit: string | null;
+  imageUrl: string | null;
+  hasCheckin: boolean;
+};
+
+/** What the venue screen shows. Never includes a correct answer. */
+export type VenueView = {
+  gameId: string;
+  phase: GamePhase;
+  title: string;
+  venue: string;
+  pin: string;
+  joinUrl: string;
+  /** The join address without "https://" or the PIN, short enough to read out: "trivianight.app/join". */
+  joinAddress: string;
+  qrSvg: string | null;
+  teams: string[];
+  round: { number: number; topic: string } | null;
+  question: VenueQuestion | null;
+  standings: Standing[] | null;
+  openDisputes: number;
+};
+
+export async function joinUrlFor(pin: string): Promise<string> {
+  const requestHeaders = await headers();
+  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
+  const protocol = requestHeaders.get("x-forwarded-proto") ?? (host?.startsWith("localhost") ? "http" : "https");
+  return `${protocol}://${host}/join?pin=${pin}`;
+}
+
+function currentQuestion(game: HostGame): VenueQuestion | null {
+  if (game.phase !== "question") return null;
+  const round = game.rounds.find((entry) => entry.number === game.currentRound);
+  const revealed = round?.questions.filter((item) => item.position < game.shown) ?? [];
+  const latest = revealed.at(-1);
+  if (!latest) return null;
+  const { question } = latest;
+  const number = question.type === "info" ? null : revealed.filter((item) => item.question.type !== "info").length;
+  return {
+    number,
+    type: question.type,
+    text: question.text,
+    body: question.type === "info" ? question.body : null,
+    options: question.type === "button" || question.type === "checkbox" ? question.options : null,
+    items: question.type === "reorder" ? scrambledItems(question.items, latest.id) : null,
+    unit: question.type === "range" ? (question.unit ?? null) : null,
+    imageUrl: question.type === "info" ? slideImageUrl(question.image) : null,
+    hasCheckin: question.type === "info" && !!question.checkin?.on,
+  };
+}
+
+export async function getVenueView(): Promise<VenueView | null> {
+  const game = await getRunningGame();
+  if (!game) return null;
+  const joinUrl = await joinUrlFor(game.pin);
+  const openDisputes = game.disputes.filter((dispute) => dispute.status === "open").length;
+  const round = game.rounds.find((entry) => entry.number === game.currentRound);
+  return {
+    gameId: game.id,
+    phase: game.phase,
+    title: game.title,
+    venue: game.venue,
+    pin: game.pin,
+    joinUrl,
+    joinAddress: joinUrl.replace(/^https?:\/\//, "").replace(/\?.*$/, ""),
+    qrSvg: game.phase === "lobby" ? await QRCode.toString(joinUrl, { type: "svg", margin: 1, color: { dark: "#1C1A2B", light: "#FFFFFF" } }) : null,
+    teams: game.teams.map((team) => team.name),
+    round: game.phase === "lobby" || !round ? null : { number: round.number, topic: round.topic },
+    question: currentQuestion(game),
+    // Final standings stay hidden until every flagged mark is settled.
+    standings: game.phase === "marking" || (game.phase === "final" && !openDisputes) ? game.standings : null,
+    openDisputes,
+  };
+}
