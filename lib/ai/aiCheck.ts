@@ -11,6 +11,8 @@ export const aiCheckSchema = z.object({
   /** Set once the host has used the suggested answer. */
   applied: z.boolean().optional(),
   promptVersion: z.string(),
+  /** What the question looked like when checked, so an unchanged question isn't checked (and paid for) twice. */
+  fingerprint: z.string().optional(),
 });
 
 export type AiCheck = z.infer<typeof aiCheckSchema>;
@@ -18,4 +20,14 @@ export type AiCheck = z.infer<typeof aiCheckSchema>;
 export function readAiCheck(value: unknown): AiCheck | null {
   const parsed = aiCheckSchema.safeParse(value);
   return parsed.success ? parsed.data : null;
+}
+
+/** A stable description of a question's content, for spotting unchanged questions. */
+export function questionFingerprint(question: unknown): string {
+  return JSON.stringify(question);
+}
+
+/** True when the checker already judged this exact question with the current prompt. */
+export function isAlreadyChecked(check: AiCheck | null, fingerprint: string, promptVersion: string): boolean {
+  return check?.by === "checker" && check.promptVersion === promptVersion && check.fingerprint === fingerprint;
 }

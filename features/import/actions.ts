@@ -90,7 +90,7 @@ export async function suggestMissingAnswers(questions: MissingAnswer[]): Promise
   if (!host) return { error: "You’ve been signed out. Sign in again to import." };
 
   const numbered = parsed.data.map((question, index) => ({ n: index + 1, ...question }));
-  const result = await withAiAllowance(host, host.orgId, "check_answers", () => askForJson(filledSchema, fillAnswersPrompt(numbered, new Date())));
+  const result = await withAiAllowance(host, host.orgId, "check_answers", () => askForJson(filledSchema, fillAnswersPrompt(numbered, new Date()), "fast"));
   if ("error" in result) return { error: result.error };
   return {
     answers: parsed.data.map((question, index) => {

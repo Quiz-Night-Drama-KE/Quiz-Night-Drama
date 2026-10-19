@@ -2,10 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { readAiCheck } from "@/lib/ai/aiCheck";
+import { isAlreadyChecked, questionFingerprint, readAiCheck } from "@/lib/ai/aiCheck";
 import { checkerVerdict, withSuggestedAnswer } from "@/lib/ai/checkVerdict";
 import { askForJson } from "@/lib/ai/client";
-import { checkPrompt } from "@/lib/ai/prompts";
+import { checkPrompt, PROMPT_VERSION } from "@/lib/ai/prompts";
 import { withAiAllowance } from "@/lib/ai/usage";
 import { getHost as signedInHost, type Host } from "@/lib/auth/host";
 import { fromQuestionColumns, toQuestionColumns } from "@/lib/questions/storage";
@@ -29,6 +29,7 @@ async function checkBatch(host: Host, orgId: string, batch: CheckItem[]): Promis
         batch.map((item) => item.question),
         new Date(),
       ),
+      "fast",
     ),
   );
   if ("error" in result) return { error: result.error };
@@ -51,13 +52,17 @@ export async function checkAnswersWithAi(nightId: string, questionIds: string[])
   const host = await signedInHost();
   if (!host) return { error: SIGNED_OUT };
 
-  const { data: rows } = await host.supabase.from("questions").select("id, org_id, type, text, body, options, answer").eq("night_id", nightId).in("id", ids.data);
+  const { data: rows } = await host.supabase.from("questions").select("id, org_id, type, text, body, options, answer, ai_check").eq("night_id", nightId).in("id", ids.data);
   const orgId = rows?.[0]?.org_id;
   const questions = (rows ?? []).flatMap((row) => {
     const question = fromQuestionColumns(row);
-    return question && question.type !== "info" ? [{ id: row.id, question }] : [];
+    if (!question || question.type === "info") return [];
+    // Already checked and unchanged since: reuse the verdict instead of paying again.
+    if (isAlreadyChecked(readAiCheck(row.ai_check), questionFingerprint(question), PROMPT_VERSION)) return [];
+    return [{ id: row.id, question }];
   });
-  if (!questions.length || !orgId) return { error: "There’s nothing to check." };
+  if (!orgId) return { error: "There’s nothing to check." };
+  if (!questions.length) return { checked: 0 };
 
   let checked = 0;
   for (let start = 0; start < questions.length; start += CHECK_BATCH) {

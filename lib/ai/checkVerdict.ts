@@ -1,6 +1,6 @@
 import { normalizeAnswer, parseNumber } from "@/lib/questions/normalize";
 import type { Question } from "@/lib/questions/types";
-import { type AiCheck } from "./aiCheck";
+import { type AiCheck, questionFingerprint } from "./aiCheck";
 import { PROMPT_VERSION } from "./prompts";
 
 type CheckerVerdict = { verdict: "ok" | "unsure" | "wrong"; note: string; suggested_answer: string };
@@ -17,9 +17,10 @@ export function usableSuggestion(question: Question, suggestion: string): string
 
 /** What the checker said about one question, or "unsure" when it skipped it. */
 export function checkerVerdict(question: Question, verdict: CheckerVerdict | undefined): AiCheck {
-  if (!verdict) return { verdict: "unsure", note: "AI didn’t give a verdict on this one.", suggest: "", by: "checker", promptVersion: PROMPT_VERSION };
+  const fingerprint = questionFingerprint(question);
+  if (!verdict) return { verdict: "unsure", note: "AI didn’t give a verdict on this one.", suggest: "", by: "checker", promptVersion: PROMPT_VERSION, fingerprint };
   const suggest = verdict.verdict === "wrong" ? usableSuggestion(question, verdict.suggested_answer) : "";
-  return { verdict: verdict.verdict, note: verdict.note.trim(), suggest, by: "checker", promptVersion: PROMPT_VERSION };
+  return { verdict: verdict.verdict, note: verdict.note.trim(), suggest, by: "checker", promptVersion: PROMPT_VERSION, fingerprint };
 }
 
 /** The writer's own doubts about a question it wrote, or null when it was confident. */

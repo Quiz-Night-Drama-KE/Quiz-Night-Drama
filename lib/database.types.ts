@@ -51,6 +51,7 @@ export type Database = {
           output_tokens: number | null
           succeeded: boolean | null
           user_id: string
+          weight: number
         }
         Insert: {
           created_at?: string
@@ -63,6 +64,7 @@ export type Database = {
           output_tokens?: number | null
           succeeded?: boolean | null
           user_id: string
+          weight?: number
         }
         Update: {
           created_at?: string
@@ -75,6 +77,7 @@ export type Database = {
           output_tokens?: number | null
           succeeded?: boolean | null
           user_id?: string
+          weight?: number
         }
         Relationships: [
           {
@@ -734,6 +737,10 @@ export type Database = {
       reorder_rounds: {
         Args: { ordered_round_ids: string[]; target_night_id: string }
         Returns: undefined
+      }
+      ai_allowance: {
+        Args: { target_org_id: string }
+        Returns: { daily_limit: number; used: number }[]
       }
       start_ai_request: {
         Args: { request_feature: string; request_org_id: string }

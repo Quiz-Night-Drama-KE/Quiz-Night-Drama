@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
+import { AiAllowance } from "@/features/ai/AiAllowance";
 import { AddRoundForm } from "@/features/night-plan/AddRoundForm";
 import { NightHeader } from "@/features/night-plan/NightHeader";
 import { ReadinessLine } from "@/features/night-plan/ReadinessLine";
@@ -31,6 +32,7 @@ async function NightPlanPage({ params }: Readonly<{ params: Params }>) {
     <>
       <NightHeader plan={plan} venues={venues} />
       <ReadinessLine readiness={plan.readiness} />
+      <AiAllowance />
       {plan.unreadableCount > 0 && (
         <Notice tone="warning" role="alert" className="mt-3">
           {plan.unreadableCount} question{plan.unreadableCount === 1 ? " couldn’t" : "s couldn’t"} be read and {plan.unreadableCount === 1 ? "is" : "are"} hidden.

@@ -4,6 +4,7 @@ import { AI_LIMIT_CODES, aiLimitMessage } from "./limits";
 describe("aiLimitMessage", () => {
   it("explains the daily allowance and the per-minute limit", () => {
     expect(aiLimitMessage(AI_LIMIT_CODES.daily)).toContain("today’s AI allowance");
+    expect(aiLimitMessage(AI_LIMIT_CODES.platform)).toContain("AI is busy across Trivia Night");
     expect(aiLimitMessage(AI_LIMIT_CODES.perMinute)).toBe("You’re using AI very quickly. Wait a minute, then try again.");
   });
 

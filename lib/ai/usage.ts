@@ -2,9 +2,11 @@ import "server-only";
 
 import type { Host } from "@/lib/auth/host";
 import { type AiResult, MODEL } from "./client";
-import { aiLimitMessage } from "./limits";
+import { AI_LIMIT_CODES, aiLimitMessage } from "./limits";
 
 export type AiFeature = "fill_round" | "editor_help" | "check_answers";
+
+const EXPECTED_LIMIT_CODES: string[] = Object.values(AI_LIMIT_CODES);
 
 /**
  * Runs one AI request within the organization's limits: claims it first (the
@@ -14,7 +16,7 @@ export type AiFeature = "fill_round" | "editor_help" | "check_answers";
 export async function withAiAllowance<T>(host: Host, orgId: string, feature: AiFeature, run: () => Promise<AiResult<T>>): Promise<AiResult<T>> {
   const { data: requestId, error } = await host.supabase.rpc("start_ai_request", { request_org_id: orgId, request_feature: feature });
   if (error || !requestId) {
-    if (error && !["TNA01", "TNA02"].includes(error.code)) console.error("Couldn't start AI request", error.code, error.message);
+    if (error && !EXPECTED_LIMIT_CODES.includes(error.code)) console.error("Couldn't start AI request", error.code, error.message);
     return { error: aiLimitMessage(error?.code) };
   }
 
@@ -28,4 +30,12 @@ export async function withAiAllowance<T>(host: Host, orgId: string, feature: AiF
   });
   if (finishError) console.error("Couldn't record AI usage", finishError.code, finishError.message);
   return result;
+}
+
+/** Units used in the last 24 hours and the organization's allowance, or null if unavailable. */
+export async function aiAllowance(host: Host): Promise<{ used: number; limit: number } | null> {
+  const { data, error } = await host.supabase.rpc("ai_allowance", { target_org_id: host.orgId });
+  const row = data?.[0];
+  if (error || !row) return null;
+  return { used: row.used, limit: row.daily_limit };
 }

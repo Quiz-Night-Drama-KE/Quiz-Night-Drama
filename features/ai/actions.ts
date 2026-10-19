@@ -120,7 +120,7 @@ export async function suggestForEditor(input: EditorHelpInput): Promise<{ error?
     existing,
     today: new Date(),
   });
-  const result = await withAiAllowance(host, round.org_id, "editor_help", () => askForJson(questionSpecSchema, prompt));
+  const result = await withAiAllowance(host, round.org_id, "editor_help", () => askForJson(questionSpecSchema, prompt, "fast"));
   if ("error" in result) return { error: result.error };
   return { spec: { ...result.data, type: parsed.data.type } };
 }
