@@ -15,7 +15,7 @@ type Field = "topic" | "planned_count" | "ai_notes";
 
 type AddRoundFormProps = { nightId: string; roundCount: number; topics: string[] };
 
-export function AddRoundForm({ nightId, roundCount, topics }: AddRoundFormProps) {
+export function AddRoundForm({ nightId, roundCount, topics }: Readonly<AddRoundFormProps>) {
   const [state, formAction, isPending] = useActionState<RoundFormState, FormData>(addRound.bind(null, nightId), {});
   const [fixed, setFixed] = useState<{ result: RoundFormState; fields: Set<Field> }>({ result: state, fields: new Set() });
   const errorFor = (field: Field) => (fixed.result === state && fixed.fields.has(field) ? undefined : state.errors?.[field]);

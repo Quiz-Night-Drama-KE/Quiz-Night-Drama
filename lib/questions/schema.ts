@@ -11,9 +11,9 @@ export const questionSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("range"),
     text,
-    value: z.number().finite(),
-    min: z.number().finite(),
-    max: z.number().finite(),
+    value: z.number(),
+    min: z.number(),
+    max: z.number(),
     unit: text.optional(),
   }),
   z.object({ type: z.literal("typeanswer"), text, answer: text, alts: z.array(text) }),

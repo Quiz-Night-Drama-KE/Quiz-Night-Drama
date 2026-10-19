@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { deletePastQuiz } from "./actions";
 
-export function DeleteQuizButton({ nightId, title, questionCount }: { nightId: string; title: string; questionCount: number }) {
+export function DeleteQuizButton({ nightId, title, questionCount }: Readonly<{ nightId: string; title: string; questionCount: number }>) {
   return (
     <ConfirmDialog
       trigger={

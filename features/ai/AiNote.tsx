@@ -7,10 +7,16 @@ const VERDICTS = {
   wrong: { title: "AI thinks this answer is wrong", tone: "danger" },
 } as const;
 
+function noteTitle(check: AiCheck, verdictTitle: string): string {
+  if (check.applied) return "Answer changed to AI’s suggestion";
+  if (check.by === "writer") return "AI flagged this while writing it";
+  return verdictTitle;
+}
+
 /** Shows what AI said about a question, with an optional action such as using its suggested answer. */
-export function AiNote({ check, children }: { check: AiCheck; children?: React.ReactNode }) {
+export function AiNote({ check, children }: Readonly<{ check: AiCheck; children?: React.ReactNode }>) {
   const verdict = VERDICTS[check.verdict];
-  const title = check.applied ? "Answer changed to AI’s suggestion" : check.by === "writer" ? "AI flagged this while writing it" : verdict.title;
+  const title = noteTitle(check, verdict.title);
   return (
     <Notice tone={check.applied ? "success" : verdict.tone} title={title} action={children}>
       {check.note}

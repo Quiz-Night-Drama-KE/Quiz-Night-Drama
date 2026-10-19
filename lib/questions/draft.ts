@@ -1,4 +1,4 @@
-import { parseNumber } from "./normalize";
+import { buildQuestion } from "./buildQuestion";
 import type { Question, QuestionType } from "./types";
 import { findQuestionProblem } from "./validate";
 
@@ -92,57 +92,36 @@ export function draftFromQuestion(question: Question): QuestionDraft {
   }
 }
 
+const trim = (value: string) => value.trim();
+
+/** Problems the editor catches before the shared validation: blank button fields. */
+function findButtonDraftProblem(draft: QuestionDraft, text: string): string {
+  if (draft.type !== "button") return "";
+  if (!text) return "Write the question.";
+  if (!trim(draft.correct)) return "Add the correct answer.";
+  if (draft.wrong.some((wrong) => !trim(wrong))) return "Add all three wrong answers.";
+  return "";
+}
+
+/** Range numbers that didn't parse, explained in the host's terms. */
+function findRangeNumberProblem(draft: QuestionDraft, question: Question): string {
+  if (question.type !== "range") return "";
+  if (Number.isNaN(question.value)) return trim(draft.value) ? "Use numbers for the answer and the range." : "Add the correct number.";
+  if (Number.isNaN(question.min) || Number.isNaN(question.max)) {
+    return trim(draft.min) && trim(draft.max) ? "Use numbers for the answer and the range." : "Set the range: the lowest and highest answers you’ll accept.";
+  }
+  return "";
+}
+
 /**
  * Turns the draft into a question, or explains what's missing.
  * Button options keep the correct answer first; the server shuffles them when saving.
  */
 export function questionFromDraft(draft: QuestionDraft): { question: Question } | { problem: string } {
-  const trim = (value: string) => value.trim();
   const text = trim(draft.text);
-
-  if (draft.type === "button") {
-    if (!text) return { problem: "Write the question." };
-    if (!trim(draft.correct)) return { problem: "Add the correct answer." };
-    if (draft.wrong.some((wrong) => !trim(wrong))) return { problem: "Add all three wrong answers." };
-  }
-
-  const question = ((): Question => {
-    switch (draft.type) {
-      case "button":
-        return { type: "button", text, answer: trim(draft.correct), options: [draft.correct, ...draft.wrong].map(trim) };
-      case "checkbox": {
-        const options = draft.checkboxOptions.map((option) => trim(option.text));
-        const answers = draft.checkboxOptions.filter((option) => option.isCorrect && trim(option.text)).map((option) => trim(option.text));
-        return { type: "checkbox", text, options, answers };
-      }
-      case "reorder":
-        return { type: "reorder", text, items: draft.items.map(trim).filter(Boolean) };
-      case "range": {
-        const value = parseNumber(draft.value) ?? Number.NaN;
-        const min = parseNumber(draft.min) ?? Number.NaN;
-        const max = parseNumber(draft.max) ?? Number.NaN;
-        const unit = trim(draft.unit);
-        return { type: "range", text, value, min, max, ...(unit ? { unit } : {}) };
-      }
-      case "typeanswer":
-        return { type: "typeanswer", text, answer: trim(draft.correct), alts: draft.alts.map(trim).filter(Boolean) };
-      case "info":
-        return {
-          type: "info",
-          text,
-          body: draft.body,
-          ...(draft.image ? { image: draft.image } : {}),
-          ...(draft.checkinOn ? { checkin: { on: true, options: draft.checkinOptions.map(trim).filter(Boolean) } } : {}),
-        };
-    }
-  })();
-
-  if (question.type === "range") {
-    if (Number.isNaN(question.value)) return { problem: trim(draft.value) ? "Use numbers for the answer and the range." : "Add the correct number." };
-    if (Number.isNaN(question.min) || Number.isNaN(question.max)) {
-      return { problem: trim(draft.min) && trim(draft.max) ? "Use numbers for the answer and the range." : "Set the range: the lowest and highest answers you’ll accept." };
-    }
-  }
-  const problem = findQuestionProblem(question);
+  const buttonProblem = findButtonDraftProblem(draft, text);
+  if (buttonProblem) return { problem: buttonProblem };
+  const question = buildQuestion(draft, text);
+  const problem = findRangeNumberProblem(draft, question) || findQuestionProblem(question);
   return problem ? { problem } : { question };
 }

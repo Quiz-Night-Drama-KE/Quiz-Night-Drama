@@ -4,7 +4,7 @@ import { Chip } from "@/components/ui/badge";
 import { formatLongDate } from "@/lib/nights/dates";
 import type { Night } from "./queries";
 
-export function DateTile({ dateIso }: { dateIso: string }) {
+export function DateTile({ dateIso }: Readonly<{ dateIso: string }>) {
   const date = new Date(`${dateIso}T12:00:00`);
   return (
     <div aria-hidden className="w-16 shrink-0 rounded-md border border-pink-200 bg-pink-50 py-1.5 text-center leading-tight">
@@ -15,9 +15,16 @@ export function DateTile({ dateIso }: { dateIso: string }) {
   );
 }
 
+/** Drafts open in the library, played nights in past quizzes; live nights aren't links. */
+function nightHref(night: Night): string | null {
+  if (night.status === "draft") return `/library/${night.id}`;
+  if (night.status === "played") return `/quizzes/${night.id}`;
+  return null;
+}
+
 const CHIP_TONE = { neutral: "default", warning: "warning", success: "success" } as const;
 
-export function NightCard({ night }: { night: Night }) {
+export function NightCard({ night }: Readonly<{ night: Night }>) {
   const content = (
     <>
       <div className="flex items-start gap-3.5">
@@ -53,7 +60,7 @@ export function NightCard({ night }: { night: Night }) {
   const cardClass = "grid gap-3.5 rounded-lg border border-ink-200 bg-white p-4.5";
   const label = `${night.title}, ${formatLongDate(night.night_date)}`;
 
-  const href = night.status === "draft" ? `/library/${night.id}` : night.status === "played" ? `/quizzes/${night.id}` : null;
+  const href = nightHref(night);
   if (href) {
     return (
       <Link
@@ -72,7 +79,7 @@ export function NightCard({ night }: { night: Night }) {
   );
 }
 
-export function NightGrid({ nights }: { nights: Night[] }) {
+export function NightGrid({ nights }: Readonly<{ nights: Night[] }>) {
   return (
     <ul className="grid gap-4 min-[700px]:grid-cols-[repeat(auto-fill,minmax(310px,1fr))]">
       {nights.map((night) => (

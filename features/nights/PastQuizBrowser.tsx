@@ -9,10 +9,10 @@ import { NightGrid } from "./NightCard";
 import type { Night } from "./queries";
 
 /** Past quizzes, newest first, with a title search and a date range filter. */
-export function PastQuizBrowser({ nights }: { nights: Night[] }) {
+export function PastQuizBrowser({ nights }: Readonly<{ nights: Night[] }>) {
   const [query, setQuery] = useState("");
   const [range, setRange] = useState<DateRange>({});
-  const years = [...new Set(nights.map((night) => night.night_date.slice(0, 4)))].sort().reverse();
+  const years = [...new Set(nights.map((night) => night.night_date.slice(0, 4)))].sort((a, b) => b.localeCompare(a));
 
   const search = query.trim().toLowerCase();
   const shown = nights.filter(

@@ -20,13 +20,13 @@ export function nightReadiness(rounds: RoundProgress[], pendingCount: number): N
   const shortRoundCount = rounds.filter((round) => round.questionCount < round.plannedCount).length;
   const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
-  const blocker = !rounds.length
-    ? "Add a round to get started."
-    : !questionCount
-      ? "Add questions to your rounds."
-      : pendingCount
-        ? `Review ${plural(pendingCount, "question")} before making it live.`
-        : "";
+  const findBlocker = (): string => {
+    if (!rounds.length) return "Add a round to get started.";
+    if (!questionCount) return "Add questions to your rounds.";
+    if (pendingCount) return `Review ${plural(pendingCount, "question")} before making it live.`;
+    return "";
+  };
+  const blocker = findBlocker();
 
   const base = { plannedCount, questionCount, pendingCount, shortRoundCount, blocker };
   if (!rounds.length) return { ...base, label: "No rounds yet", labelTone: "neutral" };

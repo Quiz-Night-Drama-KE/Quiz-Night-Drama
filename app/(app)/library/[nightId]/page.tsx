@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: "Quiz night · Trivia Night" };
 
 type Params = Promise<{ nightId: string }>;
 
-async function NightPlanPage({ params }: { params: Params }) {
+async function NightPlanPage({ params }: Readonly<{ params: Params }>) {
   const { nightId } = await params;
   if (!z.uuid().safeParse(nightId).success) notFound();
 
@@ -48,7 +48,7 @@ async function NightPlanPage({ params }: { params: Params }) {
   );
 }
 
-export default function Page({ params }: { params: Params }) {
+export default function Page({ params }: Readonly<{ params: Params }>) {
   return (
     <Suspense fallback={<ListSkeleton />}>
       <NightPlanPage params={params} />

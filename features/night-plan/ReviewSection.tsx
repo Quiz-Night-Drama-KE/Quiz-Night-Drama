@@ -4,19 +4,24 @@ import { CheckCheckIcon, CheckIcon, LoaderCircleIcon, SparklesIcon } from "@/com
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/badge";
-import { applyAiSuggestion, checkAnswersWithAi } from "@/features/ai/actions";
+import { applyAiSuggestion, checkAnswersWithAi } from "@/features/ai/checkActions";
 import { AiNote } from "@/features/ai/AiNote";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { QuestionTypeChip } from "@/features/questions/questionTypes";
 import { describeAnswer } from "@/lib/questions/storage";
-import { approveQuestions } from "./actions";
+import { approveQuestions } from "./questionActions";
 import { RejectDialog } from "./RejectDialog";
 import type { PlannedQuestion, PlannedRound } from "./queries";
+
+function checkLabel(isChecking: boolean, wasChecked: boolean): string {
+  if (isChecking) return "Checking…";
+  return wasChecked ? "Check again" : "Check with AI";
+}
 
 type ReviewSectionProps = { nightId: string; pending: PlannedQuestion[]; rounds: PlannedRound[] };
 
 /** AI-written and imported questions wait here until the host approves them. */
-export function ReviewSection({ nightId, pending, rounds }: ReviewSectionProps) {
+export function ReviewSection({ nightId, pending, rounds }: Readonly<ReviewSectionProps>) {
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
   const [checking, setChecking] = useState<string[]>([]);
@@ -93,7 +98,7 @@ export function ReviewSection({ nightId, pending, rounds }: ReviewSectionProps) 
               {question.type !== "info" && (
                 <Button variant="link" size="sm" className="mr-auto" disabled={isChecking} onClick={() => check([id])}>
                   {checking.includes(id) ? <LoaderCircleIcon aria-hidden className="animate-spin" /> : <SparklesIcon aria-hidden />}
-                  {checking.includes(id) ? "Checking…" : aiCheck?.by === "checker" ? "Check again" : "Check with AI"}
+                  {checkLabel(checking.includes(id), aiCheck?.by === "checker")}
                 </Button>
               )}
               <RejectDialog nightId={nightId} questionId={id} questionText={question.text} topic={topicOf(roundId)} />

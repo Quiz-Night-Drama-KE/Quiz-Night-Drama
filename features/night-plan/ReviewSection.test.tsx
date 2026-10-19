@@ -7,12 +7,12 @@ import { ReviewSection } from "./ReviewSection";
 const checkAnswersWithAi = vi.fn<(nightId: string, ids: string[]) => Promise<{ error?: string; checked?: number }>>();
 const applyAiSuggestion = vi.fn<(nightId: string, questionId: string) => Promise<{ error?: string }>>();
 const approveQuestions = vi.fn<(nightId: string, ids: string[]) => Promise<{ error?: string }>>();
-vi.mock("@/features/ai/actions", () => ({
+vi.mock("@/features/ai/checkActions", () => ({
   checkAnswersWithAi: (nightId: string, ids: string[]) => checkAnswersWithAi(nightId, ids),
   applyAiSuggestion: (nightId: string, questionId: string) => applyAiSuggestion(nightId, questionId),
 }));
 const rejectQuestion = vi.fn<(nightId: string, questionId: string, reasons: string[], note: string) => Promise<{ error?: string }>>();
-vi.mock("./actions", () => ({
+vi.mock("./questionActions", () => ({
   approveQuestions: (nightId: string, ids: string[]) => approveQuestions(nightId, ids),
   rejectQuestion: (nightId: string, questionId: string, reasons: string[], note: string) => rejectQuestion(nightId, questionId, reasons, note),
 }));

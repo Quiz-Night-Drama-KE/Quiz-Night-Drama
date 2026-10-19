@@ -24,6 +24,61 @@ export function describeEditorDraft(draft: QuestionDraft): Record<string, unknow
   }
 }
 
+type Merge = { next: QuestionDraft; spec: QuestionSpec; task: FieldTask; fillsBlanks: boolean };
+
+function mergeButton({ next, spec, task, fillsBlanks }: Merge): void {
+  const answer = spec.answer.trim();
+  if (answer && (task === "correct" || (fillsBlanks && isBlank(next.correct)))) next.correct = answer;
+  const wrong = spec.options.map((option) => option.trim()).filter((option) => option && normalizeAnswer(option) !== normalizeAnswer(next.correct));
+  if (task === "wrong") {
+    next.wrong = [0, 1, 2].map((index) => wrong[index] ?? next.wrong[index]) as QuestionDraft["wrong"];
+  } else if (fillsBlanks) {
+    const pool = [...wrong];
+    next.wrong = next.wrong.map((current) => (isBlank(current) ? (pool.shift() ?? current) : current)) as QuestionDraft["wrong"];
+  }
+}
+
+function mergeCheckbox({ next, spec, task, fillsBlanks }: Merge): void {
+  if (task !== "options" && !fillsBlanks) return;
+  const correct = new Set(spec.answers.map(normalizeAnswer));
+  const options = spec.options.map((option) => option.trim());
+  next.checkboxOptions = next.checkboxOptions.map((current, index) =>
+    isBlank(current.text) && options[index] ? { text: options[index], isCorrect: correct.has(normalizeAnswer(options[index])) } : current,
+  );
+  if (!next.checkboxOptions.some((option) => option.isCorrect)) next.checkboxOptions[0].isCorrect = true;
+}
+
+function mergeReorder({ next, spec, task, fillsBlanks }: Merge): void {
+  const items = spec.items.map((item) => item.trim()).filter(Boolean).slice(0, 4);
+  if (items.length && (task === "items" || (fillsBlanks && next.items.every(isBlank)))) {
+    next.items = [0, 1, 2, 3].map((index) => items[index] ?? "") as QuestionDraft["items"];
+  }
+}
+
+function mergeRange({ next, spec, task, fillsBlanks }: Merge): void {
+  if (spec.value === null || (task !== "correct" && !(fillsBlanks && isBlank(next.value)))) return;
+  next.value = String(spec.value);
+  if (isBlank(next.min) && spec.min !== null) next.min = String(spec.min);
+  if (isBlank(next.max) && spec.max !== null) next.max = String(spec.max);
+  if (isBlank(next.unit) && spec.unit.trim()) next.unit = spec.unit.trim();
+}
+
+function mergeTypeAnswer({ next, spec, task, fillsBlanks }: Merge): void {
+  const answer = spec.answer.trim();
+  if (answer && (task === "correct" || (fillsBlanks && isBlank(next.correct)))) next.correct = answer;
+  const alts = spec.alternatives.map((alt) => alt.trim()).filter((alt) => alt && normalizeAnswer(alt) !== normalizeAnswer(next.correct));
+  if (alts.length && (task === "alternatives" || (task === "all" && next.alts.every(isBlank)))) next.alts = alts;
+}
+
+const mergers: Record<QuestionDraft["type"], (merge: Merge) => void> = {
+  button: mergeButton,
+  checkbox: mergeCheckbox,
+  reorder: mergeReorder,
+  range: mergeRange,
+  typeanswer: mergeTypeAnswer,
+  info: () => {},
+};
+
 /**
  * Merges AI's suggestion into the editor draft for one task. A task fills its own
  * part; "question" and "all" also fill parts the host left empty. Nothing the host
@@ -31,57 +86,8 @@ export function describeEditorDraft(draft: QuestionDraft): Record<string, unknow
  */
 export function mergeSuggestion(draft: QuestionDraft, spec: QuestionSpec, task: FieldTask): QuestionDraft {
   const next: QuestionDraft = structuredClone(draft);
-  const fillsBlanks = task === "all" || task === "question";
   const text = spec.question.trim();
   if (text && (task === "question" || (task === "all" && isBlank(next.text)))) next.text = text;
-
-  switch (draft.type) {
-    case "button": {
-      const answer = spec.answer.trim();
-      if (answer && (task === "correct" || (fillsBlanks && isBlank(next.correct)))) next.correct = answer;
-      const wrong = spec.options.map((option) => option.trim()).filter((option) => option && normalizeAnswer(option) !== normalizeAnswer(next.correct));
-      if (task === "wrong") {
-        next.wrong = [0, 1, 2].map((index) => wrong[index] ?? next.wrong[index]) as QuestionDraft["wrong"];
-      } else if (fillsBlanks) {
-        const pool = [...wrong];
-        next.wrong = next.wrong.map((current) => (isBlank(current) ? (pool.shift() ?? current) : current)) as QuestionDraft["wrong"];
-      }
-      break;
-    }
-    case "checkbox": {
-      if (task !== "options" && !fillsBlanks) break;
-      const correct = new Set(spec.answers.map(normalizeAnswer));
-      const options = spec.options.map((option) => option.trim());
-      next.checkboxOptions = next.checkboxOptions.map((current, index) =>
-        isBlank(current.text) && options[index] ? { text: options[index], isCorrect: correct.has(normalizeAnswer(options[index])) } : current,
-      );
-      if (!next.checkboxOptions.some((option) => option.isCorrect)) next.checkboxOptions[0].isCorrect = true;
-      break;
-    }
-    case "reorder": {
-      const items = spec.items.map((item) => item.trim()).filter(Boolean).slice(0, 4);
-      if (items.length && (task === "items" || (fillsBlanks && next.items.every(isBlank)))) {
-        next.items = [0, 1, 2, 3].map((index) => items[index] ?? "") as QuestionDraft["items"];
-      }
-      break;
-    }
-    case "range": {
-      if (spec.value === null || (task !== "correct" && !(fillsBlanks && isBlank(next.value)))) break;
-      next.value = String(spec.value);
-      if (isBlank(next.min) && spec.min !== null) next.min = String(spec.min);
-      if (isBlank(next.max) && spec.max !== null) next.max = String(spec.max);
-      if (isBlank(next.unit) && spec.unit.trim()) next.unit = spec.unit.trim();
-      break;
-    }
-    case "typeanswer": {
-      const answer = spec.answer.trim();
-      if (answer && (task === "correct" || (fillsBlanks && isBlank(next.correct)))) next.correct = answer;
-      const alts = spec.alternatives.map((alt) => alt.trim()).filter((alt) => alt && normalizeAnswer(alt) !== normalizeAnswer(next.correct));
-      if (alts.length && (task === "alternatives" || (task === "all" && next.alts.every(isBlank)))) next.alts = alts;
-      break;
-    }
-    case "info":
-      break;
-  }
+  mergers[draft.type]({ next, spec, task, fillsBlanks: task === "all" || task === "question" });
   return next;
 }

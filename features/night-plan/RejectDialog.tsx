@@ -8,12 +8,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { REJECTION_REASON_KEYS, REJECTION_REASONS, type RejectionReason } from "@/lib/ai/rejections";
-import { rejectQuestion } from "./actions";
+import { rejectQuestion } from "./questionActions";
 
 type RejectDialogProps = { nightId: string; questionId: string; questionText: string; topic: string };
 
 /** Rejects a question, asking why so AI writes better questions on this topic next time. */
-export function RejectDialog({ nightId, questionId, questionText, topic }: RejectDialogProps) {
+export function RejectDialog({ nightId, questionId, questionText, topic }: Readonly<RejectDialogProps>) {
   const [isOpen, setIsOpen] = useState(false);
   const [reasons, setReasons] = useState<RejectionReason[]>([]);
   const [note, setNote] = useState("");

@@ -32,10 +32,15 @@ async function compressImage(file: File): Promise<Blob> {
   throw new Error("That image is too large. Try a smaller one.");
 }
 
+function pickerLabel(isUploading: boolean, hasImage: boolean): string {
+  if (isUploading) return "Uploading…";
+  return hasImage ? "Replace image" : "Add an image";
+}
+
 type SlideImagePickerProps = { orgId: string; path: string; onChange: (path: string) => void };
 
 /** Adds an image to an info slide. Images go in the organization's folder in Storage and show on the venue screen and phones. */
-export function SlideImagePicker({ orgId, path, onChange }: SlideImagePickerProps) {
+export function SlideImagePicker({ orgId, path, onChange }: Readonly<SlideImagePickerProps>) {
   const inputId = useId();
   const [error, setError] = useState("");
   const [isUploading, setIsUploading] = useState(false);
@@ -70,7 +75,7 @@ export function SlideImagePicker({ orgId, path, onChange }: SlideImagePickerProp
       <div className="flex flex-wrap items-center gap-2">
         <label htmlFor={inputId} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-(--color-focus-ring)")}>
           {isUploading ? <LoaderCircleIcon aria-hidden className="animate-spin" /> : <ImageIcon aria-hidden />}
-          {isUploading ? "Uploading…" : url ? "Replace image" : "Add an image"}
+          {pickerLabel(isUploading, !!url)}
           <input
             id={inputId}
             type="file"

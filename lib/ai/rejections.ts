@@ -33,12 +33,16 @@ export function commonReasons(rejections: { reasons: string[] }[], limit = 5): {
 export function feedbackSection(topicRejections: Rejection[], reasons: { label: string; count: number }[]): string {
   if (!topicRejections.length && !reasons.length) return "";
   const lines = ["The host has rejected earlier questions. Learn from their feedback and avoid the same problems."];
-  if (reasons.length) lines.push(`Their most common reasons overall: ${reasons.map(({ label, count }) => `${label} (${count})`).join(", ")}.`);
+  if (reasons.length) {
+    const counted = reasons.map(({ label, count }) => label + " (" + count + ")").join(", ");
+    lines.push(`Their most common reasons overall: ${counted}.`);
+  }
   if (topicRejections.length) {
     lines.push("Questions they rejected for this topic:");
     for (const rejection of topicRejections) {
       const why = rejection.reasons.map((reason) => REJECTION_REASONS[reason]).join(", ") || "no reason given";
-      lines.push(`- "${rejection.question}" (answer: ${rejection.answer || "none"}): ${why}${rejection.note ? `. Host's note: ${rejection.note}` : ""}`);
+      const note = rejection.note ? ". Host's note: " + rejection.note : "";
+      lines.push(`- "${rejection.question}" (answer: ${rejection.answer || "none"}): ${why}${note}`);
     }
   }
   return lines.join("\n");

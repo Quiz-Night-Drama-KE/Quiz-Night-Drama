@@ -19,7 +19,7 @@ export const QUESTION_TYPE_INFO: Record<QuestionType, { label: string; hint: str
   info: { label: "Info slide", hint: "Announcement, ad or check-in. Not scored", icon: InfoIcon, chip: "info-slide" },
 };
 
-export function QuestionTypeChip({ type }: { type: QuestionType }) {
+export function QuestionTypeChip({ type }: Readonly<{ type: QuestionType }>) {
   const { label, icon: Icon, chip } = QUESTION_TYPE_INFO[type];
   return (
     <Chip variant={chip}>

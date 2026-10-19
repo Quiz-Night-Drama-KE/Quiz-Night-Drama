@@ -6,14 +6,14 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { NightDetailsForm } from "@/features/nights/NewNightDialog";
+import { NightDetailsForm } from "@/features/nights/NightDetailsForm";
 import { formatLongDate } from "@/lib/nights/dates";
 import { deleteNight, updateNight } from "./actions";
 import type { NightPlan } from "./queries";
 
 type NightHeaderProps = { plan: NightPlan; venues: string[] };
 
-export function NightHeader({ plan, venues }: NightHeaderProps) {
+export function NightHeader({ plan, venues }: Readonly<NightHeaderProps>) {
   const [isEditing, setIsEditing] = useState(false);
   const [formKey, setFormKey] = useState(0);
   const { readiness } = plan;

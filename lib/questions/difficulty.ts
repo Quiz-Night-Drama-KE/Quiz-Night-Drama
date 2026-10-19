@@ -10,5 +10,8 @@ export const MIN_ANSWERS_FOR_DIFFICULTY = 3;
 export function measuredDifficulty(timesPlayed: number, timesCorrect: number): { level: Difficulty; percentCorrect: number } | null {
   if (timesPlayed < MIN_ANSWERS_FOR_DIFFICULTY) return null;
   const share = timesCorrect / timesPlayed;
-  return { level: share >= 0.7 ? "easy" : share >= 0.4 ? "medium" : "hard", percentCorrect: Math.round(share * 100) };
+  let level: Difficulty = "hard";
+  if (share >= 0.7) level = "easy";
+  else if (share >= 0.4) level = "medium";
+  return { level, percentCorrect: Math.round(share * 100) };
 }

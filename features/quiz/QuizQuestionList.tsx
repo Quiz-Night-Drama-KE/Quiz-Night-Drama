@@ -21,7 +21,30 @@ const DIFFICULTY_CHIP = { easy: "success", medium: "warning", hard: "destructive
 /** Reorder answers are the items' order, which isn't edited here. */
 const canEditAnswer = (question: Question) => question.type !== "reorder" && question.type !== "info";
 
-function QuestionItem({ nightId, item }: { nightId: string; item: QuizQuestion }) {
+type AnswerSummaryProps = { question: Question; number: number; onEdit: () => void };
+
+function AnswerSummary({ question, number, onEdit }: Readonly<AnswerSummaryProps>) {
+  if (question.type === "info") {
+    return <p className="text-[0.92rem] text-ink-600">Info slide, not scored</p>;
+  }
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <p className="flex min-w-0 items-center gap-1.5 rounded-md bg-success-bg px-2.5 py-1.5 text-[0.92rem] text-success">
+        <CheckIcon aria-hidden className="size-4 shrink-0" />
+        <span className="sr-only">Answer: </span>
+        <b className="min-w-0">{describeAnswer(question)}</b>
+      </p>
+      {canEditAnswer(question) && (
+        <Button variant="outline" size="sm" aria-label={`Edit answer to question ${number}`} onClick={onEdit}>
+          <PencilIcon aria-hidden />
+          Edit answer
+        </Button>
+      )}
+    </div>
+  );
+}
+
+function QuestionItem({ nightId, item }: Readonly<{ nightId: string; item: QuizQuestion }>) {
   const answerId = useId();
   const [draft, setDraft] = useState<QuestionDraft | null>(null);
   const [error, setError] = useState("");
@@ -95,22 +118,8 @@ function QuestionItem({ nightId, item }: { nightId: string; item: QuizQuestion }
                   </Button>
                 </div>
               </div>
-            ) : question.type === "info" ? (
-              <p className="text-[0.92rem] text-ink-600">Info slide, not scored</p>
             ) : (
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="flex min-w-0 items-center gap-1.5 rounded-md bg-success-bg px-2.5 py-1.5 text-[0.92rem] text-success">
-                  <CheckIcon aria-hidden className="size-4 shrink-0" />
-                  <span className="sr-only">Answer: </span>
-                  <b className="min-w-0">{describeAnswer(question)}</b>
-                </p>
-                {canEditAnswer(question) && (
-                  <Button variant="outline" size="sm" aria-label={`Edit answer to question ${item.number}`} onClick={() => setDraft({ ...question })}>
-                    <PencilIcon aria-hidden />
-                    Edit answer
-                  </Button>
-                )}
-              </div>
+              <AnswerSummary question={question} number={item.number} onEdit={() => setDraft({ ...question })} />
             )}
           </>
         )}
@@ -119,7 +128,7 @@ function QuestionItem({ nightId, item }: { nightId: string; item: QuizQuestion }
   );
 }
 
-export function QuizQuestionList({ nightId, questions }: { nightId: string; questions: QuizQuestion[] }) {
+export function QuizQuestionList({ nightId, questions }: Readonly<{ nightId: string; questions: QuizQuestion[] }>) {
   return (
     <ol aria-label="Questions" className="overflow-hidden rounded-lg border border-ink-200 bg-white">
       {questions.map((item) => (

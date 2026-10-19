@@ -2,12 +2,12 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { EditorHelpInput } from "@/features/ai/actions";
-import type { SaveQuestionInput } from "@/features/night-plan/actions";
+import type { SaveQuestionInput } from "@/features/night-plan/questionActions";
 import type { QuestionSpec } from "@/lib/ai/questionSpec";
 import { type EditorTarget, QuestionEditor } from "./QuestionEditor";
 
 const saveQuestion = vi.fn<(input: SaveQuestionInput) => Promise<{ error?: string; venueRepeat?: { text: string; usedOn: string } }>>();
-vi.mock("@/features/night-plan/actions", () => ({ saveQuestion: (input: SaveQuestionInput) => saveQuestion(input) }));
+vi.mock("@/features/night-plan/questionActions", () => ({ saveQuestion: (input: SaveQuestionInput) => saveQuestion(input) }));
 
 const suggestForEditor = vi.fn<(input: EditorHelpInput) => Promise<{ error?: string; spec?: QuestionSpec }>>();
 vi.mock("@/features/ai/actions", () => ({ suggestForEditor: (input: EditorHelpInput) => suggestForEditor(input) }));

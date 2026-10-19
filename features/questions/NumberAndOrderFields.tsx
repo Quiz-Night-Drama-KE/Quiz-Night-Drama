@@ -1,0 +1,66 @@
+"use client";
+
+import { type DraftFieldsProps, DraftInput, QuestionPart, replaceAt } from "./QuestionPart";
+
+/** Range questions: the correct number and the range that still counts as right. */
+export function RangeFields({ ids, draft, update, aiFor }: Readonly<DraftFieldsProps>) {
+  return (
+    <>
+      <QuestionPart tone="correct" label="Correct number" ai={aiFor("correct")}>
+        <div className="grid gap-2 min-[521px]:grid-cols-2">
+          <DraftInput
+            id={`${ids}-value`}
+            value={draft.value}
+            placeholder="Required"
+            inputMode="decimal"
+            aria-label="Correct number"
+            onValueChange={(value) => update({ value })}
+          />
+          <DraftInput id={`${ids}-unit`} value={draft.unit} placeholder="Unit, optional: km, years, %" aria-label="Unit" onValueChange={(unit) => update({ unit })} />
+        </div>
+      </QuestionPart>
+      <QuestionPart tone="accepted" label="Accepted range" hint="Anything from the lowest to the highest counts as right">
+        <div className="grid gap-2 min-[521px]:grid-cols-2">
+          <DraftInput
+            id={`${ids}-min`}
+            value={draft.min}
+            placeholder="Lowest accepted"
+            inputMode="decimal"
+            aria-label="Accept from"
+            onValueChange={(min) => update({ min })}
+          />
+          <DraftInput
+            id={`${ids}-max`}
+            value={draft.max}
+            placeholder="Highest accepted"
+            inputMode="decimal"
+            aria-label="Accept up to"
+            onValueChange={(max) => update({ max })}
+          />
+        </div>
+      </QuestionPart>
+    </>
+  );
+}
+
+/** Reorder questions: up to four items, written in the correct order. */
+export function ReorderFields({ ids, draft, update, aiFor }: Readonly<DraftFieldsProps>) {
+  return (
+    <QuestionPart tone="correct" label="Items in the correct order" hint="Teams see them shuffled" ai={aiFor("items")}>
+      {draft.items.map((item, index) => (
+        <div key={`${ids}-item-${index}`} className="flex items-center gap-2">
+          <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-mint-100 font-extrabold text-mint-700">
+            {index + 1}
+          </span>
+          <DraftInput
+            id={`${ids}-item-${index}`}
+            value={item}
+            placeholder={index < 2 ? "Required" : "Optional"}
+            aria-label={`Item ${index + 1}`}
+            onValueChange={(value) => update({ items: replaceAt(draft.items, index, value) })}
+          />
+        </div>
+      ))}
+    </QuestionPart>
+  );
+}
