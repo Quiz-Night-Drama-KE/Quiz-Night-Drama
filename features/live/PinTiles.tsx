@@ -7,10 +7,8 @@ export function PinTiles({ pin }: Readonly<{ pin: string }>) {
     { id: "second", digits: pin.slice(3) },
   ];
   return (
-    <p
-      aria-label={`Game PIN ${formatPin(pin)}`}
-      className="flex flex-wrap gap-[clamp(0.75rem,2vw,1.5rem)]"
-    >
+    <p className="flex flex-wrap gap-[clamp(0.75rem,2vw,1.5rem)]">
+      <span className="sr-only">Game PIN {formatPin(pin)}</span>
       {groups.map((group) => (
         <span
           key={group.id}

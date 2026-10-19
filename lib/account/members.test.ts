@@ -2,17 +2,17 @@ import { describe, expect, it } from "vitest";
 import { canRemoveMember, deletionWarning, manageableRoles } from "./members";
 
 describe("manageableRoles", () => {
-  it("lets the owner manage admins and hosts, admins manage hosts, hosts nobody", () => {
+  it("lets only the owner manage people", () => {
     expect(manageableRoles("owner")).toEqual(["admin", "host"]);
-    expect(manageableRoles("admin")).toEqual(["host"]);
+    expect(manageableRoles("admin")).toEqual([]);
     expect(manageableRoles("host")).toEqual([]);
   });
 });
 
 describe("canRemoveMember", () => {
-  it("lets the owner remove admins and hosts, and admins remove hosts", () => {
+  it("lets the owner remove admins", () => {
     expect(canRemoveMember({ userId: "a", role: "owner" }, { userId: "b", role: "admin" })).toBe(true);
-    expect(canRemoveMember({ userId: "a", role: "admin" }, { userId: "b", role: "host" })).toBe(true);
+    expect(canRemoveMember({ userId: "a", role: "admin" }, { userId: "b", role: "host" })).toBe(false);
   });
 
   it("stops admins removing admins, anyone removing the owner, hosts removing anyone, and removing yourself", () => {

@@ -2,11 +2,9 @@ import type { Role } from "./identity";
 
 export type Member = { userId: string; email: string; displayName: string; role: Role; joinedAt: string };
 
-/** The roles someone may invite or remove: the owner manages admins and hosts; admins manage hosts. */
+/** Each organization has one owner; everyone they invite is an admin. Only the owner invites and removes people. */
 export function manageableRoles(viewerRole: Role): Role[] {
-  if (viewerRole === "owner") return ["admin", "host"];
-  if (viewerRole === "admin") return ["host"];
-  return [];
+  return viewerRole === "owner" ? ["admin", "host"] : [];
 }
 
 /** Whether the viewer may remove this member (never themselves). The database checks again. */

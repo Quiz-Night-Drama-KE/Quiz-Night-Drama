@@ -10,20 +10,20 @@ import { createAdminClient } from "@/lib/supabase/admin";
 export type InviteState = { error?: string; message?: string; sentCount?: number };
 
 const INVITE_ERRORS: Record<string, string> = {
-  "42501": "You can’t invite people with that role. Admins invite hosts; the owner invites admins.",
+  "42501": "Only the organization’s owner can invite people.",
   "22023": "Enter a valid email address.",
   "23505": "That person is already in this organization.",
 };
 
 /**
- * Invites someone as a host or admin. New people get a branded email with a link to set up
+ * Invites someone to the organization as an admin. New people get a branded email with a link to set up
  * their account; people who already have an account see the invitation when they next sign in.
  */
 export async function inviteMember(previous: InviteState, formData: FormData): Promise<InviteState> {
   const email = emailSchema.safeParse(formData.get("email") ?? "");
-  const role = z.enum(["admin", "host"]).safeParse(formData.get("role"));
+  // Everyone the owner invites joins as an admin.
+  const role = { data: "admin" as const };
   if (!email.success) return { error: email.error.issues[0].message };
-  if (!role.success) return { error: "Choose Host or Admin." };
   const host = await getHost();
   if (!host) return { error: "You’ve been signed out. Sign in again." };
 

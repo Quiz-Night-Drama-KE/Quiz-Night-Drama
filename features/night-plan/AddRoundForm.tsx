@@ -3,6 +3,7 @@
 import { PlusIcon } from "@/components/icons";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { CreatableCombobox } from "@/components/ui/creatable-combobox";
 import { Input } from "@/components/ui/input";
@@ -13,9 +14,10 @@ import type { RoundFormState } from "./roundSchema";
 
 type Field = "topic" | "planned_count" | "ai_notes";
 
-type AddRoundFormProps = { nightId: string; roundCount: number; topics: string[] };
+type AddRoundFormProps = { nightId: string; topics: string[]; onSaved: () => void };
 
-export function AddRoundForm({ nightId, roundCount, topics }: Readonly<AddRoundFormProps>) {
+/** Topic, number of questions and AI notes for a new round. Shown inside AddRoundDialog. */
+export function AddRoundForm({ nightId, topics, onSaved }: Readonly<AddRoundFormProps>) {
   const [state, formAction, isPending] = useActionState<RoundFormState, FormData>(addRound.bind(null, nightId), {});
   const [fixed, setFixed] = useState<{ result: RoundFormState; fields: Set<Field> }>({ result: state, fields: new Set() });
   const errorFor = (field: Field) => (fixed.result === state && fixed.fields.has(field) ? undefined : state.errors?.[field]);
@@ -23,26 +25,21 @@ export function AddRoundForm({ nightId, roundCount, topics }: Readonly<AddRoundF
   const [topic, setTopic] = useState("");
   const [savedFor, setSavedFor] = useState(state.savedCount);
   if (savedFor !== state.savedCount) {
-    // A round was just added: start the next one with an empty topic.
+    // A round was just added: close the dialog (the next one starts empty).
     setSavedFor(state.savedCount);
     setTopic("");
+    queueMicrotask(onSaved);
   }
   // Topics created here show straight away; once a round uses one, it's offered org-wide from then on.
   const [createdTopics, setCreatedTopics] = useState<string[]>([]);
   const topicOptions = [...new Set([...topics, ...createdTopics])].sort((a, b) => a.localeCompare(b));
 
   return (
-    <section aria-labelledby="add-round-heading" className="grid gap-3 rounded-lg border-[1.5px] border-dashed border-indigo-200 bg-indigo-50 p-4">
-      <h3 id="add-round-heading" className="font-bold">
-        {roundCount ? "Add another round" : "Add a round"}
-      </h3>
-      {/* A new key after each save clears the fields for the next round. */}
-      <form key={state.savedCount ?? 0} action={formAction} noValidate className="grid gap-3">
-        <div className="grid gap-3 min-[600px]:grid-cols-[2fr_1fr]">
+      <form action={formAction} noValidate className="grid gap-3">
+        <div className="grid gap-3 min-[600px]:grid-cols-[2fr_1fr] min-[600px]:items-start">
           <Field data-invalid={!!errorFor("topic")}>
             <FieldLabel htmlFor="round-topic">Topic</FieldLabel>
             <CreatableCombobox
-              key={state.savedCount ?? 0}
               id="round-topic"
               name="topic"
               options={topicOptions}
@@ -90,13 +87,13 @@ export function AddRoundForm({ nightId, roundCount, topics }: Readonly<AddRoundF
           <FieldError id="round-notes-error">{errorFor("ai_notes")}</FieldError>
         </Field>
         <FormMessage>{state.errors?.form}</FormMessage>
-        <div className="flex justify-end">
-          <Button type="submit" variant={roundCount ? "outline" : "default"} disabled={isPending}>
+        <DialogFooter className="justify-end">
+          <DialogClose render={<Button variant="outline" type="button" />}>Cancel</DialogClose>
+          <Button type="submit" disabled={isPending}>
             <PlusIcon aria-hidden />
             {isPending ? "Adding…" : "Add round"}
           </Button>
-        </div>
+        </DialogFooter>
       </form>
-    </section>
   );
 }

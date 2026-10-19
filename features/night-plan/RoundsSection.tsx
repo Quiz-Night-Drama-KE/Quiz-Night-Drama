@@ -68,7 +68,7 @@ export function RoundsSection({ nightId, orgId, rounds }: Readonly<RoundsSection
           )}
         />
       ) : (
-        <p className="text-ink-600">No rounds yet. Add your first one below.</p>
+        <p className="text-ink-600">No rounds yet. Use Add round to plan your first one.</p>
       )}
       <QuestionEditor target={editorTarget} onClose={() => setEditorTarget(null)} />
     </>

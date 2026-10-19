@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 import { AiAllowance } from "@/features/ai/AiAllowance";
-import { AddRoundForm } from "@/features/night-plan/AddRoundForm";
+import { AddRoundDialog } from "@/features/night-plan/AddRoundDialog";
 import { NightHeader } from "@/features/night-plan/NightHeader";
 import { ReadinessLine } from "@/features/night-plan/ReadinessLine";
 import { ReviewSection } from "@/features/night-plan/ReviewSection";
@@ -40,11 +40,13 @@ async function NightPlanPage({ params }: Readonly<{ params: Params }>) {
       )}
       <ReviewSection nightId={plan.id} pending={plan.pending} rounds={plan.rounds} />
       <section aria-labelledby="rounds-heading" className="mt-6 grid gap-3">
-        <h2 id="rounds-heading" className="font-display text-xl font-extrabold">
-          Rounds
-        </h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="rounds-heading" className="font-display text-xl font-extrabold">
+            Rounds
+          </h2>
+          <AddRoundDialog nightId={plan.id} roundCount={plan.rounds.length} topics={topics} />
+        </div>
         <RoundsSection nightId={plan.id} orgId={plan.orgId} rounds={plan.rounds} />
-        <AddRoundForm nightId={plan.id} roundCount={plan.rounds.length} topics={topics} />
       </section>
     </>
   );

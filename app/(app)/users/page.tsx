@@ -26,7 +26,11 @@ async function Users() {
   const roles = manageableRoles(host.role);
   return (
     <div className="grid max-w-260 gap-6">
-      {roles.length > 0 && <InviteForm roles={roles} />}
+      {roles.length > 0 && (
+        <div className="flex justify-end max-[859px]:justify-start">
+          <InviteForm />
+        </div>
+      )}
       <PendingInvitations invitations={invitations} manageable={roles} />
       <section aria-labelledby="members-heading" className="grid gap-2">
         <h2 id="members-heading" className="font-display text-lg font-extrabold">
@@ -41,7 +45,7 @@ async function Users() {
 export default function UsersPage() {
   return (
     <>
-      <PageHeader title="Users" description="Everyone in your organization. The owner invites admins and hosts; admins invite hosts." />
+      <PageHeader title="Users" description="Everyone in your organization. The owner invites and removes people; everyone they invite joins as an admin." />
       <Suspense fallback={<ListSkeleton />}>
         <Users />
       </Suspense>

@@ -21,13 +21,17 @@ describe("MemberList", () => {
     expect(screen.queryByRole("button", { name: /Remove/ })).not.toBeInTheDocument();
   });
 
-  it("lets an admin remove a host after confirming, but not the owner or themselves", async () => {
+  it("lets only the owner remove people, after confirming, and never themselves", async () => {
     removeMember.mockResolvedValue({});
-    render(<MemberList members={members} viewer={{ userId: "u-admin", role: "admin" }} organizationName="Trivia Night" />);
+    const { unmount } = render(<MemberList members={members} viewer={{ userId: "u-admin", role: "admin" }} organizationName="Trivia Night" />);
+    expect(screen.queryByRole("button", { name: /Remove/ })).not.toBeInTheDocument();
+    unmount();
+
+    render(<MemberList members={members} viewer={{ userId: "u-owner", role: "owner" }} organizationName="Trivia Night" />);
     expect(screen.queryByRole("button", { name: "Remove Ola Owner" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Remove admin@example.com" })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Remove Hana Host" }));
+    await userEvent.click(screen.getByRole("button", { name: "Remove admin@example.com" }));
     await userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Remove" }));
-    expect(removeMember).toHaveBeenCalledWith("u-host");
+    expect(removeMember).toHaveBeenCalledWith("u-admin");
   });
+
 });

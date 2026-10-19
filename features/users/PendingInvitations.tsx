@@ -20,7 +20,6 @@ export function PendingInvitations({ invitations, manageable }: Readonly<{ invit
     startTransition(async () => {
       const formData = new FormData();
       formData.set("email", invitation.email);
-      formData.set("role", invitation.role);
       setFeedback(await inviteMember({}, formData));
     });
   const cancel = (invitation: Invitation) => startTransition(async () => setFeedback(await cancelInvitation(invitation.id)));

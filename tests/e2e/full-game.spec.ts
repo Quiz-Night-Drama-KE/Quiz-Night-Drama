@@ -49,12 +49,16 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     await dialog.getByRole("button", { name: "Create quiz night" }).click();
     await expect(dialog).toBeHidden();
     await host.getByRole("link", { name: new RegExp(venue) }).click();
-    await expect(host.getByLabel("Topic")).toBeVisible();
+    await expect(host.getByRole("heading", { name: "Rounds" })).toBeVisible();
     await expectNoAxeViolations(host, "night plan");
 
-    await host.getByLabel("Topic").fill("Geography");
-    await host.getByLabel("Number of questions").fill("2");
     await host.getByRole("button", { name: "Add round" }).click();
+    const roundDialog = host.getByRole("dialog", { name: "Add your first round" });
+    await roundDialog.getByLabel("Topic").fill("Geography");
+    await roundDialog.getByLabel("Topic").press("Tab");
+    await roundDialog.getByLabel("Number of questions").fill("2");
+    await roundDialog.getByRole("button", { name: "Add round" }).click();
+    await expect(roundDialog).toBeHidden();
     await host.getByRole("button", { name: "Add question" }).click();
 
     const editor = host.getByRole("dialog", { name: "Round 1: Geography" });
@@ -80,6 +84,14 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
   let pin = "";
   await test.step("start the night", async () => {
     await host.goto("/live");
+    // A failed earlier run can leave its test game running; end it (only ever an "E2E Pub" game).
+    await host.getByRole("heading", { level: 1 }).first().waitFor();
+    const leftover = host.getByRole("heading", { level: 1, name: /^E2E Pub / });
+    if (await leftover.count()) {
+      await host.getByRole("button", { name: "End without saving" }).click();
+      await host.getByRole("alertdialog").getByRole("button", { name: "End quiz" }).click();
+      await expect(host.getByRole("heading", { level: 1, name: "Ready to go live" })).toBeVisible();
+    }
     await host.getByRole("listitem").filter({ hasText: venue }).getByRole("button", { name: "Start this night" }).click();
     await expect(host.getByText("Game PIN for tonight")).toBeVisible();
     pin = /(\d{3}) (\d{3})/.exec((await host.getByText(/Game PIN \d{3} \d{3}/).textContent()) ?? "")!.slice(1).join("");
@@ -90,7 +102,7 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
   await test.step("the venue screen shows the PIN and QR code", async () => {
     const screen = await host.context().newPage();
     await screen.goto("/screen");
-    await expect(screen.getByText(`${pin.slice(0, 3)} ${pin.slice(3)}`)).toBeVisible();
+    await expect(screen.getByText(`Game PIN ${pin.slice(0, 3)} ${pin.slice(3)}`)).toBeAttached();
     await expect(screen.getByRole("img", { name: "QR code to join this game" })).toBeVisible();
     await expectNoAxeViolations(screen, "venue screen");
     await screen.close();

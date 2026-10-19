@@ -5,7 +5,7 @@ import { z } from "zod";
 import { getHost } from "@/lib/auth/host";
 
 const REMOVE_ERRORS: Record<string, string> = {
-  "42501": "You can’t remove this person. Admins remove hosts; the owner removes admins.",
+  "42501": "Only the organization’s owner can remove people.",
   "22023": "You can’t remove yourself.",
   P0002: "That person has already left this organization.",
 };
