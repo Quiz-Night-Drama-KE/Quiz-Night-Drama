@@ -64,10 +64,11 @@ export default function TermsPage() {
 
       <h2>Ending your use</h2>
       <p>
-        You can stop using Trivia Night at any time. An organization’s owner or admin can delete the organization from
-        Account settings. This deletes its quiz nights, questions, venue history, games, teams, answers and images for every
-        member straight away, and can’t be undone, so keep copies of anything you need first. We may suspend accounts that
-        break these terms.
+        You can stop using Trivia Night at any time. Only an organization’s owner can delete it, from Account settings.
+        This deletes its quiz nights, questions, venue history, games, teams, answers and images straight away, and
+        deletes the accounts of members (the owner included) who aren’t in any other organization. It can’t be undone, so
+        keep copies of anything you need first. When an owner or admin removes someone from an organization, that
+        person’s account is deleted too if it was their only organization. We may suspend accounts that break these terms.
       </p>
 
       <h2>Liability</h2>

@@ -157,12 +157,12 @@ export default function PrivacyPage() {
           <tr>
             <td>Host accounts</td>
             <td>
-              While active. Deleted within 30 days of an account deletion
-              request.
+              While active. Deleted straight away when removed from their only
+              organization, or within 30 days of an account deletion request.
             </td>
           </tr>
           <tr>
-            <td>Everything in an organization, when an owner or admin deletes it</td>
+            <td>Everything in an organization, and the accounts of members in no other organization, when the owner deletes it</td>
             <td>
               Deleted straight away. Copies in backups are overwritten within
               the backup cycle below.

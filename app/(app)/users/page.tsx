@@ -4,8 +4,11 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Notice } from "@/components/ui/notice";
 import { ListSkeleton, PageHeader } from "@/features/shell/PageHeader";
+import { InviteForm } from "@/features/users/InviteForm";
 import { MemberList } from "@/features/users/MemberList";
-import { listMembers } from "@/features/users/queries";
+import { PendingInvitations } from "@/features/users/PendingInvitations";
+import { listInvitations, listMembers } from "@/features/users/queries";
+import { manageableRoles } from "@/lib/account/members";
 import { getHost } from "@/lib/auth/host";
 
 export const metadata: Metadata = { title: "Users · Trivia Night" };
@@ -14,18 +17,31 @@ async function Users() {
   await connection();
   const host = await getHost();
   if (!host) redirect("/login");
-  const [members, { data: organization }] = await Promise.all([
+  const [members, invitations, { data: organization }] = await Promise.all([
     listMembers(host),
+    listInvitations(host),
     host.supabase.from("organizations").select("name").eq("id", host.orgId).maybeSingle(),
   ]);
   if (!members) return <Notice tone="danger" role="alert">The list of users couldn’t be loaded. Refresh to try again.</Notice>;
-  return <MemberList members={members} viewer={{ userId: host.userId, role: host.role }} organizationName={organization?.name ?? "this organization"} />;
+  const roles = manageableRoles(host.role);
+  return (
+    <div className="grid max-w-260 gap-6">
+      {roles.length > 0 && <InviteForm roles={roles} />}
+      <PendingInvitations invitations={invitations} manageable={roles} />
+      <section aria-labelledby="members-heading" className="grid gap-2">
+        <h2 id="members-heading" className="font-display text-lg font-extrabold">
+          Members ({members.length})
+        </h2>
+        <MemberList members={members} viewer={{ userId: host.userId, role: host.role }} organizationName={organization?.name ?? "this organization"} />
+      </section>
+    </div>
+  );
 }
 
 export default function UsersPage() {
   return (
     <>
-      <PageHeader title="Users" description="Everyone in your organization. Owners and admins can remove people." />
+      <PageHeader title="Users" description="Everyone in your organization. The owner invites admins and hosts; admins invite hosts." />
       <Suspense fallback={<ListSkeleton />}>
         <Users />
       </Suspense>

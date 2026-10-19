@@ -1,23 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Notice } from "@/components/ui/notice";
 import { AuthHeading, authLinkClass } from "@/features/auth/AuthHeading";
 import { LegalConsent } from "@/features/auth/LegalConsent";
-import { GoogleButton, OrDivider } from "@/features/auth/GoogleButton";
 import { SignUpForm } from "@/features/auth/SignUpForm";
 
-export const metadata: Metadata = { title: "Create your account · Trivia Night" };
+export const metadata: Metadata = { title: "Create your organization · Trivia Night" };
 
+/** Sign-up is for quiz hosts starting their own organization; everyone else joins by invitation. */
 export default function SignUpPage() {
   return (
     <>
-      <AuthHeading title="Create your account">
-        Already have one?{" "}
+      <AuthHeading title="Create your organization">
+        For quiz hosts starting their own quiz business on Trivia Night. Already have an account?{" "}
         <Link href="/login" className={authLinkClass}>
           Sign in
         </Link>
       </AuthHeading>
-      <GoogleButton />
-      <OrDivider />
+      <Notice tone="info" title="Joining an existing team?">
+        Don’t create a new organization. Ask your organization’s owner or admin to invite you, then use the link in their email.
+      </Notice>
       <SignUpForm />
       <LegalConsent />
     </>

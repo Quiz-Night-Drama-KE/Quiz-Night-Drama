@@ -39,6 +39,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      invitations: {
+        Row: { created_at: string; email: string; expires_at: string; id: string; invited_by: string | null; org_id: string; role: string }
+        Insert: { created_at?: string; email: string; expires_at?: string; id?: string; invited_by?: string | null; org_id: string; role: string }
+        Update: { created_at?: string; email?: string; expires_at?: string; id?: string; invited_by?: string | null; org_id?: string; role?: string }
+        Relationships: []
+      }
       ai_usage: {
         Row: {
           created_at: string
@@ -50,7 +56,7 @@ export type Database = {
           org_id: string
           output_tokens: number | null
           succeeded: boolean | null
-          user_id: string
+          user_id: string | null
           weight: number
         }
         Insert: {
@@ -76,7 +82,7 @@ export type Database = {
           org_id?: string
           output_tokens?: number | null
           succeeded?: boolean | null
-          user_id?: string
+          user_id?: string | null
           weight?: number
         }
         Relationships: [
@@ -240,7 +246,7 @@ export type Database = {
         Row: {
           closed_at: string | null
           created_at: string
-          created_by: string
+          created_by: string | null
           current_round: number
           id: string
           marked_rounds: number
@@ -254,7 +260,7 @@ export type Database = {
         Insert: {
           closed_at?: string | null
           created_at?: string
-          created_by?: string
+          created_by?: string | null
           current_round?: number
           id?: string
           marked_rounds?: number
@@ -268,7 +274,7 @@ export type Database = {
         Update: {
           closed_at?: string | null
           created_at?: string
-          created_by?: string
+          created_by?: string | null
           current_round?: number
           id?: string
           marked_rounds?: number
@@ -303,7 +309,7 @@ export type Database = {
           imported: boolean
           night_date: string
           org_id: string
-          owner_id: string
+          owner_id: string | null
           status: string
           title: string
           updated_at: string
@@ -316,7 +322,7 @@ export type Database = {
           imported?: boolean
           night_date: string
           org_id: string
-          owner_id?: string
+          owner_id?: string | null
           status?: string
           title: string
           updated_at?: string
@@ -329,7 +335,7 @@ export type Database = {
           imported?: boolean
           night_date?: string
           org_id?: string
-          owner_id?: string
+          owner_id?: string | null
           status?: string
           title?: string
           updated_at?: string
@@ -466,7 +472,7 @@ export type Database = {
           night_id: string
           options: Json | null
           org_id: string
-          owner_id: string
+          owner_id: string | null
           position: number
           round_id: string | null
           source: string
@@ -486,7 +492,7 @@ export type Database = {
           night_id: string
           options?: Json | null
           org_id: string
-          owner_id?: string
+          owner_id?: string | null
           position?: number
           round_id?: string | null
           source: string
@@ -506,7 +512,7 @@ export type Database = {
           night_id?: string
           options?: Json | null
           org_id?: string
-          owner_id?: string
+          owner_id?: string | null
           position?: number
           round_id?: string | null
           source?: string
@@ -555,7 +561,7 @@ export type Database = {
           id: string
           note: string
           org_id: string
-          owner_id: string
+          owner_id: string | null
           question_text: string
           reasons: string[]
           topic: string
@@ -566,7 +572,7 @@ export type Database = {
           id?: string
           note?: string
           org_id: string
-          owner_id?: string
+          owner_id?: string | null
           question_text: string
           reasons?: string[]
           topic?: string
@@ -577,7 +583,7 @@ export type Database = {
           id?: string
           note?: string
           org_id?: string
-          owner_id?: string
+          owner_id?: string | null
           question_text?: string
           reasons?: string[]
           topic?: string
@@ -732,7 +738,27 @@ export type Database = {
       }
       delete_organization: {
         Args: { confirm_name: string; target_org_id: string }
+        Returns: boolean
+      }
+      create_invitation: {
+        Args: { invite_email: string; invite_role: string; target_org_id: string }
+        Returns: { has_account: boolean; invitation_id: string }[]
+      }
+      cancel_invitation: {
+        Args: { target_invitation_id: string }
         Returns: undefined
+      }
+      my_invitations: {
+        Args: never
+        Returns: { invitation_id: string; invited_by_name: string; org_id: string; organization_name: string; role: string }[]
+      }
+      respond_to_invitation: {
+        Args: { accept: boolean; target_invitation_id: string }
+        Returns: string | null
+      }
+      organization_deletion_impact: {
+        Args: { target_org_id: string }
+        Returns: { accounts_deleted: number; member_count: number }[]
       }
       list_organization_members: {
         Args: { target_org_id: string }
@@ -740,7 +766,7 @@ export type Database = {
       }
       remove_organization_member: {
         Args: { target_org_id: string; target_user_id: string }
-        Returns: undefined
+        Returns: boolean
       }
       reorder_rounds: {
         Args: { ordered_round_ids: string[]; target_night_id: string }

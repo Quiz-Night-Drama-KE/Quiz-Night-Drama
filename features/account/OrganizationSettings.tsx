@@ -6,15 +6,17 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Notice } from "@/components/ui/notice";
 import { ROLE_LABELS, type Role } from "@/lib/account/identity";
+import { type DeletionImpact, deletionWarning } from "@/lib/account/members";
 import { cn } from "@/lib/utils";
 import { deleteOrganization, updateOrganizationName } from "./actions";
 import { CardForm, SettingsSection, useDirtyForm } from "./SettingsLayout";
 
-type OrganizationSettingsProps = { organizationName: string; role: Role };
+type OrganizationSettingsProps = { organizationName: string; role: Role; deletionImpact?: DeletionImpact };
 
 /** Renaming the organization, and (for owners and admins) deleting it. */
-export function OrganizationSettings({ organizationName, role }: Readonly<OrganizationSettingsProps>) {
+export function OrganizationSettings({ organizationName, role, deletionImpact }: Readonly<OrganizationSettingsProps>) {
   const organization = useDirtyForm(updateOrganizationName);
   const isManager = role !== "host";
   return (
@@ -50,13 +52,17 @@ export function OrganizationSettings({ organizationName, role }: Readonly<Organi
           </p>
         </CardForm>
       </SettingsSection>
-      {isManager && (
-        <SettingsSection id="delete-organization" icon={WarningIcon} title="Delete organization" description="Permanently removes the organization and everything in it.">
+      {role === "owner" && (
+        <SettingsSection id="delete-organization" icon={WarningIcon} title="Delete organization" description="Only the owner can do this. It permanently removes the organization, everything in it, and its members.">
           <div className="grid gap-3 rounded-lg border border-red-200 bg-white p-4 min-[860px]:p-5">
             <p className="text-[0.95rem]">
-              All quiz nights, questions, venue history, live games, teams and answers, and uploaded images are deleted straight away for every member.
-              This can’t be undone.
+              All quiz nights, questions, venue history, live games, teams and answers, and uploaded images are deleted straight away. This can’t be undone.
             </p>
+            {deletionImpact && (
+              <Notice tone="danger" title="Members will be deleted">
+                {deletionWarning(deletionImpact)}
+              </Notice>
+            )}
             <ConfirmDialog
               trigger={
                 <Button variant="destructive" className="justify-self-start">
@@ -65,7 +71,7 @@ export function OrganizationSettings({ organizationName, role }: Readonly<Organi
                 </Button>
               }
               title={`Delete ${organizationName}?`}
-              description="Every quiz night, question, game and image in this organization will be deleted for all members. You can’t undo this."
+              description={`Everything in ${organizationName} is deleted. ${deletionImpact ? deletionWarning(deletionImpact) : ""} You can’t undo this.`}
               confirmLabel="Delete organization"
               typeToConfirm={organizationName}
               onConfirm={() => deleteOrganization(organizationName)}

@@ -1,0 +1,25 @@
+import type { EmailOtpType } from "@supabase/supabase-js";
+import { NextResponse, type NextRequest } from "next/server";
+import { HOME_PATH } from "@/features/auth/routes";
+import { createClient } from "@/lib/supabase/server";
+
+const TYPES = new Set<EmailOtpType>(["invite", "signup", "recovery", "email_change", "email"]);
+
+/**
+ * Links in our branded auth emails land here with a one-time token hash, which signs the
+ * person in on the server. (Invites have no PKCE code, so /auth/callback can't handle them.)
+ */
+export async function GET(request: NextRequest) {
+  const { searchParams, origin } = request.nextUrl;
+  const tokenHash = searchParams.get("token_hash");
+  const type = searchParams.get("type") as EmailOtpType | null;
+  const next = searchParams.get("next") ?? HOME_PATH;
+  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : HOME_PATH;
+
+  if (tokenHash && type && TYPES.has(type)) {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
+    if (!error) return NextResponse.redirect(`${origin}${safeNext}`);
+  }
+  return NextResponse.redirect(`${origin}/login?error=callback`);
+}

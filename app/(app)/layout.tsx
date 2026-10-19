@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Wordmark } from "@/components/brand/Wordmark";
+import { InvitationsBanner } from "@/features/organizations/InvitationsBanner";
 import { CurrentAccount } from "@/features/shell/CurrentAccount";
 import { TabBar, TabBarLinks, TopNav, TopNavLinks } from "@/features/shell/MainNav";
 
@@ -22,6 +23,9 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
         </Suspense>
       </header>
       <main className="mx-auto w-full max-w-[1280px] px-4 pt-6 pb-[calc(7rem+env(safe-area-inset-bottom))] min-[860px]:px-6 min-[860px]:pt-7 min-[860px]:pb-16">
+        <Suspense fallback={null}>
+          <InvitationsBanner />
+        </Suspense>
         {children}
       </main>
       <Suspense fallback={<TabBarLinks pathname="" />}>

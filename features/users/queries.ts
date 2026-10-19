@@ -3,6 +3,7 @@ import "server-only";
 import type { Host } from "@/lib/auth/host";
 import { ROLE_LABELS, type Role } from "@/lib/account/identity";
 import type { Member } from "@/lib/account/members";
+import type { Invitation } from "./PendingInvitations";
 
 const isRole = (role: string): role is Role => role in ROLE_LABELS;
 
@@ -16,4 +17,15 @@ export async function listMembers(host: Host): Promise<Member[] | null> {
   return data.flatMap((row) =>
     isRole(row.role) ? [{ userId: row.user_id, email: row.email, displayName: row.display_name, role: row.role, joinedAt: row.joined_at }] : [],
   );
+}
+
+/** Invitations not yet accepted or expired. */
+export async function listInvitations(host: Host): Promise<Invitation[]> {
+  const { data } = await host.supabase
+    .from("invitations")
+    .select("id, email, role, expires_at")
+    .eq("org_id", host.orgId)
+    .gt("expires_at", new Date().toISOString())
+    .order("created_at", { ascending: false });
+  return (data ?? []).flatMap((row) => (isRole(row.role) ? [{ id: row.id, email: row.email, role: row.role, expiresAt: row.expires_at }] : []));
 }

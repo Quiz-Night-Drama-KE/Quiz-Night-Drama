@@ -6,14 +6,15 @@ import { Chip } from "@/components/ui/badge";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { initialsFor, ROLE_LABELS, type Role } from "@/lib/account/identity";
+import type { DeletionImpact } from "@/lib/account/members";
 import { updateDisplayName } from "./actions";
 import { OrganizationSettings } from "./OrganizationSettings";
 import { SecuritySettings } from "./SecuritySettings";
 import { CardForm, SettingsGroup, SettingsSection, useDirtyForm } from "./SettingsLayout";
 
-type AccountFormsProps = { displayName: string; email: string; organizationName: string; role: Role };
+type AccountFormsProps = { displayName: string; email: string; organizationName: string; role: Role; deletionImpact?: DeletionImpact };
 
-export function AccountForms({ displayName, email, organizationName, role }: Readonly<AccountFormsProps>) {
+export function AccountForms({ displayName, email, organizationName, role, deletionImpact }: Readonly<AccountFormsProps>) {
   const name = useDirtyForm(updateDisplayName);
   const [nameValue, setNameValue] = useState(displayName);
 
@@ -56,7 +57,7 @@ export function AccountForms({ displayName, email, organizationName, role }: Rea
               </Field>
             </CardForm>
           </SettingsSection>
-          <OrganizationSettings organizationName={organizationName} role={role} />
+          <OrganizationSettings organizationName={organizationName} role={role} deletionImpact={deletionImpact} />
         </SettingsGroup>
 
         <SettingsGroup id="security" title="Security" description="How you sign in. Keep these up to date so you never lose access.">

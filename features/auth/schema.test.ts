@@ -19,9 +19,17 @@ describe("auth schemas", () => {
 
   it("needs 8+ characters with a letter and a number for a new password", () => {
     const rule = "Use at least 8 characters, with a letter and a number.";
-    expect(errorsFor(signUpSchema, { email: "host@example.com", password: "abcdefgh" })).toEqual({ password: rule });
-    expect(errorsFor(signUpSchema, { email: "host@example.com", password: "abc1234" })).toEqual({ password: rule });
-    expect(errorsFor(signUpSchema, { email: "host@example.com", password: "abcdefg1" })).toEqual({});
+    const owner = { name: "Ola", organization: "Nairobi Quiz Co.", email: "host@example.com" };
+    expect(errorsFor(signUpSchema, { ...owner, password: "abcdefgh" })).toEqual({ password: rule });
+    expect(errorsFor(signUpSchema, { ...owner, password: "abc1234" })).toEqual({ password: rule });
+    expect(errorsFor(signUpSchema, { ...owner, password: "abcdefg1" })).toEqual({});
+  });
+
+  it("needs the owner's name and an organization name to sign up", () => {
+    expect(errorsFor(signUpSchema, { name: " ", organization: "", email: "host@example.com", password: "abcdefg1" })).toEqual({
+      name: "Enter your name.",
+      organization: "Enter your organization’s name.",
+    });
   });
 
   it("trims the email", () => {

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Join {{ .Data.organization_name }} on Trivia Night</title>
+</head>
+<body style="margin:0;padding:0;background:#f4f4f8;font-family:'Atkinson Hyperlegible',Arial,Helvetica,sans-serif;color:#1b1b2f;">
+<span style="display:none;max-height:0;overflow:hidden;opacity:0;">You’re invited to host quiz nights on Trivia Night.</span>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f8;padding:32px 12px;">
+  <tr><td align="center">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #e3e3ec;border-radius:20px;overflow:hidden;">
+      <tr><td style="background:#1f20aa;padding:22px 28px;">
+        <span style="font-family:'Bagel Fat One',Impact,'Arial Black',sans-serif;font-size:28px;line-height:1;color:#ff7ef6;letter-spacing:0.5px;">Trivia Night</span>
+      </td></tr>
+      <tr><td style="padding:32px 28px 8px;">
+        <h1 style="margin:0 0 14px;font-family:'Bricolage Grotesque',Arial,Helvetica,sans-serif;font-size:26px;line-height:1.2;font-weight:800;color:#1b1b2f;">Join {{ .Data.organization_name }} on Trivia Night</h1>
+        <p style="margin:0 0 12px;font-size:17px;line-height:1.55;"><strong>{{ .Data.inviter_name }}</strong> invited you to join <strong>{{ .Data.organization_name }}</strong> as {{ .Data.role }}.</p><p style="margin:0 0 12px;font-size:17px;line-height:1.55;">Trivia Night is where your team plans quiz nights, builds questions with AI help, and runs the game live from a phone.</p>
+      </td></tr>
+      <tr><td style="padding:12px 28px 8px;">
+        <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/welcome" style="display:inline-block;background:#a80080;color:#ffffff;font-weight:700;font-size:17px;text-decoration:none;padding:14px 28px;border-radius:999px;border:3px solid #1b1b2f;">Accept invitation</a>
+      </td></tr>
+      <tr><td style="padding:16px 28px 28px;font-size:14px;line-height:1.5;color:#5a5a72;">
+        <p style="margin:0;">This invitation expires in 7 days. If you weren’t expecting it, you can ignore this email.</p>
+        <p style="margin:12px 0 0;">Button not working? Copy this link into your browser:<br><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/welcome" style="color:#1f20aa;word-break:break-all;">{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/welcome</a></p>
+      </td></tr>
+    </table>
+    <p style="margin:18px 0 0;font-size:12px;color:#8a8aa0;">Trivia Night · Host-led pub quizzes</p>
+  </td></tr>
+</table>
+</body>
+</html>

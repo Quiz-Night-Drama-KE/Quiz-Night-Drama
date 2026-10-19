@@ -5,6 +5,8 @@ import { AccountMenu } from "./AccountMenu";
 
 const signOut = vi.fn<() => Promise<void>>();
 vi.mock("@/features/auth/actions", () => ({ signOut: () => signOut() }));
+const switchOrganization = vi.fn<(orgId: string) => Promise<{ error?: string }>>();
+vi.mock("@/features/organizations/actions", () => ({ switchOrganization: (orgId: string) => switchOrganization(orgId) }));
 
 describe("AccountMenu", () => {
   beforeEach(() => signOut.mockReset().mockResolvedValue(undefined));
@@ -52,5 +54,18 @@ describe("AccountMenu with a name", () => {
   it("uses the host's name for the initials and label", () => {
     render(<AccountMenu email="host@example.com" name="Imali Kenyani" />);
     expect(screen.getByRole("button", { name: "Account: Imali Kenyani, host@example.com" })).toHaveTextContent("IK");
+  });
+
+  it("switches organization for people in more than one", async () => {
+    switchOrganization.mockResolvedValue({});
+    const organizations = [
+      { id: "org-a", name: "Pop's Diner", role: "owner" as const },
+      { id: "org-b", name: "Nairobi Quiz Co.", role: "host" as const },
+    ];
+    render(<AccountMenu email="host@example.com" organizationName="Pop's Diner" role="owner" organizations={organizations} activeOrgId="org-a" />);
+    await userEvent.click(screen.getByRole("button", { name: "Account: host@example.com" }));
+    expect(await screen.findByRole("menuitemradio", { name: /Pop's Diner/ })).toHaveAttribute("aria-checked", "true");
+    await userEvent.click(screen.getByRole("menuitemradio", { name: /Nairobi Quiz Co\./ }));
+    await waitFor(() => expect(switchOrganization).toHaveBeenCalledWith("org-b"));
   });
 });

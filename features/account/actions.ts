@@ -1,12 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { email as emailSchema, newPassword } from "@/features/auth/schema";
 import { HOME_PATH } from "@/features/auth/routes";
-import { getHost } from "@/lib/auth/host";
+import { ACTIVE_ORG_COOKIE, getHost } from "@/lib/auth/host";
 import { removeOrganizationImages } from "@/lib/storage/organizationImages";
 
 export type FormState = { error?: string; message?: string; savedCount?: number };
@@ -79,15 +79,28 @@ export async function updateOrganizationName(previous: FormState, formData: Form
   return saved(previous, "Organization name saved.");
 }
 
-/** Deletes the host's organization and everything in it. The database checks the role and the typed name again. */
+/**
+ * The owner deletes the organization and everything in it. Members whose only organization
+ * it was (the owner included) have their accounts deleted; the owner is then signed out.
+ */
 export async function deleteOrganization(confirmName: string): Promise<{ error?: string }> {
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };
-  if (host.role === "host") return { error: "Only an owner or admin can delete the organization." };
+  if (host.role !== "owner") return { error: "Only the owner can delete the organization." };
+  // Check the typed name before removing anything (the database checks it again).
+  const { data: organization } = await host.supabase.from("organizations").select("name").eq("id", host.orgId).maybeSingle();
+  if (!organization || confirmName.trim().toLowerCase() !== organization.name.trim().toLowerCase()) {
+    return { error: "The name you typed doesn’t match the organization." };
+  }
   const imagesRemoved = await removeOrganizationImages(host.supabase, host.orgId);
   if (!imagesRemoved) return { error: "The organization’s images couldn’t be removed, so nothing was deleted. Try again." };
-  const { error } = await host.supabase.rpc("delete_organization", { target_org_id: host.orgId, confirm_name: confirmName });
+  const { data: ownAccountDeleted, error } = await host.supabase.rpc("delete_organization", { target_org_id: host.orgId, confirm_name: confirmName });
   if (error) return { error: error.code === "22023" ? "The name you typed doesn’t match the organization." : "The organization couldn’t be deleted. Try again." };
+  (await cookies()).delete(ACTIVE_ORG_COOKIE);
   revalidatePath("/", "layout");
+  if (ownAccountDeleted) {
+    await host.supabase.auth.signOut();
+    redirect("/login?error=deleted");
+  }
   redirect(HOME_PATH);
 }

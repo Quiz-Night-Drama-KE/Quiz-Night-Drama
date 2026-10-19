@@ -13,7 +13,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { signOut } from "@/features/auth/actions";
+import type { OrganizationChoice } from "@/features/organizations/types";
 import { initialsFor, ROLE_LABELS, type Role } from "@/lib/account/identity";
+import { OrganizationSwitcher } from "./OrganizationSwitcher";
 
 const SIGN_OUT_FORM_ID = "sign-out-form";
 
@@ -32,14 +34,14 @@ function Avatar({ label, size }: Readonly<{ label: string; size: "sm" | "md" }>)
   );
 }
 
-type AccountMenuProps = { email: string; name?: string; organizationName?: string; role?: Role };
+type AccountMenuProps = { email: string; name?: string; organizationName?: string; role?: Role; organizations?: OrganizationChoice[]; activeOrgId?: string };
 
 /**
  * The avatar opens who's signed in, their organization and role, account settings,
  * and Sign out. Sign out submits a real form, so its server action's redirect to /login
  * runs as a form submission; the form sits outside the menu, which unmounts on choosing.
  */
-export function AccountMenu({ email, name, organizationName, role }: Readonly<AccountMenuProps>) {
+export function AccountMenu({ email, name, organizationName, role, organizations = [], activeOrgId = "" }: Readonly<AccountMenuProps>) {
   const label = name || email;
   return (
     <>
@@ -74,6 +76,7 @@ export function AccountMenu({ email, name, organizationName, role }: Readonly<Ac
               </DropdownMenuLabel>
             )}
           </DropdownMenuGroup>
+          <OrganizationSwitcher organizations={organizations} activeId={activeOrgId} />
           <DropdownMenuSeparator className="mx-0 my-0" />
           <div className="p-1.5">
             <DropdownMenuItem render={<Link href="/account" />}>

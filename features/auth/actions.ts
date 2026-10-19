@@ -45,15 +45,25 @@ export async function signIn(_previous: AuthFormState, formData: FormData): Prom
 }
 
 export async function signUp(_previous: AuthFormState, formData: FormData): Promise<AuthFormState> {
-  const parsed = signUpSchema.safeParse({ email: text(formData, "email"), password: text(formData, "password") });
+  const parsed = signUpSchema.safeParse({
+    name: text(formData, "name"),
+    organization: text(formData, "organization"),
+    email: text(formData, "email"),
+    password: text(formData, "password"),
+  });
   if (!parsed.success) {
     return { errors: fieldErrors(parsed.error), email: text(formData, "email") };
   }
 
   const supabase = await createClient();
+  // The sign-up trigger creates the organization from organization_name, with this person as owner.
   const { error } = await supabase.auth.signUp({
-    ...parsed.data,
-    options: { emailRedirectTo: `${await siteOrigin()}/auth/callback` },
+    email: parsed.data.email,
+    password: parsed.data.password,
+    options: {
+      emailRedirectTo: `${await siteOrigin()}/auth/callback`,
+      data: { display_name: parsed.data.name, organization_name: parsed.data.organization },
+    },
   });
   if (error) {
     return { errors: { form: "Your account couldn’t be created. Try again in a minute." }, email: parsed.data.email };

@@ -14,9 +14,9 @@ export default function LoginPage() {
   return (
     <>
       <AuthHeading title="Sign in">
-        New here?{" "}
+        Starting a quiz business?{" "}
         <Link href="/signup" className={authLinkClass}>
-          Create an account
+          Create an organization
         </Link>
       </AuthHeading>
       <Suspense fallback={null}>

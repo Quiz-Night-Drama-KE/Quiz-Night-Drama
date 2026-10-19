@@ -41,7 +41,7 @@ export function MemberList({ members, viewer, organizationName }: Readonly<Membe
                   </Button>
                 }
                 title={`Remove ${name}?`}
-                description={`They’ll lose access to ${organizationName}’s quiz nights and questions straight away. Their sign-in account stays, so they can be invited back later.`}
+                description={`They lose access to ${organizationName} straight away. If it’s their only organization, their Trivia Night account is deleted too. Quiz nights and questions they made stay with ${organizationName}.`}
                 confirmLabel="Remove"
                 onConfirm={() => removeMember(member.userId)}
               />

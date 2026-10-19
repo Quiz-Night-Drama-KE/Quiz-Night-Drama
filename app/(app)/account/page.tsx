@@ -12,10 +12,12 @@ async function Account() {
   await connection();
   const host = await getHost();
   if (!host) redirect("/login");
-  const [{ data: user }, { data: organization }] = await Promise.all([
+  const [{ data: user }, { data: organization }, { data: impact }] = await Promise.all([
     host.supabase.auth.getUser(),
     host.supabase.from("organizations").select("name").eq("id", host.orgId).maybeSingle(),
+    host.supabase.rpc("organization_deletion_impact", { target_org_id: host.orgId }),
   ]);
+  const deletionImpact = impact?.[0] ? { memberCount: impact[0].member_count, accountsDeleted: impact[0].accounts_deleted } : undefined;
   const displayName = typeof user.user?.user_metadata.display_name === "string" ? user.user.user_metadata.display_name : "";
   return (
     <AccountForms
@@ -23,6 +25,7 @@ async function Account() {
       email={host.email ?? ""}
       organizationName={organization?.name ?? ""}
       role={host.role}
+      deletionImpact={deletionImpact}
     />
   );
 }
