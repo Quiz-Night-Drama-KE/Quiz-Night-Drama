@@ -80,7 +80,8 @@ export function describeAnswer(question: Question): string {
     case "reorder":
       return question.items.join(" → ");
     case "range":
-      return `${question.value}${question.unit ? " " + question.unit : ""} (accepts ${question.min} to ${question.max})`;
+      const value = question.unit ? `${question.value} ${question.unit}` : String(question.value);
+      return question.min === question.max ? value : `${value} · accepts ${question.min}–${question.max}`;
     case "typeanswer":
       return question.alts.length ? `${question.answer} (also ${question.alts.join(", ")})` : question.answer;
     case "info":

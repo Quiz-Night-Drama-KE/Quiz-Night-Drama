@@ -28,7 +28,7 @@ export function RoundQuestions({ nightId, round, onEdit }: Readonly<RoundQuestio
       <CollapsibleContent>
         <SortableList
           items={round.questions}
-          className="grid gap-1 px-2 pb-3"
+          className="grid divide-y divide-ink-100 px-2 pb-2"
           itemLabel={(item) => `question “${item.question.text}”`}
           onReorder={async (ids) => (await reorderQuestions(nightId, round.id, ids)).error}
           renderItem={(item, handle, questionNumber) => (
