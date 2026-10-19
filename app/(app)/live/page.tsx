@@ -8,7 +8,7 @@ import { getRunningGame, listNightsToStart } from "@/features/live/queries";
 import { StartNightButton } from "@/features/live/StartNightButton";
 import { joinUrlFor } from "@/features/live/venue";
 import { EmptyState, ListSkeleton, PageHeader } from "@/features/shell/PageHeader";
-import { formatLongDate } from "@/lib/nights/dates";
+import { nightSummary } from "@/lib/nights/title";
 
 export const metadata: Metadata = { title: "Go live · Trivia Night" };
 
@@ -19,33 +19,30 @@ async function Live() {
   const nights = await listNightsToStart();
   return (
     <>
-      <PageHeader title="Ready to go live" description="Pick a night to start. Teams join with the PIN or QR code on the venue screen, one phone per team." />
+      <PageHeader title="Ready to go live" description="Nights with full, reviewed rounds. Pick one to start. Teams join with the PIN or QR code on the venue screen, one phone per team." />
       {nights.length ? (
         <ul className="grid gap-3">
           {nights.map((night) => (
             <li key={night.id} className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-ink-200 bg-white p-4">
               <div>
                 <h2 className="font-display text-lg font-extrabold">{night.title}</h2>
-                <p className="text-sm text-ink-600">
-                  {night.venue}, {formatLongDate(night.nightDate)}. {night.roundCount} round{night.roundCount === 1 ? "" : "s"}, {night.questionCount} question
-                  {night.questionCount === 1 ? "" : "s"}
-                </p>
+                <p className="text-sm text-ink-600">{nightSummary(night)}</p>
               </div>
-              <StartNightButton nightId={night.id} blocker={night.readiness.blocker} />
+              <StartNightButton nightId={night.id} />
             </li>
           ))}
         </ul>
       ) : (
         <EmptyState
           title="No nights are ready"
-        icon={EmptyLiveIcon}
+          icon={EmptyLiveIcon}
           action={
             <Link href="/library" className={buttonVariants()}>
-              Plan a night
+              Go to Library
             </Link>
           }
         >
-          Plan a night and fill its rounds first.
+          A night appears here once every round is full and reviewed. Finish one in the Library.
         </EmptyState>
       )}
     </>

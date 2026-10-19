@@ -118,14 +118,16 @@ export async function listNightsToStart(): Promise<ReadyNight[]> {
     .eq("org_id", host.orgId)
     .eq("status", "draft")
     .order("night_date");
-  return (data ?? []).map((night) => {
+  // Only nights that can start now: full rounds, nothing left to review.
+  return (data ?? []).flatMap((night) => {
     const progress = night.rounds.map((round) => ({
       plannedCount: round.planned_count,
       questionCount: night.questions.filter((question) => question.round_id === round.id).length,
     }));
     const pending = night.questions.filter((question) => question.status === "pending").length;
     const readiness = nightReadiness(progress, pending);
-    return {
+    if (readiness.blocker) return [];
+    return [{
       id: night.id,
       title: night.title,
       venue: night.venue ?? "",
@@ -133,6 +135,6 @@ export async function listNightsToStart(): Promise<ReadyNight[]> {
       questionCount: readiness.questionCount,
       roundCount: night.rounds.length,
       readiness,
-    };
+    }];
   });
 }

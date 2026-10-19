@@ -5,17 +5,16 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { startGame } from "./actions";
-import { Notice } from "@/components/ui/notice";
 
-export function StartNightButton({ nightId, blocker }: Readonly<{ nightId: string; blocker: string }>) {
+/** Starts a ready night (the Go live list only shows nights with full, reviewed rounds). */
+export function StartNightButton({ nightId }: Readonly<{ nightId: string }>) {
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
   return (
     <div className="grid justify-items-start gap-2">
       <Button
         variant="accent"
-        disabled={!!blocker || isPending}
-        title={blocker || undefined}
+        disabled={isPending}
         onClick={() =>
           startTransition(async () => {
             const result = await startGame(nightId);
@@ -26,7 +25,6 @@ export function StartNightButton({ nightId, blocker }: Readonly<{ nightId: strin
         <PlayIcon aria-hidden />
         {isPending ? "Starting…" : "Start this night"}
       </Button>
-      {blocker && <Notice tone="warning">{blocker}</Notice>}
       <FormMessage>{error}</FormMessage>
     </div>
   );
