@@ -1,0 +1,8 @@
+:root {
+  --shadow-raised: 0 1px 2px rgb(28 26 43 / 0.06), 0 2px 8px rgb(28 26 43 / 0.06);
+  --shadow-overlay: 0 12px 32px rgb(28 26 43 / 0.14);
+  /* Chunky buttons: 3px ink outline and a solid drop that a press removes. */
+  --outline-width: 3px;
+  --lift: 5px;
+  --lift-sm: 4px;
+}

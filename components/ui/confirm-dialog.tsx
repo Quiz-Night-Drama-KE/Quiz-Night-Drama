@@ -1,0 +1,73 @@
+"use client"
+
+import * as React from "react"
+import { AlertDialog } from "@base-ui/react/alert-dialog"
+import { Trash2Icon } from "@/components/icons"
+import { Button } from "@/components/ui/button"
+
+type ConfirmDialogProps = {
+  /** The button that opens the dialog. */
+  trigger: React.ReactElement
+  title: string
+  /** Name the thing and the consequence, e.g. "This removes the round and its 8 questions. You can’t undo this." */
+  description: string
+  confirmLabel: string
+  /** Return an error message to keep the dialog open and show it. */
+  onConfirm: () => Promise<{ error?: string } | void>
+}
+
+/** Every delete asks first (design.md, section 5). Cancel has focus when it opens. */
+function ConfirmDialog({ trigger, title, description, confirmLabel, onConfirm }: ConfirmDialogProps) {
+  const [isOpen, setIsOpen] = React.useState(false)
+  const [error, setError] = React.useState("")
+  const [isPending, startTransition] = React.useTransition()
+  const cancelRef = React.useRef<HTMLButtonElement>(null)
+
+  const confirm = () =>
+    startTransition(async () => {
+      const result = await onConfirm()
+      if (result?.error) {
+        setError(result.error)
+      } else {
+        setIsOpen(false)
+      }
+    })
+
+  return (
+    <AlertDialog.Root
+      open={isOpen}
+      onOpenChange={(open) => {
+        setIsOpen(open)
+        if (open) setError("")
+      }}
+    >
+      <AlertDialog.Trigger render={trigger} />
+      <AlertDialog.Portal>
+        <AlertDialog.Backdrop className="fixed inset-0 z-50 bg-ink-900/40 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
+        <AlertDialog.Popup
+          initialFocus={cancelRef}
+          className="fixed top-1/2 left-1/2 z-50 grid w-[min(460px,calc(100vw-1.5rem))] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg bg-white p-6 text-ink-900 shadow-overlay outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95"
+        >
+          <span aria-hidden className="grid size-12 place-items-center rounded-full bg-red-50 text-red-700">
+            <Trash2Icon className="size-5" />
+          </span>
+          <AlertDialog.Title className="font-display text-2xl leading-tight font-extrabold">{title}</AlertDialog.Title>
+          <AlertDialog.Description className="text-ink-600">{description}</AlertDialog.Description>
+          {error && (
+            <p role="alert" className="rounded-md bg-danger-bg px-3.5 py-2.5 text-[0.92rem] text-danger">
+              {error}
+            </p>
+          )}
+          <div className="flex flex-wrap justify-end gap-2 border-t border-ink-200 pt-3">
+            <AlertDialog.Close render={<Button ref={cancelRef} variant="outline" />}>Cancel</AlertDialog.Close>
+            <Button variant="destructive-solid" onClick={confirm} disabled={isPending}>
+              {isPending ? "Deleting…" : confirmLabel}
+            </Button>
+          </div>
+        </AlertDialog.Popup>
+      </AlertDialog.Portal>
+    </AlertDialog.Root>
+  )
+}
+
+export { ConfirmDialog }

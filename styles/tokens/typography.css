@@ -1,0 +1,6 @@
+/* Font families come from next/font in app/layout.tsx. */
+:root {
+  --font-wordmark: var(--font-bagel-fat-one), "Bricolage Grotesque", system-ui, sans-serif;
+  --font-display: var(--font-bricolage-grotesque), "Arial Narrow", system-ui, sans-serif;
+  --font-text: var(--font-atkinson-hyperlegible), system-ui, -apple-system, "Segoe UI", sans-serif;
+}

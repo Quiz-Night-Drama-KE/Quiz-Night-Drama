@@ -1,26 +1,198 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "../styles/tokens/colors.css";
+@import "../styles/tokens/typography.css";
+@import "../styles/tokens/radii.css";
+@import "../styles/tokens/shadows.css";
+@import "../styles/tokens/motion.css";
+@import "../styles/tokens/spacing.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-text);
+  --font-heading: var(--font-display);
+  --font-display: var(--font-display);
+  --font-wordmark: var(--font-wordmark);
+
+  /* Trivia Night tokens as Tailwind utilities (bg-indigo-700, text-type-range-fg ...).
+     Some entries share their token's name, e.g. --color-link: var(--color-link). That's safe:
+     the token files are imported outside any layer, so their :root values beat Tailwind's
+     theme layer and the utility resolves to the token. Keep the token imports unlayered. */
+  --color-white: var(--white);
+  --color-ink-50: var(--ink-50);
+  --color-ink-100: var(--ink-100);
+  --color-ink-200: var(--ink-200);
+  --color-ink-400: var(--ink-400);
+  --color-ink-600: var(--ink-600);
+  --color-ink-700: var(--ink-700);
+  --color-ink-900: var(--ink-900);
+  --color-indigo-50: var(--indigo-50);
+  --color-indigo-100: var(--indigo-100);
+  --color-indigo-200: var(--indigo-200);
+  --color-indigo-700: var(--indigo-700);
+  --color-indigo-800: var(--indigo-800);
+  --color-magenta-50: var(--magenta-50);
+  --color-magenta-100: var(--magenta-100);
+  --color-magenta-200: var(--magenta-200);
+  --color-magenta-700: var(--magenta-700);
+  --color-magenta-800: var(--magenta-800);
+  --color-pink-50: var(--pink-50);
+  --color-pink-100: var(--pink-100);
+  --color-pink-200: var(--pink-200);
+  --color-pink-500: var(--pink-500);
+  --color-cyan-50: var(--cyan-50);
+  --color-cyan-100: var(--cyan-100);
+  --color-cyan-200: var(--cyan-200);
+  --color-cyan-500: var(--cyan-500);
+  --color-cyan-600: var(--cyan-600);
+  --color-cyan-700: var(--cyan-700);
+  --color-mint-50: var(--mint-50);
+  --color-mint-100: var(--mint-100);
+  --color-mint-200: var(--mint-200);
+  --color-mint-400: var(--mint-400);
+  --color-mint-700: var(--mint-700);
+  --color-butter-50: var(--butter-50);
+  --color-butter-100: var(--butter-100);
+  --color-butter-200: var(--butter-200);
+  --color-butter-400: var(--butter-400);
+  --color-butter-700: var(--butter-700);
+  --color-red-50: var(--red-50);
+  --color-red-200: var(--red-200);
+  --color-red-700: var(--red-700);
+  --color-link: var(--color-link);
+  --color-success: var(--color-success-fg);
+  --color-success-bg: var(--color-success-bg);
+  --color-warning: var(--color-warning-fg);
+  --color-warning-bg: var(--color-warning-bg);
+  --color-danger: var(--color-danger-fg);
+  --color-danger-bg: var(--color-danger-bg);
+  --color-type-button-bg: var(--color-type-button-bg);
+  --color-type-button-fg: var(--color-type-button-fg);
+  --color-type-checkbox-bg: var(--color-type-checkbox-bg);
+  --color-type-checkbox-fg: var(--color-type-checkbox-fg);
+  --color-type-reorder-bg: var(--color-type-reorder-bg);
+  --color-type-reorder-fg: var(--color-type-reorder-fg);
+  --color-type-range-bg: var(--color-type-range-bg);
+  --color-type-range-fg: var(--color-type-range-fg);
+  --color-type-typeanswer-bg: var(--color-type-typeanswer-bg);
+  --color-type-typeanswer-fg: var(--color-type-typeanswer-fg);
+  --color-type-info-bg: var(--color-type-info-bg);
+  --color-type-info-fg: var(--color-type-info-fg);
+  --shadow-raised: var(--shadow-raised);
+  --shadow-overlay: var(--shadow-overlay);
+  --ease-standard: var(--ease-standard);
+  --ease-pop: var(--ease-pop);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* shadcn/ui variables, pointed at the Trivia Night tokens. */
+:root {
+  --background: var(--color-bg-canvas);
+  --foreground: var(--color-text-primary);
+  --card: var(--white);
+  --card-foreground: var(--color-text-primary);
+  --popover: var(--white);
+  --popover-foreground: var(--color-text-primary);
+  --primary: var(--color-action-primary-bg);
+  --primary-foreground: var(--color-action-primary-fg);
+  --secondary: var(--color-bg-muted);
+  --secondary-foreground: var(--color-text-primary);
+  --muted: var(--color-bg-muted);
+  --muted-foreground: var(--color-text-secondary);
+  --accent: var(--color-bg-subtle);
+  --accent-foreground: var(--color-text-primary);
+  --destructive: var(--color-danger-fg);
+  --border: var(--color-border-subtle);
+  --input: var(--color-border-control);
+  --ring: var(--color-focus-ring);
+  --chart-1: var(--indigo-700);
+  --chart-2: var(--magenta-700);
+  --chart-3: var(--cyan-500);
+  --chart-4: var(--butter-400);
+  --chart-5: var(--mint-400);
+  --radius: 12px;
+  --sidebar: var(--color-bg-subtle);
+  --sidebar-foreground: var(--color-text-primary);
+  --sidebar-primary: var(--color-action-primary-bg);
+  --sidebar-primary-foreground: var(--color-action-primary-fg);
+  --sidebar-accent: var(--color-bg-muted);
+  --sidebar-accent-foreground: var(--color-text-primary);
+  --sidebar-border: var(--color-border-subtle);
+  --sidebar-ring: var(--color-focus-ring);
+  color-scheme: light;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
   }
 }
+/* The "Trivia Night" wordmark: Bagel Fat One in pink, a thick ink outline and a solid ink drop.
+   Size it with text-* classes; see components/brand/Wordmark.tsx. */
+@utility wordmark {
+  font-family: var(--font-wordmark);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.035em;
+  white-space: nowrap;
+  color: var(--pink-500);
+  padding: 4px 4px 8px;
+  -webkit-text-stroke: 0.24em var(--color-outline);
+  paint-order: stroke fill;
+  text-shadow: 0 0.16em 0 var(--color-outline);
+}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

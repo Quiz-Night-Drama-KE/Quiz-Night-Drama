@@ -1,0 +1,116 @@
+/* Trivia Night colour tokens. Always light: there is no dark mode,
+   only the venue screen's optional "lights down" scope. */
+:root {
+  /* primitives */
+  --white: #ffffff;
+  --ink-50: #f7f7fa;
+  --ink-100: #eeedf3;
+  --ink-200: #dcdae5;
+  --ink-400: #8e8ba3;
+  --ink-600: #615e76;
+  --ink-700: #3a3750;
+  --ink-900: #1c1a2b;
+  --mint-50: #f1fbf6;
+  --mint-100: #ddf5ea;
+  --mint-200: #bdebd5;
+  --mint-400: #6fd3a6;
+  --mint-700: #1e7a52;
+  --butter-50: #fffbeb;
+  --butter-100: #fff2c2;
+  --butter-200: #ffe58a;
+  --butter-400: #f7c948;
+  --butter-700: #7a5600;
+  --pink-50: #fff7fe;
+  --pink-100: #ffedfe;
+  --pink-200: #ffd8fc;
+  --pink-500: #ff7ef6;
+  --cyan-50: #f0fafd;
+  --cyan-100: #dbf2fa;
+  --cyan-200: #b2e4f5;
+  --cyan-500: #00a4dd;
+  --cyan-600: #0089ba;
+  --cyan-700: #00668a;
+  --magenta-50: #faf0f7;
+  --magenta-100: #f3dbed;
+  --magenta-200: #e5b2d9;
+  --magenta-700: #a80080;
+  --magenta-800: #8f006d;
+  --indigo-50: #f2f2fa;
+  --indigo-100: #e0e0f3;
+  --indigo-200: #bcbce6;
+  --indigo-700: #1f20aa;
+  --indigo-800: #17187f;
+  --red-50: #fde7e4;
+  --red-200: #f6b8b1;
+  --red-700: #c42b1c;
+
+  /* solid button drops, a lighter tone of each fill */
+  --shadow-neutral: #c9c6d6;
+  --shadow-indigo: #8f90d9;
+  --shadow-magenta: #e59ad4;
+  --shadow-pink: #c24db9;
+  --shadow-red: #e7a39b;
+
+  /* semantic */
+  --color-bg-canvas: var(--white);
+  --color-bg-subtle: var(--ink-50);
+  --color-bg-muted: var(--ink-100);
+  --color-text-primary: var(--ink-900);
+  --color-text-secondary: var(--ink-600);
+  --color-border-subtle: var(--ink-200);
+  --color-border-control: var(--ink-400);
+  --color-outline: var(--ink-900);
+  --color-action-primary-bg: var(--indigo-700);
+  --color-action-primary-bg-hover: var(--indigo-800);
+  --color-action-primary-fg: var(--white);
+  --color-action-accent-bg: var(--magenta-700);
+  --color-action-accent-bg-hover: var(--magenta-800);
+  --color-action-accent-fg: var(--white);
+  --color-link: var(--indigo-700);
+  --color-focus-ring: var(--cyan-600);
+  --color-progress: var(--cyan-500);
+  --color-brand-badge: var(--pink-500);
+  --color-brand-badge-fg: var(--indigo-700);
+  --color-badge-ring: var(--indigo-700);
+  --color-success-bg: var(--mint-100);
+  --color-success-fg: var(--mint-700);
+  --color-warning-bg: var(--butter-100);
+  --color-warning-fg: var(--butter-700);
+  --color-danger-bg: var(--red-50);
+  --color-danger-fg: var(--red-700);
+  --color-info-bg: var(--cyan-100);
+  --color-info-fg: var(--cyan-700);
+
+  /* question types */
+  --color-type-button-bg: var(--indigo-100);
+  --color-type-button-fg: var(--indigo-700);
+  --color-type-checkbox-bg: var(--magenta-100);
+  --color-type-checkbox-fg: var(--magenta-700);
+  --color-type-reorder-bg: var(--cyan-100);
+  --color-type-reorder-fg: var(--cyan-700);
+  --color-type-range-bg: var(--butter-100);
+  --color-type-range-fg: var(--butter-700);
+  --color-type-typeanswer-bg: var(--mint-100);
+  --color-type-typeanswer-fg: var(--mint-700);
+  --color-type-info-bg: var(--pink-100);
+  --color-type-info-fg: var(--magenta-700);
+
+  /* venue screen */
+  --color-screen-bg: var(--white);
+  --color-screen-fg: var(--ink-900);
+  --color-screen-muted: var(--ink-600);
+  --color-screen-line: var(--ink-200);
+  /* Cards and tiles on the venue screen */
+  --color-screen-surface: var(--ink-50);
+}
+
+[data-theme="lights-down"] {
+  --color-badge-ring: var(--white);
+  --color-screen-bg: var(--ink-900);
+  --color-screen-fg: var(--white);
+  --color-screen-muted: var(--ink-200);
+  --color-screen-line: var(--ink-700);
+  --color-screen-surface: #26233a;
+  /* Chunky outlines (wordmark, PIN tiles) turn light so they show on the dark screen. */
+  --color-outline: var(--white);
+}
