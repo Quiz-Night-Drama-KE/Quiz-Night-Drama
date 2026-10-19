@@ -1,0 +1,33 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import type { Member } from "@/lib/account/members";
+import { MemberList } from "./MemberList";
+
+const removeMember = vi.fn<(userId: string) => Promise<{ error?: string }>>();
+vi.mock("./actions", () => ({ removeMember: (userId: string) => removeMember(userId) }));
+
+const members: Member[] = [
+  { userId: "u-owner", email: "owner@example.com", displayName: "Ola Owner", role: "owner", joinedAt: "2026-10-01T10:00:00Z" },
+  { userId: "u-admin", email: "admin@example.com", displayName: "", role: "admin", joinedAt: "2026-10-02T10:00:00Z" },
+  { userId: "u-host", email: "host@example.com", displayName: "Hana Host", role: "host", joinedAt: "2026-10-03T10:00:00Z" },
+];
+
+describe("MemberList", () => {
+  it("shows everyone, but no Remove buttons for hosts", () => {
+    render(<MemberList members={members} viewer={{ userId: "u-host", role: "host" }} organizationName="Trivia Night" />);
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    expect(screen.getByText("(you)")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Remove/ })).not.toBeInTheDocument();
+  });
+
+  it("lets an admin remove a host after confirming, but not the owner or themselves", async () => {
+    removeMember.mockResolvedValue({});
+    render(<MemberList members={members} viewer={{ userId: "u-admin", role: "admin" }} organizationName="Trivia Night" />);
+    expect(screen.queryByRole("button", { name: "Remove Ola Owner" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Remove admin@example.com" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Remove Hana Host" }));
+    await userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Remove" }));
+    expect(removeMember).toHaveBeenCalledWith("u-host");
+  });
+});

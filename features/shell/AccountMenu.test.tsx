@@ -23,6 +23,7 @@ describe("AccountMenu", () => {
     expect(screen.getByRole("menu")).toHaveTextContent("host@example.com");
     expect(screen.getByRole("menu")).toHaveTextContent("Organization: Trivia Night");
     expect(screen.getByRole("menuitem", { name: "Account settings" })).toHaveAttribute("href", "/account");
+    expect(screen.getByRole("menuitem", { name: "Users" })).toHaveAttribute("href", "/users");
   });
 
   it("signs out from the menu", async () => {

@@ -734,6 +734,14 @@ export type Database = {
         Args: { confirm_name: string; target_org_id: string }
         Returns: undefined
       }
+      list_organization_members: {
+        Args: { target_org_id: string }
+        Returns: { display_name: string; email: string; joined_at: string; role: string; user_id: string }[]
+      }
+      remove_organization_member: {
+        Args: { target_org_id: string; target_user_id: string }
+        Returns: undefined
+      }
       reorder_rounds: {
         Args: { ordered_round_ids: string[]; target_night_id: string }
         Returns: undefined

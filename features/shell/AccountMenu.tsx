@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronDownIcon, LogOutIcon, OrganizationIcon, SettingsIcon } from "@/components/icons";
+import { ChevronDownIcon, LogOutIcon, OrganizationIcon, SettingsIcon, UsersIcon } from "@/components/icons";
 import { Chip } from "@/components/ui/badge";
 import {
   DropdownMenu,
@@ -79,6 +79,10 @@ export function AccountMenu({ email, name, organizationName, role }: Readonly<Ac
             <DropdownMenuItem render={<Link href="/account" />}>
               <SettingsIcon aria-hidden className="size-4.5 text-ink-600" />
               Account settings
+            </DropdownMenuItem>
+            <DropdownMenuItem render={<Link href="/users" />}>
+              <UsersIcon aria-hidden className="size-4.5 text-ink-600" />
+              Users
             </DropdownMenuItem>
           </div>
           <DropdownMenuSeparator className="mx-0 my-0" />

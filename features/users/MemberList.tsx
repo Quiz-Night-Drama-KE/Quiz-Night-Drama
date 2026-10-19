@@ -1,0 +1,54 @@
+"use client";
+
+import { Trash2Icon } from "@/components/icons";
+import { Chip } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { initialsFor, ROLE_LABELS, type Role } from "@/lib/account/identity";
+import { canRemoveMember, type Member } from "@/lib/account/members";
+import { formatLongDate } from "@/lib/nights/dates";
+import { removeMember } from "./actions";
+
+type MemberListProps = { members: Member[]; viewer: { userId: string; role: Role }; organizationName: string };
+
+/** Everyone in the organization, with Remove for owners and admins. */
+export function MemberList({ members, viewer, organizationName }: Readonly<MemberListProps>) {
+  return (
+    <ul className="divide-y divide-ink-100 rounded-lg border border-ink-200 bg-white">
+      {members.map((member) => {
+        const name = member.displayName || member.email;
+        const isYou = member.userId === viewer.userId;
+        return (
+          <li key={member.userId} className="flex flex-wrap items-center gap-3 px-4 py-3">
+            <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-pink-100 text-sm font-extrabold text-magenta-700">
+              {initialsFor(name)}
+            </span>
+            <div className="grid min-w-0 flex-1 gap-0.5">
+              <p className="truncate font-bold">
+                {name}
+                {isYou && <span className="font-normal text-ink-600"> (you)</span>}
+              </p>
+              <p className="truncate text-sm text-ink-600">
+                {member.displayName ? `${member.email} · ` : ""}Joined {formatLongDate(member.joinedAt.slice(0, 10))}
+              </p>
+            </div>
+            <Chip variant={member.role === "host" ? "default" : "button"}>{ROLE_LABELS[member.role]}</Chip>
+            {canRemoveMember(viewer, member) && (
+              <ConfirmDialog
+                trigger={
+                  <Button variant="ghost" size="icon-sm" aria-label={`Remove ${name}`} title="Remove from organization">
+                    <Trash2Icon aria-hidden />
+                  </Button>
+                }
+                title={`Remove ${name}?`}
+                description={`They’ll lose access to ${organizationName}’s quiz nights and questions straight away. Their sign-in account stays, so they can be invited back later.`}
+                confirmLabel="Remove"
+                onConfirm={() => removeMember(member.userId)}
+              />
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
