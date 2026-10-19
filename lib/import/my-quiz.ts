@@ -18,7 +18,7 @@ type Cell = string | number | null | undefined;
 const cleanText = (value: Cell): string =>
   String(value ?? "")
     .replace(/\s+/g, " ")
-    .replace(/\s+([?.,!:;])/g, "$1")
+    .replace(/ ([?.,!:;])/g, "$1")
     .trim();
 
 const cell = (value: Cell): string => String(value ?? "").trim();
@@ -32,6 +32,46 @@ function toIsoDate(value: Cell): string {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${date.getFullYear()}-${month}-${day}`;
+}
+
+const isScoreColumn = (value: Cell) => /^score$/i.test(cell(value));
+
+/** The first "Score" column at or after start, or the row's end. */
+function blockEnd(optionRow: Cell[], start: number): number {
+  let end = start;
+  while (end < optionRow.length && !isScoreColumn(optionRow[end])) end++;
+  return end;
+}
+
+/** Columns in [start, end) that hold an option text. */
+function optionColumns(optionRow: Cell[], start: number, end: number): number[] {
+  const columns: number[] = [];
+  for (let column = start; column < end; column++) {
+    if (cleanText(optionRow[column])) columns.push(column);
+  }
+  return columns;
+}
+
+/** One question from its option columns, with the correct options worked out from what scored. */
+function readQuestion(questionRow: Cell[], optionRow: Cell[], players: Cell[][], columns: number[]): MyQuizQuestion | null {
+  if (!columns.length) return null;
+  const text =
+    cleanText(questionRow[columns[0]]) ||
+    cleanText(columns.map((column) => questionRow[column]).find((value) => cleanText(value)));
+  if (!text) return null;
+  const scored = (player: Cell[], column: number) => cell(player[column]) === "1";
+  const answered = players.filter((player) => columns.some((column) => ["0", "1"].includes(cell(player[column]))));
+  return {
+    text,
+    options: columns.map((column) => cleanText(optionRow[column])),
+    correct: columns
+      .filter((column) => players.some((player) => scored(player, column)))
+      .map((column) => cleanText(optionRow[column])),
+    stats: {
+      played: answered.length,
+      correct: answered.filter((player) => columns.some((column) => scored(player, column))).length,
+    },
+  };
 }
 
 /**
@@ -63,7 +103,6 @@ export function parseMyQuizExport(rows: Cell[][]): MyQuizExport | null {
 
   // Each question's options run from after "Date" (or the previous "Score") up to the next "Score" column.
   // Read the blocks from the options row: some CSV exports shift the "Answer n" row by a cell.
-  const isScoreColumn = (value: Cell) => /^score$/i.test(cell(value));
   let start =
     dateColumn >= 0
       ? dateColumn + 1
@@ -71,36 +110,9 @@ export function parseMyQuizExport(rows: Cell[][]): MyQuizExport | null {
 
   const questions: MyQuizQuestion[] = [];
   while (start >= 0 && start < optionRow.length) {
-    let end = start;
-    while (end < optionRow.length && !isScoreColumn(optionRow[end])) end++;
-
-    const columns: number[] = [];
-    for (let column = start; column < end; column++) {
-      if (cleanText(optionRow[column])) columns.push(column);
-    }
-
-    if (columns.length) {
-      const text =
-        cleanText(questionRow[columns[0]]) ||
-        cleanText(columns.map((column) => questionRow[column]).find((value) => cleanText(value)));
-      if (text) {
-        const scored = (player: Cell[], column: number) => cell(player[column]) === "1";
-        const answered = players.filter((player) =>
-          columns.some((column) => ["0", "1"].includes(cell(player[column]))),
-        );
-        questions.push({
-          text,
-          options: columns.map((column) => cleanText(optionRow[column])),
-          correct: columns
-            .filter((column) => players.some((player) => scored(player, column)))
-            .map((column) => cleanText(optionRow[column])),
-          stats: {
-            played: answered.length,
-            correct: answered.filter((player) => columns.some((column) => scored(player, column))).length,
-          },
-        });
-      }
-    }
+    const end = blockEnd(optionRow, start);
+    const question = readQuestion(questionRow, optionRow, players, optionColumns(optionRow, start, end));
+    if (question) questions.push(question);
     start = end + 1;
   }
 

@@ -1,0 +1,87 @@
+import {
+  candidatesFromMyQuiz,
+  candidatesFromTable,
+  classifyCandidates,
+  completeQuestion,
+  defaultQuizTitle,
+  type ImportItem,
+  mostCommonDate,
+} from "@/lib/import/items";
+import { parseMyQuizExport } from "@/lib/import/my-quiz";
+import type { Sheet } from "@/lib/import/spreadsheet";
+import { type ColumnMap, findHeaderRow, guessColumnMap } from "@/lib/import/table";
+import type { QuestionDraft } from "@/lib/questions/types";
+
+export type Decision = "approve" | "reject";
+
+export type Upload = { state: "idle" } | { state: "reading"; fileName: string } | { state: "error"; message: string };
+
+export type Review = {
+  fileName: string;
+  sheets: Sheet[];
+  sheetIndex: number;
+  library: string[];
+  /** Column choices for a plain table; MyQuiz exports don't need them. */
+  map: ColumnMap;
+  title: string;
+  isTitleTouched: boolean;
+  date: string;
+  decisions: Record<number, Decision>;
+  edits: Record<number, QuestionDraft>;
+  /** Items whose answer AI filled in, so the host knows to check them. */
+  aiFilled: Record<number, true>;
+  current: number;
+};
+
+export type SetReview = (update: (review: Review) => Review) => void;
+
+/** What a sheet holds: a MyQuiz export, or a table with a header row. */
+export function readSheet(sheet: Sheet) {
+  const myQuiz = parseMyQuizExport(sheet.rows);
+  if (myQuiz) return { kind: "myquiz" as const, myQuiz };
+  const headerIndex = findHeaderRow(sheet.rows);
+  return { kind: "table" as const, headers: sheet.rows[headerIndex] ?? [], rows: sheet.rows.slice(headerIndex + 1) };
+}
+
+export function startReview(fileName: string, sheets: Sheet[], sheetIndex: number, library: string[]): Review {
+  const sheet = readSheet(sheets[sheetIndex]);
+  const map = sheet.kind === "table" ? guessColumnMap(sheet.headers) : guessColumnMap([]);
+  const date = sheet.kind === "myquiz" ? sheet.myQuiz.date : mostCommonDate(sheet.rows, map);
+  return { fileName, sheets, sheetIndex, library, map, title: defaultQuizTitle(date), isTitleTouched: false, date, decisions: {}, edits: {}, aiFilled: {}, current: 0 };
+}
+
+/** Items with the host's answer edits applied. A missing answer that's been added moves to review. */
+export function effectiveItems(review: Review): ImportItem[] {
+  const sheet = readSheet(review.sheets[review.sheetIndex]);
+  const candidates = sheet.kind === "myquiz" ? candidatesFromMyQuiz(sheet.myQuiz) : candidatesFromTable(sheet.rows, review.map);
+  return classifyCandidates(candidates, review.library).map((item) => {
+    const edit = review.edits[item.index];
+    if (!edit) return item;
+    const isNowComplete = !!completeQuestion(edit);
+    if (item.status === "missing" && item.draft.text && isNowComplete) {
+      return { ...item, draft: edit, status: "review", reason: "You added the answer." };
+    }
+    return { ...item, draft: edit };
+  });
+}
+
+const DEFAULT_DECISION: Record<ImportItem["status"], Decision | undefined> = {
+  ready: "approve",
+  review: undefined,
+  duplicate: "reject",
+  missing: "reject",
+};
+
+/** Ready items are approved and duplicate or missing ones rejected, unless the host decides otherwise. */
+export function decisionFor(item: ImportItem, decisions: Review["decisions"]): Decision | undefined {
+  return decisions[item.index] ?? DEFAULT_DECISION[item.status];
+}
+
+/** "1 question", "2 questions". */
+export const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`;
+
+/** The quiz date for display, e.g. "4 Mar 2025". */
+export const formatPlayedDate = (dateIso: string) => {
+  const noon = `${dateIso}T12:00:00`;
+  return new Date(noon).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+};

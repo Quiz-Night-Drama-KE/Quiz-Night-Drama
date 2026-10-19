@@ -9,7 +9,7 @@ import type { QuestionDraft } from "@/lib/questions/types";
 type AnswerEditorProps = { draft: QuestionDraft; onChange: (draft: QuestionDraft) => void; id: string };
 
 /** Edits only the answer of an imported question, in the way that fits its type. */
-export function AnswerEditor({ draft, onChange, id }: AnswerEditorProps) {
+export function AnswerEditor({ draft, onChange, id }: Readonly<AnswerEditorProps>) {
   const options = draft.options ?? [];
 
   switch (draft.type) {

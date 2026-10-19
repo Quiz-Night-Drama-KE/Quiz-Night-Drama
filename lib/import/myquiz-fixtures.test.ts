@@ -24,7 +24,7 @@ describe.skipIf(!files.length)("MyQuiz sample exports", () => {
   it.each(files)("%s imports as a MyQuiz export with its date and questions", (file) => {
     const quiz = load(file);
     expect(quiz).not.toBeNull();
-    expect(quiz!.date).toBe(file.match(/\d{4}-\d{2}-\d{2}/)![0]);
+    expect(quiz!.date).toBe(/\d{4}-\d{2}-\d{2}/.exec(file)![0]);
     expect(quiz!.questions.length).toBeGreaterThanOrEqual(12);
     expect(quiz!.players).toBeGreaterThanOrEqual(5);
     for (const question of quiz!.questions) expect(question.options).toHaveLength(4);

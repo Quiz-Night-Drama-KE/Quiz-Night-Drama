@@ -57,7 +57,14 @@ function typeFromLabel(label: string): QuestionType | "" {
   return "";
 }
 
-const cleanText = (value: string) => value.replace(/\s+/g, " ").replace(/\s+([?.,!:;])/g, "$1").trim();
+/** Collapses whitespace first, so the punctuation pass only ever sees single spaces. */
+const cleanText = (value: string) => value.replace(/\s+/g, " ").replace(/ ([?.,!:;])/g, "$1").trim();
+
+/** The type a row implies when the file has no type column: options mean Button or Checkbox. */
+function inferType(options: string[], answer: string): QuestionType {
+  if (!options.length) return "typeanswer";
+  return splitList(answer).length > 1 ? "checkbox" : "button";
+}
 
 function toIsoDate(value: string): string {
   if (/^\d{4}-\d{2}-\d{2}/.test(value)) return value.slice(0, 10);
@@ -75,7 +82,7 @@ export function candidatesFromTable(rows: string[][], map: ColumnMap): Candidate
     const options = splitList(cell("options")).slice(0, 4);
     const matchOption = (value: string) => options.find((option) => normalizeAnswer(option) === normalizeAnswer(value));
 
-    const type = typeFromLabel(cell("type")) || (options.length ? (splitList(answer).length > 1 ? "checkbox" : "button") : "typeanswer");
+    const type = typeFromLabel(cell("type")) || inferType(options, answer);
     let draft: QuestionDraft;
     switch (type) {
       case "button":

@@ -1,0 +1,94 @@
+import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, XIcon } from "@/components/icons";
+import { useId } from "react";
+import { Chip } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
+import { QuestionTypeChip } from "@/features/questions/questionTypes";
+import type { ImportItem } from "@/lib/import/items";
+import type { QuestionDraft } from "@/lib/questions/types";
+import { cn } from "@/lib/utils";
+import { AnswerPanel } from "./AnswerPanel";
+import type { Decision } from "./review";
+
+const STATUS_CHIP = {
+  review: { label: "To review", variant: "warning" },
+  duplicate: { label: "Likely duplicate", variant: "warning" },
+  missing: { label: "Missing", variant: "destructive" },
+} as const;
+
+type ImportCardProps = {
+  item: ImportItem;
+  position: number;
+  total: number;
+  decision: Decision | undefined;
+  onMove: (step: number) => void;
+  onEdit: (draft: QuestionDraft) => void;
+  onDecide: (decision: Decision) => void;
+  isAiFilled?: boolean;
+};
+
+/** One question that needs a look: its answer, any warnings, and approve or reject. */
+export function ImportCard({ item, position, total, decision, onMove, onEdit, onDecide, isAiFilled }: Readonly<ImportCardProps>) {
+  const answerId = useId();
+  const chip = item.status === "ready" ? null : STATUS_CHIP[item.status];
+  const { draft } = item;
+  const hasAnswerPanel = !!draft.text && draft.type !== "info";
+  return (
+    <article
+      aria-label={`Question ${position + 1} of ${total}`}
+      className={cn(
+        "grid gap-2.5 rounded-md border border-ink-200 bg-white px-4 py-4",
+        decision === "approve" && "border-mint-400 bg-mint-50",
+        decision === "reject" && "bg-ink-50",
+      )}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {chip && <Chip variant={chip.variant}>{chip.label}</Chip>}
+          <QuestionTypeChip type={draft.type} />
+        </div>
+        <div className="flex items-center gap-1">
+          <span className="text-sm text-ink-600">
+            Question {position + 1} of {total}
+          </span>
+          <Button variant="ghost" size="icon-sm" aria-label="Previous question" disabled={position === 0} onClick={() => onMove(-1)}>
+            <ChevronLeftIcon aria-hidden />
+          </Button>
+          <Button variant="ghost" size="icon-sm" aria-label="Next question" disabled={position >= total - 1} onClick={() => onMove(1)}>
+            <ChevronRightIcon aria-hidden />
+          </Button>
+        </div>
+      </div>
+      <p className={cn("text-lg font-bold", decision === "reject" && "opacity-60")}>{draft.text || "(no question text)"}</p>
+      {item.reason && decision !== "approve" && (
+        <Notice tone="warning" title="Needs a look">
+          {item.reason}
+        </Notice>
+      )}
+      {isAiFilled && (
+        <Notice tone="info" title="Answer filled in by AI">
+          Check it’s right before you import. Change it below if it isn’t.
+        </Notice>
+      )}
+      {hasAnswerPanel && <AnswerPanel id={answerId} draft={draft} onChange={onEdit} />}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink-200 pt-3">
+        <p className="text-sm font-bold text-ink-600">
+          <span aria-hidden className="mr-1.5 inline-grid size-5 place-items-center rounded-full bg-ink-100 text-xs text-ink-900">
+            {hasAnswerPanel ? 2 : 1}
+          </span>
+          Keep this question?
+        </p>
+        <div role="group" aria-label="Decision" className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" aria-pressed={decision === "reject"} onClick={() => onDecide("reject")} className="aria-pressed:bg-red-50 aria-pressed:text-red-700">
+            <XIcon aria-hidden />
+            {decision === "reject" ? "Rejected" : "Reject"}
+          </Button>
+          <Button size="sm" aria-pressed={decision === "approve"} onClick={() => onDecide("approve")}>
+            <CheckIcon aria-hidden />
+            {decision === "approve" ? "Approved" : "Approve"}
+          </Button>
+        </div>
+      </div>
+    </article>
+  );
+}
