@@ -1,0 +1,30 @@
+"use client";
+
+import { requestPasswordReset } from "./actions";
+import { CheckEmail } from "./CheckEmail";
+import { EmailField } from "./EmailField";
+import { FormMessage } from "./FormMessage";
+import { SubmitButton } from "./SubmitButton";
+import { useAuthForm } from "./useAuthForm";
+
+export function ForgotPasswordForm() {
+  const { state, formAction, isPending, formRef, errorFor, clearError } = useAuthForm(requestPasswordReset);
+
+  if (state.done) {
+    return (
+      <CheckEmail title="Check your email" footnote="Didn’t get it? Check your spam folder, or go back and send it again.">
+        If there’s an account for <b>{state.email}</b>, a reset link is on its way. It expires in 1 hour.
+      </CheckEmail>
+    );
+  }
+
+  return (
+    <form ref={formRef} action={formAction} noValidate className="grid gap-4">
+      <FormMessage>{state.errors?.form}</FormMessage>
+      <EmailField defaultValue={state.email} error={errorFor("email")} onChange={clearError("email")} />
+      <SubmitButton isPending={isPending} pendingLabel="Sending…">
+        Send reset link
+      </SubmitButton>
+    </form>
+  );
+}

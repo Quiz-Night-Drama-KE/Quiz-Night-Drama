@@ -1,0 +1,79 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
+import { z } from "zod";
+import { email as emailSchema, newPassword } from "@/features/auth/schema";
+import { getHost } from "@/lib/auth/host";
+
+export type FormState = { error?: string; message?: string; savedCount?: number };
+
+const SIGNED_OUT = "You’ve been signed out. Sign in again to change your account.";
+const saved = (previous: FormState, message: string): FormState => ({ message, savedCount: (previous.savedCount ?? 0) + 1 });
+
+export async function updateDisplayName(previous: FormState, formData: FormData): Promise<FormState> {
+  const parsed = z.string().trim().min(1, "Enter your name.").max(80, "Keep your name to 80 characters.").safeParse(formData.get("display_name"));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const host = await getHost();
+  if (!host) return { error: SIGNED_OUT };
+  const { error } = await host.supabase.auth.updateUser({ data: { display_name: parsed.data } });
+  if (error) return { error: "Your name couldn’t be saved. Try again." };
+  revalidatePath("/", "layout");
+  return saved(previous, "Name saved.");
+}
+
+export async function updateEmail(previous: FormState, formData: FormData): Promise<FormState> {
+  const parsed = emailSchema.safeParse(formData.get("email") ?? "");
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const host = await getHost();
+  if (!host) return { error: SIGNED_OUT };
+  if (parsed.data.toLowerCase() === host.email?.toLowerCase()) return { error: "That’s already your email address." };
+  const origin = (await headers()).get("origin");
+  const { error } = await host.supabase.auth.updateUser({ email: parsed.data }, { emailRedirectTo: `${origin}/auth/callback?next=/account` });
+  if (error) {
+    return { error: error.status === 429 ? "Too many emails were sent recently. Wait a few minutes, then try again." : "Your email couldn’t be changed. Try a different address." };
+  }
+  return saved(previous, `Check ${parsed.data} for a link to confirm the change. Until then, keep signing in with your current email.`);
+}
+
+export async function updatePassword(previous: FormState, formData: FormData): Promise<FormState> {
+  const password = String(formData.get("password") ?? "");
+  const parsed = newPassword.safeParse(password);
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  if (password !== String(formData.get("confirm") ?? "")) return { error: "The two passwords don’t match." };
+  const host = await getHost();
+  if (!host?.email) return { error: SIGNED_OUT };
+  const current = String(formData.get("current_password") ?? "");
+  if (!current) return { error: "Enter your current password." };
+  // Confirm it's really you before changing the password, as banks and most apps do.
+  const { error: wrongCurrent } = await host.supabase.auth.signInWithPassword({ email: host.email, password: current });
+  if (wrongCurrent) {
+    return { error: wrongCurrent.status === 429 ? "Too many attempts. Wait a few minutes, then try again." : "Your current password isn’t right." };
+  }
+  if (current === password) return { error: "Choose a password you haven’t used for this account." };
+  const { error } = await host.supabase.auth.updateUser({ password: parsed.data });
+  if (error) {
+    return {
+      error:
+        error.code === "same_password"
+          ? "Choose a password you haven’t used for this account."
+          : error.code === "reauthentication_needed"
+            ? "For security, sign out and back in, then change your password."
+            : "Your password couldn’t be changed. Try again.",
+    };
+  }
+  return saved(previous, "Password changed.");
+}
+
+export async function updateOrganizationName(previous: FormState, formData: FormData): Promise<FormState> {
+  const parsed = z.string().trim().min(1, "Enter the organization’s name.").max(120, "Keep the name to 120 characters.").safeParse(formData.get("name"));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const host = await getHost();
+  if (!host) return { error: SIGNED_OUT };
+  if (host.role === "host") return { error: "Only an owner or admin can rename the organization." };
+  // RLS also allows this only for owners and admins.
+  const { data, error } = await host.supabase.from("organizations").update({ name: parsed.data }).eq("id", host.orgId).select("id");
+  if (error || !data?.length) return { error: "The name couldn’t be saved. Try again." };
+  revalidatePath("/", "layout");
+  return saved(previous, "Organization name saved.");
+}

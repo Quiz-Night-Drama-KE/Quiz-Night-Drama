@@ -1,0 +1,21 @@
+import { describe, expect, it } from "vitest";
+import { isPublicPath } from "./routes";
+
+describe("isPublicPath", () => {
+  it("lets signed-out visitors reach the sign-in pages, the auth callback and the player pages", () => {
+    for (const path of ["/login", "/signup", "/forgot-password", "/auth/callback", "/join", "/play", "/api/play/state", "/privacy", "/terms"]) {
+      expect(isPublicPath(path)).toBe(true);
+    }
+  });
+
+  it("protects the app and the reset-password page", () => {
+    for (const path of ["/", "/quizzes", "/library", "/live", "/reset-password"]) {
+      expect(isPublicPath(path)).toBe(false);
+    }
+  });
+
+  it("doesn't match paths that only start with the same letters", () => {
+    expect(isPublicPath("/login-help")).toBe(false);
+    expect(isPublicPath("/authors")).toBe(false);
+  });
+});

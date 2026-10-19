@@ -1,0 +1,119 @@
+"use server";
+
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { HOME_PATH } from "./routes";
+import {
+  type AuthFormState,
+  fieldErrors,
+  forgotPasswordSchema,
+  resetPasswordSchema,
+  signInSchema,
+  signUpSchema,
+} from "./schema";
+
+/** Where auth emails and OAuth providers send people back to. */
+async function siteOrigin(): Promise<string> {
+  const requestHeaders = await headers();
+  const origin = requestHeaders.get("origin");
+  if (origin) {
+    return origin;
+  }
+  const protocol = requestHeaders.get("x-forwarded-proto") ?? "http";
+  return `${protocol}://${requestHeaders.get("host")}`;
+}
+
+const text = (formData: FormData, key: string): string => String(formData.get(key) ?? "");
+
+export async function signIn(_previous: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  const parsed = signInSchema.safeParse({ email: text(formData, "email"), password: text(formData, "password") });
+  if (!parsed.success) {
+    return { errors: fieldErrors(parsed.error), email: text(formData, "email") };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  if (error) {
+    const message =
+      error.code === "email_not_confirmed"
+        ? "Confirm your email first. Check your inbox for the link we sent."
+        : "That email and password don’t match an account. Check them and try again.";
+    return { errors: { form: message }, email: parsed.data.email };
+  }
+  redirect(HOME_PATH);
+}
+
+export async function signUp(_previous: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  const parsed = signUpSchema.safeParse({ email: text(formData, "email"), password: text(formData, "password") });
+  if (!parsed.success) {
+    return { errors: fieldErrors(parsed.error), email: text(formData, "email") };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signUp({
+    ...parsed.data,
+    options: { emailRedirectTo: `${await siteOrigin()}/auth/callback` },
+  });
+  if (error) {
+    return { errors: { form: "Your account couldn’t be created. Try again in a minute." }, email: parsed.data.email };
+  }
+  return { done: true, email: parsed.data.email };
+}
+
+export async function requestPasswordReset(_previous: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  const parsed = forgotPasswordSchema.safeParse({ email: text(formData, "email") });
+  if (!parsed.success) {
+    return { errors: fieldErrors(parsed.error), email: text(formData, "email") };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+    redirectTo: `${await siteOrigin()}/auth/callback?next=/reset-password`,
+  });
+  if (error?.status === 429) {
+    return { errors: { form: "Too many emails were sent recently. Wait a few minutes, then try again." }, email: parsed.data.email };
+  }
+  if (error) {
+    // Never shown to the person (it could reveal whether an account exists), but logged so delivery problems are visible.
+    console.error("Password reset email failed", error.code, error.message);
+  }
+  // Show the same result whether or not an account exists, so the form can't be used to find accounts.
+  return { done: true, email: parsed.data.email };
+}
+
+export async function updatePassword(_previous: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  const parsed = resetPasswordSchema.safeParse({ password: text(formData, "password") });
+  if (!parsed.success) {
+    return { errors: fieldErrors(parsed.error) };
+  }
+
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  if (!data) {
+    return { errors: { form: "Your reset link has expired. Ask for a new one." } };
+  }
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (error) {
+    return { errors: { form: "Your password couldn’t be changed. Try again, or ask for a new link." } };
+  }
+  redirect(HOME_PATH);
+}
+
+export async function signInWithGoogle(): Promise<void> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${await siteOrigin()}/auth/callback` },
+  });
+  if (error || !data.url) {
+    redirect("/login?error=google");
+  }
+  redirect(data.url);
+}
+
+export async function signOut(): Promise<void> {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  redirect("/login");
+}

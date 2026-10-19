@@ -1,0 +1,71 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
+import { isCurrentSection, NAV_ITEMS } from "./navigation";
+
+/** Top pill navigation, shown from 860px. */
+export function TopNav() {
+  return <TopNavLinks pathname={usePathname()} />;
+}
+
+/** pathname is "" while the URL isn't known yet: the links render with none marked current. */
+export function TopNavLinks({ pathname }: { pathname: string }) {
+  return (
+    <nav aria-label="Main" className="hidden gap-0.5 rounded-pill bg-ink-100 p-1 min-[860px]:flex">
+      {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+        const isCurrent = isCurrentSection(pathname, href);
+        return (
+          <Link
+            key={href}
+            href={href}
+            aria-current={isCurrent ? "page" : undefined}
+            className={cn(
+              "flex items-center gap-1.5 rounded-pill px-4 py-1.5 font-bold text-ink-600 transition-colors hover:text-ink-900",
+              isCurrent && "bg-indigo-700 text-white hover:text-white",
+            )}
+          >
+            <Icon aria-hidden className="size-4.5" />
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** Bottom tab bar on phones. */
+export function TabBar() {
+  return <TabBarLinks pathname={usePathname()} />;
+}
+
+export function TabBarLinks({ pathname }: { pathname: string }) {
+  return (
+    <nav
+      aria-label="Main"
+      className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 gap-1 border-t border-ink-200 bg-white px-2 pt-1.5 pb-[calc(0.4rem+env(safe-area-inset-bottom))] min-[860px]:hidden"
+    >
+      {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+        const isCurrent = isCurrentSection(pathname, href);
+        return (
+          <Link
+            key={href}
+            href={href}
+            aria-current={isCurrent ? "page" : undefined}
+            className={cn(
+              "grid min-h-[54px] content-center justify-items-center gap-1 rounded-md text-[0.78rem] leading-tight font-bold text-ink-600",
+              isCurrent && "text-indigo-700",
+            )}
+          >
+            <Icon
+              aria-hidden
+              className={cn("h-8 w-13 rounded-pill px-0 py-1.5 transition-colors", isCurrent && "bg-indigo-100")}
+            />
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}

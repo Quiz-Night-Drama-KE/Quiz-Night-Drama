@@ -1,0 +1,73 @@
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { AccountForms } from "./AccountForms";
+import type { FormState } from "./actions";
+
+type Action = (previous: FormState, formData: FormData) => Promise<FormState>;
+const actions = { updateDisplayName: vi.fn<Action>(), updateEmail: vi.fn<Action>(), updatePassword: vi.fn<Action>(), updateOrganizationName: vi.fn<Action>() };
+vi.mock("./actions", () => ({
+  updateDisplayName: (previous: FormState, formData: FormData) => actions.updateDisplayName(previous, formData),
+  updateEmail: (previous: FormState, formData: FormData) => actions.updateEmail(previous, formData),
+  updatePassword: (previous: FormState, formData: FormData) => actions.updatePassword(previous, formData),
+  updateOrganizationName: (previous: FormState, formData: FormData) => actions.updateOrganizationName(previous, formData),
+}));
+
+const props = { displayName: "Imali", email: "host@example.com", organizationName: "Trivia Night", canRenameOrganization: true, role: "owner" as const };
+const section = (name: string) => screen.getByRole("region", { name });
+
+describe("AccountForms", () => {
+  beforeEach(() => Object.values(actions).forEach((action) => action.mockReset().mockResolvedValue({ message: "Saved.", savedCount: 1 })));
+
+  it("summarises who is signed in and where", () => {
+    render(<AccountForms {...props} />);
+    expect(screen.getByText("IM")).toBeInTheDocument();
+    expect(screen.getAllByText("Owner").length).toBeGreaterThan(0);
+  });
+
+  it("keeps Save disabled until something changes, then saves the name", async () => {
+    render(<AccountForms {...props} />);
+    const save = within(section("Profile")).getByRole("button", { name: "Save" });
+    expect(save).toBeDisabled();
+    const name = screen.getByLabelText("Name");
+    await userEvent.clear(name);
+    await userEvent.type(name, "Imali Kenyani");
+    expect(save).toBeEnabled();
+    await userEvent.click(save);
+    await waitFor(() => expect(actions.updateDisplayName.mock.calls[0][1].get("display_name")).toBe("Imali Kenyani"));
+    expect(await within(section("Profile")).findByRole("status")).toHaveTextContent("Saved.");
+    expect(screen.getByText("IK")).toBeInTheDocument();
+  });
+
+  it("changes the email, showing the current one", async () => {
+    render(<AccountForms {...props} />);
+    expect(screen.getByLabelText("Current email")).toHaveValue("host@example.com");
+    await userEvent.type(screen.getByLabelText("New email"), "new@example.com");
+    await userEvent.click(screen.getByRole("button", { name: "Change email" }));
+    await waitFor(() => expect(actions.updateEmail.mock.calls[0][1].get("email")).toBe("new@example.com"));
+  });
+
+  it("asks for the current password and shows errors", async () => {
+    actions.updatePassword.mockResolvedValue({ error: "Your current password isn’t right." });
+    render(<AccountForms {...props} />);
+    await userEvent.type(screen.getByLabelText("Current password"), "old-pass1");
+    await userEvent.type(screen.getByLabelText("New password"), "trivia2026");
+    await userEvent.type(screen.getByLabelText("Confirm new password"), "trivia2026");
+    await userEvent.click(screen.getByRole("button", { name: "Change password" }));
+    await waitFor(() => expect(actions.updatePassword.mock.calls[0][1].get("current_password")).toBe("old-pass1"));
+    expect(actions.updatePassword.mock.calls[0][1].get("password")).toBe("trivia2026");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Your current password isn’t right.");
+  });
+
+  it("lets only owners and admins rename the organization", async () => {
+    const { rerender } = render(<AccountForms {...props} canRenameOrganization={false} role="host" />);
+    expect(screen.getByLabelText("Organization name")).toHaveAttribute("readonly");
+    expect(within(section("Organization")).getByRole("button", { name: "Save" })).toBeDisabled();
+    expect(screen.getAllByText("Only an owner or admin can rename the organization.").length).toBeGreaterThan(0);
+
+    rerender(<AccountForms {...props} />);
+    await userEvent.type(screen.getByLabelText("Organization name"), " Ltd");
+    await userEvent.click(within(section("Organization")).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(actions.updateOrganizationName.mock.calls[0][1].get("name")).toBe("Trivia Night Ltd"));
+  });
+});
