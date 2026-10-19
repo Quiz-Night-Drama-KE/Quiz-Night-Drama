@@ -18,13 +18,9 @@ export function usePlayerView() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
   }, [load]);
-  const notify = useGameEvents(view?.gameId ?? null, load);
+  // Phones only listen: game channels are private and only the host's organization may broadcast.
+  // The host's screen picks up new answers on its next poll.
+  useGameEvents(view?.gameId ?? null, load);
 
-  /** After a successful write, tell other screens and refresh our own view. */
-  const refresh = useCallback(async () => {
-    notify();
-    await load();
-  }, [notify, load]);
-
-  return { view, refresh };
+  return { view, refresh: load };
 }

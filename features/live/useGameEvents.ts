@@ -21,7 +21,8 @@ export function useGameEvents(gameId: string | null, onChange: () => void, pollM
     if (!gameId) return;
     const supabase = createClient();
     const channel = supabase
-      .channel(`game:${gameId}`)
+      // Private: Realtime checks the realtime.messages policies (anyone listens, members broadcast).
+      .channel(`game:${gameId}`, { config: { private: true } })
       .on("broadcast", { event: EVENT }, () => onChangeRef.current())
       .subscribe();
     channelRef.current = channel;

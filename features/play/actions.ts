@@ -1,10 +1,12 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { validAnswer } from "@/lib/live/answers";
+import { clientIpFrom } from "@/lib/http/clientIp";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { cookieOptions, DEVICE_COOKIE, loadPlayerView, TEAM_COOKIE, teamToken } from "./session";
 
@@ -31,8 +33,9 @@ export async function joinGame(_previous: JoinState, formData: FormData): Promis
     cookieStore.set(DEVICE_COOKIE, deviceKey, { ...cookieOptions, maxAge: 60 * 60 * 24 * 365 });
   }
 
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("join_game", { game_pin: pin, team_name: name, device_key: deviceKey });
+  // join_game is server-only: the secret-key client passes the real IP for PIN-guessing limits.
+  const clientIp = clientIpFrom(await headers());
+  const { data, error } = await createAdminClient().rpc("join_game", { game_pin: pin, team_name: name, device_key: deviceKey, client_ip: clientIp });
   const row = data?.[0];
   const code = error?.code ?? row?.error_code ?? undefined;
   if (code || !row?.team_token) {

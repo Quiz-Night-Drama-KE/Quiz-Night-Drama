@@ -715,7 +715,7 @@ export type Database = {
         Returns: string
       }
       join_game: {
-        Args: { device_key: string; game_pin: string; team_name: string }
+        Args: { client_ip: string; device_key: string; game_pin: string; team_name: string }
         Returns: {
           error_code: string
           joined_game_id: string
