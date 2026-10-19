@@ -17,6 +17,11 @@ export type OpenQuestion = {
   checkinOptions?: string[] | null;
 };
 
+const sortedKey = (values: string[]) => [...values].sort((a, b) => a.localeCompare(b)).join("\u0000");
+
+/** True when both lists hold exactly the same items, in any order. */
+const isSameSet = (values: string[], items: string[]) => values.length === items.length && sortedKey(values) === sortedKey(items);
+
 export type AnswerPayload = { value: string | string[] };
 
 /**
@@ -39,8 +44,7 @@ export function validAnswer(question: OpenQuestion, value: unknown): AnswerPaylo
     case "reorder": {
       const items = question.items ?? [];
       const parsed = z.array(text).safeParse(value);
-      if (!parsed.success || parsed.data.length !== items.length || [...parsed.data].sort().join("\u0000") !== [...items].sort().join("\u0000")) return null;
-      return { value: parsed.data };
+      return parsed.success && isSameSet(parsed.data, items) ? { value: parsed.data } : null;
     }
     case "range":
     case "typeanswer": {

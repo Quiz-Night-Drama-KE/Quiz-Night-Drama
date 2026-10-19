@@ -38,6 +38,12 @@ export type VenueView = {
   openDisputes: number;
 };
 
+/** The join link without its scheme or query, for reading out on screen. */
+function joinAddressOf(joinUrl: string): string {
+  const url = new URL(joinUrl);
+  return url.host + url.pathname;
+}
+
 export async function joinUrlFor(pin: string): Promise<string> {
   const requestHeaders = await headers();
   const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
@@ -79,8 +85,15 @@ export async function getVenueView(): Promise<VenueView | null> {
     venue: game.venue,
     pin: game.pin,
     joinUrl,
-    joinAddress: joinUrl.replace(/^https?:\/\//, "").replace(/\?.*$/, ""),
-    qrSvg: game.phase === "lobby" ? await QRCode.toString(joinUrl, { type: "svg", margin: 1, color: { dark: "#1C1A2B", light: "#FFFFFF" } }) : null,
+    joinAddress: joinAddressOf(joinUrl),
+    qrSvg:
+      game.phase === "lobby"
+        ? await QRCode.toString(joinUrl, {
+            type: "svg",
+            margin: 1,
+            color: { dark: "#1C1A2B", light: "#FFFFFF" },
+          })
+        : null,
     teams: game.teams.map((team) => team.name),
     round: game.phase === "lobby" || !round ? null : { number: round.number, topic: round.topic },
     question: currentQuestion(game),

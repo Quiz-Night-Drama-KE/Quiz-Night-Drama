@@ -1,0 +1,90 @@
+"use server";
+
+import { getHost } from "@/lib/auth/host";
+import { generatePin } from "@/lib/live/pin";
+import { id, loadGame, refresh, SIGNED_OUT, UNIQUE_VIOLATION, type LiveResult } from "./liveActionHelpers";
+
+/** Starts a draft night: freezes its approved questions into a new game with a fresh PIN. */
+export async function startGame(nightId: string): Promise<LiveResult> {
+  if (!id.safeParse(nightId).success) return { error: "That quiz night couldn’t be found." };
+  const host = await getHost();
+  if (!host) return { error: SIGNED_OUT };
+  const { supabase } = host;
+
+  const { data: night } = await supabase
+    .from("nights")
+    .select("id, org_id, status, rounds!rounds_night_id_fkey(id, position, topic), questions!questions_night_id_fkey(id, round_id, position, created_at, status)")
+    .eq("id", nightId)
+    .maybeSingle();
+  if (!night || night.status !== "draft") return { error: "That quiz night can’t be started." };
+  if (night.questions.some((question) => question.status === "pending")) return { error: "Review every question before making the night live." };
+
+  const rounds = [...night.rounds].sort((a, b) => a.position - b.position);
+  const slots = rounds
+    .map((round) =>
+      night.questions
+        .filter((question) => question.round_id === round.id)
+        .sort((a, b) => a.position - b.position || a.created_at.localeCompare(b.created_at))
+        .map((question) => ({ question, round })),
+    )
+    .filter((roundSlots) => roundSlots.length > 0);
+  if (!slots.length) return { error: "Add questions to the night before making it live." };
+
+  // Retry with a new PIN in the rare case another running game already has it.
+  let gameId: string | null = null;
+  for (let attempt = 0; attempt < 5 && !gameId; attempt++) {
+    const { data, error } = await supabase.from("games").insert({ org_id: night.org_id, night_id: night.id, pin: generatePin() }).select("id").single();
+    if (data) gameId = data.id;
+    else if (error?.code !== UNIQUE_VIOLATION) return { error: "The game couldn’t be started. Try again." };
+    else if (error.message.includes("games_running_org_key")) return { error: "Another game is already running. End it first." };
+  }
+  if (!gameId) return { error: "The game couldn’t be started. Try again." };
+
+  const { error: slotError } = await supabase.from("game_questions").insert(
+    slots.flatMap((roundSlots, roundNumber) =>
+      roundSlots.map(({ question, round }, position) => ({
+        game_id: gameId,
+        question_id: question.id,
+        org_id: night.org_id,
+        round_number: roundNumber,
+        round_topic: round.topic,
+        position,
+      })),
+    ),
+  );
+  if (slotError) {
+    await supabase.from("games").delete().eq("id", gameId);
+    return { error: "The game couldn’t be started. Try again." };
+  }
+  await supabase.from("nights").update({ status: "live" }).eq("id", night.id);
+  refresh();
+  return {};
+}
+
+export async function newPin(gameId: string): Promise<LiveResult> {
+  const host = await getHost();
+  if (!host) return { error: SIGNED_OUT };
+  const game = id.safeParse(gameId).success ? await loadGame(host, gameId) : null;
+  if (!game) return { error: "That game isn’t running." };
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const { error } = await host.supabase
+      .from("games")
+      .update({ pin: generatePin(game.pin) })
+      .eq("id", gameId);
+    if (!error) {
+      refresh();
+      return {};
+    }
+    if (error.code !== UNIQUE_VIOLATION) break;
+  }
+  return { error: "A new PIN couldn’t be made. Try again." };
+}
+
+export async function removeTeam(gameId: string, teamId: string): Promise<LiveResult> {
+  const host = await getHost();
+  if (!host) return { error: SIGNED_OUT };
+  const { error } = await host.supabase.from("teams").delete().eq("id", id.parse(teamId)).eq("game_id", id.parse(gameId));
+  if (error) return { error: "The team couldn’t be removed. Try again." };
+  refresh();
+  return {};
+}

@@ -67,8 +67,11 @@ const valueOf = (payload: unknown): string | string[] | null => {
   return parsed.success ? parsed.data.value : null;
 };
 
-const displayAnswer = (value: string | string[] | null, isReorder: boolean) =>
-  value === null || value === "" || (Array.isArray(value) && !value.length) ? "(blank)" : Array.isArray(value) ? value.join(isReorder ? " → " : ", ") : value;
+function displayAnswer(value: string | string[] | null, isReorder: boolean): string {
+  if (value === null || value === "" || (Array.isArray(value) && !value.length)) return "(blank)";
+  if (!Array.isArray(value)) return value;
+  return value.join(isReorder ? " → " : ", ");
+}
 
 /** Builds a team's view from player_game_data, or null when the data isn't valid. */
 export function buildPlayerView(raw: unknown): PlayerView | null {

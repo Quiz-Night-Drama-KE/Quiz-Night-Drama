@@ -103,7 +103,7 @@ describe("answers", () => {
 
 describe("pins", () => {
   it("makes 6-digit PINs and formats them in two halves", () => {
-    for (let index = 0; index < 50; index++) expect(generatePin()).toMatch(/^[1-9][0-9]{5}$/);
+    for (let index = 0; index < 50; index++) expect(generatePin()).toMatch(/^[1-9]\d{5}$/);
     expect(formatPin("482913")).toBe("482 913");
   });
 });

@@ -1,0 +1,72 @@
+"use server";
+
+import { getHost } from "@/lib/auth/host";
+import { advanceGame, type GamePhase, type HostStep } from "@/lib/live/state";
+import { id, loadGame, markRound, refresh, SIGNED_OUT, type LiveResult } from "./liveActionHelpers";
+
+const STEPS = ["startRound", "revealNext", "endRound", "nextRound", "finish"] as const;
+
+/** Moves the game one step on. Ending a round marks every answer in it automatically. */
+export async function advance(gameId: string, step: HostStep): Promise<LiveResult> {
+  if (!id.safeParse(gameId).success || !STEPS.includes(step)) return { error: "That game isn’t running." };
+  const host = await getHost();
+  if (!host) return { error: SIGNED_OUT };
+  const { supabase } = host;
+  const game = await loadGame(host, gameId);
+  if (!game) return { error: "That game isn’t running." };
+
+  const { data: slots } = await supabase.from("game_questions").select("question_id, round_number, position").eq("game_id", gameId);
+  const roundSizes: number[] = [];
+  for (const slot of slots ?? []) roundSizes[slot.round_number] = (roundSizes[slot.round_number] ?? 0) + 1;
+
+  const result = advanceGame(
+    {
+      phase: game.phase as GamePhase,
+      currentRound: game.current_round,
+      shown: game.shown,
+      markedRounds: game.marked_rounds,
+    },
+    step,
+    Array.from(roundSizes, (size) => size ?? 0),
+  );
+  if ("error" in result) return { error: result.error };
+
+  if (step === "endRound") {
+    // Questions the host didn't reveal weren't asked: drop them so they never show or count.
+    await supabase.from("game_questions").delete().eq("game_id", gameId).eq("round_number", game.current_round).gte("position", game.shown);
+    const markError = await markRound(host, gameId, game.current_round);
+    if (markError) return { error: markError };
+  }
+
+  const { state } = result;
+  const { error } = await supabase
+    .from("games")
+    .update({
+      phase: state.phase,
+      current_round: state.currentRound,
+      shown: state.shown,
+      marked_rounds: state.markedRounds,
+    })
+    .eq("id", gameId)
+    // Only move on from the state this step was checked against, so double-clicks can't skip ahead.
+    .eq("phase", game.phase)
+    .eq("shown", game.shown)
+    .eq("current_round", game.current_round);
+  if (error) return { error: "The game couldn’t move on. Try again." };
+  refresh();
+  return {};
+}
+
+/** Ends a game without saving results: the night goes back to the Library as a draft. */
+export async function abandonGame(gameId: string): Promise<LiveResult> {
+  if (!id.safeParse(gameId).success) return { error: "That game isn’t running." };
+  const host = await getHost();
+  if (!host) return { error: SIGNED_OUT };
+  const game = await loadGame(host, gameId);
+  if (!game) return { error: "That game isn’t running." };
+  const { error } = await host.supabase.from("games").update({ phase: "closed", closed_at: new Date().toISOString() }).eq("id", gameId);
+  if (error) return { error: "The game couldn’t be ended. Try again." };
+  await host.supabase.from("nights").update({ status: "draft" }).eq("id", game.night_id);
+  refresh();
+  return {};
+}

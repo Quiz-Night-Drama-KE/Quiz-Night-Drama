@@ -7,7 +7,7 @@ import { FormMessage } from "@/features/auth/FormMessage";
 import { startGame } from "./actions";
 import { Notice } from "@/components/ui/notice";
 
-export function StartNightButton({ nightId, blocker }: { nightId: string; blocker: string }) {
+export function StartNightButton({ nightId, blocker }: Readonly<{ nightId: string; blocker: string }>) {
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
   return (

@@ -29,11 +29,11 @@ export function useGameEvents(gameId: string | null, onChange: () => void, pollM
     return () => {
       clearInterval(timer);
       channelRef.current = null;
-      void supabase.removeChannel(channel);
+      supabase.removeChannel(channel).catch(() => undefined);
     };
   }, [gameId, pollMs]);
 
   return useCallback(() => {
-    void channelRef.current?.send({ type: "broadcast", event: EVENT, payload: {} });
+    channelRef.current?.send({ type: "broadcast", event: EVENT, payload: {} }).catch(() => undefined);
   }, []);
 }

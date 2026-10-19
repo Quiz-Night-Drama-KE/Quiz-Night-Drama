@@ -1,0 +1,88 @@
+"use client";
+
+import { CheckIcon, CopyIcon, RefreshCwIcon, Trash2Icon } from "@/components/icons";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { newPin, removeTeam } from "./actions";
+import { formatPin } from "./hostHelpers";
+import type { HostGame } from "./queries";
+
+type HostLobbyProps = {
+  game: HostGame;
+  joinUrl: string;
+  isPending: boolean;
+  onError: (message: string) => void;
+  onStart: () => void;
+  /** Runs an action and tells other screens when it worked. */
+  withNotify: (action: () => Promise<{ error?: string }>) => Promise<{ error?: string }>;
+};
+
+/** The lobby: PIN, join link and the teams that have joined so far. */
+export function HostLobby({ game, joinUrl, isPending, onError, onStart, withNotify }: Readonly<HostLobbyProps>) {
+  const [copied, setCopied] = useState(false);
+  const copyJoinLink = async () => {
+    try {
+      await navigator.clipboard.writeText(joinUrl);
+      setCopied(true);
+    } catch {
+      onError(`Copying didn’t work. The join link is ${joinUrl}`);
+    }
+  };
+
+  return (
+    <section aria-label="Lobby" className="grid gap-4 rounded-lg border border-ink-200 bg-white p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-pink-200 bg-pink-50 px-4 py-3">
+        <div>
+          <p className="text-sm text-ink-600">Game PIN for tonight</p>
+          <p className="font-display text-[1.8rem] leading-none font-extrabold tracking-[0.06em] tabular-nums">{formatPin(game.pin)}</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" onClick={copyJoinLink}>
+            {copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
+            {copied ? "Copied" : "Copy join link"}
+          </Button>
+          <ConfirmDialog
+            trigger={
+              <Button variant="ghost" size="sm">
+                <RefreshCwIcon aria-hidden />
+                New PIN
+              </Button>
+            }
+            title="Make a new PIN?"
+            description="The old PIN stops working, so give teams the new one. Teams already in stay in."
+            confirmLabel="Make a new PIN"
+            onConfirm={() => withNotify(() => newPin(game.id))}
+          />
+        </div>
+      </div>
+      <p className="text-sm text-ink-600">Teams scan the QR code on the venue screen or enter the PIN. One phone per team. Late teams can join after you start.</p>
+      <h2 className="font-bold">Teams ({game.teams.length})</h2>
+      {game.teams.length ? (
+        <ul className="grid gap-1.5">
+          {game.teams.map((team) => (
+            <li key={team.id} className="flex items-center justify-between gap-2 border-b border-ink-100 py-1.5">
+              {team.name}
+              <ConfirmDialog
+                trigger={
+                  <Button variant="ghost" size="icon-sm" aria-label={`Remove ${team.name}`}>
+                    <Trash2Icon aria-hidden />
+                  </Button>
+                }
+                title={`Remove ${team.name}?`}
+                description="Their phone is disconnected and any answers they gave tonight are deleted."
+                confirmLabel="Remove team"
+                onConfirm={() => withNotify(() => removeTeam(game.id, team.id))}
+              />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-ink-600">No teams yet. They appear here as they join.</p>
+      )}
+      <Button className="justify-self-start" disabled={!game.teams.length || isPending} onClick={onStart}>
+        Start round 1
+      </Button>
+    </section>
+  );
+}
