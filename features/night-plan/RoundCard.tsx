@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Progress } from "@/components/ui/progress";
 import { FormMessage } from "@/features/auth/FormMessage";
+import { BankDialog } from "@/features/question-bank/BankDialog";
 import { removeRound } from "./actions";
 import type { PlannedQuestion, PlannedRound } from "./queries";
 import { RoundQuestions } from "./RoundQuestions";
@@ -79,6 +80,7 @@ export function RoundCard({
                 Fill the remaining {left} with AI
               </Button>
             ))}
+          {left > 0 && <BankDialog nightId={nightId} roundId={round.id} topic={round.topic} room={left} disabled={fillingRoundId === round.id} />}
           {left > 0 && (
             <Button size="sm" disabled={fillingRoundId === round.id} onClick={onAddQuestion}>
               <PlusIcon aria-hidden />

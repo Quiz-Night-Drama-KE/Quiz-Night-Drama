@@ -1,0 +1,60 @@
+import { describe, expect, it } from "vitest";
+import { type BankQuestion, pickQuestions } from "./pick";
+
+const question = (id: string, nightId: string, text: string, lastUsedOn: string | null = null): BankQuestion => ({ id, nightId, text, lastUsedOn });
+
+/** A repeatable stand-in for Math.random. */
+function seeded(seed: number) {
+  let state = seed;
+  return () => {
+    // mulberry32
+    state = (state + 0x6d2b79f5) | 0;
+    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const bank = [
+  question("a1", "night-a", "Which river is the longest in Kenya?"),
+  question("a2", "night-a", "What is the capital of Kenya?"),
+  question("a3", "night-a", "Which lake borders Kenya, Uganda and Tanzania?"),
+  question("a4", "night-a", "Name Kenya's highest mountain."),
+  question("b1", "night-b", "Which county is Lamu in?"),
+  question("b2", "night-b", "Who was Kenya's first president?"),
+  question("c1", "night-c", "What year did Kenya gain independence?"),
+];
+
+describe("pickQuestions", () => {
+  it("picks the number asked for when the bank allows", () => {
+    expect(pickQuestions(bank, 5, { random: seeded(1) })).toHaveLength(5);
+  });
+
+  it("takes no more than the cap from any one past night", () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const picked = pickQuestions(bank, 7, { maxPerNight: 2, random: seeded(seed) });
+      expect(picked.filter((entry) => entry.nightId === "night-a").length).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it("returns fewer when the cap leaves too few, rather than breaking it", () => {
+    expect(pickQuestions(bank, 7, { maxPerNight: 1, random: seeded(3) })).toHaveLength(3);
+  });
+
+  it("skips near-duplicates of each other and of questions already in the night", () => {
+    const withCopy = [...bank, question("d1", "night-d", "What is the capital of Kenya")];
+    const picked = pickQuestions(withCopy, 8, { maxPerNight: 4, avoidTexts: ["Which river is the longest in Kenya?"], random: seeded(5) });
+    expect(picked.map((entry) => entry.id)).not.toContain("a1");
+    expect(picked.filter((entry) => ["a2", "d1"].includes(entry.id))).toHaveLength(1);
+  });
+
+  it("favours questions not used recently", () => {
+    const today = new Date("2026-10-20");
+    const mixed = [question("old", "n1", "Fresh question about rivers", "2025-01-01"), question("recent", "n2", "Stale question about lakes", "2026-10-01")];
+    let freshFirst = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      if (pickQuestions(mixed, 1, { today, random: seeded(seed) })[0].id === "old") freshFirst++;
+    }
+    expect(freshFirst).toBeGreaterThan(120);
+  });
+});

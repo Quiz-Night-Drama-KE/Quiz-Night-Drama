@@ -72,6 +72,7 @@ export async function fillRoundWithAi(nightId: string, roundId: string): Promise
     owner_id: host.userId,
     night_id: nightId,
     round_id: roundId,
+    topic: round.topic.trim().slice(0, 80),
     position: have + index,
     status: "pending",
     source: "ai",

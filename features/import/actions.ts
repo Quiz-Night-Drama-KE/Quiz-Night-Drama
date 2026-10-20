@@ -1,5 +1,7 @@
 "use server";
 
+import { after } from "next/server";
+import { tagUntagged } from "@/features/question-bank/topicTagging";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { askForJson } from "@/lib/ai/client";
@@ -66,6 +68,11 @@ export async function importQuiz(input: ImportInput): Promise<{ error?: string }
     })),
   });
   if (error) return { error: "The quiz couldn’t be imported. Try again." };
+  // Sort the new questions into topics after responding, so the question bank can find them.
+  after(async () => {
+    const tagging = await tagUntagged(host);
+    if ("error" in tagging) console.error("Couldn't tag imported questions", tagging.error);
+  });
 
   revalidatePath("/quizzes");
   return {};

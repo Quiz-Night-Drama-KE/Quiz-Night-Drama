@@ -42,13 +42,17 @@ async function findVenueRepeat(host: Host, nightId: string, text: string): Promi
 async function insertQuestion(host: Host, nightId: string, roundId: string, columns: ReturnType<typeof toQuestionColumns>): Promise<ActionResult> {
   const orgId = await orgIdOfNight(host.supabase, nightId);
   if (!orgId) return { error: "This quiz night couldn’t be found." };
-  const { count } = await host.supabase.from("questions").select("id", { count: "exact", head: true }).eq("round_id", roundId);
+  const [{ count }, { data: round }] = await Promise.all([
+    host.supabase.from("questions").select("id", { count: "exact", head: true }).eq("round_id", roundId),
+    host.supabase.from("rounds").select("topic").eq("id", roundId).maybeSingle(),
+  ]);
   const { error } = await host.supabase.from("questions").insert({
     ...columns,
     org_id: orgId,
     owner_id: host.userId,
     night_id: nightId,
     round_id: roundId,
+    topic: round?.topic.trim().slice(0, 80) ?? null,
     position: count ?? 0,
     // Questions the host writes are approved; AI and imported ones wait for review.
     status: "approved",

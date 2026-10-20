@@ -4,7 +4,7 @@ import type { Host } from "@/lib/auth/host";
 import { type AiResult, MODEL } from "./client";
 import { AI_LIMIT_CODES, aiLimitMessage } from "./limits";
 
-export type AiFeature = "fill_round" | "editor_help" | "check_answers";
+export type AiFeature = "fill_round" | "editor_help" | "check_answers" | "tag_topics";
 
 const EXPECTED_LIMIT_CODES: string[] = Object.values(AI_LIMIT_CODES);
 

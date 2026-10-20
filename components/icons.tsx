@@ -48,6 +48,7 @@ import {
   PlusIcon as Plus,
   QuestionIcon as Question,
   RulerIcon as Ruler,
+  ShuffleIcon as Shuffle,
   ShieldCheckIcon as ShieldCheck,
   SignOutIcon as SignOut,
   SparkleIcon as Sparkle,
@@ -86,6 +87,7 @@ const duotone = (Glyph: PhosphorIcon, name: string) => withWeight(Glyph, "duoton
 
 export const HouseIcon = bold(House, "HouseIcon");
 export const LibraryIcon = bold(Books, "LibraryIcon");
+export const ShuffleIcon = bold(Shuffle, "ShuffleIcon");
 export const PlayIcon = bold(Play, "PlayIcon");
 export const MapPinIcon = bold(MapPin, "MapPinIcon");
 export const CalendarIcon = bold(CalendarBlank, "CalendarIcon");

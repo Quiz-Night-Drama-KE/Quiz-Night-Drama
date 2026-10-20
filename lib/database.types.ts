@@ -482,6 +482,8 @@ export type Database = {
           times_played: number
           type: string
           updated_at: string
+          topic: string | null
+          copied_from: string | null
         }
         Insert: {
           ai_check?: Json | null
@@ -502,6 +504,8 @@ export type Database = {
           times_played?: number
           type: string
           updated_at?: string
+          topic?: string | null
+          copied_from?: string | null
         }
         Update: {
           ai_check?: Json | null
@@ -522,6 +526,8 @@ export type Database = {
           times_played?: number
           type?: string
           updated_at?: string
+          topic?: string | null
+          copied_from?: string | null
         }
         Relationships: [
           {
