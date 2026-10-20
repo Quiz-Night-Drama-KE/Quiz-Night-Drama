@@ -125,7 +125,7 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* shadcn/ui variables, pointed at the Trivia Night tokens. */
+/* shadcn/ui variables, pointed at the Quiz Night Drama tokens. */
 :root {
   --background: var(--color-bg-canvas);
   --foreground: var(--color-text-primary);

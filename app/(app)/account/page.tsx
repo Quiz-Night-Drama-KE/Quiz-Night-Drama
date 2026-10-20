@@ -6,7 +6,7 @@ import { AccountForms } from "@/features/account/AccountForms";
 import { ListSkeleton, PageHeader } from "@/features/shell/PageHeader";
 import { getHost } from "@/lib/auth/host";
 
-export const metadata: Metadata = { title: "Account settings · Trivia Night" };
+export const metadata: Metadata = { title: "Account settings · Quiz Night Drama" };
 
 async function Account() {
   await connection();

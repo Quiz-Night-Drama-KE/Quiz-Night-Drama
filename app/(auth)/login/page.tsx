@@ -7,7 +7,7 @@ import { GoogleButton, OrDivider } from "@/features/auth/GoogleButton";
 import { SignInForm } from "@/features/auth/SignInForm";
 import { UrlNotice } from "@/features/auth/UrlNotice";
 
-export const metadata: Metadata = { title: "Sign in · Trivia Night" };
+export const metadata: Metadata = { title: "Sign in · Quiz Night Drama" };
 
 /** Fully static: the only URL-dependent part (the ?error= notice) reads the URL in the browser. */
 export default function LoginPage() {

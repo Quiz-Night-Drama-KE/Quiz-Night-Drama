@@ -14,7 +14,7 @@ export function LegalPage({
   return (
     <div className="min-h-dvh bg-secondary">
       <header className="border-b border-ink-200 px-5 py-4">
-        <Link href="/" aria-label="Trivia Night home" className="inline-block">
+        <Link href="/" aria-label="Quiz Night Drama home" className="inline-block">
           <Wordmark />
         </Link>
       </header>

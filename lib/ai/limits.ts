@@ -10,7 +10,7 @@ export function aiLimitMessage(code: string | undefined): string {
     return "Your organization has used today’s AI allowance. It frees up gradually over the next 24 hours. You can keep writing by hand.";
   }
   if (code === AI_LIMIT_CODES.platform) {
-    return "AI is busy across Trivia Night right now. Try again in a few minutes, or carry on by hand.";
+    return "AI is busy across Quiz Night Drama right now. Try again in a few minutes, or carry on by hand.";
   }
   if (code === AI_LIMIT_CODES.perMinute) {
     return "You’re using AI very quickly. Wait a minute, then try again.";

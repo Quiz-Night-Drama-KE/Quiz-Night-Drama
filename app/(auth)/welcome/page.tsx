@@ -10,7 +10,7 @@ import { listMyInvitations } from "@/features/organizations/queries";
 import { ROLE_LABELS } from "@/lib/account/identity";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Join your team · Trivia Night" };
+export const metadata: Metadata = { title: "Join your team · Quiz Night Drama" };
 
 /** Reached from an invitation email through /auth/confirm, which signs the person in first. */
 async function Welcome() {
@@ -35,7 +35,7 @@ async function Welcome() {
   return (
     <>
       <AuthHeading title={`Join ${invitation.organizationName}`}>
-        {invitation.invitedBy} invited you to Trivia Night as {ROLE_LABELS[invitation.role].toLowerCase()}. Set up your account to get started.
+        {invitation.invitedBy} invited you to Quiz Night Drama as {ROLE_LABELS[invitation.role].toLowerCase()}. Set up your account to get started.
       </AuthHeading>
       <WelcomeForm invitationId={invitation.id} organizationName={invitation.organizationName} />
       <LegalConsent />

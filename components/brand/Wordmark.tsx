@@ -7,7 +7,7 @@ const SIZES = {
   lg: "text-[1.5rem] min-[860px]:text-[2.4rem]",
 };
 
-/** "Trivia Night" in Bagel Fat One: pink, a thick ink outline and a solid ink drop. No symbol. */
+/** "Quiz Night Drama" in Bagel Fat One: pink, a thick ink outline and a solid ink drop. No symbol. */
 export function Wordmark({ size = "md", className }: Readonly<{ size?: keyof typeof SIZES; className?: string }>) {
-  return <span className={cn("wordmark", SIZES[size], className)}>Trivia Night</span>;
+  return <span className={cn("wordmark", SIZES[size], className)}>Quiz Night Drama</span>;
 }

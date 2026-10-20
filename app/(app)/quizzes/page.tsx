@@ -6,7 +6,7 @@ import { PastQuizBrowser } from "@/features/nights/PastQuizBrowser";
 import { listPlayedNights } from "@/features/nights/queries";
 import { EmptyState, ListSkeleton, PageHeader } from "@/features/shell/PageHeader";
 
-export const metadata: Metadata = { title: "Quizzes · Trivia Night" };
+export const metadata: Metadata = { title: "Quizzes · Quiz Night Drama" };
 
 async function PastQuizzes() {
   const nights = await listPlayedNights();

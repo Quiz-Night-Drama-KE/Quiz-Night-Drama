@@ -15,7 +15,7 @@ const members: Member[] = [
 
 describe("MemberList", () => {
   it("shows everyone, but no Remove buttons for hosts", () => {
-    render(<MemberList members={members} viewer={{ userId: "u-host", role: "host" }} organizationName="Trivia Night" />);
+    render(<MemberList members={members} viewer={{ userId: "u-host", role: "host" }} organizationName="Quiz Night Drama" />);
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
     expect(screen.getByText("(you)")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Remove/ })).not.toBeInTheDocument();
@@ -23,11 +23,11 @@ describe("MemberList", () => {
 
   it("lets only the owner remove people, after confirming, and never themselves", async () => {
     removeMember.mockResolvedValue({});
-    const { unmount } = render(<MemberList members={members} viewer={{ userId: "u-admin", role: "admin" }} organizationName="Trivia Night" />);
+    const { unmount } = render(<MemberList members={members} viewer={{ userId: "u-admin", role: "admin" }} organizationName="Quiz Night Drama" />);
     expect(screen.queryByRole("button", { name: /Remove/ })).not.toBeInTheDocument();
     unmount();
 
-    render(<MemberList members={members} viewer={{ userId: "u-owner", role: "owner" }} organizationName="Trivia Night" />);
+    render(<MemberList members={members} viewer={{ userId: "u-owner", role: "owner" }} organizationName="Quiz Night Drama" />);
     expect(screen.queryByRole("button", { name: "Remove Ola Owner" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Remove admin@example.com" }));
     await userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Remove" }));

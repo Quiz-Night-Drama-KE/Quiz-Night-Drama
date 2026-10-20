@@ -34,7 +34,7 @@ export async function inviteMember(previous: InviteState, formData: FormData): P
   revalidatePath("/users");
 
   if (invitation.has_account) {
-    return { sentCount: sent, message: `${email.data} already has a Trivia Night account, so they’ll see your invitation next time they sign in.` };
+    return { sentCount: sent, message: `${email.data} already has a Quiz Night Drama account, so they’ll see your invitation next time they sign in.` };
   }
   const [{ data: organization }, { data: claims }] = await Promise.all([
     host.supabase.from("organizations").select("name").eq("id", host.orgId).maybeSingle(),

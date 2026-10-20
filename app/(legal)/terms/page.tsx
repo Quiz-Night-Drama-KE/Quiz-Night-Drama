@@ -2,20 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/features/legal/LegalPage";
 
-export const metadata: Metadata = { title: "Terms of Service · Trivia Night" };
+export const metadata: Metadata = { title: "Terms of Service · Quiz Night Drama" };
 
 export default function TermsPage() {
   return (
     <LegalPage title="Terms of Service" updated="19 October 2026">
       <p>
-        These terms are an agreement between you and [Company legal name] (“we”, “us”) for using Trivia Night app. By creating an
-        account or joining a game you agree to them. If you use Trivia Night for an organization, you confirm you can agree
+        These terms are an agreement between you and [Company legal name] (“we”, “us”) for using Quiz Night Drama app. By creating an
+        account or joining a game you agree to them. If you use Quiz Night Drama for an organization, you confirm you can agree
         on its behalf.
       </p>
 
       <h2>The service</h2>
       <p>
-        Trivia Night lets hosts plan quiz nights, import and store questions, get AI suggestions, and run live games that
+        Quiz Night Drama lets hosts plan quiz nights, import and store questions, get AI suggestions, and run live games that
         teams play on their phones. We may change or improve features over time. We’ll give reasonable notice before removing
         something important.
       </p>
@@ -47,7 +47,7 @@ export default function TermsPage() {
       </p>
 
       <h2>Acceptable use</h2>
-      <p>Don’t use Trivia Night to break the law, upload harmful or infringing material, try to reach other organizations’ data, overload or reverse-engineer the service, or get around usage limits, including AI limits.</p>
+      <p>Don’t use Quiz Night Drama to break the law, upload harmful or infringing material, try to reach other organizations’ data, overload or reverse-engineer the service, or get around usage limits, including AI limits.</p>
 
       <h2>Fees</h2>
       <p>During the pilot the service is free. If paid plans apply, prices, billing periods and refunds will be shown before you pay.</p>
@@ -60,11 +60,11 @@ export default function TermsPage() {
       </p>
 
       <h2>Availability</h2>
-      <p>We aim to keep Trivia Night running, especially during live nights, but can’t promise it will always be available or error-free. Keep a backup plan for important events.</p>
+      <p>We aim to keep Quiz Night Drama running, especially during live nights, but can’t promise it will always be available or error-free. Keep a backup plan for important events.</p>
 
       <h2>Ending your use</h2>
       <p>
-        You can stop using Trivia Night at any time. Only an organization’s owner can delete it, from Account settings.
+        You can stop using Quiz Night Drama at any time. Only an organization’s owner can delete it, from Account settings.
         This deletes its quiz nights, questions, venue history, games, teams, answers and images straight away, and
         deletes the accounts of members (the owner included) who aren’t in any other organization. It can’t be undone, so
         keep copies of anything you need first. When an owner or admin removes someone from an organization, that
@@ -73,7 +73,7 @@ export default function TermsPage() {
 
       <h2>Liability</h2>
       <p>
-        Trivia Night is free to use during the pilot. Even so, a night can go wrong (an outage mid-game, a wrong AI answer
+        Quiz Night Drama is free to use during the pilot. Even so, a night can go wrong (an outage mid-game, a wrong AI answer
         decides a prize), so these limits apply whether or not you pay. To the extent the law allows, the service is
         provided “as is”. Our total liability to you is limited to [the fees you paid in the 12 months before the claim or,
         if you haven’t paid anything, KES 10,000]. We aren’t liable for indirect losses such as lost profits, prizes or a

@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/features/legal/LegalPage";
 
-export const metadata: Metadata = { title: "Privacy Policy · Trivia Night" };
+export const metadata: Metadata = { title: "Privacy Policy · Quiz Night Drama" };
 
 export default function PrivacyPage() {
   return (
     <LegalPage title="Privacy Policy" updated="19 October 2026">
       <p>
-        Trivia Night (“we”, “us”) is run by [Company legal name], [registered
+        Quiz Night Drama (“we”, “us”) is run by [Company legal name], [registered
         address], Kenya. This policy explains what personal data we handle when
-        hosts use Trivia Night to plan and run quiz nights, and when teams play
+        hosts use Quiz Night Drama to plan and run quiz nights, and when teams play
         on their phones. We act under the Kenya Data Protection Act, 2019 and
         are [registered / applying to register] with the Office of the Data
         Protection Commissioner.
@@ -18,7 +18,7 @@ export default function PrivacyPage() {
       <h2>Who this covers</h2>
       <ul>
         <li>
-          <strong>Hosts</strong>: people with a Trivia Night account who plan
+          <strong>Hosts</strong>: people with a Quiz Night Drama account who plan
           and run nights for an organization (for example a venue or quiz
           company).
         </li>

@@ -11,7 +11,7 @@ import { listInvitations, listMembers } from "@/features/users/queries";
 import { manageableRoles } from "@/lib/account/members";
 import { getHost } from "@/lib/auth/host";
 
-export const metadata: Metadata = { title: "Users · Trivia Night" };
+export const metadata: Metadata = { title: "Users · Quiz Night Drama" };
 
 async function Users() {
   await connection();

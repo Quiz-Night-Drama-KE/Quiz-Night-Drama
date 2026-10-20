@@ -6,7 +6,7 @@ import { NightGrid } from "@/features/nights/NightCard";
 import { listDraftNights, listVenues } from "@/features/nights/queries";
 import { EmptyState, ListSkeleton, PageHeader } from "@/features/shell/PageHeader";
 
-export const metadata: Metadata = { title: "Library · Trivia Night" };
+export const metadata: Metadata = { title: "Library · Quiz Night Drama" };
 
 async function Drafts() {
   const nights = await listDraftNights();

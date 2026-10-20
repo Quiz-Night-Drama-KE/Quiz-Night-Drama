@@ -15,7 +15,7 @@ vi.mock("./actions", () => ({
   deleteOrganization: (name: string) => deleteOrganization(name),
 }));
 
-const props = { displayName: "Imali", email: "host@example.com", organizationName: "Trivia Night", role: "owner" as const };
+const props = { displayName: "Imali", email: "host@example.com", organizationName: "Quiz Night Drama", role: "owner" as const };
 const section = (name: string) => screen.getByRole("region", { name });
 
 describe("AccountForms", () => {
@@ -70,7 +70,7 @@ describe("AccountForms", () => {
     rerender(<AccountForms {...props} />);
     await userEvent.type(screen.getByLabelText("Organization name"), " Ltd");
     await userEvent.click(within(section("Organization")).getByRole("button", { name: "Save" }));
-    await waitFor(() => expect(actions.updateOrganizationName.mock.calls[0][1].get("name")).toBe("Trivia Night Ltd"));
+    await waitFor(() => expect(actions.updateOrganizationName.mock.calls[0][1].get("name")).toBe("Quiz Night Drama Ltd"));
   });
 
   it("hides deleting the organization from hosts", () => {
@@ -85,9 +85,9 @@ describe("AccountForms", () => {
     const dialog = await screen.findByRole("alertdialog");
     const confirm = within(dialog).getByRole("button", { name: "Delete organization" });
     expect(confirm).toBeDisabled();
-    await userEvent.type(within(dialog).getByLabelText(/Type Trivia Night to confirm/), "trivia night");
+    await userEvent.type(within(dialog).getByLabelText(/Type Quiz Night Drama to confirm/), "quiz night drama");
     await userEvent.click(confirm);
-    expect(deleteOrganization).toHaveBeenCalledWith("Trivia Night");
+    expect(deleteOrganization).toHaveBeenCalledWith("Quiz Night Drama");
     expect(await within(dialog).findByRole("alert")).toHaveTextContent("Something went wrong.");
   });
 });

@@ -35,7 +35,7 @@ test("sign-in and sign-up link to the legal pages", async ({ page }) => {
 
 test("the app is installable", async ({ page, request }) => {
   const manifest = await (await request.get("/manifest.webmanifest")).json();
-  expect(manifest).toMatchObject({ name: "Trivia Night", display: "standalone", start_url: "/" });
+  expect(manifest).toMatchObject({ name: "Quiz Night Drama", display: "standalone", start_url: "/" });
   expect(manifest.icons.map((icon: { sizes: string }) => icon.sizes)).toEqual(expect.arrayContaining(["192x192", "512x512"]));
   const worker = await request.get("/sw.js");
   expect(worker.ok()).toBe(true);

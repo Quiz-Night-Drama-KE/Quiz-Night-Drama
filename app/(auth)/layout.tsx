@@ -12,7 +12,7 @@ export default function AuthLayout({
         <Wordmark size="lg" className="self-start" />
         <div className="hidden min-[860px]:block">
           <p className="max-w-[13ch] font-display text-[clamp(2.1rem,3.6vw,3.2rem)] leading-[1.04] font-extrabold tracking-tight">
-            Run better trivia nights with less prep.
+            Run better quiz nights with less prep.
           </p>
           <p className="mt-4 max-w-[36ch] text-[1.05rem] text-ink-600">
             Keep every question you have asked, fill the gaps with AI, and run the

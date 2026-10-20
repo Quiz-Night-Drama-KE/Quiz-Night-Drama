@@ -17,13 +17,13 @@ describe("AccountMenu", () => {
   });
 
   it("opens from the avatar and shows who is signed in, and where", async () => {
-    render(<AccountMenu email="host@example.com" organizationName="Trivia Night" />);
+    render(<AccountMenu email="host@example.com" organizationName="Quiz Night Drama" />);
 
     await userEvent.click(screen.getByRole("button", { name: "Account: host@example.com" }));
 
     expect(await screen.findByRole("menu")).toHaveTextContent("Signed in as");
     expect(screen.getByRole("menu")).toHaveTextContent("host@example.com");
-    expect(screen.getByRole("menu")).toHaveTextContent("Organization: Trivia Night");
+    expect(screen.getByRole("menu")).toHaveTextContent("Organization: Quiz Night Drama");
     expect(screen.getByRole("menuitem", { name: "Account settings" })).toHaveAttribute("href", "/account");
     expect(screen.getByRole("menuitem", { name: "Users" })).toHaveAttribute("href", "/users");
   });

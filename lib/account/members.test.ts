@@ -25,11 +25,11 @@ describe("canRemoveMember", () => {
 
 describe("deletionWarning", () => {
   it("warns a solo owner their account goes too", () => {
-    expect(deletionWarning({ memberCount: 1, accountsDeleted: 1 })).toContain("Your Trivia Night account will be deleted");
+    expect(deletionWarning({ memberCount: 1, accountsDeleted: 1 })).toContain("Your Quiz Night Drama account will be deleted");
   });
 
   it("warns when every member's account will be deleted", () => {
-    expect(deletionWarning({ memberCount: 4, accountsDeleted: 4 })).toBe("All 4 members, including you, will have their Trivia Night accounts deleted and be signed out.");
+    expect(deletionWarning({ memberCount: 4, accountsDeleted: 4 })).toBe("All 4 members, including you, will have their Quiz Night Drama accounts deleted and be signed out.");
   });
 
   it("says who keeps their account because they're in other organizations", () => {

@@ -65,7 +65,7 @@ export async function askForJson<Schema extends z.ZodType>(schema: Schema, promp
     }
     if (error instanceof OpenAI.AuthenticationError || error instanceof OpenAI.PermissionDeniedError) {
       console.error("OpenAI credentials were rejected", error.status);
-      return { error: "AI isn’t set up correctly. Ask whoever runs Trivia Night to check the API key." };
+      return { error: "AI isn’t set up correctly. Ask whoever runs Quiz Night Drama to check the API key." };
     }
     if (error instanceof OpenAI.APIError) {
       console.error("OpenAI API error", error.status, error.message);

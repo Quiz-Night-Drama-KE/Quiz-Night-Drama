@@ -10,7 +10,7 @@ import { joinUrlFor } from "@/features/live/venue";
 import { EmptyState, ListSkeleton, PageHeader } from "@/features/shell/PageHeader";
 import { nightSummary } from "@/lib/nights/title";
 
-export const metadata: Metadata = { title: "Go live · Trivia Night" };
+export const metadata: Metadata = { title: "Go live · Quiz Night Drama" };
 
 async function Live() {
   const game = await getRunningGame();

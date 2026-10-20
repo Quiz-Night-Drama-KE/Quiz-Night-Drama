@@ -22,9 +22,9 @@ const bagel = Bagel_Fat_One({
 });
 
 export const metadata: Metadata = {
-  title: "Trivia Night",
-  description: "Plan and run trivia nights.",
-  appleWebApp: { capable: true, title: "Trivia Night", statusBarStyle: "default" },
+  title: "Quiz Night Drama",
+  description: "Plan and run quiz nights.",
+  appleWebApp: { capable: true, title: "Quiz Night Drama", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = { themeColor: "#1f20aa" };

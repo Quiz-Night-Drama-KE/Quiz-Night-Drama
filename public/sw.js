@@ -1,7 +1,7 @@
-// Trivia Night service worker: makes the app installable and keeps the static shell
+// Quiz Night Drama service worker: makes the app installable and keeps the static shell
 // (build assets, icons, fonts) on the device. Pages, API calls, sign-in and live game
 // data always come from the network, so scores and answers are never stale.
-const CACHE = "trivia-night-static-v1";
+const CACHE = "quiz-night-drama-static-v2";
 
 self.addEventListener("install", () => self.skipWaiting());
 
