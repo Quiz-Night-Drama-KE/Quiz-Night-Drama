@@ -68,7 +68,7 @@ export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinU
               </Button>
             }
             title="End this quiz without saving?"
-            description="Scores are deleted and questions won’t be marked as used. The quiz goes back to your Library as a draft."
+            description="Scores are deleted and questions won’t be marked as used. The quiz goes back to Plan as a draft."
             confirmLabel="End quiz"
             onConfirm={() => withNotify(() => abandonGame(game.id))}
           />

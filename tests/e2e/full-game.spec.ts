@@ -34,8 +34,8 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     await host.getByLabel("Email").fill(email!);
     await host.getByLabel("Password", { exact: true }).fill(password!);
     await host.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect(host).toHaveURL(/\/quizzes$/);
-    await expectNoAxeViolations(host, "quizzes");
+    await expect(host).toHaveURL(/\/library$/);
+    await expectNoAxeViolations(host, "plan");
   });
 
   await test.step("plan a night with one round of two questions", async () => {

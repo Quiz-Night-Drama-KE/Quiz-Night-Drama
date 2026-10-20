@@ -6,7 +6,7 @@ import { NightGrid } from "@/features/nights/NightCard";
 import { listDraftNights, listVenues } from "@/features/nights/queries";
 import { EmptyState, ListSkeleton, PageHeader } from "@/features/shell/PageHeader";
 
-export const metadata: Metadata = { title: "Library · Quiz Night Drama" };
+export const metadata: Metadata = { title: "Plan · Quiz Night Drama" };
 
 async function Drafts() {
   const nights = await listDraftNights();
@@ -29,8 +29,8 @@ export default function LibraryPage() {
   return (
     <>
       <PageHeader
-        title="Library"
-        description="Draft quiz nights to finish and make live."
+        title="Plan"
+        description="Quiz nights you’re preparing. Finish one, then go live."
         actions={
           <Suspense>
             <NewNightButton />

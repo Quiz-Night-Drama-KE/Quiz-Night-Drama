@@ -24,7 +24,7 @@ async function PastQuizzes() {
 export default function QuizzesPage() {
   return (
     <>
-      <PageHeader title="Quizzes" description="Your past quizzes, newest first." actions={<ImportDialog />} />
+      <PageHeader title="Past quizzes" description="Nights you’ve played or imported, newest first. Their questions can be reused when you plan." actions={<ImportDialog />} />
       <Suspense fallback={<ListSkeleton />}>
         <PastQuizzes />
       </Suspense>

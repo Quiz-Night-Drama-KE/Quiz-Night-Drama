@@ -38,11 +38,11 @@ async function Live() {
           icon={EmptyLiveIcon}
           action={
             <Link href="/library" className={buttonVariants()}>
-              Go to Library
+              Go to Plan
             </Link>
           }
         >
-          A night appears here once every round is full and reviewed. Finish one in the Library.
+          A night appears here once every round is full and reviewed. Finish one in Plan.
         </EmptyState>
       )}
     </>
