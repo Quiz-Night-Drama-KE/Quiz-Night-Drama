@@ -7,12 +7,18 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { FormMessage } from "@/features/auth/FormMessage";
 import type { BankFilters as Filters } from "@/lib/bank/filters";
+import { isMixedTopic } from "@/lib/bank/filters";
 import { pickQuestions } from "@/lib/bank/pick";
 import { addFromBank } from "./actions";
 import { BankFilters } from "./BankFilters";
 import { BankResults } from "./BankResults";
 import { TopicTagNotice } from "./TopicTagNotice";
 import { useBankSearch } from "./useBankSearch";
+
+function resultsLabel(count: number, topic: string | null): string {
+  const what = topic ? `${topic} question` : "past question";
+  return `${count} ${what}${count === 1 ? "" : "s"} not yet asked at this venue`;
+}
 
 function addLabel(count: number, isAdding: boolean): string {
   if (isAdding) return "Adding…";
@@ -24,22 +30,18 @@ type BankDialogProps = { nightId: string; roundId: string; topic: string; room: 
 
 /** The picker's contents; mounted fresh each time the dialog opens. */
 function BankPicker({ nightId, roundId, topic, room, onDone }: Readonly<BankDialogProps & { onDone: () => void }>) {
-  const [filters, setFilters] = useState<Filters>({ topic });
-  // The round's topic is only a starting point: typing words searches every topic, unless the host picked one.
-  const [isTopicChosen, setIsTopicChosen] = useState(false);
-  const changeFilters = (next: Filters) => {
-    if (next.topic !== filters.topic) setIsTopicChosen(true);
-    const startsTyping = !filters.keyword && !!next.keyword;
-    setFilters(startsTyping && !isTopicChosen && next.topic === filters.topic ? { ...next, topic: undefined } : next);
-  };
+  // A "History" round only ever shows history questions; a general-knowledge round can mix any topic.
+  const isMixed = isMixedTopic(topic);
+  const [filters, setFilters] = useState<Filters>(isMixed ? {} : { topic });
+  const changeFilters = (next: Filters) => setFilters(isMixed ? next : { ...next, topic });
   const { overview, results, error, isSearching, reloadOverview } = useBankSearch(nightId, filters);
   const [selected, setSelected] = useState<string[]>([]);
   const [addError, setAddError] = useState("");
   const [isAdding, startAdding] = useTransition();
   const router = useRouter();
   const items = results?.items ?? [];
-  // Chosen questions first, then the rest, so a shuffle's picks are easy to review.
-  const ordered = [...items.filter((item) => selected.includes(item.id)), ...items.filter((item) => !selected.includes(item.id))];
+  // Questions stay grouped by night (newest first); within that order, chosen ones come first so a shuffle is easy to review.
+  const ordered = [...items].sort((a, b) => (b.fromDate ?? "").localeCompare(a.fromDate ?? "") || Number(selected.includes(b.id)) - Number(selected.includes(a.id)));
 
   const shuffle = () => setSelected(pickQuestions(items, room, { avoidTexts: results?.nightTexts ?? [] }).map((item) => item.id));
   const toggle = (id: string) => setSelected((current) => (current.includes(id) ? current.filter((entry) => entry !== id) : [...current, id]));
@@ -54,10 +56,10 @@ function BankPicker({ nightId, roundId, topic, room, onDone }: Readonly<BankDial
   return (
     <>
       <TopicTagNotice untagged={overview?.untagged ?? 0} onTagged={reloadOverview} />
-      <BankFilters filters={filters} overview={overview} onChange={changeFilters} />
+      <BankFilters filters={filters} overview={overview} canChooseTopic={isMixed} onChange={changeFilters} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p role="status" className="text-sm text-ink-600">
-          {isSearching ? "Searching…" : `${items.length} past question${items.length === 1 ? "" : "s"} not yet asked at this venue`}
+          {isSearching ? "Searching…" : resultsLabel(items.length, isMixed ? null : topic)}
         </p>
         <Button size="sm" variant="outline" disabled={!items.length} onClick={shuffle}>
           <ShuffleIcon aria-hidden />
@@ -105,7 +107,9 @@ export function BankDialog(props: Readonly<BankDialogProps & { disabled?: boolea
         <DialogContent className="min-[860px]:w-[min(760px,calc(100vw-1.5rem))]">
           <DialogTitle>Use past questions</DialogTitle>
           <DialogDescription className="-mt-2 text-ink-600">
-            Room for {props.room} more in “{props.topic}”. Questions already asked at this venue are left out, and a shuffle takes at most 3 from any one past quiz. The originals aren’t changed.
+            Room for {props.room} more in “{props.topic}”.{" "}
+            {isMixedTopic(props.topic) ? "Choose from any topic." : `Only ${props.topic} questions are shown.`} Questions already asked at this venue are left out, and a shuffle takes at most 3
+            from any one past night.
           </DialogDescription>
           <BankPicker key={openCount} {...props} onDone={() => setIsOpen(false)} />
         </DialogContent>

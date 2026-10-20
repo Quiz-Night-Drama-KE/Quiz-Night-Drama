@@ -13,10 +13,17 @@ const id = z.uuid();
 export async function getBankOverview(): Promise<BankOverview | { error: string }> {
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };
-  const [{ data: tagged }, { count: untagged }] = await Promise.all([
+  const [{ data: tagged }, { count: untagged }, { data: nights }] = await Promise.all([
     host.supabase.from("questions").select("topic").eq("org_id", host.orgId).neq("type", "info").not("topic", "is", null).limit(10000),
     host.supabase.from("questions").select("id", { count: "exact", head: true }).eq("org_id", host.orgId).neq("type", "info").is("topic", null),
+    host.supabase.from("nights").select("venue, night_date").eq("org_id", host.orgId).or("status.eq.played,imported.eq.true").limit(5000),
   ]);
+  const venues = new Map<string, string>();
+  for (const night of nights ?? []) {
+    const venue = night.venue?.trim();
+    if (venue) venues.set(venue.toLowerCase(), venue);
+  }
+  const years = [...new Set((nights ?? []).flatMap((night) => (night.night_date ? [night.night_date.slice(0, 4)] : [])))].sort((a, b) => b.localeCompare(a));
   const counts = new Map<string, { name: string; count: number }>();
   for (const { topic } of tagged ?? []) {
     if (!topic) continue;
@@ -25,7 +32,13 @@ export async function getBankOverview(): Promise<BankOverview | { error: string 
     entry.count++;
     counts.set(key, entry);
   }
-  return { topics: [...counts.values()].sort((a, b) => a.name.localeCompare(b.name)), untagged: untagged ?? 0 };
+  return {
+    topics: [...counts.values()].sort((a, b) => a.name.localeCompare(b.name)),
+    untagged: untagged ?? 0,
+    venues: [...venues.values()].sort((a, b) => a.localeCompare(b)),
+    hasNoVenue: (nights ?? []).some((night) => !night.venue?.trim()),
+    years,
+  };
 }
 
 /** Past questions matching the filters that may go in this night (never asked at its venue). */

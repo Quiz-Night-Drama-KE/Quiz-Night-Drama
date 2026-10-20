@@ -7,7 +7,31 @@ export const bankFiltersSchema = z.object({
   keyword: z.string().trim().max(80).optional(),
   type: z.enum(QUESTION_TYPES).optional(),
   difficulty: z.enum(["easy", "medium", "hard", "unmeasured"]).optional(),
+  /** A past venue's name, or NO_VENUE for imported quizzes that have none. */
+  venue: z.string().trim().max(120).optional(),
+  from: z.iso.date().optional(),
+  to: z.iso.date().optional(),
 });
+
+/** The venue filter value for past quizzes with no venue (most imports). */
+export const NO_VENUE = "__none__";
+
+/** Rounds like "General Knowledge" mix topics; any other round only takes questions on its own topic. */
+export function isMixedTopic(topic: string): boolean {
+  return /general|mixed|potluck|miscellaneous|anything|random|^gk$/i.test(topic.trim());
+}
+
+/** Whether a past night matches the venue and date filters. */
+export function matchesNight(filters: Pick<BankFilters, "venue" | "from" | "to">, night: { venue: string | null; night_date: string | null }): boolean {
+  if (filters.venue) {
+    const venue = night.venue?.trim().toLowerCase() ?? "";
+    if (filters.venue === NO_VENUE ? venue !== "" : venue !== filters.venue.trim().toLowerCase()) return false;
+  }
+  const date = night.night_date ?? "";
+  if (filters.from && (!date || date < filters.from)) return false;
+  if (filters.to && (!date || date > filters.to)) return false;
+  return true;
+}
 
 export type BankFilters = z.infer<typeof bankFiltersSchema>;
 export type DifficultyFilter = Difficulty | "unmeasured";

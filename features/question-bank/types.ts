@@ -11,8 +11,9 @@ export type BankItem = {
   topic: string | null;
   fromTitle: string;
   fromDate: string | null;
+  fromVenue: string | null;
   difficulty: Difficulty | null;
   lastUsedOn: string | null;
 };
 
-export type BankOverview = { topics: { name: string; count: number }[]; untagged: number };
+export type BankOverview = { topics: { name: string; count: number }[]; untagged: number; venues: string[]; hasNoVenue: boolean; years: string[] };

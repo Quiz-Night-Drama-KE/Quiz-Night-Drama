@@ -2,7 +2,7 @@ import "server-only";
 
 import type { Host } from "@/lib/auth/host";
 import type { Json } from "@/lib/database.types";
-import { type BankFilters, likePattern, matchesDifficulty, wordsFilter } from "@/lib/bank/filters";
+import { type BankFilters, likePattern, matchesDifficulty, matchesNight, wordsFilter } from "@/lib/bank/filters";
 import { findDuplicate } from "@/lib/import/similarity";
 import { measuredDifficulty } from "@/lib/questions/difficulty";
 import { describeAnswer, fromQuestionColumns } from "@/lib/questions/storage";
@@ -25,23 +25,24 @@ type Row = {
   times_played: number;
   times_correct: number;
   copied_from: string | null;
-  nights: { title: string; night_date: string | null; status: string; imported: boolean } | null;
+  nights: { title: string; night_date: string | null; venue: string | null; status: string; imported: boolean } | null;
 };
 
 /** The organization's past questions (from played or imported quizzes) matching the filters. */
 async function matchingRows(host: Host, nightId: string, filters: BankFilters): Promise<Row[]> {
   let query = host.supabase
     .from("questions")
-    .select("id, night_id, type, text, body, options, answer, topic, times_played, times_correct, copied_from, nights!questions_night_id_fkey(title, night_date, status, imported)")
+    .select("id, night_id, type, text, body, options, answer, topic, times_played, times_correct, copied_from, nights!questions_night_id_fkey(title, night_date, venue, status, imported)")
     .eq("org_id", host.orgId)
     .neq("night_id", nightId)
     .neq("type", "info")
     .eq("status", "approved");
-  if (filters.topic) query = query.ilike("topic", likePattern(filters.topic));
+  // "History" also finds "Kenyan History" and "World History".
+  if (filters.topic) query = query.ilike("topic", `%${likePattern(filters.topic)}%`);
   if (filters.keyword) query = query.or(wordsFilter(filters.keyword));
   if (filters.type) query = query.eq("type", filters.type);
   const { data } = await query.order("created_at", { ascending: false }).limit(SEARCH_LIMIT);
-  return ((data ?? []) as unknown as Row[]).filter((row) => row.nights && (row.nights.status === "played" || row.nights.imported));
+  return ((data ?? []) as unknown as Row[]).filter((row) => row.nights && (row.nights.status === "played" || row.nights.imported) && matchesNight(filters, row.nights));
 }
 
 /** Past questions that can go in this night: matching the filters and never asked at its venue. */
@@ -74,6 +75,7 @@ export async function searchBankQuestions(host: Host, nightId: string, filters: 
         topic: row.topic,
         fromTitle: row.nights?.title ?? "",
         fromDate: row.nights?.night_date ?? null,
+        fromVenue: row.nights?.venue ?? null,
         difficulty: measuredDifficulty(row.times_played, row.times_correct)?.level ?? null,
         lastUsedOn: lastUsed.get(row.id) ?? row.nights?.night_date ?? null,
       },

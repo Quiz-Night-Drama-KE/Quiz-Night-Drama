@@ -24,6 +24,7 @@ const item = (id: string, nightId: string, text: string): BankItem => ({
   topic: "Geography",
   fromTitle: `Quiz ${nightId}`,
   fromDate: "2025-05-01",
+  fromVenue: "The Arc",
   difficulty: null,
   lastUsedOn: "2025-05-01",
 });
@@ -38,7 +39,7 @@ const items = [
 describe("BankDialog", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    actions.getBankOverview.mockResolvedValue({ topics: [{ name: "Geography", count: 4 }], untagged: 12 });
+    actions.getBankOverview.mockResolvedValue({ topics: [{ name: "Geography", count: 4 }], untagged: 12, venues: ["The Arc"], hasNoVenue: true, years: ["2025"] });
     actions.searchBank.mockResolvedValue({ items, nightTexts: [] });
     actions.addFromBank.mockResolvedValue({ added: 2 });
   });
@@ -73,15 +74,26 @@ describe("BankDialog", () => {
 describe("BankDialog search", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    actions.getBankOverview.mockResolvedValue({ topics: [{ name: "Geography", count: 4 }], untagged: 0 });
+    actions.getBankOverview.mockResolvedValue({ topics: [{ name: "Geography", count: 4 }], untagged: 0, venues: ["The Arc"], hasNoVenue: false, years: ["2025"] });
     actions.searchBank.mockResolvedValue({ items, nightTexts: [] });
   });
 
-  it("searches every topic once the host types words, unless they picked a topic", async () => {
+  it("keeps a specific round on its own topic, with no topic field, and groups results by night", async () => {
     render(<BankDialog nightId="night-1" roundId="round-1" topic="Geography" room={2} />);
     await userEvent.click(screen.getByRole("button", { name: "Use past questions" }));
     const dialog = await screen.findByRole("dialog", { name: "Use past questions" });
+    expect(within(dialog).queryByLabelText("Topic")).not.toBeInTheDocument();
+    expect(within(dialog).getByLabelText("Venue")).toBeInTheDocument();
     await userEvent.type(within(dialog).getByLabelText("Words in the question or answer"), "Nairobi");
-    await waitFor(() => expect(actions.searchBank).toHaveBeenLastCalledWith("night-1", { topic: undefined, keyword: "Nairobi", type: undefined, difficulty: undefined }));
+    await waitFor(() => expect(actions.searchBank).toHaveBeenLastCalledWith("night-1", expect.objectContaining({ topic: "Geography", keyword: "Nairobi" })));
+    expect(await within(dialog).findByRole("region", { name: "Quiz a" })).toBeInTheDocument();
+  });
+
+  it("lets a general-knowledge round choose any topic", async () => {
+    render(<BankDialog nightId="night-1" roundId="round-1" topic="General Knowledge" room={2} />);
+    await userEvent.click(screen.getByRole("button", { name: "Use past questions" }));
+    const dialog = await screen.findByRole("dialog", { name: "Use past questions" });
+    expect(within(dialog).getByLabelText("Topic")).toBeInTheDocument();
+    await waitFor(() => expect(actions.searchBank).toHaveBeenCalledWith("night-1", expect.objectContaining({ topic: undefined })));
   });
 });
