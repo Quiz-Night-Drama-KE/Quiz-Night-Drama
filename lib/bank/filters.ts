@@ -21,3 +21,15 @@ export function matchesDifficulty(filter: DifficultyFilter | undefined, timesPla
 
 /** Escapes % _ and \ so text can be used inside an ILIKE pattern. */
 export const likePattern = (text: string) => text.replaceAll(/[%_\\]/g, String.raw`\$&`);
+
+/** The answer fields searched as well as the question text (arrays match on any item). */
+const ANSWER_FIELDS = ["answer->>value", "answer->>answers", "answer->>items", "answer->>alts"];
+
+/**
+ * A PostgREST `or` filter matching the words in the question text or any answer field.
+ * Values are quoted so commas and brackets in what the host types can't break the filter.
+ */
+export function wordsFilter(keyword: string): string {
+  const pattern = `%${likePattern(keyword)}%`.replaceAll(/["\\]/g, String.raw`\$&`);
+  return ["text", ...ANSWER_FIELDS].map((field) => `${field}.ilike."${pattern}"`).join(",");
+}

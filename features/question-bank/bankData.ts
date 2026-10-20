@@ -2,7 +2,7 @@ import "server-only";
 
 import type { Host } from "@/lib/auth/host";
 import type { Json } from "@/lib/database.types";
-import { type BankFilters, likePattern, matchesDifficulty } from "@/lib/bank/filters";
+import { type BankFilters, likePattern, matchesDifficulty, wordsFilter } from "@/lib/bank/filters";
 import { findDuplicate } from "@/lib/import/similarity";
 import { measuredDifficulty } from "@/lib/questions/difficulty";
 import { describeAnswer, fromQuestionColumns } from "@/lib/questions/storage";
@@ -38,7 +38,7 @@ async function matchingRows(host: Host, nightId: string, filters: BankFilters): 
     .neq("type", "info")
     .eq("status", "approved");
   if (filters.topic) query = query.ilike("topic", likePattern(filters.topic));
-  if (filters.keyword) query = query.ilike("text", `%${likePattern(filters.keyword)}%`);
+  if (filters.keyword) query = query.or(wordsFilter(filters.keyword));
   if (filters.type) query = query.eq("type", filters.type);
   const { data } = await query.order("created_at", { ascending: false }).limit(SEARCH_LIMIT);
   return ((data ?? []) as unknown as Row[]).filter((row) => row.nights && (row.nights.status === "played" || row.nights.imported));

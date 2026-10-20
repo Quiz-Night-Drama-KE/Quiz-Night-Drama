@@ -69,3 +69,19 @@ describe("BankDialog", () => {
     expect(within(dialog).getAllByRole("checkbox").filter((box) => box.hasAttribute("data-disabled") || box.getAttribute("aria-disabled") === "true")).toHaveLength(3);
   });
 });
+
+describe("BankDialog search", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    actions.getBankOverview.mockResolvedValue({ topics: [{ name: "Geography", count: 4 }], untagged: 0 });
+    actions.searchBank.mockResolvedValue({ items, nightTexts: [] });
+  });
+
+  it("searches every topic once the host types words, unless they picked a topic", async () => {
+    render(<BankDialog nightId="night-1" roundId="round-1" topic="Geography" room={2} />);
+    await userEvent.click(screen.getByRole("button", { name: "Use past questions" }));
+    const dialog = await screen.findByRole("dialog", { name: "Use past questions" });
+    await userEvent.type(within(dialog).getByLabelText("Words in the question or answer"), "Nairobi");
+    await waitFor(() => expect(actions.searchBank).toHaveBeenLastCalledWith("night-1", { topic: undefined, keyword: "Nairobi", type: undefined, difficulty: undefined }));
+  });
+});

@@ -47,7 +47,7 @@ export function BankFilters({ filters, overview, onChange }: Readonly<{ filters:
       <FilterSelect id="bank-topic" label="Topic" value={filters.topic} options={topics} onChange={(topic) => onChange({ ...filters, topic })} />
       <div className="grid gap-1">
         <label htmlFor="bank-keyword" className="text-sm font-bold">
-          Words in the question
+          Words in the question or answer
         </label>
         <div className="relative">
           <SearchIcon aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-600" />

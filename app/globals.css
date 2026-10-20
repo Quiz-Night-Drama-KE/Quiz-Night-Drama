@@ -18,7 +18,7 @@
   --font-display: var(--font-display);
   --font-wordmark: var(--font-wordmark);
 
-  /* Trivia Night tokens as Tailwind utilities (bg-indigo-700, text-type-range-fg ...).
+  /* Quiz Night Drama tokens as Tailwind utilities (bg-indigo-700, text-type-range-fg ...).
      Some entries share their token's name, e.g. --color-link: var(--color-link). That's safe:
      the token files are imported outside any layer, so their :root values beat Tailwind's
      theme layer and the utility resolves to the token. Keep the token imports unlayered. */
@@ -173,7 +173,7 @@
     @apply font-sans;
   }
 }
-/* The "Trivia Night" wordmark: Bagel Fat One in pink, a thick ink outline and a solid ink drop.
+/* The "Quiz Night Drama" wordmark: Bagel Fat One in pink, a thick ink outline and a solid ink drop.
    Size it with text-* classes; see components/brand/Wordmark.tsx. */
 @utility wordmark {
   font-family: var(--font-wordmark);

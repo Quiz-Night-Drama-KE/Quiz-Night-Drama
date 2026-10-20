@@ -25,6 +25,13 @@ type BankDialogProps = { nightId: string; roundId: string; topic: string; room: 
 /** The picker's contents; mounted fresh each time the dialog opens. */
 function BankPicker({ nightId, roundId, topic, room, onDone }: Readonly<BankDialogProps & { onDone: () => void }>) {
   const [filters, setFilters] = useState<Filters>({ topic });
+  // The round's topic is only a starting point: typing words searches every topic, unless the host picked one.
+  const [isTopicChosen, setIsTopicChosen] = useState(false);
+  const changeFilters = (next: Filters) => {
+    if (next.topic !== filters.topic) setIsTopicChosen(true);
+    const startsTyping = !filters.keyword && !!next.keyword;
+    setFilters(startsTyping && !isTopicChosen && next.topic === filters.topic ? { ...next, topic: undefined } : next);
+  };
   const { overview, results, error, isSearching, reloadOverview } = useBankSearch(nightId, filters);
   const [selected, setSelected] = useState<string[]>([]);
   const [addError, setAddError] = useState("");
@@ -47,7 +54,7 @@ function BankPicker({ nightId, roundId, topic, room, onDone }: Readonly<BankDial
   return (
     <>
       <TopicTagNotice untagged={overview?.untagged ?? 0} onTagged={reloadOverview} />
-      <BankFilters filters={filters} overview={overview} onChange={setFilters} />
+      <BankFilters filters={filters} overview={overview} onChange={changeFilters} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p role="status" className="text-sm text-ink-600">
           {isSearching ? "Searching…" : `${items.length} past question${items.length === 1 ? "" : "s"} not yet asked at this venue`}

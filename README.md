@@ -1,4 +1,4 @@
-# Trivia Night
+# Quiz Night Drama
 
 A host-led pub quiz app. Hosts plan nights from their question history and AI help, then run the night from a phone: teams answer on their own phones, and a venue screen shows the questions and scores. It's multi-tenant from day one (every row has an `org_id`, protected by row-level security).
 
