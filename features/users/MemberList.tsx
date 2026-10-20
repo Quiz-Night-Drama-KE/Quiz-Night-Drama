@@ -9,6 +9,7 @@ import { initialsFor, ROLE_LABELS, type Role } from "@/lib/account/identity";
 import { canRemoveMember, type Member } from "@/lib/account/members";
 import { formatLongDate } from "@/lib/nights/dates";
 import { removeMember } from "./actions";
+import { EditMemberDialog } from "./EditMemberDialog";
 
 type MemberListProps = { members: Member[]; viewer: { userId: string; role: Role }; organizationName: string };
 
@@ -36,6 +37,7 @@ export function MemberList({ members, viewer, organizationName }: Readonly<Membe
                 </p>
               </div>
               <Chip variant={member.role === "host" ? "default" : "button"}>{ROLE_LABELS[member.role]}</Chip>
+              {viewer.role === "owner" && !isYou && <EditMemberDialog userId={member.userId} email={member.email} name={member.displayName} />}
               {canRemoveMember(viewer, member) && (
                 <ConfirmDialog
                   trigger={

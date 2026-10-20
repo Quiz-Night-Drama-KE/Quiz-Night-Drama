@@ -5,7 +5,11 @@ import type { Member } from "@/lib/account/members";
 import { MemberList } from "./MemberList";
 
 const removeMember = vi.fn<(userId: string) => Promise<{ error?: string }>>();
-vi.mock("./actions", () => ({ removeMember: (userId: string) => removeMember(userId) }));
+const updateMemberName = vi.fn<(userId: string, name: string) => Promise<{ error?: string }>>();
+vi.mock("./actions", () => ({
+  removeMember: (userId: string) => removeMember(userId),
+  updateMemberName: (userId: string, name: string) => updateMemberName(userId, name),
+}));
 
 const members: Member[] = [
   { userId: "u-owner", email: "owner@example.com", displayName: "Ola Owner", role: "owner", joinedAt: "2026-10-01T10:00:00Z" },
@@ -34,4 +38,21 @@ describe("MemberList", () => {
     expect(removeMember).toHaveBeenCalledWith("u-admin");
   });
 
+
+  it("lets only the owner edit other people's names", async () => {
+    updateMemberName.mockResolvedValue({});
+    const { unmount } = render(<MemberList members={members} viewer={{ userId: "u-admin", role: "admin" }} organizationName="Quiz Night Drama" />);
+    expect(screen.queryByRole("button", { name: /^Edit/ })).not.toBeInTheDocument();
+    unmount();
+
+    render(<MemberList members={members} viewer={{ userId: "u-owner", role: "owner" }} organizationName="Quiz Night Drama" />);
+    expect(screen.queryByRole("button", { name: "Edit Ola Owner" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Edit Hana Host" }));
+    const dialog = await screen.findByRole("dialog", { name: "Edit details" });
+    const field = within(dialog).getByLabelText("Name");
+    await userEvent.clear(field);
+    await userEvent.type(field, "Hana Wanjiru");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    expect(updateMemberName).toHaveBeenCalledWith("u-host", "Hana Wanjiru");
+  });
 });
