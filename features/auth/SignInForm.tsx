@@ -20,7 +20,7 @@ export function SignInForm() {
         error={errorFor("password")}
         onChange={clearError("password")}
         labelAction={
-          <Link href="/forgot-password" className="text-sm font-bold text-link underline decoration-indigo-200 underline-offset-3 hover:decoration-2">
+          <Link href="/forgot-password" className="-my-2 inline-flex min-h-11 items-center text-sm font-bold text-link underline decoration-indigo-200 underline-offset-3 hover:decoration-2">
             Forgot password?
           </Link>
         }

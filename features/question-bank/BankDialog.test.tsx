@@ -83,6 +83,7 @@ describe("BankDialog search", () => {
     await userEvent.click(screen.getByRole("button", { name: "Use past questions" }));
     const dialog = await screen.findByRole("dialog", { name: "Use past questions" });
     expect(within(dialog).queryByLabelText("Topic")).not.toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole("button", { name: /More filters/ }));
     expect(within(dialog).getByLabelText("Venue")).toBeInTheDocument();
     await userEvent.type(within(dialog).getByLabelText("Words in the question or answer"), "Nairobi");
     await waitFor(() => expect(actions.searchBank).toHaveBeenLastCalledWith("night-1", expect.objectContaining({ topic: "Geography", keyword: "Nairobi" })));

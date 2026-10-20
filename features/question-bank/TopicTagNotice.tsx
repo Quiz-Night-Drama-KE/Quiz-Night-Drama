@@ -26,7 +26,7 @@ export function TopicTagNotice({ untagged, onTagged }: Readonly<{ untagged: numb
         </Button>
       }
     >
-      Topic search can’t find them until they’re sorted. Words in the question still work. AI sorts 150 at a time and uses 1 AI unit each time.
+      They won’t show here until sorted. Each click sorts 150 (1 AI unit).
       {message && (
         <p role="status" className="mt-1 font-bold">
           {message}

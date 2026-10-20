@@ -7,7 +7,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { PaginationFor, usePagination } from "@/components/ui/pagination";
 import { initialsFor, ROLE_LABELS, type Role } from "@/lib/account/identity";
 import { canRemoveMember, type Member } from "@/lib/account/members";
-import { formatLongDate } from "@/lib/nights/dates";
+import { formatShortDate } from "@/lib/nights/title";
 import { removeMember } from "./actions";
 import { EditMemberDialog } from "./EditMemberDialog";
 
@@ -23,20 +23,20 @@ export function MemberList({ members, viewer, organizationName }: Readonly<Membe
           const name = member.displayName || member.email;
           const isYou = member.userId === viewer.userId;
           return (
-            <li key={member.userId} className="flex flex-wrap items-center gap-3 px-4 py-3">
+            <li key={member.userId} className="flex items-start gap-3 px-4 py-3">
               <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-pink-100 text-sm font-extrabold text-magenta-700">
                 {initialsFor(name)}
               </span>
-              <div className="grid min-w-0 flex-1 gap-0.5">
-                <p className="truncate font-bold">
+              {/* Mobile first: names and emails wrap rather than being cut off; the role sits under them. */}
+              <div className="grid min-w-0 flex-1 justify-items-start gap-1">
+                <p className="font-bold break-all">
                   {name}
                   {isYou && <span className="font-normal text-ink-600"> (you)</span>}
                 </p>
-                <p className="truncate text-sm text-ink-600">
-                  {member.displayName ? `${member.email} · ` : ""}Joined {formatLongDate(member.joinedAt.slice(0, 10))}
-                </p>
+                {member.displayName && <p className="text-sm break-all text-ink-600">{member.email}</p>}
+                <p className="text-sm text-ink-600">Joined {formatShortDate(member.joinedAt.slice(0, 10))}</p>
+                <Chip variant={member.role === "host" ? "default" : "button"}>{ROLE_LABELS[member.role]}</Chip>
               </div>
-              <Chip variant={member.role === "host" ? "default" : "button"}>{ROLE_LABELS[member.role]}</Chip>
               {viewer.role === "owner" && !isYou && <EditMemberDialog userId={member.userId} email={member.email} name={member.displayName} />}
               {canRemoveMember(viewer, member) && (
                 <ConfirmDialog

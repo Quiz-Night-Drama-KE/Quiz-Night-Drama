@@ -58,3 +58,15 @@ test("pages send security headers and load without policy errors", async ({ page
   await page.getByLabel("Game PIN").fill("123456");
   expect(violations).toEqual([]);
 });
+
+test.describe("on a small phone (360px)", () => {
+  test.use({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
+  for (const { path, heading } of PAGES) {
+    test(`${path} never scrolls sideways`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
+      const { scrollWidth, clientWidth } = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth }));
+      expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+    });
+  }
+});

@@ -13,7 +13,7 @@ export default function ForgotPasswordPage() {
       </AuthHeading>
       <ForgotPasswordForm />
       <p>
-        <Link href="/login" className={authLinkClass}>
+        <Link href="/login" className={`${authLinkClass} inline-flex min-h-11 items-center`}>
           Back to sign in
         </Link>
       </p>

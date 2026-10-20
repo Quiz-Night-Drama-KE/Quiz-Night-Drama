@@ -28,9 +28,9 @@ async function PastQuizPage({ params, searchParams }: Readonly<{ params: Params;
 
   return (
     <>
-      <Link href="/quizzes" className="-ml-2 mb-2 inline-flex w-fit items-center gap-1 rounded-pill px-2 py-1 text-sm font-bold hover:bg-ink-100">
+      <Link href="/quizzes" className="-ml-2 mb-2 inline-flex min-h-11 w-fit items-center gap-1 rounded-pill px-2 text-sm font-bold hover:bg-ink-100">
         <ChevronLeftIcon aria-hidden className="size-4" />
-        Quizzes
+        Past quizzes
       </Link>
       <PastQuizHeader quiz={quiz} />
 

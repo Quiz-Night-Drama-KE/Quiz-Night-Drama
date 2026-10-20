@@ -61,7 +61,7 @@ function BankPicker({ nightId, roundId, topic, room, onDone }: Readonly<BankDial
         <p role="status" className="text-sm text-ink-600">
           {isSearching ? "Searching…" : resultsLabel(items.length, isMixed ? null : topic)}
         </p>
-        <Button size="sm" variant="outline" disabled={!items.length} onClick={shuffle}>
+        <Button size="sm" variant="outline" disabled={!items.length} onClick={shuffle} title="Picks at random, favouring questions not asked for a while, at most 3 from any one past night">
           <ShuffleIcon aria-hidden />
           Shuffle {room}
         </Button>
@@ -107,9 +107,7 @@ export function BankDialog(props: Readonly<BankDialogProps & { disabled?: boolea
         <DialogContent className="min-[860px]:w-[min(760px,calc(100vw-1.5rem))]">
           <DialogTitle>Use past questions</DialogTitle>
           <DialogDescription className="-mt-2 text-ink-600">
-            Room for {props.room} more in “{props.topic}”.{" "}
-            {isMixedTopic(props.topic) ? "Choose from any topic." : `Only ${props.topic} questions are shown.`} Questions already asked at this venue are left out, and a shuffle takes at most 3
-            from any one past night.
+            {isMixedTopic(props.topic) ? "Any topic" : `${props.topic} questions`} not yet asked at this venue. Room for {props.room} more.
           </DialogDescription>
           <BankPicker key={openCount} {...props} onDone={() => setIsOpen(false)} />
         </DialogContent>

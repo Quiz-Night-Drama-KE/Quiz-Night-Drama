@@ -29,19 +29,18 @@ export function NightCard({ night }: Readonly<{ night: Night }>) {
     <>
       <div className="flex items-start gap-3.5">
         <DateTile dateIso={night.night_date} />
-        <div className="min-w-0 flex-1">
-          <h3 className="mb-1 font-display text-lg leading-tight font-extrabold">{night.title}</h3>
+        {/* Mobile first: the status sits under the title, so long venue names never push the card wider than the screen. */}
+        <div className="grid min-w-0 flex-1 justify-items-start gap-1.5">
+          <h3 className="font-display text-lg leading-tight font-extrabold break-words">{night.title}</h3>
           {night.venue && (
-            <p className="flex items-center gap-1 text-[0.9rem] text-ink-600">
-              <MapPinIcon aria-hidden className="size-4" />
-              {night.venue}
+            <p className="flex min-w-0 items-center gap-1 text-[0.9rem] text-ink-600">
+              <MapPinIcon aria-hidden className="size-4 shrink-0" />
+              <span className="truncate">{night.venue}</span>
             </p>
           )}
+          {night.status === "draft" && night.readiness && <Chip variant={CHIP_TONE[night.readiness.labelTone]}>{night.readiness.label}</Chip>}
+          {night.status === "live" && <Chip variant="warning">Live now</Chip>}
         </div>
-        {night.status === "draft" && night.readiness && (
-          <Chip variant={CHIP_TONE[night.readiness.labelTone]}>{night.readiness.label}</Chip>
-        )}
-        {night.status === "live" && <Chip variant="warning">Live now</Chip>}
       </div>
       {night.questionCount !== undefined && (
         <div className="flex flex-wrap items-end justify-between gap-2 border-t border-ink-100 pt-3">
@@ -57,7 +56,7 @@ export function NightCard({ night }: Readonly<{ night: Night }>) {
       )}
     </>
   );
-  const cardClass = "grid gap-3.5 rounded-lg border border-ink-200 bg-white p-4.5";
+  const cardClass = "grid min-w-0 gap-3.5 rounded-lg border border-ink-200 bg-white p-4.5";
   const label = `${night.title}, ${formatLongDate(night.night_date)}`;
 
   const href = nightHref(night);

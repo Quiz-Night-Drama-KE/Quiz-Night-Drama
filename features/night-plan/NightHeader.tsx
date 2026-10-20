@@ -24,7 +24,7 @@ export function NightHeader({ plan, venues }: Readonly<NightHeaderProps>) {
       <div className="grid gap-1.5">
         <Link
           href="/library"
-          className="-ml-2 inline-flex w-fit items-center gap-1 rounded-pill px-2 py-1 text-sm font-bold text-ink-900 hover:bg-ink-100"
+          className="-ml-2 inline-flex min-h-11 w-fit items-center gap-1 rounded-pill px-2 text-sm font-bold text-ink-900 hover:bg-ink-100"
         >
           <ChevronLeftIcon aria-hidden className="size-4" />
           Plan
