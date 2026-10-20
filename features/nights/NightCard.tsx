@@ -78,15 +78,3 @@ export function NightCard({ night }: Readonly<{ night: Night }>) {
     </article>
   );
 }
-
-export function NightGrid({ nights }: Readonly<{ nights: Night[] }>) {
-  return (
-    <ul className="grid gap-4 min-[700px]:grid-cols-[repeat(auto-fill,minmax(310px,1fr))]">
-      {nights.map((night) => (
-        <li key={night.id}>
-          <NightCard night={night} />
-        </li>
-      ))}
-    </ul>
-  );
-}

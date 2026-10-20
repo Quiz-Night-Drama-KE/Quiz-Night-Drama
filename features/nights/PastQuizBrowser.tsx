@@ -5,7 +5,7 @@ import { SearchIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { type DateRange, DateRangePicker } from "@/components/ui/date-range-picker";
-import { NightGrid } from "./NightCard";
+import { NightGrid } from "./NightGrid";
 import type { Night } from "./queries";
 
 /** Past quizzes, newest first, with a title search and a date range filter. */

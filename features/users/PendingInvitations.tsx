@@ -3,6 +3,7 @@
 import { useTransition, useState } from "react";
 import { Chip } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { PaginationFor, usePagination } from "@/components/ui/pagination";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { ROLE_LABELS, type Role } from "@/lib/account/identity";
 import { formatLongDate } from "@/lib/nights/dates";
@@ -14,6 +15,7 @@ export type Invitation = { id: string; email: string; role: Role; expiresAt: str
 export function PendingInvitations({ invitations, manageable }: Readonly<{ invitations: Invitation[]; manageable: Role[] }>) {
   const [isPending, startTransition] = useTransition();
   const [feedback, setFeedback] = useState<{ error?: string; message?: string }>({});
+  const pager = usePagination(invitations);
   if (!invitations.length) return null;
 
   const resend = (invitation: Invitation) =>
@@ -30,7 +32,7 @@ export function PendingInvitations({ invitations, manageable }: Readonly<{ invit
         Waiting to accept ({invitations.length})
       </h2>
       <ul className="divide-y divide-ink-100 rounded-lg border border-ink-200 bg-white">
-        {invitations.map((invitation) => (
+        {pager.pageItems.map((invitation) => (
           <li key={invitation.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
             <div className="grid min-w-0 flex-1 gap-0.5">
               <p className="truncate font-bold">{invitation.email}</p>
@@ -50,6 +52,7 @@ export function PendingInvitations({ invitations, manageable }: Readonly<{ invit
           </li>
         ))}
       </ul>
+      <PaginationFor pager={pager} label="invitations" />
       <FormMessage>{feedback.error}</FormMessage>
       {feedback.message && (
         <p role="status" className="text-sm font-bold text-success">

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { EmptyLibraryIcon } from "@/components/icons";
 import { Suspense } from "react";
 import { NewNightDialog } from "@/features/nights/NewNightDialog";
-import { NightGrid } from "@/features/nights/NightCard";
+import { NightGrid } from "@/features/nights/NightGrid";
 import { listDraftNights, listVenues } from "@/features/nights/queries";
 import { EmptyState, ListSkeleton, PageHeader } from "@/features/shell/PageHeader";
 
