@@ -15,8 +15,8 @@ export type LiveResult = { error?: string };
 
 export function refresh() {
   revalidatePath("/live");
-  revalidatePath("/library");
-  revalidatePath("/quizzes");
+  revalidatePath("/plan");
+  revalidatePath("/past-quizzes");
 }
 
 export type Host = NonNullable<Awaited<ReturnType<typeof getHost>>>;

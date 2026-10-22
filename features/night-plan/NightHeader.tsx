@@ -23,7 +23,7 @@ export function NightHeader({ plan, venues }: Readonly<NightHeaderProps>) {
     <div className="mb-2 flex flex-wrap items-start justify-between gap-4 min-[860px]:items-end">
       <div className="grid gap-1.5">
         <Link
-          href="/library"
+          href="/plan"
           className="-ml-2 inline-flex min-h-11 w-fit items-center gap-1 rounded-pill px-2 text-sm font-bold text-ink-900 hover:bg-ink-100"
         >
           <ChevronLeftIcon aria-hidden className="size-4" />

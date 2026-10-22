@@ -12,8 +12,8 @@ export type ActionResult = { error?: string };
 export const SIGNED_OUT = "You’ve been signed out. Sign in again to keep working.";
 
 export function refresh(nightId: string) {
-  revalidatePath(`/library/${nightId}`);
-  revalidatePath("/library");
+  revalidatePath(`/plan/${nightId}`);
+  revalidatePath("/plan");
 }
 
 export function shuffled<T>(items: T[]): T[] {

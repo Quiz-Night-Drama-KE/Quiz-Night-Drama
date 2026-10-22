@@ -74,7 +74,7 @@ export async function importQuiz(input: ImportInput): Promise<{ error?: string }
     if ("error" in tagging) console.error("Couldn't tag imported questions", tagging.error);
   });
 
-  revalidatePath("/quizzes");
+  revalidatePath("/past-quizzes");
   return {};
 }
 

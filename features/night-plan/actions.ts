@@ -44,8 +44,8 @@ export async function deleteNight(nightId: string): Promise<ActionResult> {
   // Rounds and questions go with it (on delete cascade).
   const { error } = await host.supabase.from("nights").delete().eq("id", id.parse(nightId));
   if (error) return { error: "The quiz night couldn’t be deleted. Try again." };
-  revalidatePath("/library");
-  redirect("/library");
+  revalidatePath("/plan");
+  redirect("/plan");
 }
 // ---------- rounds ----------
 

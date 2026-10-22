@@ -24,7 +24,7 @@ async function NightPlanPage({ params }: Readonly<{ params: Params }>) {
 
   const [plan, venues, usedTopics] = await Promise.all([getNightPlan(nightId), listVenues(), listTopics()]);
   if (!plan) notFound();
-  if (plan.status === "played") redirect("/quizzes");
+  if (plan.status === "played") redirect("/past-quizzes");
 
   const topics = [...new Set([...PRESET_TOPICS, ...usedTopics])].sort((a, b) => a.localeCompare(b));
 

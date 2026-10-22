@@ -81,8 +81,8 @@ export async function fillRoundWithAi(nightId: string, roundId: string): Promise
   const { error } = await supabase.from("questions").insert(rows);
   if (error) return { error: "The new questions couldn’t be saved. Try again." };
 
-  revalidatePath(`/library/${nightId}`);
-  revalidatePath("/library");
+  revalidatePath(`/plan/${nightId}`);
+  revalidatePath("/plan");
   return { added: rows.length };
 }
 

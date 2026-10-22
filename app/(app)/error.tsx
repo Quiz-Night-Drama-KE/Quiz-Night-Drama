@@ -9,7 +9,7 @@ export default function HostError({ error, retry }: Readonly<{ error: unknown; r
       error={error}
       retry={retry}
       message="This page didn’t load. Everything you’ve saved is safe, and a running game keeps going for the teams. Try again, or go back to Plan."
-      home={{ href: "/library", label: "Go to Plan" }}
+      home={{ href: "/plan", label: "Go to Plan" }}
     />
   );
 }

@@ -7,6 +7,15 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
   },
   cacheComponents: true,
+  // The old addresses (before the sections were renamed Plan and Past quizzes) keep working.
+  async redirects() {
+    return [
+      { source: "/library", destination: "/plan", permanent: true },
+      { source: "/library/:path*", destination: "/plan/:path*", permanent: true },
+      { source: "/quizzes", destination: "/past-quizzes", permanent: true },
+      { source: "/quizzes/:path*", destination: "/past-quizzes/:path*", permanent: true },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

@@ -42,7 +42,7 @@ export async function updateAnswer(nightId: string, questionId: string, edited: 
 
   const { error } = await supabase.from("questions").update({ answer: toQuestionColumns(updated).answer }).eq("id", questionId);
   if (error) return { error: "The answer couldn’t be saved. Try again." };
-  revalidatePath(`/quizzes/${nightId}`);
+  revalidatePath(`/past-quizzes/${nightId}`);
   return {};
 }
 
@@ -53,6 +53,6 @@ export async function deletePastQuiz(nightId: string): Promise<{ error?: string 
   // Its questions go with it (on delete cascade).
   const { error } = await supabase.from("nights").delete().eq("id", id.parse(nightId)).eq("status", "played");
   if (error) return { error: "The quiz couldn’t be deleted. Try again." };
-  revalidatePath("/quizzes");
-  redirect("/quizzes");
+  revalidatePath("/past-quizzes");
+  redirect("/past-quizzes");
 }

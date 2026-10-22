@@ -37,6 +37,6 @@ export async function createNight(previous: NewNightState, formData: FormData): 
     return { errors: { form: message }, savedCount: previous.savedCount };
   }
 
-  revalidatePath("/library");
+  revalidatePath("/plan");
   return { savedCount: (previous.savedCount ?? 0) + 1 };
 }

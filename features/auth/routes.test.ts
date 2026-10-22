@@ -9,7 +9,7 @@ describe("isPublicPath", () => {
   });
 
   it("protects the app and the reset-password page", () => {
-    for (const path of ["/", "/quizzes", "/library", "/live", "/reset-password"]) {
+    for (const path of ["/", "/past-quizzes", "/plan", "/live", "/reset-password"]) {
       expect(isPublicPath(path)).toBe(false);
     }
   });

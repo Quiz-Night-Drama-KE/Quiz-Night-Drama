@@ -10,7 +10,7 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
   return (
     <>
       <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-ink-200 bg-white px-4 py-2 min-[860px]:gap-4 min-[860px]:px-5 min-[860px]:py-2.5">
-        <Link href="/library" aria-label="Quiz Night Drama, home" className="inline-flex min-h-11 items-center rounded-sm">
+        <Link href="/plan" aria-label="Quiz Night Drama, home" className="inline-flex min-h-11 items-center rounded-sm">
           <Wordmark />
         </Link>
         {/* Reading the URL needs a Suspense boundary on dynamic routes; the fallback is the same links. */}

@@ -10,6 +10,6 @@ export async function tagQuestionTopics(): Promise<{ tagged?: number; error?: st
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };
   const result = await tagUntagged(host);
-  revalidatePath("/library", "layout");
+  revalidatePath("/plan", "layout");
   return result;
 }

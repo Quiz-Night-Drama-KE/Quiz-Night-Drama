@@ -34,12 +34,12 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     await host.getByLabel("Email").fill(email!);
     await host.getByLabel("Password", { exact: true }).fill(password!);
     await host.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect(host).toHaveURL(/\/library$/);
+    await expect(host).toHaveURL(/\/plan$/);
     await expectNoAxeViolations(host, "plan");
   });
 
   await test.step("plan a night with one round of two questions", async () => {
-    await host.goto("/library");
+    await host.goto("/plan");
     await host.getByRole("button", { name: "New quiz night" }).first().click();
     const dialog = host.getByRole("dialog", { name: "New quiz night" });
     await dialog.getByLabel("Venue").fill(venue);
@@ -167,11 +167,11 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
   });
 
   await test.step("the night is in Quizzes; delete it to clean up", async () => {
-    await host.goto("/quizzes");
+    await host.goto("/past-quizzes");
     await host.getByRole("link", { name: new RegExp(`${venue}|Geography`) }).first().click();
     await expect(host.getByText("What is the capital of Kenya?")).toBeVisible();
     await host.getByRole("button", { name: "Delete quiz" }).click();
     await host.getByRole("alertdialog").getByRole("button", { name: "Delete quiz" }).click();
-    await expect(host).toHaveURL(/\/quizzes$/);
+    await expect(host).toHaveURL(/\/past-quizzes$/);
   });
 });

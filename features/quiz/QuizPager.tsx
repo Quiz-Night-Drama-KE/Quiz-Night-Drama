@@ -36,7 +36,7 @@ type QuizPagerProps = {
 
 /** Previous and next links through a past quiz's questions. */
 export function QuizPager({ quizId, page, pageCount, first, last, total }: Readonly<QuizPagerProps>) {
-  const pageLink = (target: number) => (target === 1 ? `/quizzes/${quizId}` : `/quizzes/${quizId}?page=${target}`);
+  const pageLink = (target: number) => (target === 1 ? `/past-quizzes/${quizId}` : `/past-quizzes/${quizId}?page=${target}`);
   return (
     <nav aria-label="Pages" className="mt-4 flex flex-wrap items-center justify-between gap-4">
       <span className="text-sm text-ink-600">

@@ -17,8 +17,8 @@ export function DateTile({ dateIso }: Readonly<{ dateIso: string }>) {
 
 /** Drafts open in the library, played nights in past quizzes; live nights aren't links. */
 function nightHref(night: Night): string | null {
-  if (night.status === "draft") return `/library/${night.id}`;
-  if (night.status === "played") return `/quizzes/${night.id}`;
+  if (night.status === "draft") return `/plan/${night.id}`;
+  if (night.status === "played") return `/past-quizzes/${night.id}`;
   return null;
 }
 

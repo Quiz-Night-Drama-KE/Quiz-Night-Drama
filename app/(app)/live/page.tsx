@@ -26,7 +26,7 @@ async function Live() {
           title="No nights are ready"
           icon={EmptyLiveIcon}
           action={
-            <Link href="/library" className={buttonVariants()}>
+            <Link href="/plan" className={buttonVariants()}>
               Go to Plan
             </Link>
           }
