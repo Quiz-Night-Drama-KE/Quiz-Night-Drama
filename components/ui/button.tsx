@@ -28,7 +28,7 @@ const buttonVariants = cva(
         outline: "[--btn-drop:var(--shadow-neutral)] bg-white text-ink-900 hover:bg-ink-50",
         secondary: "[--btn-drop:var(--shadow-neutral)] bg-white text-ink-900 hover:bg-ink-50",
         destructive: "[--btn-drop:var(--shadow-red)] bg-white text-danger hover:bg-red-50",
-        "destructive-solid": "[--btn-drop:var(--shadow-red)] bg-red-700 text-white hover:bg-[#a92417]",
+        "destructive-solid": "[--btn-drop:var(--shadow-red)] bg-red-700 text-white hover:bg-red-800",
         ghost:
           "mb-0 border-transparent shadow-none active:not-disabled:translate-y-0 active:not-disabled:shadow-none bg-transparent text-ink-900 hover:bg-ink-100",
         link: "mb-0 h-auto pointer-coarse:min-h-11 border-0 p-0 shadow-none active:not-disabled:translate-y-0 active:not-disabled:shadow-none text-link underline decoration-indigo-200 underline-offset-3 hover:decoration-2 hover:decoration-(--color-link)",

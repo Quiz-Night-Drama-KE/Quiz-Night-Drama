@@ -43,6 +43,8 @@
   --red-50: #fde7e4;
   --red-200: #f6b8b1;
   --red-700: #c42b1c;
+  /* Pressed / hover shade of red-700, for destructive buttons. */
+  --red-800: #a92417;
 
   /* solid button drops, a lighter tone of each fill */
   --shadow-neutral: #c9c6d6;
