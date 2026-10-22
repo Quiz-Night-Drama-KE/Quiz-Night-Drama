@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { safeRedirectPath } from "@/lib/http/safeRedirect";
 import { createClient } from "@/lib/supabase/server";
 import { HOME_PATH } from "@/features/auth/routes";
 
@@ -8,7 +9,7 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get("code");
   const next = searchParams.get("next") ?? HOME_PATH;
   // Only allow same-site paths, so the link can't redirect somewhere else.
-  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : HOME_PATH;
+  const safeNext = safeRedirectPath(next, HOME_PATH);
 
   if (code) {
     const supabase = await createClient();

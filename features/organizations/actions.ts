@@ -31,7 +31,7 @@ const RESPOND_ERRORS: Record<string, string> = {
 
 /** Accepts (and switches to) or declines an invitation. */
 export async function respondToInvitation(invitationId: string, accept: boolean): Promise<{ error?: string }> {
-  if (!z.uuid().safeParse(invitationId).success) return { error: "That invitation couldn’t be found." };
+  if (!z.uuid().safeParse(invitationId).success || typeof accept !== "boolean") return { error: "That invitation couldn’t be found." };
   const supabase = await createClient();
   const { data: orgId, error } = await supabase.rpc("respond_to_invitation", { target_invitation_id: invitationId, accept });
   if (error) return { error: RESPOND_ERRORS[error.code] ?? "That didn’t work. Try again." };
