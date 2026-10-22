@@ -1,0 +1,18 @@
+# Opens pull requests for security fixes and updates, so framework vulnerabilities
+# (like this year's Next.js and React advisories) are patched within days.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    groups:
+      # One pull request for routine minor and patch updates; security fixes still come individually.
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
