@@ -1,3 +1,5 @@
+import { cellToIsoDate, cleanText } from "./text";
+
 export type MyQuizQuestion = {
   text: string;
   options: string[];
@@ -15,24 +17,7 @@ export type MyQuizExport = {
 
 type Cell = string | number | null | undefined;
 
-const cleanText = (value: Cell): string =>
-  String(value ?? "")
-    .replace(/\s+/g, " ")
-    .replace(/ ([?.,!:;])/g, "$1")
-    .trim();
-
 const cell = (value: Cell): string => String(value ?? "").trim();
-
-function toIsoDate(value: Cell): string {
-  const text = cell(value);
-  if (!text) return "";
-  if (/^\d{4}-\d{2}-\d{2}/.test(text)) return text.slice(0, 10);
-  const date = new Date(text);
-  if (Number.isNaN(date.getTime())) return "";
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${date.getFullYear()}-${month}-${day}`;
-}
 
 const isScoreColumn = (value: Cell) => /^score$/i.test(cell(value));
 
@@ -99,7 +84,7 @@ export function parseMyQuizExport(rows: Cell[][]): MyQuizExport | null {
 
   const dateColumn = optionRow.findIndex((value) => /^date/i.test(cell(value)));
   const date =
-    dateColumn >= 0 ? toIsoDate(players.map((player) => player[dateColumn]).find((value) => cell(value))) : "";
+    dateColumn >= 0 ? cellToIsoDate(players.map((player) => player[dateColumn]).find((value) => cell(value))) : "";
 
   // Each question's options run from after "Date" (or the previous "Score") up to the next "Score" column.
   // Read the blocks from the options row: some CSV exports shift the "Answer n" row by a cell.

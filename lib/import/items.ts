@@ -5,6 +5,7 @@ import type { Question, QuestionDraft, QuestionType } from "@/lib/questions/type
 import { findQuestionProblem } from "@/lib/questions/validate";
 import { findDuplicate } from "./similarity";
 import { type ColumnMap, splitList } from "./table";
+import { cellToIsoDate, cleanText } from "./text";
 
 export type ImportStatus = "ready" | "review" | "duplicate" | "missing";
 
@@ -58,19 +59,10 @@ function typeFromLabel(label: string): QuestionType | "" {
 }
 
 /** Collapses whitespace first, so the punctuation pass only ever sees single spaces. */
-const cleanText = (value: string) => value.replace(/\s+/g, " ").replace(/ ([?.,!:;])/g, "$1").trim();
-
 /** The type a row implies when the file has no type column: options mean Button or Checkbox. */
 function inferType(options: string[], answer: string): QuestionType {
   if (!options.length) return "typeanswer";
   return splitList(answer).length > 1 ? "checkbox" : "button";
-}
-
-function toIsoDate(value: string): string {
-  if (/^\d{4}-\d{2}-\d{2}/.test(value)) return value.slice(0, 10);
-  const date = new Date(value);
-  if (!value || Number.isNaN(date.getTime())) return "";
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
 /** A plain question table: one question per row, in the columns the host matched. */
@@ -106,7 +98,7 @@ export function candidatesFromTable(rows: string[][], map: ColumnMap): Candidate
         draft = { type: "typeanswer", text, answer, alts: splitList(cell("alternatives")) };
     }
     const note = TIME_SENSITIVE.test(text) ? "Time-sensitive wording. Check the answer is still true." : "";
-    return { draft, note, hasNoAnswer: type !== "info" && !answer && !options.length, dateUsed: toIsoDate(cell("date_used")) };
+    return { draft, note, hasNoAnswer: type !== "info" && !answer && !options.length, dateUsed: cellToIsoDate(cell("date_used")) };
   });
 }
 
