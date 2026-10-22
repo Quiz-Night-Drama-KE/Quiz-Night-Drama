@@ -146,6 +146,8 @@ export const BoldIcon = bold(TextB, "BoldIcon");
 export const ItalicIcon = bold(TextItalic, "ItalicIcon");
 export const BulletListIcon = bold(ListBullets, "BulletListIcon");
 export const WarningIcon = bold(Warning, "WarningIcon");
+export const ErrorStateIcon = duotone(Warning, "ErrorStateIcon");
+export const NotFoundIcon = duotone(Question, "NotFoundIcon");
 
 // ---------- bigger moments (duotone) ----------
 
