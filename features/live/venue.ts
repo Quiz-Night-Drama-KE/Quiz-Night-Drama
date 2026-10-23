@@ -44,10 +44,19 @@ function joinAddressOf(joinUrl: string): string {
   return url.host + url.pathname;
 }
 
+/**
+ * True for addresses only reachable on this computer or local network (localhost, a Mac's
+ * name.local, or a private IP like 192.168.x.x), which the dev server serves over plain http.
+ */
+export function isLocalHost(host: string): boolean {
+  const name = host.replace(/:\d+$/, "").toLowerCase();
+  return name === "localhost" || name.endsWith(".local") || /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(name);
+}
+
 export async function joinUrlFor(pin: string): Promise<string> {
   const requestHeaders = await headers();
   const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
-  const protocol = requestHeaders.get("x-forwarded-proto") ?? (host?.startsWith("localhost") ? "http" : "https");
+  const protocol = requestHeaders.get("x-forwarded-proto") ?? (isLocalHost(host ?? "") ? "http" : "https");
   return `${protocol}://${host}/join?pin=${pin}`;
 }
 

@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
   },
   cacheComponents: true,
+  // Lets phones on the same Wi-Fi use the dev server through the laptop's local address (pnpm dev only).
+  allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "*.local"],
   // The old addresses (before the sections were renamed Plan and Past quizzes) keep working.
   async redirects() {
     return [
