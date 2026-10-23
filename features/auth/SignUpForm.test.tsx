@@ -1,0 +1,18 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("./actions", () => ({ signUp: vi.fn(async () => ({ done: true, email: "host@example.com" })) }));
+
+import { SignUpForm } from "./SignUpForm";
+
+describe("SignUpForm", () => {
+  it("doesn't promise an email that won't come when the address already has an account", async () => {
+    render(<SignUpForm />);
+    await userEvent.click(screen.getByRole("button", { name: "Create organization" }));
+    expect(await screen.findByText(/is new to Quiz Night Drama, we’ve sent a link/)).toBeInTheDocument();
+    expect(screen.getByText(/Already have an account\? No email is sent/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Reset your password" })).toHaveAttribute("href", "/forgot-password");
+    expect(screen.getByRole("link", { name: "Back to sign in" })).toHaveAttribute("href", "/login");
+  });
+});

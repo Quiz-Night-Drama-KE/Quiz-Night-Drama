@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { authLinkClass } from "./AuthHeading";
 import { signUp } from "./actions";
 import { CheckEmail } from "./CheckEmail";
 import { EmailField } from "./EmailField";
@@ -15,8 +17,21 @@ export function SignUpForm() {
 
   if (state.done) {
     return (
-      <CheckEmail title="Check your email">
-        We sent a link to <b>{state.email}</b>. Open it to finish setting up your organization.
+      // Supabase answers the same way for an email that already has an account (so the form can't be used
+      // to find out who has one), so this covers both cases instead of promising an email that may not come.
+      <CheckEmail
+        title="Check your email"
+        footnote={
+          <>
+            Already have an account? No email is sent in that case.{" "}
+            <Link href="/forgot-password" className={authLinkClass}>
+              Reset your password
+            </Link>{" "}
+            if you can’t sign in.
+          </>
+        }
+      >
+        If <b>{state.email}</b> is new to Quiz Night Drama, we’ve sent a link to finish setting up your organization. It can take a minute to arrive.
       </CheckEmail>
     );
   }
