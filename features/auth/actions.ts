@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { signUpErrorMessage } from "./signUpErrors";
 import { HOME_PATH } from "./routes";
 import {
   type AuthFormState,
@@ -66,7 +67,8 @@ export async function signUp(_previous: AuthFormState, formData: FormData): Prom
     },
   });
   if (error) {
-    return { errors: { form: "Your account couldn’t be created. Try again in a minute." }, email: parsed.data.email };
+    console.error("Sign-up failed", error.status, error.code, error.message);
+    return { errors: { form: signUpErrorMessage(error) }, email: parsed.data.email };
   }
   return { done: true, email: parsed.data.email };
 }
