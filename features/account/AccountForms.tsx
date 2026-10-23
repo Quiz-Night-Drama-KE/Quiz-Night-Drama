@@ -17,6 +17,10 @@ type AccountFormsProps = { displayName: string; email: string; organizationName:
 export function AccountForms({ displayName, email, organizationName, role, deletionImpact }: Readonly<AccountFormsProps>) {
   const name = useDirtyForm(updateDisplayName);
   const [nameValue, setNameValue] = useState(displayName);
+  // The name as last saved: Save is only on when the field holds a different, non-empty name.
+  const [saved, setSaved] = useState({ name: displayName.trim(), count: name.state.savedCount ?? 0 });
+  if ((name.state.savedCount ?? 0) !== saved.count) setSaved({ name: nameValue.trim(), count: name.state.savedCount ?? 0 });
+  const canSaveName = name.isDirty && nameValue.trim() !== "" && nameValue.trim() !== saved.name;
 
   return (
     <div className="grid max-w-260">
@@ -39,7 +43,7 @@ export function AccountForms({ displayName, email, organizationName, role, delet
       <div className="grid gap-6">
         <SettingsGroup id="account-details" title="Account details" description="Who you are and the quiz business you work in.">
           <SettingsSection id="profile" icon={UserIcon} title="Profile" description="How you appear to other members of your organization.">
-            <CardForm action={name.formAction} state={name.state} isPending={name.isPending} isDirty={name.isDirty} hint="Up to 80 characters." submitLabel="Save" pendingLabel="Saving…">
+            <CardForm action={name.formAction} state={name.state} isPending={name.isPending} isDirty={canSaveName} hint="Up to 80 characters." submitLabel="Save" pendingLabel="Saving…">
               <Field>
                 <FieldLabel htmlFor="account-name">Name</FieldLabel>
                 <Input

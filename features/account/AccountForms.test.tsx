@@ -41,6 +41,28 @@ describe("AccountForms", () => {
     expect(screen.getByText("IK")).toBeInTheDocument();
   });
 
+  it("turns Save off again when the name is cleared or put back as it was", async () => {
+    render(<AccountForms {...props} displayName="" />);
+    const save = within(section("Profile")).getByRole("button", { name: "Save" });
+    const name = screen.getByLabelText("Name");
+    await userEvent.type(name, "Imali");
+    expect(save).toBeEnabled();
+    await userEvent.clear(name);
+    expect(save).toBeDisabled();
+    await userEvent.type(name, "   ");
+    expect(save).toBeDisabled();
+  });
+
+  it("turns Save off when an edited name is put back as it was", async () => {
+    render(<AccountForms {...props} />);
+    const save = within(section("Profile")).getByRole("button", { name: "Save" });
+    const name = screen.getByLabelText("Name");
+    await userEvent.type(name, "x");
+    expect(save).toBeEnabled();
+    await userEvent.type(name, "{backspace}");
+    expect(save).toBeDisabled();
+  });
+
   it("changes the email, showing the current one", async () => {
     render(<AccountForms {...props} />);
     expect(screen.getByLabelText("Current email")).toHaveValue("host@example.com");
