@@ -50,3 +50,31 @@ describe("ConfirmDialog", () => {
     expect(screen.getByRole("alertdialog")).toBeInTheDocument();
   });
 });
+
+describe("ConfirmDialog with typeToConfirm", () => {
+  it("copies the name to paste in, and confirms once it matches", async () => {
+    const user = userEvent.setup();
+    const onConfirm = vi.fn(async () => {});
+    render(
+      <ConfirmDialog
+        trigger={<Button>Delete organization</Button>}
+        title="Delete Nairobi Quiz Co.?"
+        description="Everything is deleted."
+        confirmLabel="Delete organization"
+        typeToConfirm="Nairobi Quiz Co."
+        onConfirm={onConfirm}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Delete organization" }));
+    const dialog = await screen.findByRole("alertdialog");
+    await user.click(within(dialog).getByRole("button", { name: "Copy “Nairobi Quiz Co.”" }));
+    expect(await navigator.clipboard.readText()).toBe("Nairobi Quiz Co.");
+    expect(within(dialog).getByText("Copied")).toBeInTheDocument();
+
+    const confirm = within(dialog).getByRole("button", { name: "Delete organization" });
+    expect(confirm).toBeDisabled();
+    await user.click(within(dialog).getByLabelText(/to confirm/));
+    await user.paste("Nairobi Quiz Co.");
+    expect(confirm).toBeEnabled();
+  });
+});

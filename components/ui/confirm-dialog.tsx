@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { AlertDialog } from "@base-ui/react/alert-dialog"
-import { Trash2Icon } from "@/components/icons"
+import { CheckIcon, CopyIcon, Trash2Icon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
@@ -17,6 +17,26 @@ type ConfirmDialogProps = {
   onConfirm: () => Promise<{ error?: string } | void>
   /** For the most destructive actions: the confirm button stays disabled until this exact text is typed. */
   typeToConfirm?: string
+}
+
+/** Copies the confirmation text, so it can be pasted instead of selected by hand. */
+function CopyButton({ text }: Readonly<{ text: string }>) {
+  const [isCopied, setIsCopied] = React.useState(false)
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setIsCopied(true)
+      setTimeout(() => setIsCopied(false), 2000)
+    } catch {
+      // Clipboard blocked (e.g. an insecure page): the text can still be typed.
+    }
+  }
+  return (
+    <Button type="button" variant="ghost" size="sm" onClick={copy} aria-label={isCopied ? "Copied" : `Copy “${text}”`} className="h-8 gap-1 px-2 text-sm">
+      {isCopied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
+      <span aria-live="polite">{isCopied ? "Copied" : "Copy"}</span>
+    </Button>
+  )
 }
 
 /** Every delete asks first (design.md, section 5). Cancel has focus when it opens. */
@@ -64,9 +84,12 @@ function ConfirmDialog({ trigger, title, description, confirmLabel, onConfirm, t
           <AlertDialog.Description className="text-ink-600">{description}</AlertDialog.Description>
           {typeToConfirm && (
             <div className="grid gap-1.5">
-              <label htmlFor={confirmFieldId} className="text-sm font-bold">
-                Type <span className="font-extrabold">{typeToConfirm}</span> to confirm
-              </label>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <label htmlFor={confirmFieldId} className="text-sm font-bold">
+                  Type <span className="font-extrabold">{typeToConfirm}</span> to confirm
+                </label>
+                <CopyButton text={typeToConfirm} />
+              </div>
               <Input id={confirmFieldId} autoComplete="off" value={typed} onChange={(event) => setTyped(event.target.value)} />
             </div>
           )}
