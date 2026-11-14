@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Host } from "@/lib/auth/host";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { type AiResult, MODEL } from "./client";
 import { AI_LIMIT_CODES, aiLimitMessage } from "./limits";
 
@@ -21,7 +22,8 @@ export async function withAiAllowance<T>(host: Host, orgId: string, feature: AiF
   }
 
   const result = await run();
-  const { error: finishError } = await host.supabase.rpc("finish_ai_request", {
+  // With the secret key: browsers may not record usage themselves.
+  const { error: finishError } = await createAdminClient().rpc("finish_ai_request", {
     request_id: requestId,
     request_model: result.usage?.model ?? MODEL,
     used_input_tokens: result.usage?.inputTokens ?? 0,
