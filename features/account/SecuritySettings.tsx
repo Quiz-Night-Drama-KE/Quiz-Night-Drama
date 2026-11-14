@@ -4,6 +4,7 @@ import { KeyIcon, MailIcon } from "@/components/icons";
 import { Chip } from "@/components/ui/badge";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Captcha } from "@/features/auth/Captcha";
 import { PasswordField } from "@/features/auth/PasswordField";
 import { updateEmail, updatePassword } from "./actions";
 import { CardForm, SettingsSection, useDirtyForm } from "./SettingsLayout";
@@ -56,6 +57,7 @@ export function SecuritySettings({ email }: Readonly<{ email: string }>) {
               <FieldLabel htmlFor="account-confirm">Confirm new password</FieldLabel>
               <Input id="account-confirm" name="confirm" type="password" autoComplete="new-password" onChange={password.markDirty} />
             </Field>
+            <Captcha resetOn={password.state} />
           </CardForm>
         </div>
       </SettingsSection>

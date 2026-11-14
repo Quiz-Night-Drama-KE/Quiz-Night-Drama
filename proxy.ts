@@ -1,8 +1,13 @@
 import { type NextRequest } from "next/server";
+import { contentSecurityPolicy, createNonce } from "@/lib/http/securityHeaders";
 import { updateSession } from "@/lib/supabase/proxy";
 
 export async function proxy(request: NextRequest) {
-  return await updateSession(request);
+  // Next reads the nonce from the request's CSP header and stamps it on its scripts.
+  const policy = contentSecurityPolicy(createNonce());
+  const response = await updateSession(request, new Headers({ "Content-Security-Policy": policy }));
+  response.headers.set("Content-Security-Policy", policy);
+  return response;
 }
 
 export const config = {

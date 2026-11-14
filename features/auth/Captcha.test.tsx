@@ -1,0 +1,72 @@
+import { render } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { captchaToken } from "./captchaToken";
+
+async function loadCaptcha() {
+  vi.resetModules();
+  return (await import("./Captcha")).Captcha;
+}
+
+describe("Captcha", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    delete window.hcaptcha;
+    document.head.querySelectorAll("script[src*='hcaptcha']").forEach((script) => script.remove());
+  });
+
+  it("renders nothing and loads no script without a site key (local development and tests)", async () => {
+    vi.stubEnv("NEXT_PUBLIC_HCAPTCHA_SITE_KEY", "");
+    const Captcha = await loadCaptcha();
+    const { container } = render(<Captcha resetOn={{}} />);
+    expect(container).toBeEmptyDOMElement();
+    expect(document.head.querySelector("script[src*='hcaptcha']")).toBeNull();
+  });
+
+  describe("with a site key", () => {
+    const api = { render: vi.fn(() => "widget-1"), reset: vi.fn(), remove: vi.fn() };
+
+    beforeEach(() => {
+      vi.stubEnv("NEXT_PUBLIC_HCAPTCHA_SITE_KEY", "site-key");
+      Object.values(api).forEach((mock) => mock.mockClear());
+      vi.stubGlobal("matchMedia", () => ({ matches: false }));
+    });
+
+    async function renderLoaded(resetOn: unknown) {
+      const Captcha = await loadCaptcha();
+      const view = render(<Captcha resetOn={resetOn} />);
+      const script = document.head.querySelector<HTMLScriptElement>("script[src*='hcaptcha']")!;
+      expect(script.src).toBe("https://js.hcaptcha.com/1/api.js?render=explicit&recaptchacompat=off");
+      window.hcaptcha = api;
+      script.onload?.(new Event("load"));
+      await vi.waitFor(() => expect(api.render).toHaveBeenCalled());
+      return { ...view, Captcha };
+    }
+
+    it("renders the widget with the site key once the script loads", async () => {
+      await renderLoaded({});
+      expect(api.render).toHaveBeenCalledWith(expect.any(HTMLDivElement), { sitekey: "site-key", theme: "light" });
+    });
+
+    it("resets the widget after each result, because a token works only once", async () => {
+      const { rerender, Captcha } = await renderLoaded({});
+      api.reset.mockClear();
+      rerender(<Captcha resetOn={{ errors: { form: "Wrong password" } }} />);
+      expect(api.reset).toHaveBeenCalledWith("widget-1");
+    });
+
+    it("removes the widget when the form goes away", async () => {
+      const { unmount } = await renderLoaded({});
+      unmount();
+      expect(api.remove).toHaveBeenCalledWith("widget-1");
+    });
+  });
+});
+
+describe("captchaToken", () => {
+  it("reads the token hCaptcha adds to the form, or undefined when there isn't one", () => {
+    const formData = new FormData();
+    expect(captchaToken(formData)).toBeUndefined();
+    formData.set("h-captcha-response", "token-123");
+    expect(captchaToken(formData)).toBe("token-123");
+  });
+});

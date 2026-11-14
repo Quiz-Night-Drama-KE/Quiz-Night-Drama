@@ -5,6 +5,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { email as emailSchema, newPassword } from "@/features/auth/schema";
+import { CAPTCHA_FAILED, CAPTCHA_MESSAGE, captchaToken } from "@/features/auth/captchaToken";
 import { HOME_PATH } from "@/features/auth/routes";
 import { ACTIVE_ORG_COOKIE, getHost } from "@/lib/auth/host";
 import { removeOrganizationImages } from "@/lib/storage/organizationImages";
@@ -54,7 +55,8 @@ export async function updatePassword(previous: FormState, formData: FormData): P
   const current = String(formData.get("current_password") ?? "");
   if (!current) return { error: "Enter your current password." };
   // Confirm it's really you before changing the password, as banks and most apps do.
-  const { error: wrongCurrent } = await host.supabase.auth.signInWithPassword({ email: host.email, password: current });
+  const { error: wrongCurrent } = await host.supabase.auth.signInWithPassword({ email: host.email, password: current, options: { captchaToken: captchaToken(formData) } });
+  if (wrongCurrent?.code === CAPTCHA_FAILED) return { error: CAPTCHA_MESSAGE };
   if (wrongCurrent) {
     return { error: wrongCurrent.status === 429 ? "Too many attempts. Wait a few minutes, then try again." : "Your current password isn’t right." };
   }

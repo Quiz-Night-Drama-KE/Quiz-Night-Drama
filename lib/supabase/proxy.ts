@@ -3,8 +3,17 @@ import type { Database } from "@/lib/database.types";
 import { isPublicPath } from "@/features/auth/routes";
 import { NextResponse, type NextRequest } from "next/server";
 
-export async function updateSession(request: NextRequest) {
-  let supabaseResponse = NextResponse.next({ request });
+/**
+ * Refreshes the session and sends signed-out people to sign in. `extraRequestHeaders` reach the
+ * page render (the CSP nonce); they're re-applied each time, so the refreshed cookies go too.
+ */
+export async function updateSession(request: NextRequest, extraRequestHeaders = new Headers()) {
+  const next = () => {
+    const requestHeaders = new Headers(request.headers);
+    extraRequestHeaders.forEach((value, key) => requestHeaders.set(key, value));
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  };
+  let supabaseResponse = next();
 
   const supabase = createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -18,7 +27,7 @@ export async function updateSession(request: NextRequest) {
           cookiesToSet.forEach(({ name, value }) =>
             request.cookies.set(name, value),
           );
-          supabaseResponse = NextResponse.next({ request });
+          supabaseResponse = next();
           cookiesToSet.forEach(({ name, value, options }) =>
             supabaseResponse.cookies.set(name, value, options),
           );

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { authLinkClass } from "./AuthHeading";
 import { signUp } from "./actions";
 import { CheckEmail } from "./CheckEmail";
+import { Captcha } from "./Captcha";
 import { EmailField } from "./EmailField";
 import { FormMessage } from "./FormMessage";
 import { PasswordField } from "./PasswordField";
@@ -43,6 +44,7 @@ export function SignUpForm() {
       <TextField name="name" label="Your name" autoComplete="name" maxLength={80} error={errorFor("name")} onChange={clearError("name")} />
       <EmailField defaultValue={state.email} error={errorFor("email")} onChange={clearError("email")} />
       <PasswordField autoComplete="new-password" error={errorFor("password")} onChange={clearError("password")} showRules />
+      <Captcha resetOn={state} />
       <SubmitButton isPending={isPending} pendingLabel="Creating your organization…">
         Create organization
       </SubmitButton>

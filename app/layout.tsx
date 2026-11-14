@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { connection } from "next/server";
 import { Atkinson_Hyperlegible, Bagel_Fat_One, Bricolage_Grotesque } from "next/font/google";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import "./globals.css";
@@ -29,7 +30,9 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#1f20aa" };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Every page renders per request, so its scripts carry that request's CSP nonce.
+  await connection();
   return (
     <html
       lang="en"

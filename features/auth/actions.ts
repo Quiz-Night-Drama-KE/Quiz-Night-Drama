@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { CAPTCHA_FAILED, CAPTCHA_MESSAGE, captchaToken } from "./captchaToken";
 import { signUpErrorMessage } from "./signUpErrors";
 import { HOME_PATH } from "./routes";
 import {
@@ -34,12 +35,14 @@ export async function signIn(_previous: AuthFormState, formData: FormData): Prom
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { error } = await supabase.auth.signInWithPassword({ ...parsed.data, options: { captchaToken: captchaToken(formData) } });
   if (error) {
     const message =
-      error.code === "email_not_confirmed"
-        ? "Confirm your email first. Check your inbox for the link we sent."
-        : "That email and password don’t match an account. Check them and try again.";
+      error.code === CAPTCHA_FAILED
+        ? CAPTCHA_MESSAGE
+        : error.code === "email_not_confirmed"
+          ? "Confirm your email first. Check your inbox for the link we sent."
+          : "That email and password don’t match an account. Check them and try again.";
     return { errors: { form: message }, email: parsed.data.email };
   }
   redirect(HOME_PATH);
@@ -63,6 +66,7 @@ export async function signUp(_previous: AuthFormState, formData: FormData): Prom
     password: parsed.data.password,
     options: {
       emailRedirectTo: `${await siteOrigin()}/auth/callback`,
+      captchaToken: captchaToken(formData),
       data: { display_name: parsed.data.name, organization_name: parsed.data.organization },
     },
   });
@@ -82,7 +86,11 @@ export async function requestPasswordReset(_previous: AuthFormState, formData: F
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
     redirectTo: `${await siteOrigin()}/auth/callback?next=/reset-password`,
+    captchaToken: captchaToken(formData),
   });
+  if (error?.code === CAPTCHA_FAILED) {
+    return { errors: { form: CAPTCHA_MESSAGE }, email: parsed.data.email };
+  }
   if (error?.status === 429) {
     return { errors: { form: "Too many emails were sent recently. Wait a few minutes, then try again." }, email: parsed.data.email };
   }

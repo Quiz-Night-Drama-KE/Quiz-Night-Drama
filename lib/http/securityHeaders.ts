@@ -1,31 +1,42 @@
-/** Site-wide security headers, applied in next.config.ts. */
+/** Site-wide security headers: the rest in next.config.ts, the CSP per request in proxy.ts. */
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const supabaseSocket = supabaseUrl.replace(/^http/, "ws");
 const isDev = process.env.NODE_ENV !== "production";
+const HCAPTCHA = "https://hcaptcha.com https://*.hcaptcha.com";
 
 /**
- * Scripts: same origin plus Next's inline bootstrap scripts ('unsafe-inline'). Nonces would
- * force every page to render dynamically, which conflicts with Cache Components.
+ * Scripts: only those carrying this request's nonce (Next stamps it on its own scripts), plus
+ * scripts they load ('strict-dynamic', e.g. hCaptcha). An injected <script> has no nonce, so it
+ * never runs. Set per request in proxy.ts, so every page renders per request.
+ * Styles keep 'unsafe-inline': components set style attributes, which nonces can't cover, and
+ * CSS can't run code.
  * Forms: sign in with Google redirects through Supabase to Google, so both are allowed.
  */
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: ${supabaseUrl}`,
-  "font-src 'self'",
-  `connect-src 'self' ${supabaseUrl} ${supabaseSocket}`,
-  "worker-src 'self'",
-  "manifest-src 'self'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  `form-action 'self' ${supabaseUrl} https://accounts.google.com`,
-  "frame-ancestors 'none'",
-].join("; ");
+export function contentSecurityPolicy(nonce: string): string {
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
+    `style-src 'self' 'unsafe-inline' ${HCAPTCHA}`,
+    `img-src 'self' data: blob: ${supabaseUrl}`,
+    "font-src 'self'",
+    `connect-src 'self' ${supabaseUrl} ${supabaseSocket} ${HCAPTCHA}`,
+    `frame-src ${HCAPTCHA}`,
+    "worker-src 'self'",
+    "manifest-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    `form-action 'self' ${supabaseUrl} https://accounts.google.com`,
+    "frame-ancestors 'none'",
+  ].join("; ");
+}
+
+/** A fresh, unguessable nonce for one request. */
+export function createNonce(): string {
+  return btoa(crypto.randomUUID());
+}
 
 export const securityHeaders = [
-  { key: "Content-Security-Policy", value: contentSecurityPolicy },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },

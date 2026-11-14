@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
-  cacheComponents: true,
+  // Off: every page renders per request so it can carry the CSP nonce (see lib/http/securityHeaders.ts).
   // Lets phones on the same Wi-Fi use the dev server through the laptop's local address (pnpm dev only).
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "*.local"],
   // The old addresses (before the sections were renamed Plan and Past quizzes) keep working.
@@ -30,7 +30,6 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  partialPrefetching: true,
   turbopack: {
     rules: {
       "*.css": {

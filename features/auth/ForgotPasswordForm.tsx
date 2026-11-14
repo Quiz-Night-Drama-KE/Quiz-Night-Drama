@@ -2,6 +2,7 @@
 
 import { requestPasswordReset } from "./actions";
 import { CheckEmail } from "./CheckEmail";
+import { Captcha } from "./Captcha";
 import { EmailField } from "./EmailField";
 import { FormMessage } from "./FormMessage";
 import { SubmitButton } from "./SubmitButton";
@@ -22,6 +23,7 @@ export function ForgotPasswordForm() {
     <form ref={formRef} action={formAction} noValidate className="grid gap-4">
       <FormMessage>{state.errors?.form}</FormMessage>
       <EmailField defaultValue={state.email} error={errorFor("email")} onChange={clearError("email")} />
+      <Captcha resetOn={state} />
       <SubmitButton isPending={isPending} pendingLabel="Sending…">
         Send reset link
       </SubmitButton>

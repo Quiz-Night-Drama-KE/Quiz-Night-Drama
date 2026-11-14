@@ -59,6 +59,27 @@ test("pages send security headers and load without policy errors", async ({ page
   expect(violations).toEqual([]);
 });
 
+test("only the page's own scripts run: each request gets a new nonce, and injected scripts are blocked", async ({ page }) => {
+  const first = (await page.goto("/login"))!.headers()["content-security-policy"];
+  const second = (await page.goto("/login"))!.headers()["content-security-policy"];
+  expect(first).toMatch(/script-src 'self' 'nonce-[\w+/=]+' 'strict-dynamic'/);
+  expect(first).not.toContain("'unsafe-inline' 'strict-dynamic'");
+  expect(first.match(/'nonce-([^']+)'/)![1]).not.toBe(second.match(/'nonce-([^']+)'/)![1]);
+
+  // The page still works (React is running), but script an attacker slips into its HTML doesn't.
+  await page.getByLabel("Email").fill("host@example.com");
+  await expect(page.getByLabel("Email")).toHaveValue("host@example.com");
+  const injectedRan = await page.evaluate(async () => {
+    const container = document.createElement("div");
+    container.innerHTML = `<img src="x" onerror="window.__injected = true"><a href="javascript:window.__injected = true">x</a>`;
+    document.body.append(container);
+    container.querySelector("a")!.click();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    return "__injected" in window;
+  });
+  expect(injectedRan).toBe(false);
+});
+
 test.describe("on a small phone (360px)", () => {
   test.use({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
   for (const { path, heading } of PAGES) {

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { signIn } from "./actions";
+import { Captcha } from "./Captcha";
 import { EmailField } from "./EmailField";
 import { FormMessage } from "./FormMessage";
 import { PasswordField } from "./PasswordField";
@@ -25,6 +26,7 @@ export function SignInForm() {
           </Link>
         }
       />
+      <Captcha resetOn={state} />
       <SubmitButton isPending={isPending} pendingLabel="Signing in…">
         Sign in
       </SubmitButton>
