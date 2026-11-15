@@ -19,8 +19,13 @@ const TIERS: Record<AiTier, { model: string; effort: "low" | "medium" }> = {
   fast: { model: process.env.OPENAI_FAST_MODEL || MODEL, effort: "low" },
 };
 
-// The key comes from OPENAI_API_KEY on the server; it never reaches the browser.
-const client = new OpenAI({ maxRetries: 2, timeout: 120_000 });
+// The key comes from OPENAI_API_KEY on the server; it never reaches the browser. Created on
+// first use, so importing this module (e.g. during `next build`) doesn't need the key.
+let client: OpenAI | undefined;
+function getClient(): OpenAI {
+  client ??= new OpenAI({ maxRetries: 2, timeout: 120_000 });
+  return client;
+}
 
 /** What a request used, for the usage log. */
 export type AiUsage = { model: string; inputTokens: number; outputTokens: number };
@@ -34,7 +39,7 @@ export type AiResult<T> = ({ data: T } | { error: string }) & { usage?: AiUsage 
 export async function askForJson<Schema extends z.ZodType>(schema: Schema, prompt: string, tier: AiTier = "standard"): Promise<AiResult<z.infer<Schema>>> {
   const { model, effort } = TIERS[tier];
   try {
-    const response = await client.responses.parse({
+    const response = await getClient().responses.parse({
       model,
       instructions: SYSTEM_PROMPT,
       input: prompt,
