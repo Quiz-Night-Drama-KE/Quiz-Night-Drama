@@ -17,4 +17,3 @@ create policy "Hosts manage their own nights"
   to authenticated
   using (owner_id = (select auth.uid()))
   with check (owner_id = (select auth.uid()));
- v
