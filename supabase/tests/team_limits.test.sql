@@ -1,7 +1,8 @@
 -- Team limits: a game stops at the host's team limit (or 100 when none is set), a phone gets one
 -- team per game, and a phone that joins again gets its own team back with a new token.
 -- Runs in a transaction that is rolled back, so it never changes real data.
--- Run with `supabase test db` (needs Docker; CI), or paste into the Supabase SQL Editor.
+-- Run with `supabase test db` (needs Docker; CI), or paste into the Supabase SQL Editor:
+-- "Success. No rows returned" = every check passed; any failure raises an error naming it.
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(8);
@@ -45,5 +46,5 @@ select (select id from org), '00000000-0000-4000-8000-00000000c0e1', 'Team ' || 
 select throws_ok($$ select * from public.join_game('555111', 'One too many', 'phone-101', '198.51.100.1') $$,
   'TNP05', null, 'A game with no team limit stops at 100 teams');
 
-select * from finish();
+select * from finish(true);
 rollback;

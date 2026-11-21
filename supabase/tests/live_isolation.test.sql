@@ -1,7 +1,8 @@
 -- Tenant isolation for live games and invitations: one organization can't read, change or
 -- delete another's games, game questions, teams, answers, disputes or invitations.
 -- Runs in a transaction that is rolled back, so it never changes real data.
--- Run with `supabase test db` (needs Docker; CI), or paste into the Supabase SQL Editor.
+-- Run with `supabase test db` (needs Docker; CI), or paste into the Supabase SQL Editor:
+-- "Success. No rows returned" = every check passed; any failure raises an error naming it.
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(15);
@@ -98,5 +99,5 @@ select throws_ok(
   '42501', null, 'A cannot add a team to B''s game');
 
 reset role;
-select * from finish();
+select * from finish(true);
 rollback;

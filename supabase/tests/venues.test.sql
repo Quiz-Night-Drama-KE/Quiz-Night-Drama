@@ -2,7 +2,8 @@
 -- organization ignoring case, renaming a venue rewrites its nights and question history, and the
 -- migration's backfill makes one venue per distinct night venue.
 -- Runs in a transaction that is rolled back, so it never changes real data.
--- Run with `supabase test db` (needs Docker; CI), or paste into the Supabase SQL Editor.
+-- Run with `supabase test db` (needs Docker; CI), or paste into the Supabase SQL Editor:
+-- "Success. No rows returned" = every check passed; any failure raises an error naming it.
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(11);
@@ -73,5 +74,5 @@ select throws_ok(
   $$ select public.update_venue('00000000-0000-4000-8000-00000000dead', 'x') $$,
   'P0002', null, 'B cannot rename a venue that is not theirs');
 
-select * from finish();
+select * from finish(true);
 rollback;
