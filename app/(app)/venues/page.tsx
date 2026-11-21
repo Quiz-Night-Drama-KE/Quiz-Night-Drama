@@ -22,7 +22,7 @@ async function Venues() {
 export default function VenuesPage() {
   return (
     <>
-      <PageHeader title="Venues" description="The places you run quizzes. Pick one when you plan a night; its usual team limits are filled in when you go live." actions={<AddVenueButton />} />
+      <PageHeader title="Venues" description="The places you run quizzes. Pick one when you plan a night, so questions already asked there aren’t repeated." actions={<AddVenueButton />} />
       <Suspense fallback={<ListSkeleton />}>
         <Venues />
       </Suspense>
