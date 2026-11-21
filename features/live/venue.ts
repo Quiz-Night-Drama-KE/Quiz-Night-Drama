@@ -28,7 +28,7 @@ export type VenueView = {
   venue: string;
   pin: string;
   joinUrl: string;
-  /** The join address without "https://" or the PIN, short enough to read out: "trivianight.app/join". */
+  /** The join address without "https://" or the PIN, short enough to read out: "quiznightdrama.co.ke/join". */
   joinAddress: string;
   qrSvg: string | null;
   teams: string[];
