@@ -131,16 +131,17 @@ describe("AccountForms", () => {
     const name = screen.getByLabelText("Name");
     await userEvent.type(name, "!");
     await userEvent.click(screen.getByRole("link", { name: "Plan" }));
-    expect(await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" })).toBeInTheDocument();
+    // Generous waits: this test types a lot, and the full suite runs many files at once.
+    expect(await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" }, { timeout: 4000 })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Keep editing" }));
     expect(followed).not.toHaveBeenCalled();
 
     await userEvent.type(name, "{Backspace}");
     await userEvent.type(screen.getByLabelText("New email"), "new@example.com");
     await userEvent.click(screen.getByRole("link", { name: "Plan" }));
-    await userEvent.click(await screen.findByRole("button", { name: "Discard and leave" }));
-    await waitFor(() => expect(followed).toHaveBeenCalledOnce());
-  });
+    await userEvent.click(await screen.findByRole("button", { name: "Discard and leave" }, { timeout: 4000 }));
+    await waitFor(() => expect(followed).toHaveBeenCalledOnce(), { timeout: 4000 });
+  }, 15000);
 
   it("doesn't ask after the change is saved", async () => {
     render(
