@@ -158,8 +158,10 @@ describe("AccountForms", () => {
     await userEvent.type(screen.getByLabelText("Name"), " K");
     await userEvent.click(within(section("Profile")).getByRole("button", { name: "Save" }));
     await within(section("Profile")).findByRole("status");
+    // The save is settled once Save turns back off; only then is leaving expected to be quiet.
+    await waitFor(() => expect(within(section("Profile")).getByRole("button", { name: "Save" })).toBeDisabled());
     await userEvent.click(screen.getByRole("link", { name: "Plan" }));
-    expect(followed).toHaveBeenCalledOnce();
+    await waitFor(() => expect(followed).toHaveBeenCalledOnce());
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 });
