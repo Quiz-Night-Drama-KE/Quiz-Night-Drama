@@ -7,6 +7,8 @@ import { AddRoundDialog } from "@/features/night-plan/AddRoundDialog";
 import { NightHeader } from "@/features/night-plan/NightHeader";
 import { ReadinessLine } from "@/features/night-plan/ReadinessLine";
 import { ReviewSection } from "@/features/night-plan/ReviewSection";
+import { bankCountFor } from "@/features/night-plan/bankCoverage";
+import { getBankOverview } from "@/features/question-bank/actions";
 import { RoundsSection } from "@/features/night-plan/RoundsSection";
 import { getNightPlan } from "@/features/night-plan/queries";
 import { listTopics, listVenues } from "@/features/nights/queries";
@@ -22,10 +24,11 @@ async function NightPlanPage({ params }: Readonly<{ params: Params }>) {
   const { nightId } = await params;
   if (!z.uuid().safeParse(nightId).success) notFound();
 
-  const [plan, venues, usedTopics] = await Promise.all([getNightPlan(nightId), listVenues(), listTopics()]);
+  const [plan, venues, usedTopics, overview] = await Promise.all([getNightPlan(nightId), listVenues(), listTopics(), getBankOverview()]);
   if (!plan) notFound();
   if (plan.status === "played") redirect("/past-quizzes");
 
+  const bankCounts = "error" in overview ? undefined : Object.fromEntries(plan.rounds.map((round) => [round.id, bankCountFor(round.topic, overview)]));
   const topics = [...new Set([...PRESET_TOPICS, ...usedTopics])].sort((a, b) => a.localeCompare(b));
 
   return (
@@ -46,7 +49,7 @@ async function NightPlanPage({ params }: Readonly<{ params: Params }>) {
           </h2>
           <AddRoundDialog nightId={plan.id} roundCount={plan.rounds.length} topics={topics} />
         </div>
-        <RoundsSection nightId={plan.id} orgId={plan.orgId} rounds={plan.rounds} />
+        <RoundsSection nightId={plan.id} orgId={plan.orgId} rounds={plan.rounds} bankCounts={bankCounts} />
       </section>
     </>
   );

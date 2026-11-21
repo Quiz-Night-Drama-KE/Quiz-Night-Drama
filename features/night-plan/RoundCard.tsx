@@ -7,6 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { BankDialog } from "@/features/question-bank/BankDialog";
 import { removeRound } from "./actions";
+import { bankShortfallHint } from "./bankCoverage";
 import type { PlannedQuestion, PlannedRound } from "./queries";
 import { RoundQuestions } from "./RoundQuestions";
 
@@ -18,19 +19,22 @@ type RoundCardProps = {
   roundHandle: React.ReactNode;
   roundNumber: number;
   fillingRoundId: string | null;
+  /** Questions in the database that suit this round's topic; undefined when unknown. */
+  bankCount?: number;
   aiMessage: AiFillMessage | null;
   onFillWithAi: () => void;
   onAddQuestion: () => void;
   onEditQuestion: (item: PlannedQuestion) => void;
 };
 
-/** One round: progress towards its planned count, AI fill, add question and its question list. */
+/** One round: progress towards its planned count, picking from the database first (AI fills the gaps), add question and its question list. */
 export function RoundCard({
   nightId,
   round,
   roundHandle,
   roundNumber,
   fillingRoundId,
+  bankCount,
   aiMessage,
   onFillWithAi,
   onAddQuestion,
@@ -38,6 +42,7 @@ export function RoundCard({
 }: Readonly<RoundCardProps>) {
   const have = round.questions.length;
   const left = Math.max(0, round.plannedCount - have);
+  const shortfall = bankCount === undefined ? null : bankShortfallHint(round.topic, bankCount, left);
   return (
     <div className="rounded-md border border-ink-200 bg-white">
       <div className="flex flex-wrap items-center gap-3 py-3 pr-4 pl-2">
@@ -68,6 +73,7 @@ export function RoundCard({
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {left > 0 && <BankDialog nightId={nightId} roundId={round.id} topic={round.topic} room={left} disabled={fillingRoundId === round.id} />}
           {left > 0 &&
             (fillingRoundId === round.id ? (
               <span role="status" className="flex items-center gap-1.5 text-sm text-ink-600">
@@ -77,10 +83,9 @@ export function RoundCard({
             ) : (
               <Button variant="link" size="sm" disabled={!!fillingRoundId} onClick={onFillWithAi}>
                 <SparklesIcon aria-hidden />
-                Fill the remaining {left} with AI
+                Fill the gaps with AI
               </Button>
             ))}
-          {left > 0 && <BankDialog nightId={nightId} roundId={round.id} topic={round.topic} room={left} disabled={fillingRoundId === round.id} />}
           {left > 0 && (
             <Button size="sm" disabled={fillingRoundId === round.id} onClick={onAddQuestion}>
               <PlusIcon aria-hidden />
@@ -100,6 +105,9 @@ export function RoundCard({
           />
         </div>
       </div>
+      {shortfall && fillingRoundId !== round.id && (
+        <p className="px-4 pb-3 text-sm text-ink-600">{shortfall}</p>
+      )}
       {aiMessage?.roundId === round.id && (
         <div className="px-4 pb-3">
           {aiMessage.isError ? (

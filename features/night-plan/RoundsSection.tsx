@@ -12,9 +12,11 @@ type RoundsSectionProps = {
   nightId: string;
   orgId: string;
   rounds: PlannedRound[];
+  /** Database questions available per round id, from the bank overview; missing when it couldn't be loaded. */
+  bankCounts?: Record<string, number>;
 };
 
-export function RoundsSection({ nightId, orgId, rounds }: Readonly<RoundsSectionProps>) {
+export function RoundsSection({ nightId, orgId, rounds, bankCounts }: Readonly<RoundsSectionProps>) {
   const [editorTarget, setEditorTarget] = useState<EditorTarget | null>(null);
   const [fillingRoundId, setFillingRoundId] = useState<string | null>(null);
   const [aiMessage, setAiMessage] = useState<AiFillMessage | null>(null);
@@ -60,6 +62,7 @@ export function RoundsSection({ nightId, orgId, rounds }: Readonly<RoundsSection
               roundHandle={roundHandle}
               roundNumber={roundNumber}
               fillingRoundId={fillingRoundId}
+              bankCount={bankCounts?.[round.id]}
               aiMessage={aiMessage}
               onFillWithAi={() => fillWithAi(round)}
               onAddQuestion={() => setEditorTarget(targetFor(round))}

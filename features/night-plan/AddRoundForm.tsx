@@ -63,6 +63,7 @@ export function AddRoundForm({ nightId, topics, onSaved }: Readonly<AddRoundForm
             min={1}
             max={21}
             defaultValue={10}
+            hint="From 1 to 21."
             error={errorFor("planned_count")}
             onChange={clear("planned_count")}
           />

@@ -9,7 +9,13 @@ import { NightDetailsForm } from "./NightDetailsForm";
 
 export { type NightDetails, NightDetailsForm } from "./NightDetailsForm";
 
-export function NewNightDialog({ venues }: Readonly<{ venues: string[] }>) {
+type NewNightDialogProps = {
+  venues: string[];
+  /** Replaces the default button and phone FAB, e.g. with a card; call `open` to start. */
+  renderTrigger?: (open: () => void) => React.ReactNode;
+};
+
+export function NewNightDialog({ venues, renderTrigger }: Readonly<NewNightDialogProps>) {
   const [isOpen, setIsOpen] = useState(false);
   // A new key each time the dialog opens gives the form fresh values and no old errors.
   const [formKey, setFormKey] = useState(0);
@@ -20,6 +26,10 @@ export function NewNightDialog({ venues }: Readonly<{ venues: string[] }>) {
 
   return (
     <>
+      {renderTrigger ? (
+        renderTrigger(open)
+      ) : (
+        <>
       <Button onClick={open} className="max-[859px]:hidden">
         <PlusIcon aria-hidden />
         New quiz night
@@ -34,6 +44,8 @@ export function NewNightDialog({ venues }: Readonly<{ venues: string[] }>) {
       >
         <FabPlusIcon aria-hidden className="size-7" />
       </Button>
+        </>
+      )}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent>
           <DialogTitle>New quiz night</DialogTitle>

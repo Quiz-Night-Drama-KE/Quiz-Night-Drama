@@ -12,6 +12,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/features/night-plan/queries", () => ({ getNightPlan: vi.fn() }));
 vi.mock("@/features/nights/queries", () => ({ listVenues: vi.fn(async () => []), listTopics: vi.fn(async () => []) }));
+vi.mock("@/features/question-bank/actions", () => ({ getBankOverview: vi.fn(async () => ({ topics: [], untagged: 0, unchecked: 0, venues: [], hasNoVenue: false, years: [] })) }));
 vi.mock("@/features/quiz/queries", () => ({ getPastQuiz: vi.fn(), QUESTIONS_PER_PAGE: 20 }));
 
 const { getNightPlan } = await import("@/features/night-plan/queries");

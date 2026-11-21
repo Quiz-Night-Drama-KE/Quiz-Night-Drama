@@ -76,3 +76,13 @@ export async function listTopics(): Promise<string[]> {
   const { data } = await host.supabase.from("rounds").select("topic").eq("org_id", host.orgId);
   return [...new Set((data ?? []).map((round) => round.topic))];
 }
+
+/** Whether the organization has any night at all (draft, played or imported); none means it's just starting out. */
+export async function hasAnyNights(): Promise<boolean> {
+  await connection();
+  const host = await getHost();
+  if (!host) return false;
+  const { count, error } = await host.supabase.from("nights").select("id", { count: "exact", head: true }).eq("org_id", host.orgId);
+  if (error) throw new Error(`Couldn't load your nights: ${error.message}`);
+  return (count ?? 0) > 0;
+}
