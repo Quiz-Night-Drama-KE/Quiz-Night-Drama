@@ -14,21 +14,30 @@ export function SignInForm() {
   return (
     <form ref={formRef} action={formAction} noValidate className="grid gap-4">
       <FormMessage>{state.errors?.form}</FormMessage>
-      <EmailField placeholder="Enter email e.g. alex@quiznights.com" defaultValue={state.email} error={errorFor("email")} onChange={clearError("email")} />
-      <PasswordField
-        autoComplete="current-password"
-        placeholder="Enter your password"
-        error={errorFor("password")}
-        onChange={clearError("password")}
-        labelAction={
-          <Link href="/forgot-password" className="-my-2 inline-flex min-h-11 items-center text-sm font-bold text-link underline decoration-indigo-200 underline-offset-3 hover:decoration-2">
-            Forgot password?
-          </Link>
-        }
+      <EmailField
+        placeholder="Enter email e.g. alex@quiznights.com"
+        defaultValue={state.email}
+        error={errorFor("email")}
+        onChange={clearError("email")}
       />
+      {/* The link sits under the field, so tabbing goes email → password → forgot password. */}
+      <div className="grid gap-1">
+        <PasswordField
+          autoComplete="current-password"
+          placeholder="Enter your password"
+          error={errorFor("password")}
+          onChange={clearError("password")}
+        />
+        <Link
+          href="/forgot-password"
+          className="-mb-2 inline-flex min-h-11 items-center justify-self-end text-sm font-bold text-link underline decoration-indigo-200 underline-offset-3 hover:decoration-2"
+        >
+          Forgot password?
+        </Link>
+      </div>
       <Captcha resetOn={state} />
       <SubmitButton isPending={isPending} pendingLabel="Signing in…">
-        Sign in
+        Login
       </SubmitButton>
     </form>
   );

@@ -16,6 +16,14 @@ describe("SignInForm", () => {
     expect(screen.getByLabelText("Password")).toHaveAttribute("placeholder", "Enter your password");
   });
 
+  it("puts the forgot password link after the password field", () => {
+    render(<SignInForm />);
+    const password = screen.getByLabelText("Password");
+    const forgot = screen.getByRole("link", { name: "Forgot password?" });
+    expect(forgot).toHaveAttribute("href", "/forgot-password");
+    expect(password.compareDocumentPosition(forgot) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("shows field errors, focuses the first, and clears each one while it's fixed", async () => {
     signIn.mockResolvedValue({
       errors: { email: "Enter your email address.", password: "Enter your password." },
@@ -23,7 +31,7 @@ describe("SignInForm", () => {
     });
     render(<SignInForm />);
 
-    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    await userEvent.click(screen.getByRole("button", { name: "Login" }));
 
     const email = screen.getByLabelText("Email");
     await waitFor(() => expect(email).toHaveFocus());
@@ -43,7 +51,7 @@ describe("SignInForm", () => {
 
     await userEvent.type(screen.getByLabelText("Email"), "host@example.com");
     await userEvent.type(screen.getByLabelText("Password"), "wrong-password1");
-    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    await userEvent.click(screen.getByRole("button", { name: "Login" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("That email and password don’t match an account.");
     expect(screen.getByLabelText("Email")).toHaveValue("host@example.com");
