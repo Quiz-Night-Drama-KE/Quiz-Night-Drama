@@ -1,0 +1,104 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { type ActionResult, id, SIGNED_OUT, UNIQUE_VIOLATION } from "@/lib/actions/common";
+import { getHost } from "@/lib/auth/host";
+import { type VenueField, type VenueInput, type VenueResult, venueSchema } from "./schema";
+
+const NOT_FOUND = "That venue couldn’t be found.";
+
+function refresh() {
+  revalidatePath("/venues");
+  revalidatePath("/plan");
+}
+
+function nameTaken(name: string): string {
+  return `You already have a venue called “${name}”. If it’s archived, restore it from the Archived section.`;
+}
+
+/** Adds a venue (no id) or saves changes to one. Renaming also renames it on the nights played there. */
+export async function saveVenue(venueId: string | null, input: VenueInput): Promise<VenueResult> {
+  const parsed = venueSchema.safeParse(input);
+  if (!parsed.success) {
+    const errors: VenueResult["errors"] = {};
+    for (const issue of parsed.error.issues) errors[issue.path[0] as VenueField] ??= issue.message;
+    return { errors };
+  }
+  if (venueId !== null && !id.safeParse(venueId).success) return { error: NOT_FOUND };
+  const host = await getHost();
+  if (!host) return { error: SIGNED_OUT };
+  const { name, area, notes, maxTeams, playersPerTeam } = parsed.data;
+
+  if (venueId === null) {
+    const { error } = await host.supabase
+      .from("venues")
+      .insert({ org_id: host.orgId, name, area: area || null, notes: notes || null, default_max_teams: maxTeams, default_players_per_team: playersPerTeam });
+    if (error) {
+      return error.code === UNIQUE_VIOLATION ? { errors: { name: nameTaken(name) } } : { error: "The venue couldn’t be saved. Try again." };
+    }
+    refresh();
+    return {};
+  }
+
+  // The venue must belong to the host's organization (RLS would also hide any other).
+  const { data: existing } = await host.supabase.from("venues").select("id").eq("id", venueId).eq("org_id", host.orgId).maybeSingle();
+  if (!existing) return { error: NOT_FOUND };
+  const { error } = await host.supabase.rpc("update_venue", {
+    venue_id: venueId,
+    venue_name: name,
+    venue_area: area || null,
+    venue_notes: notes || null,
+    venue_max_teams: maxTeams,
+    venue_players_per_team: playersPerTeam,
+  });
+  if (error) {
+    if (error.code === UNIQUE_VIOLATION) {
+      return error.message.includes("nights_org_venue_date_key")
+        ? { errors: { name: `Some quiz nights at this venue fall on the same date as nights already at “${name}”. Pick another name.` } }
+        : { errors: { name: nameTaken(name) } };
+    }
+    return { error: "The venue couldn’t be saved. Try again." };
+  }
+  refresh();
+  return {};
+}
+
+async function setArchived(venueId: string, archivedAt: string | null, failure: string): Promise<ActionResult> {
+  if (!id.safeParse(venueId).success) return { error: NOT_FOUND };
+  const host = await getHost();
+  if (!host) return { error: SIGNED_OUT };
+  const { data, error } = await host.supabase.from("venues").update({ archived_at: archivedAt }).eq("id", venueId).eq("org_id", host.orgId).select("id");
+  if (error) return { error: failure };
+  if (!data?.length) return { error: NOT_FOUND };
+  refresh();
+  return {};
+}
+
+/** Hides a venue from the pickers. Its nights and history stay. */
+export async function archiveVenue(venueId: string): Promise<ActionResult> {
+  return setArchived(venueId, new Date().toISOString(), "The venue couldn’t be archived. Try again.");
+}
+
+export async function restoreVenue(venueId: string): Promise<ActionResult> {
+  return setArchived(venueId, null, "The venue couldn’t be restored. Try again.");
+}
+
+/** Deletes a venue that no night has used. One with nights is archived instead, so history keeps its name. */
+export async function deleteVenue(venueId: string): Promise<ActionResult> {
+  if (!id.safeParse(venueId).success) return { error: NOT_FOUND };
+  const host = await getHost();
+  if (!host) return { error: SIGNED_OUT };
+  const { data: venue } = await host.supabase.from("venues").select("id, name").eq("id", venueId).eq("org_id", host.orgId).maybeSingle();
+  if (!venue) return { error: NOT_FOUND };
+  const { count, error: countError } = await host.supabase
+    .from("nights")
+    .select("id", { count: "exact", head: true })
+    .eq("org_id", host.orgId)
+    .eq("venue_key", venue.name.trim().toLowerCase());
+  if (countError) return { error: "The venue couldn’t be deleted. Try again." };
+  if (count) return { error: "Quiz nights have been held here, so it can’t be deleted. Archive it instead." };
+  const { error } = await host.supabase.from("venues").delete().eq("id", venueId).eq("org_id", host.orgId);
+  if (error) return { error: "The venue couldn’t be deleted. Try again." };
+  refresh();
+  return {};
+}

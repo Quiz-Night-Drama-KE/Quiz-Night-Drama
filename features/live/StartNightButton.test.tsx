@@ -52,4 +52,30 @@ describe("StartNightButton", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Keep editing" }));
     expect(screen.getByLabelText("Most teams")).toHaveValue(12);
   });
+
+  it("fills the limits from the venue's defaults, which the host can change or clear", async () => {
+    render(<StartNightButton nightId="n1" defaultMaxTeams={14} defaultPlayersPerTeam={5} />);
+    await userEvent.click(screen.getByRole("button", { name: "Start this night" }));
+    expect(screen.getByLabelText("Most teams")).toHaveValue(14);
+    expect(screen.getByLabelText("Players per team")).toHaveValue(5);
+
+    await userEvent.clear(screen.getByLabelText("Most teams"));
+    await userEvent.clear(screen.getByLabelText("Players per team"));
+    await userEvent.type(screen.getByLabelText("Players per team"), "6");
+    await userEvent.click(screen.getByRole("button", { name: "Start the night" }));
+    await waitFor(() => expect(startGame).toHaveBeenCalledWith("n1", { maxTeams: "", playersPerTeam: "6" }));
+  });
+
+  it("starts with the venue's defaults untouched, and closes without a discard prompt", async () => {
+    render(<StartNightButton nightId="n1" defaultMaxTeams={14} />);
+    await userEvent.click(screen.getByRole("button", { name: "Start this night" }));
+    expect(screen.getByLabelText("Players per team")).toHaveValue(null);
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Start this night" }));
+    await userEvent.click(screen.getByRole("button", { name: "Start the night" }));
+    await waitFor(() => expect(startGame).toHaveBeenCalledWith("n1", { maxTeams: "14", playersPerTeam: "" }));
+  });
 });

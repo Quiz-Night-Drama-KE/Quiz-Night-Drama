@@ -130,6 +130,8 @@ export type ReadyNight = {
   questionCount: number;
   roundCount: number;
   readiness: NightReadiness;
+  /** The limits saved on the night's venue, or null for none. */
+  venueDefaults: { maxTeams: number | null; playersPerTeam: number | null };
   /** Questions still to review, by round. */
   toReview: { roundId: string | null; topic: string; questionIds: string[] }[];
   /** Rounds with fewer questions than planned. */
@@ -141,12 +143,16 @@ export async function listNightsToStart(): Promise<ReadyNight[]> {
   await connection();
   const host = await getHost();
   if (!host) return [];
-  const { data } = await host.supabase
-    .from("nights")
-    .select("id, title, venue, night_date, rounds!rounds_night_id_fkey(id, topic, position, planned_count), questions!questions_night_id_fkey(id, round_id, status)")
-    .eq("org_id", host.orgId)
-    .eq("status", "draft")
-    .order("night_date");
+  const [{ data }, { data: venues }] = await Promise.all([
+    host.supabase
+      .from("nights")
+      .select("id, title, venue, night_date, rounds!rounds_night_id_fkey(id, topic, position, planned_count), questions!questions_night_id_fkey(id, round_id, status)")
+      .eq("org_id", host.orgId)
+      .eq("status", "draft")
+      .order("night_date"),
+    host.supabase.from("venues").select("name, default_max_teams, default_players_per_team").eq("org_id", host.orgId),
+  ]);
+  const limitsByVenue = new Map((venues ?? []).map((venue) => [venue.name.trim().toLowerCase(), { maxTeams: venue.default_max_teams, playersPerTeam: venue.default_players_per_team }]));
   return (data ?? []).map((night) => {
     const rounds = [...night.rounds].sort((a, b) => a.position - b.position);
     const countIn = (roundId: string) => night.questions.filter((question) => question.round_id === roundId).length;
@@ -165,6 +171,7 @@ export async function listNightsToStart(): Promise<ReadyNight[]> {
       questionCount: readiness.questionCount,
       roundCount: rounds.length,
       readiness,
+      venueDefaults: limitsByVenue.get((night.venue ?? "").trim().toLowerCase()) ?? { maxTeams: null, playersPerTeam: null },
       toReview,
       shortRounds: rounds.flatMap((round) => {
         const missing = round.planned_count - countIn(round.id);

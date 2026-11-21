@@ -19,7 +19,7 @@ async function chooseVenue(name: string) {
   const input = screen.getByRole("combobox", { name: /Venue/ });
   await userEvent.clear(input);
   await userEvent.type(input, name);
-  await userEvent.click(await screen.findByRole("option", { name: `Use new venue “${name}”` }));
+  await userEvent.click(await screen.findByRole("option", { name: `Add new venue “${name}”` }));
 }
 
 /** Picks the 28th of the month the calendar opens on. */
@@ -35,11 +35,11 @@ describe("NewNightDialog", () => {
   beforeEach(() => createNight.mockReset());
 
   it("fills the title from the venue and date until the host types their own", async () => {
-    render(<NewNightDialog venues={["Kilimani Taproom"]} />);
+    render(<NewNightDialog venues={[{ name: "Kilimani Taproom", area: "Kilimani" }]} />);
     await openDialog();
 
     await userEvent.type(screen.getByRole("combobox", { name: /Venue/ }), "Kilim");
-    await userEvent.click(await screen.findByRole("option", { name: "Kilimani Taproom" }));
+    await userEvent.click(await screen.findByRole("option", { name: /^Kilimani Taproom/ }));
     const date = await pickThe28th();
     expect(screen.getByLabelText(/Title/)).toHaveValue(defaultNightTitle("Kilimani Taproom", date));
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { PlusIcon, UploadIcon, UsersIcon, type AppIcon } from "@/components/icons";
 import { ImportDialog } from "@/features/import/ImportDialog";
+import type { VenueOption } from "@/lib/venues/options";
 import { NewNightDialog } from "./NewNightDialog";
 
 const CARD =
@@ -21,7 +22,7 @@ function CardBody({ icon: Icon, title, children }: Readonly<{ icon: AppIcon; tit
 }
 
 /** What a new organization sees on Plan before it has any nights: bring in old quizzes, plan a night, invite the team. */
-export function FirstRunPanel({ venues }: Readonly<{ venues: string[] }>) {
+export function FirstRunPanel({ venues }: Readonly<{ venues: VenueOption[] }>) {
   return (
     <section aria-labelledby="first-run-heading" className="grid gap-4">
       <div>

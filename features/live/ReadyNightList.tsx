@@ -92,7 +92,7 @@ export function ReadyNightList({ nights }: Readonly<{ nights: ReadyNight[] }>) {
               </div>
               <NightStatus night={night} />
             </div>
-            {!night.readiness.blocker && <StartNightButton nightId={night.id} />}
+            {!night.readiness.blocker && <StartNightButton nightId={night.id} defaultMaxTeams={night.venueDefaults.maxTeams} defaultPlayersPerTeam={night.venueDefaults.playersPerTeam} />}
           </li>
         ))}
       </ul>

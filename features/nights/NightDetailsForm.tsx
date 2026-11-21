@@ -10,6 +10,7 @@ import { useUnsavedChanges, useValuesDirty } from "@/components/ui/unsaved-chang
 import { FormMessage } from "@/features/auth/FormMessage";
 import { nextQuizDate } from "@/lib/nights/dates";
 import { defaultNightTitle } from "@/lib/nights/title";
+import type { VenueOption } from "@/lib/venues/options";
 import type { NewNightField, NewNightState } from "./schema";
 
 export type NightDetails = Record<NewNightField, string>;
@@ -23,7 +24,7 @@ function blankValues(): NightDetails {
 
 type NightDetailsFormProps = {
   action: NightDetailsAction;
-  venues: string[];
+  venues: VenueOption[];
   initialValues?: NightDetails;
   submitLabel: string;
   pendingLabel: string;
@@ -66,11 +67,12 @@ export function NightDetailsForm({ action, venues, initialValues, submitLabel, p
             <CreatableCombobox
               id={control.id}
               name="venue"
-              options={venues}
+              options={venues.map((venue) => venue.name)}
+              descriptions={Object.fromEntries(venues.flatMap((venue) => (venue.area ? [[venue.name, venue.area]] : [])))}
               value={values.venue}
               onValueChange={(value) => update("venue", value)}
-              createLabel={(value) => `Use new venue “${value}”`}
-              placeholder="Search or add a venue"
+              createLabel={(value) => `Add new venue “${value}”`}
+              placeholder="Pick a saved venue or add a new one"
               invalid={control["aria-invalid"]}
               describedBy={control["aria-describedby"]}
             />

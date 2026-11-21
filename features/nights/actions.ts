@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getHost } from "@/lib/auth/host";
+import { ensureVenue } from "@/lib/venues/ensureVenue";
 import { type NewNightField, type NewNightState, newNightSchema } from "./schema";
 
 import { UNIQUE_VIOLATION } from "@/lib/actions/common";
@@ -41,6 +42,8 @@ export async function createNight(previous: NewNightState, formData: FormData): 
     return { errors: { form: message }, savedCount: previous.savedCount };
   }
 
+  await ensureVenue(host, venue);
   revalidatePath("/plan");
+  revalidatePath("/venues");
   return { savedCount: (previous.savedCount ?? 0) + 1 };
 }

@@ -721,6 +721,53 @@ export type Database = {
           },
         ]
       }
+      venues: {
+        Row: {
+          archived_at: string | null
+          area: string | null
+          created_at: string
+          default_max_teams: number | null
+          default_players_per_team: number | null
+          id: string
+          name: string
+          notes: string | null
+          org_id: string
+          updated_at: string
+        }
+        Insert: {
+          archived_at?: string | null
+          area?: string | null
+          created_at?: string
+          default_max_teams?: number | null
+          default_players_per_team?: number | null
+          id?: string
+          name: string
+          notes?: string | null
+          org_id: string
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          area?: string | null
+          created_at?: string
+          default_max_teams?: number | null
+          default_players_per_team?: number | null
+          id?: string
+          name?: string
+          notes?: string | null
+          org_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "venues_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -815,6 +862,17 @@ export type Database = {
           answer_payload: Json
           answered_question_id: string
           team_token: string
+        }
+        Returns: undefined
+      }
+      update_venue: {
+        Args: {
+          venue_area: string | null
+          venue_id: string
+          venue_max_teams: number | null
+          venue_name: string
+          venue_notes: string | null
+          venue_players_per_team: number | null
         }
         Returns: undefined
       }

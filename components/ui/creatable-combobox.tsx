@@ -21,6 +21,8 @@ type CreatableComboboxProps = {
   /** Submitted with the surrounding form. */
   name: string
   options: string[]
+  /** Secondary text shown beside an option, keyed by the option. */
+  descriptions?: Record<string, string>
   value: string
   onValueChange: (value: string) => void
   /** Called when the person creates a new option, so it can be offered again later. */
@@ -39,6 +41,7 @@ function CreatableCombobox({
   id,
   name,
   options,
+  descriptions,
   value,
   onValueChange,
   onCreate,
@@ -92,7 +95,8 @@ function CreatableCombobox({
                 </ComboboxItem>
               ) : (
                 <ComboboxItem key={item} value={item}>
-                  {item}
+                  <span className="min-w-0 truncate">{item}</span>
+                  {descriptions?.[item] && <span className="min-w-0 truncate text-sm font-normal text-ink-600">{descriptions[item]}</span>}
                 </ComboboxItem>
               )
             }

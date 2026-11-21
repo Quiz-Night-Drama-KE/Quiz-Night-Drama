@@ -3,6 +3,7 @@ import "server-only";
 import { connection } from "next/server";
 import { getHost } from "@/lib/auth/host";
 import type { Database } from "@/lib/database.types";
+import type { VenueOption } from "@/lib/venues/options";
 import { type NightReadiness, nightReadiness } from "@/lib/nights/readiness";
 
 export type Night = Pick<Database["public"]["Tables"]["nights"]["Row"], "id" | "title" | "venue" | "night_date" | "status"> & {
@@ -58,14 +59,13 @@ export async function listDraftNights(): Promise<Night[]> {
   });
 }
 
-/** Venues the host has used before, for suggestions in the new-night form. */
-export async function listVenues(): Promise<string[]> {
+/** The organization's saved venues that aren't archived, for the venue picker in the night form. */
+export async function listVenues(): Promise<VenueOption[]> {
   await connection();
   const host = await getHost();
   if (!host) return [];
-  const { data } = await host.supabase.from("nights").select("venue").eq("org_id", host.orgId);
-  const venues = (data ?? []).map((night) => night.venue).filter((venue): venue is string => !!venue);
-  return [...new Set(venues)].sort((a, b) => a.localeCompare(b));
+  const { data } = await host.supabase.from("venues").select("name, area").eq("org_id", host.orgId).is("archived_at", null).order("name");
+  return data ?? [];
 }
 
 /** Every topic the organization has used for a round, so a topic created once is offered from then on. */

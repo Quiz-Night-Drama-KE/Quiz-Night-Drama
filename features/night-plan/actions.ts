@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { newNightSchema, type NewNightField, type NewNightState } from "@/features/nights/schema";
 import { getHost as signedInHost, orgIdOfNight } from "@/lib/auth/host";
+import { ensureVenue } from "@/lib/venues/ensureVenue";
 import { type ActionResult, fieldErrors, id, refresh, SIGNED_OUT, UNIQUE_VIOLATION } from "./actionHelpers";
 import { type RoundFormState, roundSchema } from "./roundSchema";
 
@@ -34,7 +35,9 @@ export async function updateNight(nightId: string, previous: NewNightState, form
   if (error) {
     return { errors: { form: nightSaveError(error.code, parsed.data.venue, parsed.data.night_date) }, savedCount: previous.savedCount };
   }
+  await ensureVenue(host, parsed.data.venue);
   refresh(nightId);
+  revalidatePath("/venues");
   return { savedCount: (previous.savedCount ?? 0) + 1 };
 }
 

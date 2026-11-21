@@ -4,13 +4,14 @@ import { FabPlusIcon, PlusIcon } from "@/components/icons";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import type { VenueOption } from "@/lib/venues/options";
 import { createNight } from "./actions";
 import { NightDetailsForm } from "./NightDetailsForm";
 
 export { type NightDetails, NightDetailsForm } from "./NightDetailsForm";
 
 type NewNightDialogProps = {
-  venues: string[];
+  venues: VenueOption[];
   /** Replaces the default button and phone FAB, e.g. with a card; call `open` to start. */
   renderTrigger?: (open: () => void) => React.ReactNode;
 };

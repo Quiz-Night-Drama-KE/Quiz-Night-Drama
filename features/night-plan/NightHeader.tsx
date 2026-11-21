@@ -8,10 +8,11 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { NightDetailsForm } from "@/features/nights/NightDetailsForm";
 import { formatLongDate } from "@/lib/nights/dates";
+import type { VenueOption } from "@/lib/venues/options";
 import { deleteNight, updateNight } from "./actions";
 import type { NightPlan } from "./queries";
 
-type NightHeaderProps = { plan: NightPlan; venues: string[] };
+type NightHeaderProps = { plan: NightPlan; venues: VenueOption[] };
 
 export function NightHeader({ plan, venues }: Readonly<NightHeaderProps>) {
   const [isEditing, setIsEditing] = useState(false);

@@ -19,6 +19,7 @@ const night = (overrides: Partial<ReadyNight>): ReadyNight => ({
   questionCount: 10,
   roundCount: 2,
   readiness: nightReadiness([{ plannedCount: 5, questionCount: 5 }, { plannedCount: 5, questionCount: 5 }], 0),
+  venueDefaults: { maxTeams: null, playersPerTeam: null },
   toReview: [],
   shortRounds: [],
   ...overrides,

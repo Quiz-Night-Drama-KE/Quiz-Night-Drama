@@ -15,11 +15,20 @@ import { startGame } from "./actions";
  * Starts a ready night, then opens its host controls.
  * First asks for optional team limits: how many teams may join and how many players a team should have.
  */
-export function StartNightButton({ nightId }: Readonly<{ nightId: string }>) {
+type StartNightButtonProps = {
+  nightId: string;
+  /** The night's venue's usual limits, offered as the starting values. The host can change or clear them. */
+  defaultMaxTeams?: number | null;
+  defaultPlayersPerTeam?: number | null;
+};
+
+export function StartNightButton({ nightId, defaultMaxTeams, defaultPlayersPerTeam }: Readonly<StartNightButtonProps>) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
-  const [maxTeams, setMaxTeams] = useState("");
-  const [playersPerTeam, setPlayersPerTeam] = useState("");
+  const initialMaxTeams = defaultMaxTeams ? String(defaultMaxTeams) : "";
+  const initialPlayersPerTeam = defaultPlayersPerTeam ? String(defaultPlayersPerTeam) : "";
+  const [maxTeams, setMaxTeams] = useState(initialMaxTeams);
+  const [playersPerTeam, setPlayersPerTeam] = useState(initialPlayersPerTeam);
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
 
@@ -41,10 +50,10 @@ export function StartNightButton({ nightId }: Readonly<{ nightId: string }>) {
       </Button>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent>
-          <UnsavedChanges isDirty={maxTeams !== "" || playersPerTeam !== ""} />
+          <UnsavedChanges isDirty={maxTeams !== initialMaxTeams || playersPerTeam !== initialPlayersPerTeam} />
           <DialogTitle>Before you go live</DialogTitle>
           <DialogDescription>
-            Set how many teams can join and how many players each team should have. Leave either blank for no limit.
+            Set how many teams can join and how many players each team should have. Leave either blank for no limit.{(initialMaxTeams || initialPlayersPerTeam) && " Filled in from this venue’s usual limits."}
           </DialogDescription>
           <form
             className="grid gap-4"
