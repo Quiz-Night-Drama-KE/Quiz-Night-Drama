@@ -1,11 +1,11 @@
 "use client";
 
 import { KeyIcon, MailIcon } from "@/components/icons";
+import { FormField, PasswordField, TextField } from "@/components/ui/form-fields";
+import { PASSWORD_RULES } from "@/features/auth/schema";
 import { Chip } from "@/components/ui/badge";
-import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Captcha } from "@/features/auth/Captcha";
-import { PasswordField } from "@/features/auth/PasswordField";
 import { updateEmail, updatePassword } from "./actions";
 import { CardForm, SettingsSection, useDirtyForm } from "./SettingsLayout";
 
@@ -25,17 +25,15 @@ export function SecuritySettings({ email }: Readonly<{ email: string }>) {
           submitLabel="Change email"
           pendingLabel="Sending…"
         >
-          <Field>
-            <FieldLabel htmlFor="account-current-email">Current email</FieldLabel>
-            <div className="flex items-center gap-2">
-              <Input id="account-current-email" value={email} readOnly className="bg-ink-50 text-ink-600" />
-              <Chip variant="success">Verified</Chip>
-            </div>
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="account-email">New email</FieldLabel>
-            <Input id="account-email" name="email" type="email" inputMode="email" autoComplete="email" onChange={emailForm.markDirty} />
-          </Field>
+          <FormField id="account-current-email" label="Current email">
+            {(control) => (
+              <div className="flex items-center gap-2">
+                <Input {...control} value={email} readOnly className="bg-ink-50 text-ink-600" />
+                <Chip variant="success">Verified</Chip>
+              </div>
+            )}
+          </FormField>
+          <TextField id="account-email" name="email" label="New email" type="email" inputMode="email" autoComplete="email" onChange={emailForm.markDirty} />
         </CardForm>
       </SettingsSection>
 
@@ -52,11 +50,8 @@ export function SecuritySettings({ email }: Readonly<{ email: string }>) {
             pendingLabel="Saving…"
           >
             <PasswordField id="current-password" name="current_password" label="Current password" autoComplete="current-password" onChange={password.markDirty} />
-            <PasswordField id="new-password" name="password" label="New password" autoComplete="new-password" showRules onChange={password.markDirty} />
-            <Field>
-              <FieldLabel htmlFor="account-confirm">Confirm new password</FieldLabel>
-              <Input id="account-confirm" name="confirm" type="password" autoComplete="new-password" onChange={password.markDirty} />
-            </Field>
+            <PasswordField id="new-password" name="password" label="New password" autoComplete="new-password" rules={PASSWORD_RULES} onChange={password.markDirty} />
+            <TextField id="account-confirm" name="confirm" label="Confirm new password" type="password" autoComplete="new-password" onChange={password.markDirty} />
             <Captcha resetOn={password.state} />
           </CardForm>
         </div>

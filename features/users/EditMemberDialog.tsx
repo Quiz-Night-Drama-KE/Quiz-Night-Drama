@@ -4,8 +4,7 @@ import { useState, useTransition } from "react";
 import { PencilIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
-import { Field, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { TextField } from "@/components/ui/form-fields";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { updateMemberName } from "./actions";
 
@@ -50,10 +49,7 @@ export function EditMemberDialog({ userId, email, name }: Readonly<EditMemberDia
             save();
           }}
         >
-          <Field>
-            <FieldLabel htmlFor={`member-name-${userId}`}>Name</FieldLabel>
-            <Input id={`member-name-${userId}`} maxLength={80} autoComplete="off" value={value} onChange={(event) => setValue(event.target.value)} />
-          </Field>
+          <TextField id={`member-name-${userId}`} label="Name" maxLength={80} autoComplete="off" value={value} onChange={(event) => setValue(event.target.value)} />
           <FormMessage>{error}</FormMessage>
           <DialogFooter className="justify-end">
             <DialogClose render={<Button variant="outline" type="button" />}>Cancel</DialogClose>

@@ -4,8 +4,7 @@ import { useActionState, useState } from "react";
 import { CheckIcon, PlusIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
-import { Field, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { TextField } from "@/components/ui/form-fields";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { inviteMember, type InviteState } from "./inviteActions";
 
@@ -15,10 +14,7 @@ function InviteFields() {
   return (
     // A new key after each send clears the field, ready for the next person.
     <form key={state.sentCount ?? 0} action={formAction} noValidate className="grid gap-4">
-      <Field>
-        <FieldLabel htmlFor="invite-email">Email address</FieldLabel>
-        <Input id="invite-email" name="email" type="email" inputMode="email" autoComplete="off" placeholder="name@example.com" autoFocus />
-      </Field>
+      <TextField id="invite-email" name="email" label="Email address" type="email" inputMode="email" autoComplete="off" placeholder="name@example.com" autoFocus />
       <FormMessage>{state.error}</FormMessage>
       {state.message && (
         <p role="status" className="flex items-center gap-1.5 text-sm font-bold text-success">

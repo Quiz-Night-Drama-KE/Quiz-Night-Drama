@@ -1,9 +1,9 @@
 "use client";
 
 import { FormMessage } from "./FormMessage";
-import { PasswordField } from "./PasswordField";
+import { PasswordField, TextField } from "@/components/ui/form-fields";
+import { PASSWORD_RULES } from "./schema";
 import { SubmitButton } from "./SubmitButton";
-import { TextField } from "./TextField";
 import { useAuthForm } from "./useAuthForm";
 import { completeInvitation } from "./welcomeActions";
 
@@ -15,7 +15,7 @@ export function WelcomeForm({ invitationId, organizationName }: Readonly<{ invit
       <FormMessage>{state.errors?.form}</FormMessage>
       <input type="hidden" name="invitation" value={invitationId} />
       <TextField name="name" label="Your name" autoComplete="name" maxLength={80} error={errorFor("name")} onChange={clearError("name")} />
-      <PasswordField label="Choose a password" autoComplete="new-password" error={errorFor("password")} onChange={clearError("password")} showRules />
+      <PasswordField label="Choose a password" autoComplete="new-password" error={errorFor("password")} onChange={clearError("password")} rules={PASSWORD_RULES} />
       <SubmitButton isPending={isPending} pendingLabel="Joining…">
         Join {organizationName}
       </SubmitButton>

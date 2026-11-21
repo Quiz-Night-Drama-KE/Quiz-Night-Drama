@@ -3,10 +3,9 @@
 import { useActionState, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogFooter } from "@/components/ui/dialog";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { FormField, TextField } from "@/components/ui/form-fields";
 import { CreatableCombobox } from "@/components/ui/creatable-combobox";
 import { DatePicker } from "@/components/ui/date-picker";
-import { Input } from "@/components/ui/input";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { nextQuizDate } from "@/lib/nights/dates";
 import { defaultNightTitle } from "@/lib/nights/title";
@@ -57,69 +56,47 @@ export function NightDetailsForm({ action, venues, initialValues, submitLabel, p
     setFixed({ result: state, fields });
   };
 
-  const field = (name: NewNightField, label: string, props: React.ComponentProps<typeof Input> = {}) => (
-    <Field data-invalid={!!errorFor(name)}>
-      <FieldLabel htmlFor={`night-${name}`}>
-        {label}{" "}
-        <span aria-hidden className="text-red-700">
-          *
-        </span>
-      </FieldLabel>
-      <Input
-        id={`night-${name}`}
-        name={name}
-        required
-        aria-invalid={!!errorFor(name)}
-        aria-describedby={errorFor(name) ? `night-${name}-error` : undefined}
-        value={values[name]}
-        onChange={(event) => update(name, event.target.value)}
-        {...props}
-      />
-      <FieldError id={`night-${name}-error`}>{errorFor(name)}</FieldError>
-    </Field>
-  );
-
   return (
     <form action={formAction} noValidate className="grid gap-4">
       <div className="grid gap-4 min-[600px]:grid-cols-2">
-        <Field data-invalid={!!errorFor("venue")}>
-          <FieldLabel htmlFor="night-venue">
-            Venue{" "}
-            <span aria-hidden className="text-red-700">
-              *
-            </span>
-          </FieldLabel>
-          <CreatableCombobox
-            id="night-venue"
-            name="venue"
-            options={venues}
-            value={values.venue}
-            onValueChange={(value) => update("venue", value)}
-            createLabel={(value) => `Use new venue “${value}”`}
-            placeholder="Search or add a venue"
-            invalid={!!errorFor("venue")}
-            describedBy={errorFor("venue") ? "night-venue-error" : undefined}
-          />
-          <FieldError id="night-venue-error">{errorFor("venue")}</FieldError>
-        </Field>
-        <Field data-invalid={!!errorFor("night_date")}>
-          <FieldLabel htmlFor="night-night_date">
-            Date{" "}
-            <span aria-hidden className="text-red-700">
-              *
-            </span>
-          </FieldLabel>
-          <DatePicker
-            id="night-night_date"
-            name="night_date"
-            value={values.night_date}
-            onValueChange={(value) => update("night_date", value)}
-            invalid={!!errorFor("night_date")}
-            describedBy={errorFor("night_date") ? "night-night_date-error" : undefined}
-          />
-          <FieldError id="night-night_date-error">{errorFor("night_date")}</FieldError>
-        </Field>
-        <div className="min-[600px]:col-span-2">{field("title", "Title", { placeholder: "e.g. Friday trivia #42" })}</div>
+        <FormField id="night-venue" label="Venue" error={errorFor("venue")} required>
+          {(control) => (
+            <CreatableCombobox
+              id={control.id}
+              name="venue"
+              options={venues}
+              value={values.venue}
+              onValueChange={(value) => update("venue", value)}
+              createLabel={(value) => `Use new venue “${value}”`}
+              placeholder="Search or add a venue"
+              invalid={control["aria-invalid"]}
+              describedBy={control["aria-describedby"]}
+            />
+          )}
+        </FormField>
+        <FormField id="night-night_date" label="Date" error={errorFor("night_date")} required>
+          {(control) => (
+            <DatePicker
+              id={control.id}
+              name="night_date"
+              value={values.night_date}
+              onValueChange={(value) => update("night_date", value)}
+              invalid={control["aria-invalid"]}
+              describedBy={control["aria-describedby"]}
+            />
+          )}
+        </FormField>
+        <TextField
+          id="night-title"
+          name="title"
+          label="Title"
+          placeholder="e.g. Friday trivia #42"
+          required
+          error={errorFor("title")}
+          value={values.title}
+          onChange={(event) => update("title", event.target.value)}
+          fieldClassName="min-[600px]:col-span-2"
+        />
       </div>
       <FormMessage>{state.errors?.form}</FormMessage>
       <DialogFooter>

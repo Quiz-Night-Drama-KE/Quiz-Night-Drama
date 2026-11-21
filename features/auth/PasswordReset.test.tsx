@@ -16,6 +16,11 @@ vi.mock("./actions", () => ({
 describe("ForgotPasswordForm", () => {
   beforeEach(() => requestPasswordReset.mockReset());
 
+  it("shows an example email inside the empty field", () => {
+    render(<ForgotPasswordForm />);
+    expect(screen.getByLabelText("Email")).toHaveAttribute("placeholder", "Enter your email e.g. alex@quiznights.com");
+  });
+
   it("sends the reset link and says to check email", async () => {
     requestPasswordReset.mockResolvedValue({ done: true, email: "host@example.com" });
     render(<ForgotPasswordForm />);

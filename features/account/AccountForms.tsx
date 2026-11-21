@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { OrganizationIcon, UserIcon } from "@/components/icons";
 import { Chip } from "@/components/ui/badge";
-import { Field, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { TextField } from "@/components/ui/form-fields";
 import { initialsFor, ROLE_LABELS, type Role } from "@/lib/account/identity";
 import type { DeletionImpact } from "@/lib/account/members";
 import { updateDisplayName } from "./actions";
@@ -44,11 +43,10 @@ export function AccountForms({ displayName, email, organizationName, role, delet
         <SettingsGroup id="account-details" title="Account details" description="Who you are and the quiz business you work in.">
           <SettingsSection id="profile" icon={UserIcon} title="Profile" description="How you appear to other members of your organization.">
             <CardForm action={name.formAction} state={name.state} isPending={name.isPending} isDirty={canSaveName} hint="Up to 80 characters." submitLabel="Save" pendingLabel="Saving…">
-              <Field>
-                <FieldLabel htmlFor="account-name">Name</FieldLabel>
-                <Input
+              <TextField
                   id="account-name"
                   name="display_name"
+                  label="Name"
                   autoComplete="name"
                   maxLength={80}
                   placeholder="e.g. Imali Kenyani"
@@ -58,7 +56,6 @@ export function AccountForms({ displayName, email, organizationName, role, delet
                     name.markDirty();
                   }}
                 />
-              </Field>
             </CardForm>
           </SettingsSection>
           <OrganizationSettings organizationName={organizationName} role={role} deletionImpact={deletionImpact} />

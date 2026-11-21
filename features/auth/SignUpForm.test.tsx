@@ -7,6 +7,13 @@ vi.mock("./actions", () => ({ signUp: vi.fn(async () => ({ done: true, email: "h
 import { SignUpForm } from "./SignUpForm";
 
 describe("SignUpForm", () => {
+  it("shows example values inside the empty fields", () => {
+    render(<SignUpForm />);
+    expect(screen.getByLabelText("Organization name")).toHaveAttribute("placeholder", "Your quiz business, e.g. “Nairobi Quiz Co.”");
+    expect(screen.getByLabelText("Your name")).toHaveAttribute("placeholder", "e.g. Alex Kimani");
+    expect(screen.getByLabelText("Email")).toHaveAttribute("placeholder", "Enter email e.g. alex@quiznights.com");
+  });
+
   it("doesn't promise an email that won't come when the address already has an account", async () => {
     render(<SignUpForm />);
     await userEvent.click(screen.getByRole("button", { name: "Create organization" }));

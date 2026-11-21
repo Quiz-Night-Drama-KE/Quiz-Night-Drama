@@ -10,6 +10,12 @@ vi.mock("./actions", () => ({ signIn: (previous: AuthFormState, formData: FormDa
 describe("SignInForm", () => {
   beforeEach(() => signIn.mockReset());
 
+  it("shows example values inside the empty fields", () => {
+    render(<SignInForm />);
+    expect(screen.getByLabelText("Email")).toHaveAttribute("placeholder", "Enter email e.g. alex@quiznights.com");
+    expect(screen.getByLabelText("Password")).toHaveAttribute("placeholder", "Enter your password");
+  });
+
   it("shows field errors, focuses the first, and clears each one while it's fixed", async () => {
     signIn.mockResolvedValue({
       errors: { email: "Enter your email address.", password: "Enter your password." },

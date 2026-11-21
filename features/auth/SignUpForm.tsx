@@ -1,15 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { EmailField, PasswordField, TextField } from "@/components/ui/form-fields";
+import { PASSWORD_RULES } from "./schema";
 import { authLinkClass } from "./AuthHeading";
 import { signUp } from "./actions";
 import { CheckEmail } from "./CheckEmail";
 import { Captcha } from "./Captcha";
-import { EmailField } from "./EmailField";
 import { FormMessage } from "./FormMessage";
-import { PasswordField } from "./PasswordField";
 import { SubmitButton } from "./SubmitButton";
-import { TextField } from "./TextField";
 import { useAuthForm } from "./useAuthForm";
 
 /** Creates an organization and its owner's account. */
@@ -40,10 +39,10 @@ export function SignUpForm() {
   return (
     <form ref={formRef} action={formAction} noValidate className="grid gap-4">
       <FormMessage>{state.errors?.form}</FormMessage>
-      <TextField name="organization" label="Organization name" hint="Your quiz business, e.g. “Nairobi Quiz Co.”" autoComplete="organization" maxLength={120} error={errorFor("organization")} onChange={clearError("organization")} />
-      <TextField name="name" label="Your name" autoComplete="name" maxLength={80} error={errorFor("name")} onChange={clearError("name")} />
-      <EmailField defaultValue={state.email} error={errorFor("email")} onChange={clearError("email")} />
-      <PasswordField autoComplete="new-password" error={errorFor("password")} onChange={clearError("password")} showRules />
+      <TextField name="organization" label="Organization name" placeholder="Your quiz business, e.g. “Nairobi Quiz Co.”" autoComplete="organization" maxLength={120} error={errorFor("organization")} onChange={clearError("organization")} />
+      <TextField name="name" label="Your name" placeholder="e.g. Alex Kimani" autoComplete="name" maxLength={80} error={errorFor("name")} onChange={clearError("name")} />
+      <EmailField placeholder="Enter email e.g. alex@quiznights.com" defaultValue={state.email} error={errorFor("email")} onChange={clearError("email")} />
+      <PasswordField placeholder="Enter your password" autoComplete="new-password" error={errorFor("password")} onChange={clearError("password")} rules={PASSWORD_RULES} />
       <Captcha resetOn={state} />
       <SubmitButton isPending={isPending} pendingLabel="Creating your organization…">
         Create organization

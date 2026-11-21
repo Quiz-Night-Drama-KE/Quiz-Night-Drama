@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { XIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Textarea } from "@/components/ui/textarea";
+import { TextareaField } from "@/components/ui/form-fields";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { REJECTION_REASON_KEYS, REJECTION_REASONS, type RejectionReason } from "@/lib/ai/rejections";
@@ -71,12 +71,18 @@ export function RejectDialog({ nightId, questionId, questionText, topic }: Reado
             ))}
           </ToggleGroup>
         </div>
-        <label className="grid gap-1.5">
-          <span className="font-bold">
-            Anything else? <span className="font-normal text-ink-600">Optional</span>
-          </span>
-          <Textarea value={note} maxLength={300} onChange={(event) => setNote(event.target.value)} placeholder="e.g. “Nobody here knows 1970s politics”" />
-        </label>
+        <TextareaField
+          id={`reject-note-${questionId}`}
+          label={
+            <span className="font-bold">
+              Anything else? <span className="font-normal text-ink-600">Optional</span>
+            </span>
+          }
+          value={note}
+          maxLength={300}
+          onChange={(event) => setNote(event.target.value)}
+          placeholder="e.g. “Nobody here knows 1970s politics”"
+        />
         <FormMessage>{error}</FormMessage>
         <DialogFooter>
           <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>

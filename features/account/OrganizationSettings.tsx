@@ -4,8 +4,7 @@ import { OrganizationIcon, Trash2Icon, WarningIcon } from "@/components/icons";
 import { Chip } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { TextField } from "@/components/ui/form-fields";
 import { Notice } from "@/components/ui/notice";
 import { ROLE_LABELS, type Role } from "@/lib/account/identity";
 import { type DeletionImpact, deletionWarning } from "@/lib/account/members";
@@ -31,22 +30,18 @@ export function OrganizationSettings({ organizationName, role, deletionImpact }:
           submitLabel="Save"
           pendingLabel="Saving…"
         >
-          <Field>
-            <FieldLabel htmlFor="account-org">Organization name</FieldLabel>
-            <FieldDescription id="account-org-hint" className={cn(isManager && "sr-only")}>
-              Only an owner or admin can change this.
-            </FieldDescription>
-            <Input
-              id="account-org"
-              name="name"
-              defaultValue={organizationName}
-              maxLength={120}
-              readOnly={!isManager}
-              aria-describedby="account-org-hint"
-              className={cn(!isManager && "bg-ink-50 text-ink-600")}
-              onChange={organization.markDirty}
-            />
-          </Field>
+          <TextField
+            id="account-org"
+            name="name"
+            label="Organization name"
+            hint="Only an owner or admin can change this."
+            hintClassName={cn(isManager && "sr-only")}
+            defaultValue={organizationName}
+            maxLength={120}
+            readOnly={!isManager}
+            className={cn(!isManager && "bg-ink-50 text-ink-600")}
+            onChange={organization.markDirty}
+          />
           <p className="flex items-center gap-2 text-sm text-ink-600">
             Your role: <Chip variant={isManager ? "button" : "default"}>{ROLE_LABELS[role]}</Chip>
           </p>

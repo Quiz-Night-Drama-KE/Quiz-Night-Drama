@@ -3,8 +3,7 @@
 import { CalendarIcon } from "@/components/icons";
 import { useId } from "react";
 import { DatePicker } from "@/components/ui/date-picker";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { FormField, TextField } from "@/components/ui/form-fields";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { defaultQuizTitle } from "@/lib/import/items";
 import { ColumnMapping } from "./ColumnMapping";
@@ -29,39 +28,38 @@ export function QuizDetails({ review, setReview, questionCount }: Readonly<QuizD
         {playedOn}
       </p>
       <div className="grid gap-3 min-[600px]:grid-cols-[2fr_1fr]">
-        <Field>
-          <FieldLabel htmlFor={`${ids}-title`}>Quiz title</FieldLabel>
-          <Input
-            id={`${ids}-title`}
-            value={review.title}
-            onChange={(event) => setReview((current) => ({ ...current, title: event.target.value, isTitleTouched: true }))}
-          />
-        </Field>
-        <Field data-invalid={!review.date}>
-          <FieldLabel htmlFor={`${ids}-date`}>Date played</FieldLabel>
-          <DatePicker id={`${ids}-date`} value={review.date} invalid={!review.date} onValueChange={setDate} placeholder="Choose the date played" />
-          {!review.date && <FieldError>The file doesn’t say when it was played. Choose the date.</FieldError>}
-        </Field>
+        <TextField
+          id={`${ids}-title`}
+          label="Quiz title"
+          value={review.title}
+          onChange={(event) => setReview((current) => ({ ...current, title: event.target.value, isTitleTouched: true }))}
+        />
+        <FormField id={`${ids}-date`} label="Date played" error={review.date ? undefined : "The file doesn’t say when it was played. Choose the date."}>
+          {(control) => (
+            <DatePicker id={control.id} value={review.date} invalid={control["aria-invalid"]} describedBy={control["aria-describedby"]} onValueChange={setDate} placeholder="Choose the date played" />
+          )}
+        </FormField>
       </div>
       {review.sheets.length > 1 && (
-        <Field>
-          <FieldLabel htmlFor={`${ids}-sheet`}>Sheet</FieldLabel>
-          <Select
-            value={String(review.sheetIndex)}
-            onValueChange={(value) => setReview((current) => startReview(current.fileName, current.sheets, Number(value), current.library))}
-          >
-            <SelectTrigger id={`${ids}-sheet`}>
-              <SelectValue>{(value: string) => review.sheets[Number(value)]?.name}</SelectValue>
-            </SelectTrigger>
-            <SelectContent alignItemWithTrigger={false}>
-              {review.sheets.map((option, index) => (
-                <SelectItem key={option.name} value={String(index)}>
-                  {option.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
+        <FormField id={`${ids}-sheet`} label="Sheet">
+          {(control) => (
+            <Select
+              value={String(review.sheetIndex)}
+              onValueChange={(value) => setReview((current) => startReview(current.fileName, current.sheets, Number(value), current.library))}
+            >
+              <SelectTrigger id={control.id}>
+                <SelectValue>{(value: string) => review.sheets[Number(value)]?.name}</SelectValue>
+              </SelectTrigger>
+              <SelectContent alignItemWithTrigger={false}>
+                {review.sheets.map((option, index) => (
+                  <SelectItem key={option.name} value={String(index)}>
+                    {option.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </FormField>
       )}
       {sheet.kind === "table" && <ColumnMapping idPrefix={ids} headers={sheet.headers} review={review} setReview={setReview} />}
     </section>
