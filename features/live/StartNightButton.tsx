@@ -1,6 +1,7 @@
 "use client";
 
 import { PlayIcon } from "@/components/icons";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
@@ -10,10 +11,11 @@ import { MAX_PLAYERS_PER_TEAM, MAX_TEAMS } from "@/lib/live/teamLimits";
 import { startGame } from "./actions";
 
 /**
- * Starts a ready night (the Go live list only shows nights with full, reviewed rounds).
+ * Starts a ready night, then opens its host controls.
  * First asks for optional team limits: how many teams may join and how many players a team should have.
  */
 export function StartNightButton({ nightId }: Readonly<{ nightId: string }>) {
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [maxTeams, setMaxTeams] = useState("");
   const [playersPerTeam, setPlayersPerTeam] = useState("");
@@ -24,7 +26,10 @@ export function StartNightButton({ nightId }: Readonly<{ nightId: string }>) {
     startTransition(async () => {
       const result = await startGame(nightId, limits);
       setError(result.error ?? "");
-      if (!result.error) setIsOpen(false);
+      if (!result.error) {
+        setIsOpen(false);
+        router.push("/live/game");
+      }
     });
 
   return (

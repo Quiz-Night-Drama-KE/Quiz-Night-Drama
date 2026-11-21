@@ -11,6 +11,7 @@ export type { ActionResult } from "@/lib/actions/common";
 
 export function refresh() {
   revalidatePath("/live");
+  revalidatePath("/live/game");
   revalidatePath("/plan");
   revalidatePath("/past-quizzes");
 }
@@ -18,7 +19,7 @@ export function refresh() {
 export type Host = NonNullable<Awaited<ReturnType<typeof getHost>>>;
 
 export async function loadGame(host: Host, gameId: string) {
-  const { data } = await host.supabase.from("games").select("id, night_id, phase, current_round, shown, marked_rounds, pin").eq("id", gameId).neq("phase", "closed").maybeSingle();
+  const { data } = await host.supabase.from("games").select("id, night_id, phase, current_round, shown, marked_rounds, reveal_step, pin").eq("id", gameId).neq("phase", "closed").maybeSingle();
   return data;
 }
 

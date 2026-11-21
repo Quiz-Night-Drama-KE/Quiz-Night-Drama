@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { HostControls } from "./HostControls";
@@ -12,6 +12,7 @@ const actions = {
   abandonGame: vi.fn(),
   newPin: vi.fn(),
   removeTeam: vi.fn(),
+  revealPlace: vi.fn(),
 };
 vi.mock("./actions", () => ({
   advance: (...args: unknown[]) => actions.advance(...args),
@@ -21,6 +22,7 @@ vi.mock("./actions", () => ({
   abandonGame: (...args: unknown[]) => actions.abandonGame(...args),
   newPin: (...args: unknown[]) => actions.newPin(...args),
   removeTeam: (...args: unknown[]) => actions.removeTeam(...args),
+  revealPlace: (...args: unknown[]) => actions.revealPlace(...args),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("./useGameEvents", () => ({ useGameEvents: () => () => {} }));
@@ -35,6 +37,7 @@ const base: HostGame = {
   currentRound: 0,
   shown: 0,
   markedRounds: 0,
+  revealStep: null,
   title: "Friday trivia",
   maxTeams: null,
   playersPerTeam: null,
@@ -44,6 +47,7 @@ const base: HostGame = {
   answers: [],
   disputes: [],
   standings: [],
+  roundResults: [],
 };
 const teams = [
   { id: "a", name: "Brainiacs" },
@@ -92,7 +96,7 @@ describe("HostControls", () => {
     expect(screen.getAllByText("close match")).toHaveLength(1);
     await userEvent.click(screen.getByRole("button", { name: "Brainiacs: marked right. Change it." }));
     await waitFor(() => expect(actions.setMark).toHaveBeenCalledWith("g", "a", "q1", false));
-    await userEvent.click(screen.getByRole("button", { name: "Finish quiz" }));
+    await userEvent.click(screen.getByRole("button", { name: "Start the break" }));
     await waitFor(() => expect(actions.advance).toHaveBeenCalledWith("g", "finish"));
   });
 
@@ -130,5 +134,84 @@ describe("HostControls", () => {
     expect(screen.getByText("Check-in: 2 of 2 teams answered. Not scored.")).toBeInTheDocument();
     expect(screen.getByText("Loving it").nextSibling).toHaveTextContent("2");
     expect(screen.getByText("Too hard").nextSibling).toHaveTextContent("0");
+  });
+
+  it("starts the lobby with the two-step checklist, venue screen first", () => {
+    render(<HostControls game={base} joinUrl="" />);
+    const steps = within(screen.getByRole("list", { name: "Get the room ready" })).getAllByRole("listitem");
+    expect(steps[0]).toHaveTextContent("Step 1: Open the venue screen on the TV");
+    expect(within(steps[0]).getByRole("link", { name: /Open the venue screen/ })).toHaveAttribute("href", "/screen");
+    expect(steps[1]).toHaveTextContent("Step 2: Teams scan the QR code or enter the PIN");
+  });
+
+  it("only ends without saving once the host types to confirm", async () => {
+    render(<HostControls game={base} joinUrl="" />);
+    await userEvent.click(screen.getByRole("button", { name: "End without saving" }));
+    const confirm = screen.getByRole("button", { name: "End quiz" });
+    expect(confirm).toBeDisabled();
+    await userEvent.type(screen.getByLabelText(/to confirm/), "end quiz");
+    await userEvent.click(confirm);
+    await waitFor(() => expect(actions.abandonGame).toHaveBeenCalledWith("g"));
+  });
+
+  it("shows the round's results table while marking", () => {
+    const game: HostGame = {
+      ...base,
+      phase: "marking",
+      shown: 2,
+      markedRounds: 1,
+      teams,
+      roundResults: [
+        {
+          roundNumber: 0,
+          topic: "Geography",
+          questionCount: 2,
+          isFinalRound: true,
+          rows: [{ teamId: "a", name: "Brainiacs", rank: 1, results: ["correct", "none"], roundScore: 1, total: null }],
+        },
+      ],
+    };
+    render(<HostControls game={game} joinUrl="" />);
+    const table = screen.getByRole("table");
+    expect(within(table).queryByRole("columnheader", { name: "Total" })).not.toBeInTheDocument();
+    expect(within(table).getByRole("rowheader", { name: "Brainiacs" })).toBeInTheDocument();
+  });
+
+  describe("the break", () => {
+    const final: HostGame = {
+      ...base,
+      phase: "final",
+      markedRounds: 1,
+      teams: [...teams, { id: "c", name: "Dolphins" }, { id: "d", name: "Eagles" }],
+      standings: [
+        { teamId: "a", name: "Brainiacs", score: 5, rank: 1 },
+        { teamId: "b", name: "Cheetahs", score: 4, rank: 2 },
+        { teamId: "c", name: "Dolphins", score: 4, rank: 2 },
+        { teamId: "d", name: "Eagles", score: 2, rank: 4 },
+      ],
+    };
+
+    it("shows the host the podium, tied teams together, and reveals from the bottom up", async () => {
+      render(<HostControls game={final} joinUrl="" />);
+      const podium = within(screen.getByRole("list", { name: "Podium" })).getAllByRole("listitem");
+      expect(podium.map((card) => card.textContent)).toEqual([
+        expect.stringContaining("2nd runner-upEagles"),
+        expect.stringContaining("1st runner-upCheetahs & Dolphins"),
+        expect.stringContaining("WinnerBrainiacs"),
+      ]);
+      expect(screen.getByRole("button", { name: "Reveal 1st runner-up" })).toBeDisabled();
+      expect(screen.getByRole("button", { name: "Reveal winner" })).toBeDisabled();
+      await userEvent.click(screen.getByRole("button", { name: "Reveal 2nd runner-up" }));
+      await waitFor(() => expect(actions.revealPlace).toHaveBeenCalledWith("g", 3));
+      expect(screen.getByRole("button", { name: "Announce winners and close the night" })).toBeEnabled();
+    });
+
+    it("moves on to the next place once one is on screen", async () => {
+      render(<HostControls game={{ ...final, revealStep: 3 }} joinUrl="" />);
+      expect(screen.getByText("On the venue screen")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Reveal 2nd runner-up" })).toBeDisabled();
+      await userEvent.click(screen.getByRole("button", { name: "Reveal 1st runner-up" }));
+      await waitFor(() => expect(actions.revealPlace).toHaveBeenCalledWith("g", 2));
+    });
   });
 });

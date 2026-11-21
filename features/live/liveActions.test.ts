@@ -9,7 +9,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/auth/host", () => ({ getHost: vi.fn() }));
 
 const { startGame, newPin, removeTeam } = await import("./startActions");
-const { advance, abandonGame } = await import("./gameActions");
+const { advance, abandonGame, revealPlace } = await import("./gameActions");
 const { setMark, settleDispute } = await import("./markActions");
 const { closeGame } = await import("./closeActions");
 
@@ -173,6 +173,32 @@ describe("advance", () => {
     expect(mark.payload).toEqual({ auto_correct: true, is_close_match: false, override: null });
     expect(hasEq(mark, "game_id", GAME)).toBe(true);
     expect(writes(queries, "games", "update")[0].payload).toMatchObject({ phase: "marking", marked_rounds: 1 });
+  });
+});
+
+describe("revealPlace", () => {
+  it("rejects a malformed id and a signed-out host", async () => {
+    expect(await revealPlace("nope", 3)).toEqual({ error: "That game isn’t running." });
+    expect(await revealPlace(GAME, 3)).toEqual({ error: SIGNED_OUT });
+  });
+
+  it("won't reveal before the break or while flags are open", async () => {
+    signIn((query) => (isGameLoad(query) ? { data: runningGame({ phase: "marking" }) } : undefined));
+    expect(await revealPlace(GAME, 3)).toEqual({ error: "Finish the quiz before revealing the winners." });
+    signIn((query) => {
+      if (isGameLoad(query)) return { data: runningGame({ phase: "final", reveal_step: null }) };
+      if (query.table === "disputes") return { count: 1 };
+    });
+    expect(await revealPlace(GAME, 3)).toEqual({ error: "Settle every flagged mark before revealing the winners." });
+  });
+
+  it("shows the next place, guarded against double-clicks", async () => {
+    const { queries } = signIn((query) => (isGameLoad(query) ? { data: runningGame({ phase: "final", reveal_step: 3 }) } : undefined));
+    expect(await revealPlace(GAME, 1)).toEqual({ error: "Reveal the places in order, ending with the winner." });
+    expect(await revealPlace(GAME, 2)).toEqual({});
+    const update = writes(queries, "games", "update")[0];
+    expect(update.payload).toEqual({ reveal_step: 2 });
+    expect(hasEq(update, "reveal_step", 3) && hasEq(update, "phase", "final")).toBe(true);
   });
 });
 

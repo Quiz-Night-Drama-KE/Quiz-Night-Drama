@@ -1,0 +1,94 @@
+import { describe, expect, it } from "vitest";
+import { podium, rankByScore, roundResults, type Standing } from "./scoring";
+
+const teams = [
+  { id: "a", name: "Brainiacs" },
+  { id: "b", name: "Cheetahs" },
+  { id: "c", name: "Dolphins" },
+];
+const rounds = [
+  { number: 0, topic: "Geography", questions: [{ id: "q1", isScored: true }, { id: "s1", isScored: false }, { id: "q2", isScored: true }] },
+  { number: 1, topic: "Music", questions: [{ id: "q3", isScored: true }] },
+];
+const right = { autoCorrect: true, override: null };
+const wrong = { autoCorrect: false, override: null };
+const answers = [
+  { teamId: "a", questionId: "q1", ...right },
+  { teamId: "a", questionId: "q2", ...right },
+  { teamId: "b", questionId: "q1", ...wrong },
+  { teamId: "b", questionId: "q2", autoCorrect: false, override: true },
+  { teamId: "b", questionId: "s1", ...right },
+  { teamId: "b", questionId: "q3", ...right },
+  { teamId: "c", questionId: "q3", ...right },
+];
+
+describe("rankByScore", () => {
+  it("ranks highest first, ties share a rank and are listed by name", () => {
+    const ranked = rankByScore(
+      [
+        { name: "Cheetahs", points: 3 },
+        { name: "Brainiacs", points: 3 },
+        { name: "Dolphins", points: 5 },
+        { name: "Eagles", points: 1 },
+      ],
+      (entry) => entry.points,
+    );
+    expect(ranked.map((entry) => [entry.name, entry.rank])).toEqual([
+      ["Dolphins", 1],
+      ["Brainiacs", 2],
+      ["Cheetahs", 2],
+      ["Eagles", 4],
+    ]);
+  });
+});
+
+describe("roundResults", () => {
+  it("only covers marked rounds, skips info slides and marks missing answers", () => {
+    const [first, ...rest] = roundResults(teams, rounds, answers, 1);
+    expect(rest).toEqual([]);
+    expect(first).toMatchObject({ roundNumber: 0, topic: "Geography", questionCount: 2, isFinalRound: false });
+    expect(first.rows).toEqual([
+      { teamId: "a", name: "Brainiacs", rank: 1, results: ["correct", "correct"], roundScore: 2, total: 2 },
+      { teamId: "b", name: "Cheetahs", rank: 2, results: ["wrong", "correct"], roundScore: 1, total: 1 },
+      { teamId: "c", name: "Dolphins", rank: 3, results: ["none", "none"], roundScore: 0, total: 0 },
+    ]);
+  });
+
+  it("ranks each round by that round's score alone and hides totals after the final round", () => {
+    const second = roundResults(teams, rounds, answers, 2)[1];
+    expect(second.isFinalRound).toBe(true);
+    expect(second.rows).toEqual([
+      { teamId: "b", name: "Cheetahs", rank: 1, results: ["correct"], roundScore: 1, total: null },
+      { teamId: "c", name: "Dolphins", rank: 1, results: ["correct"], roundScore: 1, total: null },
+      { teamId: "a", name: "Brainiacs", rank: 3, results: ["none"], roundScore: 0, total: null },
+    ]);
+  });
+
+  it("keeps running totals across rounds before the final one", () => {
+    const threeRounds = [...rounds, { number: 2, topic: "Film", questions: [{ id: "q4", isScored: true }] }];
+    const second = roundResults(teams, threeRounds, answers, 2)[1];
+    expect(second.isFinalRound).toBe(false);
+    expect(second.rows.map((row) => [row.name, row.total])).toEqual([
+      ["Cheetahs", 2],
+      ["Dolphins", 1],
+      ["Brainiacs", 2],
+    ]);
+  });
+});
+
+describe("podium", () => {
+  const standing = (name: string, score: number, rank: number): Standing => ({ teamId: name, name, score, rank });
+
+  it("takes the top three scores, with tied teams sharing a place", () => {
+    expect(podium([standing("A", 9, 1), standing("B", 7, 2), standing("C", 7, 2), standing("D", 5, 4), standing("E", 3, 5)])).toEqual([
+      { place: 1, label: "Winner", teams: ["A"], score: 9 },
+      { place: 2, label: "1st runner-up", teams: ["B", "C"], score: 7 },
+      { place: 3, label: "2nd runner-up", teams: ["D"], score: 5 },
+    ]);
+  });
+
+  it("has fewer places when teams tie or few played", () => {
+    expect(podium([standing("A", 4, 1), standing("B", 4, 1)])).toEqual([{ place: 1, label: "Winner", teams: ["A", "B"], score: 4 }]);
+    expect(podium([])).toEqual([]);
+  });
+});

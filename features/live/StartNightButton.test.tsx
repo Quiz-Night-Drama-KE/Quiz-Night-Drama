@@ -4,10 +4,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { StartNightButton } from "./StartNightButton";
 
 const startGame = vi.fn<(nightId: string, limits: { maxTeams: string; playersPerTeam: string }) => Promise<{ error?: string }>>();
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("./actions", () => ({ startGame: (nightId: string, limits: { maxTeams: string; playersPerTeam: string }) => startGame(nightId, limits) }));
 
 describe("StartNightButton", () => {
-  beforeEach(() => startGame.mockReset().mockResolvedValue({}));
+  beforeEach(() => {
+    startGame.mockReset().mockResolvedValue({});
+    push.mockReset();
+  });
 
   it("asks for optional team limits before going live", async () => {
     render(<StartNightButton nightId="n1" />);
@@ -26,6 +31,7 @@ describe("StartNightButton", () => {
     await userEvent.click(screen.getByRole("button", { name: "Start this night" }));
     await userEvent.click(screen.getByRole("button", { name: "Start the night" }));
     await waitFor(() => expect(startGame).toHaveBeenCalledWith("n1", { maxTeams: "", playersPerTeam: "" }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/live/game"));
   });
 
   it("keeps the dialog open and shows the error when starting fails", async () => {
@@ -35,5 +41,6 @@ describe("StartNightButton", () => {
     await userEvent.click(screen.getByRole("button", { name: "Start the night" }));
     expect(await screen.findByText("Another game is already running. End it first.")).toBeInTheDocument();
     expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(push).not.toHaveBeenCalled();
   });
 });

@@ -1,8 +1,8 @@
 "use client";
 
-import { CheckIcon, CopyIcon, RefreshCwIcon, Trash2Icon } from "@/components/icons";
+import { CheckIcon, CopyIcon, ExternalLinkIcon, MonitorIcon, RefreshCwIcon, Trash2Icon } from "@/components/icons";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { newPin, removeTeam } from "./actions";
 import { formatPin } from "./hostHelpers";
@@ -32,6 +32,30 @@ export function HostLobby({ game, joinUrl, isPending, onError, onStart, withNoti
 
   return (
     <section aria-label="Lobby" className="grid gap-4 rounded-lg border border-ink-200 bg-white p-4">
+      <ol aria-label="Get the room ready" className="grid gap-3">
+        <li className="flex flex-wrap items-center gap-3">
+          <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-indigo-700 font-display text-sm font-extrabold text-white">
+            1
+          </span>
+          <span className="font-bold">
+            <span className="sr-only">Step 1: </span>Open the venue screen on the TV
+          </span>
+          <a href="/screen" target="_blank" rel="noopener" className={buttonVariants({ size: "sm" })}>
+            <MonitorIcon aria-hidden />
+            Open the venue screen
+            <ExternalLinkIcon aria-hidden />
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
+        </li>
+        <li className="flex flex-wrap items-center gap-3">
+          <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-indigo-700 font-display text-sm font-extrabold text-white">
+            2
+          </span>
+          <span className="font-bold">
+            <span className="sr-only">Step 2: </span>Teams scan the QR code or enter the PIN
+          </span>
+        </li>
+      </ol>
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-pink-200 bg-pink-50 px-4 py-3">
         <div>
           <p className="text-sm text-ink-600">Game PIN for tonight</p>
@@ -56,7 +80,7 @@ export function HostLobby({ game, joinUrl, isPending, onError, onStart, withNoti
           />
         </div>
       </div>
-      <p className="text-sm text-ink-600">Teams scan the QR code on the venue screen or enter the PIN. One phone per team. Late teams can join after you start.</p>
+      <p className="text-sm text-ink-600">The QR code and PIN are on the venue screen. One phone per team. Late teams can join after you start.</p>
       {game.playersPerTeam && <p className="text-sm text-ink-600">Teams of up to {game.playersPerTeam} players.</p>}
       <h2 className="font-bold">
         Teams ({game.maxTeams ? `${game.teams.length} of ${game.maxTeams}` : game.teams.length})

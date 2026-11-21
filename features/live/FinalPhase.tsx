@@ -1,34 +1,96 @@
 "use client";
 
+import { CheckIcon, TrophyTileIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
-import { closeGame } from "./actions";
+import { podium, type PodiumPlace } from "@/lib/live/scoring";
+import { cn } from "@/lib/utils";
+import { closeGame, revealPlace } from "./actions";
 import { plural, type RunAction } from "./hostHelpers";
 import type { HostGame } from "./queries";
 
-/** Final scores, held back until every flagged mark is settled. */
+const REVEAL_LABELS = { 3: "Reveal 2nd runner-up", 2: "Reveal 1st runner-up", 1: "Reveal winner" } as const;
+
+function PodiumCard({ place, isOnScreen }: Readonly<{ place: PodiumPlace; isOnScreen: boolean }>) {
+  const isWinner = place.place === 1;
+  return (
+    <li className={cn("grid content-start gap-1 rounded-lg border p-3", isWinner ? "border-pink-200 bg-pink-50" : "border-ink-200 bg-white")}>
+      <p className="flex items-center gap-1.5 text-sm font-bold text-ink-600">
+        {isWinner && <TrophyTileIcon aria-hidden className="size-5 text-pink-500" />}
+        {place.label}
+      </p>
+      <p className="font-display text-lg leading-tight font-extrabold">{place.teams.join(" & ")}</p>
+      <p className="text-sm text-ink-600 tabular-nums">
+        {place.score} point{plural(place.score)}
+        {place.teams.length > 1 && ", tied"}
+      </p>
+      {isOnScreen && (
+        <p className="flex items-center gap-1 text-sm font-bold text-mint-700">
+          <CheckIcon aria-hidden className="size-4" /> On the venue screen
+        </p>
+      )}
+    </li>
+  );
+}
+
+/** The break: final scores for the host only, an optional podium reveal, then closing the night. */
 export function FinalPhase({ game, isPending, run }: Readonly<{ game: HostGame; isPending: boolean; run: RunAction }>) {
   const openDisputes = game.disputes.filter((dispute) => dispute.status === "open");
+  const places = podium(game.standings);
+  // Podium order on the card set: 2nd runner-up, 1st runner-up, winner.
+  const podiumOrder = [...places].reverse();
+  const nextPlace = game.revealStep === null ? places.at(-1) : places.find((place) => place.place === (game.revealStep ?? 0) - 1);
+  const isRevealedOnScreen = (place: PodiumPlace) => game.revealStep !== null && place.place >= game.revealStep;
+
   return (
-    <section aria-labelledby="final-heading" className="grid gap-3 rounded-lg border border-ink-200 bg-white p-4">
-      <h2 id="final-heading" className="font-display text-xl font-extrabold">
-        Final scores
-      </h2>
+    <section aria-labelledby="final-heading" className="grid gap-4 rounded-lg border border-ink-200 bg-white p-4">
+      <div className="grid gap-1">
+        <h2 id="final-heading" className="font-display text-xl font-extrabold">
+          The break
+        </h2>
+        <p className="text-sm text-ink-600">The venue screen says winners are announced after the break. Final scores are only shown here until you reveal them.</p>
+      </div>
       {openDisputes.length ? (
         <Notice tone="warning">
           Settle {openDisputes.length} flagged mark{plural(openDisputes.length)} to unlock the final scores.
         </Notice>
       ) : (
-        <ol className="grid gap-1">
-          {game.standings.map((entry) => (
-            <li key={entry.teamId} className="flex justify-between border-b border-ink-100 py-1.5 tabular-nums">
-              <span>
-                {entry.rank}. {entry.name}
-              </span>
-              <b>{entry.score}</b>
-            </li>
-          ))}
-        </ol>
+        <>
+          <ol aria-label="Podium" className="grid gap-2 min-[620px]:grid-cols-3">
+            {podiumOrder.map((place) => (
+              <PodiumCard key={place.place} place={place} isOnScreen={isRevealedOnScreen(place)} />
+            ))}
+          </ol>
+          <div className="grid gap-2">
+            <h3 className="font-bold">Reveal on the venue screen (optional)</h3>
+            <p className="text-sm text-ink-600">Each reveal shows one place after a short drum roll. Skip them and the screen shows nothing.</p>
+            <div className="flex flex-wrap gap-2">
+              {podiumOrder.map((place) => (
+                <Button
+                  key={place.place}
+                  variant={place === nextPlace ? "accent" : "outline"}
+                  disabled={place !== nextPlace || isPending}
+                  onClick={() => run(() => revealPlace(game.id, place.place))}
+                >
+                  {REVEAL_LABELS[place.place]}
+                </Button>
+              ))}
+            </div>
+          </div>
+          <div className="grid gap-1">
+            <h3 className="font-bold">Final standings</h3>
+            <ol className="grid gap-1">
+              {game.standings.map((entry) => (
+                <li key={entry.teamId} className="flex justify-between border-b border-ink-100 py-1.5 tabular-nums">
+                  <span>
+                    {entry.rank}. {entry.name}
+                  </span>
+                  <b>{entry.score}</b>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </>
       )}
       <Button className="justify-self-start" disabled={!!openDisputes.length || isPending} onClick={() => run(() => closeGame(game.id))}>
         Announce winners and close the night

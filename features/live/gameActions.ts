@@ -1,7 +1,7 @@
 "use server";
 
 import { getHost } from "@/lib/auth/host";
-import { advanceGame, type GamePhase, type HostStep } from "@/lib/live/state";
+import { advanceGame, type GamePhase, type HostStep, revealError, type RevealStep } from "@/lib/live/state";
 import { id, loadGame, markRound, refresh, SIGNED_OUT, type ActionResult } from "./liveActionHelpers";
 
 const STEPS = ["startRound", "revealNext", "endRound", "nextRound", "finish"] as const;
@@ -53,6 +53,29 @@ export async function advance(gameId: string, step: HostStep): Promise<ActionRes
     .eq("shown", game.shown)
     .eq("current_round", game.current_round);
   if (error) return { error: "The game couldn’t move on. Try again." };
+  refresh();
+  return {};
+}
+
+/**
+ * During the break: shows one podium place on the venue screen, 3 (2nd runner-up), then 2,
+ * then 1 (the winner). Skipping the reveal shows nothing.
+ */
+export async function revealPlace(gameId: string, place: number): Promise<ActionResult> {
+  if (!id.safeParse(gameId).success) return { error: "That game isn’t running." };
+  const host = await getHost();
+  if (!host) return { error: SIGNED_OUT };
+  const { supabase } = host;
+  const game = await loadGame(host, gameId);
+  if (!game) return { error: "That game isn’t running." };
+  const { count: openDisputes } = await supabase.from("disputes").select("id", { count: "exact", head: true }).eq("game_id", gameId).eq("status", "open");
+  const current = (game.reveal_step ?? null) as RevealStep;
+  const refusal = revealError(game.phase as GamePhase, current, place, openDisputes ?? 0);
+  if (refusal) return { error: refusal };
+  const update = supabase.from("games").update({ reveal_step: place }).eq("id", gameId).eq("phase", "final");
+  // Only from the step this was checked against, so a double-click can't skip a place.
+  const { error } = await (current === null ? update.is("reveal_step", null) : update.eq("reveal_step", current));
+  if (error) return { error: "That place couldn’t be revealed. Try again." };
   refresh();
   return {};
 }

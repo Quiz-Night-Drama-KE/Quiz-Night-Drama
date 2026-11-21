@@ -17,7 +17,8 @@ const view: VenueView = {
   playersPerTeam: null,
   round: null,
   question: null,
-  standings: null,
+  roundResults: null,
+  reveal: null,
   openDisputes: 0,
 };
 

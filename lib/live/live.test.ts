@@ -128,3 +128,18 @@ describe("pins", () => {
     expect(formatPin("482913")).toBe("482 913");
   });
 });
+
+describe("revealError", () => {
+  it("reveals the podium from the bottom up, only in the break with every flag settled", async () => {
+    const { revealError } = await import("./state");
+    expect(revealError("marking", null, 3, 0)).toBe("Finish the quiz before revealing the winners.");
+    expect(revealError("final", null, 3, 1)).toBe("Settle every flagged mark before revealing the winners.");
+    expect(revealError("final", null, 4, 0)).toBe("That place isn’t on the podium.");
+    expect(revealError("final", null, 3, 0)).toBeNull();
+    // With only two places on the podium, the reveal starts at the 1st runner-up.
+    expect(revealError("final", null, 2, 0)).toBeNull();
+    expect(revealError("final", 3, 2, 0)).toBeNull();
+    expect(revealError("final", 3, 1, 0)).toBe("Reveal the places in order, ending with the winner.");
+    expect(revealError("final", 1, 1, 0)).toBe("Reveal the places in order, ending with the winner.");
+  });
+});

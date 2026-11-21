@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import type { HostStep } from "@/lib/live/state";
 import { describeAnswer } from "@/lib/questions/storage";
 import type { AnswerOf, RunAction } from "./hostHelpers";
+import { RoundResultsTable } from "./RoundResultsTable";
 import { TeamMarkRow } from "./TeamMarkRow";
 import type { HostGame } from "./queries";
 
@@ -20,7 +21,8 @@ type MarkingPhaseProps = {
 /** A marked round: every team's answer with its mark, which the host can change. */
 export function MarkingPhase({ game, round, isPending, onStep, answerOf, run }: Readonly<MarkingPhaseProps>) {
   const isLastRound = game.currentRound >= game.rounds.length - 1;
-  const nextLabel = isLastRound ? "Finish quiz" : `Start round ${round.number + 2}: ${game.rounds[game.currentRound + 1]?.topic ?? ""}`;
+  const results = game.roundResults.find((entry) => entry.roundNumber === round.number);
+  const nextLabel = isLastRound ? "Start the break" : `Start round ${round.number + 2}: ${game.rounds[game.currentRound + 1]?.topic ?? ""}`;
   return (
     <section aria-labelledby="marking-heading" className="grid gap-3 rounded-lg border border-ink-200 bg-white p-4">
       <div className="flex flex-wrap items-center gap-2">
@@ -46,6 +48,17 @@ export function MarkingPhase({ game, round, isPending, onStep, answerOf, run }: 
             </li>
           ))}
       </ol>
+      {results && (
+        <section aria-labelledby="round-results-heading" className="grid gap-2">
+          <h2 id="round-results-heading" className="font-bold">
+            Round {round.number + 1} results
+          </h2>
+          <p className="text-sm text-ink-600">
+            {results.isFinalRound ? "The venue screen shows this table without totals, so the winner stays a surprise." : "The venue screen shows this table now."}
+          </p>
+          <RoundResultsTable results={results} />
+        </section>
+      )}
       <Button className="justify-self-start" disabled={isPending} onClick={() => onStep(isLastRound ? "finish" : "nextRound")}>
         {nextLabel}
       </Button>

@@ -2,8 +2,8 @@ import "server-only";
 
 import { connection } from "next/server";
 import { getHost } from "@/lib/auth/host";
-import { type Mark, type Standing, standings } from "@/lib/live/scoring";
-import type { GamePhase } from "@/lib/live/state";
+import { type Mark, type RoundResults, roundResults, type Standing, standings } from "@/lib/live/scoring";
+import type { GamePhase, RevealStep } from "@/lib/live/state";
 import { type NightReadiness, nightReadiness } from "@/lib/nights/readiness";
 import { fromQuestionColumns } from "@/lib/questions/storage";
 import type { Question } from "@/lib/questions/types";
@@ -20,6 +20,8 @@ export type HostGame = {
   currentRound: number;
   shown: number;
   markedRounds: number;
+  /** During the break: the podium place on the venue screen, or null for none yet. */
+  revealStep: RevealStep;
   title: string;
   venue: string;
   /** The host's limits for this game, or null for none. */
@@ -30,6 +32,8 @@ export type HostGame = {
   answers: GameAnswer[];
   disputes: GameDispute[];
   standings: Standing[];
+  /** Every marked round's results, per team and question. */
+  roundResults: RoundResults[];
 };
 
 /** The organization's running game, with everything the host and venue screen show. */
@@ -41,7 +45,7 @@ export async function getRunningGame(): Promise<HostGame | null> {
 
   const { data: game } = await supabase
     .from("games")
-    .select("id, night_id, pin, phase, current_round, shown, marked_rounds, max_teams, players_per_team, nights!games_night_id_org_id_fkey(title, venue)")
+    .select("id, night_id, pin, phase, current_round, shown, marked_rounds, reveal_step, max_teams, players_per_team, nights!games_night_id_org_id_fkey(title, venue)")
     .eq("org_id", host.orgId)
     .neq("phase", "closed")
     .maybeSingle();
@@ -91,6 +95,7 @@ export async function getRunningGame(): Promise<HostGame | null> {
     currentRound: game.current_round,
     shown: game.shown,
     markedRounds: game.marked_rounds,
+    revealStep: (game.reveal_step ?? null) as RevealStep,
     title: night?.title ?? "Quiz night",
     venue: night?.venue ?? "",
     maxTeams: game.max_teams,
@@ -107,39 +112,63 @@ export async function getRunningGame(): Promise<HostGame | null> {
       reply: dispute.reply,
     })),
     standings: standings(teams ?? [], gameAnswers.map((answer) => ({ teamId: answer.teamId, questionId: answer.questionId, mark: answer })), scored),
+    roundResults: roundResults(
+      teams ?? [],
+      rounds.map((round) => ({ ...round, questions: round.questions.map((item) => ({ id: item.id, isScored: item.question.type !== "info" })) })),
+      gameAnswers,
+      game.marked_rounds,
+    ),
   };
 }
 
-export type ReadyNight = { id: string; title: string; venue: string; nightDate: string; questionCount: number; roundCount: number; readiness: NightReadiness };
+export type ReadyNight = {
+  id: string;
+  title: string;
+  venue: string;
+  nightDate: string;
+  questionCount: number;
+  roundCount: number;
+  readiness: NightReadiness;
+  /** Questions still to review, by round. */
+  toReview: { roundId: string | null; topic: string; questionIds: string[] }[];
+  /** Rounds with fewer questions than planned. */
+  shortRounds: { roundId: string; topic: string; missing: number }[];
+};
 
-/** Draft nights that could be started now. */
+/** Every draft night, with what (if anything) stands between it and going live. */
 export async function listNightsToStart(): Promise<ReadyNight[]> {
   await connection();
   const host = await getHost();
   if (!host) return [];
   const { data } = await host.supabase
     .from("nights")
-    .select("id, title, venue, night_date, rounds!rounds_night_id_fkey(id, planned_count), questions!questions_night_id_fkey(round_id, status)")
+    .select("id, title, venue, night_date, rounds!rounds_night_id_fkey(id, topic, position, planned_count), questions!questions_night_id_fkey(id, round_id, status)")
     .eq("org_id", host.orgId)
     .eq("status", "draft")
     .order("night_date");
-  // Only nights that can start now: full rounds, nothing left to review.
-  return (data ?? []).flatMap((night) => {
-    const progress = night.rounds.map((round) => ({
-      plannedCount: round.planned_count,
-      questionCount: night.questions.filter((question) => question.round_id === round.id).length,
-    }));
-    const pending = night.questions.filter((question) => question.status === "pending").length;
-    const readiness = nightReadiness(progress, pending);
-    if (readiness.blocker) return [];
-    return [{
+  return (data ?? []).map((night) => {
+    const rounds = [...night.rounds].sort((a, b) => a.position - b.position);
+    const countIn = (roundId: string) => night.questions.filter((question) => question.round_id === roundId).length;
+    const progress = rounds.map((round) => ({ plannedCount: round.planned_count, questionCount: countIn(round.id) }));
+    const pending = night.questions.filter((question) => question.status === "pending");
+    const toReview = [...rounds.map((round) => ({ id: round.id as string | null, topic: round.topic })), { id: null, topic: "" }].flatMap((round) => {
+      const questionIds = pending.filter((question) => question.round_id === round.id).map((question) => question.id);
+      return questionIds.length ? [{ roundId: round.id, topic: round.topic, questionIds }] : [];
+    });
+    const readiness = nightReadiness(progress, pending.length);
+    return {
       id: night.id,
       title: night.title,
       venue: night.venue ?? "",
       nightDate: night.night_date,
       questionCount: readiness.questionCount,
-      roundCount: night.rounds.length,
+      roundCount: rounds.length,
       readiness,
-    }];
+      toReview,
+      shortRounds: rounds.flatMap((round) => {
+        const missing = round.planned_count - countIn(round.id);
+        return missing > 0 ? [{ roundId: round.id, topic: round.topic, missing }] : [];
+      }),
+    };
   });
 }

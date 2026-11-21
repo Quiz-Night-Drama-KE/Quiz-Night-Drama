@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import QRCode from "qrcode";
 import { scrambledItems } from "@/lib/live/scramble";
 import { slideImageUrl } from "@/lib/storage/slideImages";
-import type { Standing } from "@/lib/live/scoring";
+import { type PodiumPlace, podium, type RoundResults } from "@/lib/live/scoring";
 import type { GamePhase } from "@/lib/live/state";
 import { getRunningGame, type HostGame } from "./queries";
 
@@ -36,7 +36,10 @@ export type VenueView = {
   playersPerTeam: number | null;
   round: { number: number; topic: string } | null;
   question: VenueQuestion | null;
-  standings: Standing[] | null;
+  /** The round just marked: per team and question, only right or wrong, never the answers. */
+  roundResults: RoundResults | null;
+  /** During the break: the podium place the host has revealed, or null for the break screen. */
+  reveal: PodiumPlace | null;
   openDisputes: number;
 };
 
@@ -83,6 +86,12 @@ function currentQuestion(game: HostGame): VenueQuestion | null {
   };
 }
 
+/** The podium place the host revealed. Final scores stay hidden until every flagged mark is settled. */
+function revealedPlace(game: HostGame, openDisputes: number): PodiumPlace | null {
+  if (game.phase !== "final" || game.revealStep === null || openDisputes) return null;
+  return podium(game.standings).find((place) => place.place === game.revealStep) ?? null;
+}
+
 export async function getVenueView(): Promise<VenueView | null> {
   const game = await getRunningGame();
   if (!game) return null;
@@ -110,8 +119,8 @@ export async function getVenueView(): Promise<VenueView | null> {
     playersPerTeam: game.playersPerTeam,
     round: game.phase === "lobby" || !round ? null : { number: round.number, topic: round.topic },
     question: currentQuestion(game),
-    // Final standings stay hidden until every flagged mark is settled.
-    standings: game.phase === "marking" || (game.phase === "final" && !openDisputes) ? game.standings : null,
+    roundResults: game.phase === "marking" ? (game.roundResults.find((entry) => entry.roundNumber === game.currentRound) ?? null) : null,
+    reveal: revealedPlace(game, openDisputes),
     openDisputes,
   };
 }

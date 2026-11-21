@@ -68,3 +68,18 @@ export function advanceGame(state: GameState, step: HostStep, roundSizes: number
       return finish(state, isLastRound);
   }
 }
+
+/** Which podium place the venue screen shows during the break: 3, then 2, then 1 (the winner). Null: the break screen. */
+export type RevealStep = 1 | 2 | 3 | null;
+
+/**
+ * Checks a podium reveal during the break. Places go from the lowest on the podium up to the
+ * winner, one at a time, and only once every flagged mark is settled.
+ */
+export function revealError(phase: GamePhase, current: RevealStep, place: number, openDisputes: number): string | null {
+  if (phase !== "final") return "Finish the quiz before revealing the winners.";
+  if (openDisputes) return "Settle every flagged mark before revealing the winners.";
+  if (![1, 2, 3].includes(place)) return "That place isn’t on the podium.";
+  if (current !== null && place !== current - 1) return "Reveal the places in order, ending with the winner.";
+  return null;
+}
