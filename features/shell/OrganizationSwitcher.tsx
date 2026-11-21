@@ -2,6 +2,7 @@
 
 import { useTransition } from "react";
 import { Chip } from "@/components/ui/badge";
+import { useConfirmLeave } from "@/components/ui/unsaved-changes";
 import { DropdownMenuGroup, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { switchOrganization } from "@/features/organizations/actions";
 import type { OrganizationChoice } from "@/features/organizations/types";
@@ -10,6 +11,7 @@ import { ROLE_LABELS } from "@/lib/account/identity";
 /** "Switch organization" in the avatar menu, for people in more than one. */
 export function OrganizationSwitcher({ organizations, activeId }: Readonly<{ organizations: OrganizationChoice[]; activeId: string }>) {
   const [isPending, startTransition] = useTransition();
+  const confirmLeave = useConfirmLeave();
   if (organizations.length < 2) return null;
   return (
     <>
@@ -19,7 +21,8 @@ export function OrganizationSwitcher({ organizations, activeId }: Readonly<{ org
         <DropdownMenuRadioGroup
           value={activeId}
           onValueChange={(orgId: string) => {
-            if (orgId !== activeId) startTransition(async () => void (await switchOrganization(orgId)));
+            if (orgId === activeId) return;
+            void confirmLeave().then((canLeave) => canLeave && startTransition(async () => void (await switchOrganization(orgId))));
           }}
         >
           {organizations.map((organization) => (

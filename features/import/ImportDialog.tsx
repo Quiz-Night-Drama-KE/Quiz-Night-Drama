@@ -4,10 +4,12 @@ import { UploadIcon } from "@/components/icons";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { UnsavedChanges } from "@/components/ui/unsaved-changes";
+import { valuesDiffer } from "@/lib/forms/dirtiness";
 import { fileProblem } from "@/lib/import/spreadsheet";
 import { listLibraryQuestionTexts } from "./actions";
 import { parseFile } from "./parseFile";
-import { type Review, startReview, type Upload } from "./review";
+import { type Review, reviewChoices, startReview, type Upload } from "./review";
 import { ReviewStep } from "./ReviewStep";
 import { UploadStep } from "./UploadStep";
 
@@ -22,10 +24,14 @@ export function ImportDialog({ renderTrigger, variant }: Readonly<ImportDialogPr
   const [isOpen, setIsOpen] = useState(false);
   const [upload, setUpload] = useState<Upload>({ state: "idle" });
   const [review, setReview] = useState<Review | null>(null);
+  // The review as the file was first read, so undoing every choice counts as nothing to lose.
+  const [freshReview, setFreshReview] = useState<Review | null>(null);
+  const hasReviewWork = !!review && !!freshReview && valuesDiffer(reviewChoices(review), reviewChoices(freshReview));
 
   const restart = () => {
     setUpload({ state: "idle" });
     setReview(null);
+    setFreshReview(null);
   };
 
   const readFile = async (file: File) => {
@@ -34,7 +40,9 @@ export function ImportDialog({ renderTrigger, variant }: Readonly<ImportDialogPr
     setUpload({ state: "reading", fileName: file.name });
     try {
       const [sheets, library] = await Promise.all([parseFile(file), listLibraryQuestionTexts()]);
-      setReview(startReview(file.name, sheets, 0, library));
+      const started = startReview(file.name, sheets, 0, library);
+      setReview(started);
+      setFreshReview(started);
     } catch (error) {
       setUpload({ state: "error", message: error instanceof Error ? error.message : "That file couldn’t be read." });
     }
@@ -57,6 +65,7 @@ export function ImportDialog({ renderTrigger, variant }: Readonly<ImportDialogPr
       )}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent>
+          <UnsavedChanges isDirty={hasReviewWork} />
           {review ? (
             <ReviewStep
               review={review}

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { TextareaField } from "@/components/ui/form-fields";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { UnsavedChanges } from "@/components/ui/unsaved-changes";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { REJECTION_REASON_KEYS, REJECTION_REASONS, type RejectionReason } from "@/lib/ai/rejections";
 import { rejectQuestion } from "./questionActions";
@@ -44,6 +45,7 @@ export function RejectDialog({ nightId, questionId, questionText, topic }: Reado
         Reject
       </DialogTrigger>
       <DialogContent className="min-[860px]:w-[min(560px,calc(100vw-1.5rem))]">
+        <UnsavedChanges isDirty={reasons.length > 0 || note.trim() !== ""} />
         <div className="grid gap-1">
           <DialogTitle>Reject this question?</DialogTitle>
           <DialogDescription>“{questionText}” will be removed from this night.</DialogDescription>

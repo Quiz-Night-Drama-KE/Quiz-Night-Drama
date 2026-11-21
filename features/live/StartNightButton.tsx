@@ -6,6 +6,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { TextField } from "@/components/ui/form-fields";
+import { UnsavedChanges } from "@/components/ui/unsaved-changes";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { MAX_PLAYERS_PER_TEAM, MAX_TEAMS } from "@/lib/live/teamLimits";
 import { startGame } from "./actions";
@@ -40,6 +41,7 @@ export function StartNightButton({ nightId }: Readonly<{ nightId: string }>) {
       </Button>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent>
+          <UnsavedChanges isDirty={maxTeams !== "" || playersPerTeam !== ""} />
           <DialogTitle>Before you go live</DialogTitle>
           <DialogDescription>
             Set how many teams can join and how many players each team should have. Leave either blank for no limit.

@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { CheckIcon, type AppIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { useFormDirty, useUnsavedChanges } from "@/components/ui/unsaved-changes";
 import { FormMessage } from "@/features/auth/FormMessage";
 import type { FormState } from "./actions";
 
@@ -50,10 +51,15 @@ type CardFormProps = {
   children: React.ReactNode;
 };
 
-/** A form card with a footer hint and a save button that stays disabled until something changes. */
+/**
+ * A form card with a footer hint and a save button that stays disabled until something changes.
+ * Leaving with values that differ from the last save asks first.
+ */
 export function CardForm({ action, state, isPending, isDirty, hint, submitLabel, pendingLabel, children }: Readonly<CardFormProps>) {
+  const formRef = useRef<HTMLFormElement>(null);
+  useUnsavedChanges(useFormDirty(formRef, { resetKey: state.savedCount ?? 0 }));
   return (
-    <form action={action} noValidate className="overflow-hidden rounded-lg border border-ink-200 bg-white">
+    <form ref={formRef} action={action} noValidate className="overflow-hidden rounded-lg border border-ink-200 bg-white">
       <div className="grid gap-4 p-4 min-[860px]:p-5">
         {children}
         {state.error && <FormMessage>{state.error}</FormMessage>}

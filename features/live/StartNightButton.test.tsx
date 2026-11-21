@@ -43,4 +43,13 @@ describe("StartNightButton", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(push).not.toHaveBeenCalled();
   });
+
+  it("asks before Cancel throws away team limits", async () => {
+    render(<StartNightButton nightId="n1" />);
+    await userEvent.click(screen.getByRole("button", { name: "Start this night" }));
+    await userEvent.type(screen.getByLabelText("Most teams"), "12");
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Keep editing" }));
+    expect(screen.getByLabelText("Most teams")).toHaveValue(12);
+  });
 });

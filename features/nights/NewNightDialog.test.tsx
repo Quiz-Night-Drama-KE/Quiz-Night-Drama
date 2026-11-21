@@ -74,4 +74,19 @@ describe("NewNightDialog", () => {
     expect(createNight.mock.calls[0][1].get("venue")).toBe("Kilimani Taproom");
     expect(createNight.mock.calls[0][1].get("night_date")).toBe(date);
   });
+
+  it("closes straight away untouched, but asks before discarding a typed title", async () => {
+    render(<NewNightDialog venues={[]} />);
+    await openDialog();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+    await openDialog();
+    await userEvent.type(screen.getByLabelText(/Title/), " extra");
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Keep editing" }));
+    expect(screen.getByRole("dialog", { name: "New quiz night" })).toBeInTheDocument();
+    expect(screen.getByLabelText(/Title/)).toHaveDisplayValue(/ extra$/);
+  });
 });

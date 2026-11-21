@@ -86,6 +86,12 @@ export const formatPlayedDate = (dateIso: string) => {
   return new Date(noon).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 };
 
+/** The parts of a review the host can change: compared with the fresh review to tell whether there's work to lose. */
+export function reviewChoices(review: Review) {
+  const { sheetIndex, map, title, date, decisions, edits } = review;
+  return { sheetIndex, map, title, date, decisions, edits };
+}
+
 /** How many questions the host has decided on or edited: work a column or sheet change would throw away. */
 export function reviewWorkCount(review: Pick<Review, "decisions" | "edits">): number {
   return new Set([...Object.keys(review.decisions), ...Object.keys(review.edits)]).size;

@@ -6,9 +6,40 @@ import { cn } from "@/lib/utils"
 
 import { Button } from "@/components/ui/button"
 import { XIcon } from "@/components/icons"
+import { DialogGuardHost, DialogGuardProvider, useDialogGuard } from "@/components/ui/unsaved-changes"
 
-function Dialog({ ...props }: Readonly<DialogPrimitive.Root.Props>) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
+const DialogConfirmContext = React.createContext<React.ReactNode>(null)
+
+/**
+ * A dialog that asks "Discard unsaved changes?" before closing (Escape, outside click, Cancel, X)
+ * while an editor inside it has registered unsaved changes. Closing it from code (e.g. after a save) never asks.
+ */
+function Dialog({ onOpenChange, actionsRef, ...props }: Readonly<DialogPrimitive.Root.Props>) {
+  const guard = useDialogGuard()
+  const ownActions = React.useRef<DialogPrimitive.Root.Actions>(null)
+  const actions = actionsRef ?? ownActions
+  const isDiscarding = React.useRef(false)
+  const handleOpenChange: NonNullable<DialogPrimitive.Root.Props["onOpenChange"]> = (open, details) => {
+    if (!open && guard.isDirty() && !isDiscarding.current) {
+      details.cancel()
+      if (guard.isAsking()) return
+      void guard.ask().then((discard) => {
+        if (!discard) return
+        isDiscarding.current = true
+        actions.current?.close()
+      })
+      return
+    }
+    isDiscarding.current = false
+    onOpenChange?.(open, details)
+  }
+  return (
+    <DialogGuardProvider value={guard.context}>
+      <DialogConfirmContext.Provider value={guard.confirmElement}>
+        <DialogPrimitive.Root data-slot="dialog" actionsRef={actions} onOpenChange={handleOpenChange} {...props} />
+      </DialogConfirmContext.Provider>
+    </DialogGuardProvider>
+  )
 }
 
 function DialogTrigger({ ...props }: Readonly<DialogPrimitive.Trigger.Props>) {
@@ -60,7 +91,8 @@ function DialogContent({
         )}
         {...props}
       >
-        {children}
+        <DialogGuardHost>{children}</DialogGuardHost>
+        <DialogConfirmContext.Consumer>{(confirm) => confirm}</DialogConfirmContext.Consumer>
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"

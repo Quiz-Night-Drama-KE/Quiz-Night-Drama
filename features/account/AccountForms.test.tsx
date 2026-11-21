@@ -1,7 +1,11 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { UnsavedChangesProvider } from "@/components/ui/unsaved-changes";
 import { AccountForms } from "./AccountForms";
+
+const followed = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/account" }));
 import type { FormState } from "./actions";
 
 type Action = (previous: FormState, formData: FormData) => Promise<FormState>;
@@ -19,6 +23,7 @@ const props = { displayName: "Imali", email: "host@example.com", organizationNam
 const section = (name: string) => screen.getByRole("region", { name });
 
 describe("AccountForms", () => {
+  beforeEach(() => followed.mockReset());
   beforeEach(() => Object.values(actions).forEach((action) => action.mockReset().mockResolvedValue({ message: "Saved.", savedCount: 1 })));
 
   it("summarises who is signed in and where", () => {
@@ -111,5 +116,47 @@ describe("AccountForms", () => {
     await userEvent.click(confirm);
     expect(deleteOrganization).toHaveBeenCalledWith("Quiz Night Drama");
     expect(await within(dialog).findByRole("alert")).toHaveTextContent("Something went wrong.");
+  });
+
+  it("asks before leaving with unsaved changes, but not once they're put back", async () => {
+    render(
+      <UnsavedChangesProvider>
+        <AccountForms {...props} />
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a href="/plan" onClick={(event) => { event.preventDefault(); followed(); }}>
+          Plan
+        </a>
+      </UnsavedChangesProvider>,
+    );
+    const name = screen.getByLabelText("Name");
+    await userEvent.type(name, "!");
+    await userEvent.click(screen.getByRole("link", { name: "Plan" }));
+    expect(await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Keep editing" }));
+    expect(followed).not.toHaveBeenCalled();
+
+    await userEvent.type(name, "{Backspace}");
+    await userEvent.type(screen.getByLabelText("New email"), "new@example.com");
+    await userEvent.click(screen.getByRole("link", { name: "Plan" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Discard and leave" }));
+    await waitFor(() => expect(followed).toHaveBeenCalledOnce());
+  });
+
+  it("doesn't ask after the change is saved", async () => {
+    render(
+      <UnsavedChangesProvider>
+        <AccountForms {...props} />
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a href="/plan" onClick={(event) => { event.preventDefault(); followed(); }}>
+          Plan
+        </a>
+      </UnsavedChangesProvider>,
+    );
+    await userEvent.type(screen.getByLabelText("Name"), " K");
+    await userEvent.click(within(section("Profile")).getByRole("button", { name: "Save" }));
+    await within(section("Profile")).findByRole("status");
+    await userEvent.click(screen.getByRole("link", { name: "Plan" }));
+    expect(followed).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 });

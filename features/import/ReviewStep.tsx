@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { DialogFooter, DialogTitle } from "@/components/ui/dialog";
+import { useConfirmDiscard } from "@/components/ui/unsaved-changes";
 import { FormMessage } from "@/features/auth/FormMessage";
 import type { ImportStatus } from "@/lib/import/items";
 import { ImportCard } from "./ImportCard";
@@ -32,6 +33,7 @@ export function ReviewStep({ review, setReview, onRestart, onImported }: Readonl
   const position = Math.min(review.current, Math.max(0, attention.length - 1));
   const item = attention[position];
   const blocker = quizBlocker(review);
+  const confirmDiscard = useConfirmDiscard();
   const { error, isFilling, isPending, decide, approveRemaining, runImport } = useReviewActions({ review, setReview, attention, approved, onImported });
 
   return (
@@ -86,7 +88,7 @@ export function ReviewStep({ review, setReview, onRestart, onImported }: Readonl
       <FormMessage>{error}</FormMessage>
 
       <DialogFooter>
-        <Button variant="outline" onClick={onRestart}>
+        <Button variant="outline" onClick={async () => (await confirmDiscard()) && onRestart()}>
           Choose another file
         </Button>
         <div className="flex flex-wrap items-center gap-3">

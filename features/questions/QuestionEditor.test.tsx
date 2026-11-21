@@ -213,4 +213,28 @@ describe("QuestionEditor", () => {
     await waitFor(() => expect(saveQuestion.mock.calls[1]?.[0].allowVenueRepeat).toBe(true));
     expect(await screen.findByText("Question 3 of 3")).toBeInTheDocument();
   });
+
+  it("asks before closing with a typed question, but not after only picking a type", async () => {
+    const onClose = vi.fn();
+    render(<QuestionEditor target={target} onClose={onClose} />);
+    await userEvent.type(await screen.findByLabelText("Question"), "Capital of Kenya?");
+    await userEvent.keyboard("{Escape}");
+    expect(await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Keep editing" }));
+    expect(onClose).not.toHaveBeenCalled();
+
+    await userEvent.clear(screen.getByLabelText("Question"));
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("asks before discarding edits to an info slide's text", async () => {
+    const onClose = vi.fn();
+    const existing = { id: "q1", question: { type: "info" as const, text: "Break", body: "Happy hour", image: null, checkin: null } };
+    render(<QuestionEditor target={{ ...target, existing } as unknown as EditorTarget} onClose={onClose} />);
+    await userEvent.type(await screen.findByLabelText("Text"), " till 9");
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(await screen.findByRole("button", { name: "Discard and leave" }));
+    await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
+  });
 });

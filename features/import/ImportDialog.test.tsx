@@ -230,4 +230,37 @@ describe("ImportDialog", () => {
       expect(screen.getByText("3 of 3 decided")).toBeInTheDocument();
     });
   });
+
+  describe("unsaved review work", () => {
+    it("closes straight away when nothing was reviewed yet", async () => {
+      await uploadFile();
+      await screen.findByRole("heading", { name: "Approve questions" });
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    });
+
+    it("asks before closing or choosing another file once questions are decided", async () => {
+      await uploadFile();
+      const card = await screen.findByRole("article");
+      await userEvent.click(within(card).getByRole("button", { name: "Approve" }));
+
+      await userEvent.click(screen.getByRole("button", { name: "Choose another file" }));
+      await userEvent.click(await screen.findByRole("button", { name: "Keep editing" }));
+      expect(screen.getByRole("heading", { name: "Approve questions" })).toBeInTheDocument();
+
+      await userEvent.keyboard("{Escape}");
+      expect(await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" })).toBeInTheDocument();
+      await userEvent.click(screen.getByRole("button", { name: "Discard and leave" }));
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    });
+
+    it("doesn't ask after the import succeeds", async () => {
+      await uploadFile();
+      const card = await screen.findByRole("article");
+      await userEvent.click(within(card).getByRole("button", { name: "Approve" }));
+      await userEvent.click(screen.getByRole("button", { name: "Import 2 questions" }));
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    });
+  });
 });

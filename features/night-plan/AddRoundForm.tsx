@@ -1,11 +1,12 @@
 "use client";
 
 import { PlusIcon } from "@/components/icons";
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import { FormField, TextareaField, TextField } from "@/components/ui/form-fields";
 import { CreatableCombobox } from "@/components/ui/creatable-combobox";
+import { useFormDirty, useUnsavedChanges } from "@/components/ui/unsaved-changes";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { addRound } from "./actions";
 import type { RoundFormState } from "./roundSchema";
@@ -21,6 +22,8 @@ export function AddRoundForm({ nightId, topics, onSaved }: Readonly<AddRoundForm
   const errorFor = (field: Field) => (fixed.result === state && fixed.fields.has(field) ? undefined : state.errors?.[field]);
   const clear = (field: Field) => () => setFixed({ result: state, fields: new Set(fixed.result === state ? fixed.fields : []).add(field) });
   const [topic, setTopic] = useState("");
+  const formRef = useRef<HTMLFormElement>(null);
+  useUnsavedChanges(useFormDirty(formRef, { resetKey: state.savedCount }));
   const [savedFor, setSavedFor] = useState(state.savedCount);
   if (savedFor !== state.savedCount) {
     // A round was just added: close the dialog (the next one starts empty).
@@ -33,7 +36,7 @@ export function AddRoundForm({ nightId, topics, onSaved }: Readonly<AddRoundForm
   const topicOptions = [...new Set([...topics, ...createdTopics])].sort((a, b) => a.localeCompare(b));
 
   return (
-      <form action={formAction} noValidate className="grid gap-3">
+      <form ref={formRef} action={formAction} noValidate className="grid gap-3">
         <div className="grid gap-3 min-[600px]:grid-cols-[2fr_1fr] min-[600px]:items-start">
           <FormField id="round-topic" label="Topic" error={errorFor("topic")}>
             {(control) => (

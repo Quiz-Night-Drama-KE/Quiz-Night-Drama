@@ -1,12 +1,14 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
+import { useUnsavedChanges } from "@/components/ui/unsaved-changes";
 import { suggestForEditor } from "@/features/ai/actions";
 import { saveQuestion, type VenueRepeat } from "@/features/night-plan/questionActions";
 import { mergeSuggestion } from "@/lib/ai/editorSuggestion";
 import type { FieldTask } from "@/lib/ai/prompts";
 import { draftFromQuestion, emptyDraft, type QuestionDraft, questionFromDraft } from "@/lib/questions/draft";
 import type { QuestionType } from "@/lib/questions/types";
+import { valuesDiffer } from "@/lib/forms/dirtiness";
 import type { EditorTarget } from "./editorTarget";
 import type { AiHelp } from "./QuestionPart";
 
@@ -15,6 +17,9 @@ export function useQuestionEditor(target: EditorTarget, lastType: QuestionType, 
   const ids = useId();
   const isEditing = !!target.existing;
   const [draft, setDraft] = useState<QuestionDraft>(() => (target.existing ? draftFromQuestion(target.existing.question) : emptyDraft(lastType)));
+  // What's there to lose: an edited question against how it was, a new one against a blank of its type.
+  const [original] = useState(draft);
+  useUnsavedChanges(valuesDiffer(draft, isEditing ? original : emptyDraft(draft.type)));
   const [savedHere, setSavedHere] = useState(0);
   const [problem, setProblem] = useState("");
   const [isPending, startTransition] = useTransition();

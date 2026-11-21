@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Wordmark } from "@/components/brand/Wordmark";
+import { UnsavedChangesProvider } from "@/components/ui/unsaved-changes";
 import { InvitationsBanner } from "@/features/organizations/InvitationsBanner";
 import { CurrentAccount } from "@/features/shell/CurrentAccount";
 import { SiteFooter } from "@/features/shell/SiteFooter";
@@ -10,6 +11,8 @@ import { TabBar, TabBarLinks, TopNav, TopNavLinks } from "@/features/shell/MainN
 /** The signed-in app. The proxy sends signed-out visitors to /login before they get here. */
 export default function AppLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
+    // Asks before leaving any editor with unsaved changes (links, Back, closing the tab).
+    <UnsavedChangesProvider>
     <div className="group flex min-h-dvh flex-col">
       <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-ink-200 bg-white px-4 py-2 min-[860px]:gap-4 min-[860px]:px-5 min-[860px]:py-2.5">
         <Link href="/plan" aria-label="Quiz Night Drama, home" className="inline-flex min-h-11 items-center rounded-sm">
@@ -37,5 +40,6 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
         <TabBar />
       </Suspense>
     </div>
+    </UnsavedChangesProvider>
   );
 }

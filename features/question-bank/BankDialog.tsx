@@ -12,6 +12,7 @@ import {
   DialogFooter,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useUnsavedChanges } from "@/components/ui/unsaved-changes";
 import { FormMessage } from "@/features/auth/FormMessage";
 import type { BankFilters as Filters } from "@/lib/bank/filters";
 import { isMixedTopic } from "@/lib/bank/filters";
@@ -57,6 +58,7 @@ function BankPicker({
   const { overview, results, error, isSearching, reloadOverview } =
     useBankSearch(nightId, filters);
   const [selected, setSelected] = useState<string[]>([]);
+  useUnsavedChanges(selected.length > 0);
   const [addError, setAddError] = useState("");
   const [isAdding, startAdding] = useTransition();
   const router = useRouter();

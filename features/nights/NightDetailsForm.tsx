@@ -6,6 +6,7 @@ import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import { FormField, TextField } from "@/components/ui/form-fields";
 import { CreatableCombobox } from "@/components/ui/creatable-combobox";
 import { DatePicker } from "@/components/ui/date-picker";
+import { useUnsavedChanges, useValuesDirty } from "@/components/ui/unsaved-changes";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { nextQuizDate } from "@/lib/nights/dates";
 import { defaultNightTitle } from "@/lib/nights/title";
@@ -34,6 +35,7 @@ export function NightDetailsForm({ action, venues, initialValues, submitLabel, p
   const [state, formAction, isPending] = useActionState<NewNightState, FormData>(action, {});
   const [values, setValues] = useState<NightDetails>(() => initialValues ?? blankValues());
   // The title follows the venue and date until the host types their own.
+  useUnsavedChanges(useValuesDirty(values));
   const [isTitleTouched, setIsTitleTouched] = useState(() => !!initialValues && initialValues.title !== defaultNightTitle(initialValues.venue, initialValues.night_date));
   const [fixed, setFixed] = useState<{ result: NewNightState; fields: Set<NewNightField> }>({ result: state, fields: new Set() });
 

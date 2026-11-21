@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRef } from "react";
 import { ChevronDownIcon, LogOutIcon, OrganizationIcon, SettingsIcon, UsersIcon } from "@/components/icons";
 import { Chip } from "@/components/ui/badge";
 import {
@@ -12,6 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useConfirmLeave } from "@/components/ui/unsaved-changes";
 import { signOut } from "@/features/auth/actions";
 import type { OrganizationChoice } from "@/features/organizations/types";
 import { initialsFor, ROLE_LABELS, type Role } from "@/lib/account/identity";
@@ -43,9 +45,29 @@ type AccountMenuProps = { email: string; name?: string; organizationName?: strin
  */
 export function AccountMenu({ email, name, organizationName, role, organizations = [], activeOrgId = "" }: Readonly<AccountMenuProps>) {
   const label = name || email;
+  const confirmLeave = useConfirmLeave();
+  const isConfirmed = useRef(false);
   return (
     <>
-      <form id={SIGN_OUT_FORM_ID} action={signOut} hidden />
+      <form
+        id={SIGN_OUT_FORM_ID}
+        action={signOut}
+        hidden
+        onSubmit={(event) => {
+          // With unsaved changes somewhere, ask first; then submit for real.
+          if (isConfirmed.current) {
+            isConfirmed.current = false;
+            return;
+          }
+          event.preventDefault();
+          const form = event.currentTarget;
+          void confirmLeave().then((canLeave) => {
+            if (!canLeave) return;
+            isConfirmed.current = true;
+            form.requestSubmit();
+          });
+        }}
+      />
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label={`Account: ${[name, email].filter(Boolean).join(", ")}`}

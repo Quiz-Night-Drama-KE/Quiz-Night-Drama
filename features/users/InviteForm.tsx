@@ -1,19 +1,22 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { CheckIcon, PlusIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { TextField } from "@/components/ui/form-fields";
+import { useFormDirty, useUnsavedChanges } from "@/components/ui/unsaved-changes";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { inviteMember, type InviteState } from "./inviteActions";
 
 /** The email field and send button inside the invite dialog. A fresh form each time it opens. */
 function InviteFields() {
   const [state, formAction, isPending] = useActionState<InviteState, FormData>(inviteMember, {});
+  const formRef = useRef<HTMLFormElement>(null);
+  useUnsavedChanges(useFormDirty(formRef, { resetKey: state.sentCount ?? 0 }));
   return (
     // A new key after each send clears the field, ready for the next person.
-    <form key={state.sentCount ?? 0} action={formAction} noValidate className="grid gap-4">
+    <form ref={formRef} key={state.sentCount ?? 0} action={formAction} noValidate className="grid gap-4">
       <TextField id="invite-email" name="email" label="Email address" type="email" inputMode="email" autoComplete="off" placeholder="name@example.com" autoFocus />
       <FormMessage>{state.error}</FormMessage>
       {state.message && (
