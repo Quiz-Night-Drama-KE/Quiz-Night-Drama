@@ -1,10 +1,8 @@
 import "server-only";
-import { z } from "zod";
 import { commonReasons, feedbackSection, type Rejection, type RejectionReason } from "@/lib/ai/rejections";
 import type { Host } from "@/lib/auth/host";
 
-export const id = z.uuid();
-export const SIGNED_OUT = "You’ve been signed out. Sign in again to keep working.";
+export { id, SIGNED_OUT } from "@/lib/actions/common";
 /** How many recent questions the model is told to avoid repeating. */
 const AVOID_LIMIT = 150;
 

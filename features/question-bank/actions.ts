@@ -1,13 +1,12 @@
 "use server";
 
 import { z } from "zod";
-import { refresh, SIGNED_OUT } from "@/features/night-plan/actionHelpers";
+import { refresh } from "@/features/night-plan/actionHelpers";
+import { id, SIGNED_OUT } from "@/lib/actions/common";
 import { getHost } from "@/lib/auth/host";
 import { bankFiltersSchema, type BankFilters } from "@/lib/bank/filters";
 import { searchBankQuestions } from "./bankData";
 import type { BankItem, BankOverview } from "./types";
-
-const id = z.uuid();
 
 /** The organization's topics (with how many past questions each) and how many still have no topic. */
 export async function getBankOverview(): Promise<BankOverview | { error: string }> {

@@ -6,12 +6,8 @@ import { getHost } from "@/lib/auth/host";
 import { markAnswer } from "@/lib/live/answers";
 import { fromQuestionColumns, toQuestionColumns } from "@/lib/questions/storage";
 
-export const id = z.uuid();
-export const SIGNED_OUT = "You’ve been signed out. Sign in again to keep working.";
-/** Postgres' code for a unique constraint violation. */
-export const UNIQUE_VIOLATION = "23505";
-
-export type LiveResult = { error?: string };
+export { id, SIGNED_OUT, UNIQUE_VIOLATION } from "@/lib/actions/common";
+export type { ActionResult } from "@/lib/actions/common";
 
 export function refresh() {
   revalidatePath("/live");
@@ -48,6 +44,7 @@ export async function markRound(host: Host, gameId: string, round: number): Prom
         is_close_match: isCloseMatch,
         override: null,
       })
+      .eq("game_id", gameId)
       .eq("team_id", answer.team_id)
       .eq("question_id", answer.question_id);
     if (error) return "Some answers couldn’t be marked. Try again.";

@@ -2,15 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { z } from "zod";
 import { fromQuestionColumns, toQuestionColumns } from "@/lib/questions/storage";
 import { questionSchema } from "@/lib/questions/schema";
 import type { Question } from "@/lib/questions/types";
 import { findQuestionProblem } from "@/lib/questions/validate";
 import { getHost } from "@/lib/auth/host";
 
-const id = z.uuid();
-const SIGNED_OUT = "You’ve been signed out. Sign in again to keep working.";
+import { id, SIGNED_OUT } from "@/lib/actions/common";
 
 /**
  * Saves a new answer for a past quiz's question. Only the answer can change here:

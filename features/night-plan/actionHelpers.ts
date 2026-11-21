@@ -3,13 +3,8 @@ import { randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-/** Postgres' code for a unique constraint violation. */
-export const UNIQUE_VIOLATION = "23505";
-export const id = z.uuid();
-
-export type ActionResult = { error?: string };
-
-export const SIGNED_OUT = "You’ve been signed out. Sign in again to keep working.";
+export { id, SIGNED_OUT, UNIQUE_VIOLATION } from "@/lib/actions/common";
+export type { ActionResult } from "@/lib/actions/common";
 
 export function refresh(nightId: string) {
   revalidatePath(`/plan/${nightId}`);

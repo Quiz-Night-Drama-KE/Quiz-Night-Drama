@@ -4,8 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getHost } from "@/lib/auth/host";
 import { type NewNightField, type NewNightState, newNightSchema } from "./schema";
 
-/** Postgres' code for a unique constraint violation: here, one quiz per venue per date. */
-const UNIQUE_VIOLATION = "23505";
+import { UNIQUE_VIOLATION } from "@/lib/actions/common";
 
 export async function createNight(previous: NewNightState, formData: FormData): Promise<NewNightState> {
   const parsed = newNightSchema.safeParse({
