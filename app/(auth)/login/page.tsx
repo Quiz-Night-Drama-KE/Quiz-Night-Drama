@@ -7,13 +7,13 @@ import { GoogleButton, OrDivider } from "@/features/auth/GoogleButton";
 import { SignInForm } from "@/features/auth/SignInForm";
 import { UrlNotice } from "@/features/auth/UrlNotice";
 
-export const metadata: Metadata = { title: "Sign in · Quiz Night Drama" };
+export const metadata: Metadata = { title: "Login · Quiz Night Drama" };
 
 /** Fully static: the only URL-dependent part (the ?error= notice) reads the URL in the browser. */
 export default function LoginPage() {
   return (
     <>
-      <AuthHeading title="Sign in">
+      <AuthHeading title="Login to Quiz Night Drama">
         Starting a quiz business?{" "}
         <Link href="/signup" className={authLinkClass}>
           Create an organization

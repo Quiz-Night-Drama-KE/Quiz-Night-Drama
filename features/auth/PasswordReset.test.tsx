@@ -31,7 +31,10 @@ describe("ForgotPasswordForm", () => {
     expect(await screen.findByRole("heading", { name: "Check your email" })).toBeInTheDocument();
     expect(screen.getByText(/a reset link is on its way/)).toHaveTextContent("host@example.com");
     expect(requestPasswordReset.mock.calls[0][1].get("email")).toBe("host@example.com");
-    expect(screen.getByRole("link", { name: "Back to sign in" })).toHaveAttribute("href", "/login");
+    expect(screen.getByRole("link", { name: "Back to login" })).toHaveAttribute(
+      "href",
+      "/login",
+    );
   });
 
   it("shows an email error on the field", async () => {

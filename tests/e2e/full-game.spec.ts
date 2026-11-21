@@ -29,11 +29,11 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
   const stamp = Date.now().toString(36);
   const venue = `E2E Pub ${stamp}`;
 
-  await test.step("sign in", async () => {
+  await test.step("login", async () => {
     await host.goto("/login");
     await host.getByLabel("Email").fill(email!);
     await host.getByLabel("Password", { exact: true }).fill(password!);
-    await host.getByRole("button", { name: "Sign in", exact: true }).click();
+    await host.getByRole("button", { name: "Login", exact: true }).click();
     await expect(host).toHaveURL(/\/plan$/);
     await expectNoAxeViolations(host, "plan");
   });

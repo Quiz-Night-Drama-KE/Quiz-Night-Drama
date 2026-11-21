@@ -54,7 +54,7 @@ export async function importQuiz(input: ImportInput): Promise<{ error?: string }
   }
 
   const host = await getHost();
-  if (!host) return { error: "You’ve been signed out. Sign in again to import." };
+  if (!host) return { error: "You’ve been signed out. Login again to import." };
 
   // The quiz and its questions are created in one transaction by the database function.
   const { error } = await host.supabase.rpc("import_quiz", {
@@ -94,7 +94,7 @@ export async function suggestMissingAnswers(questions: MissingAnswer[]): Promise
     .safeParse(questions);
   if (!parsed.success) return { error: "AI can fill up to 30 answers at a time." };
   const host = await getHost();
-  if (!host) return { error: "You’ve been signed out. Sign in again to import." };
+  if (!host) return { error: "You’ve been signed out. Login again to import." };
 
   const numbered = parsed.data.map((question, index) => ({ n: index + 1, ...question }));
   const result = await withAiAllowance(host, host.orgId, "check_answers", () => askForJson(filledSchema, fillAnswersPrompt(numbered, new Date()), "fast"));

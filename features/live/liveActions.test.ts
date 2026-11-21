@@ -44,7 +44,7 @@ describe("startGame", () => {
     expect(getHost).not.toHaveBeenCalled();
   });
 
-  it("asks a signed-out host to sign in", async () => {
+  it("asks a signed-out host to login", async () => {
     expect(await startGame(NIGHT)).toEqual({ error: SIGNED_OUT });
   });
 
@@ -97,7 +97,7 @@ describe("startGame", () => {
 });
 
 describe("newPin", () => {
-  it("asks a signed-out host to sign in", async () => {
+  it("asks a signed-out host to login", async () => {
     expect(await newPin(GAME)).toEqual({ error: SIGNED_OUT });
   });
 
@@ -122,7 +122,7 @@ describe("removeTeam", () => {
     expect(await removeTeam(GAME, "nope")).toEqual({ error: "That team couldn’t be found." });
   });
 
-  it("asks a signed-out host to sign in", async () => {
+  it("asks a signed-out host to login", async () => {
     expect(await removeTeam(GAME, TEAM)).toEqual({ error: SIGNED_OUT });
   });
 
@@ -141,7 +141,7 @@ describe("advance", () => {
     expect(getHost).not.toHaveBeenCalled();
   });
 
-  it("asks a signed-out host to sign in", async () => {
+  it("asks a signed-out host to login", async () => {
     expect(await advance(GAME, "revealNext")).toEqual({ error: SIGNED_OUT });
   });
 

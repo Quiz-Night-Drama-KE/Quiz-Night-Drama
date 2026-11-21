@@ -4,7 +4,7 @@ import { isPublicPath } from "@/features/auth/routes";
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
- * Refreshes the session and sends signed-out people to sign in. `extraRequestHeaders` reach the
+ * Refreshes the session and sends signed-out people to login. `extraRequestHeaders` reach the
  * page render (the CSP nonce); they're re-applied each time, so the refreshed cookies go too.
  */
 export async function updateSession(request: NextRequest, extraRequestHeaders = new Headers()) {

@@ -200,7 +200,7 @@ declare
   new_night_id uuid;
 begin
   if host is null then
-    raise exception 'Sign in to import questions.' using errcode = '28000';
+    raise exception 'Login to import questions.' using errcode = '28000';
   end if;
   if jsonb_typeof(quiz_questions) <> 'array'
      or jsonb_array_length(quiz_questions) not between 1 and 500 then

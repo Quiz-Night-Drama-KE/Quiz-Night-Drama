@@ -25,9 +25,10 @@ async function Welcome() {
   if (!invitation) {
     return (
       <AuthHeading title="This invitation has expired">
-        Ask your organization’s owner or admin to send a new one. Already joined?{" "}
+        Ask your organization’s owner or admin to send a new one. Already
+        joined?{" "}
         <Link href="/login" className={authLinkClass}>
-          Sign in
+          Login
         </Link>
       </AuthHeading>
     );

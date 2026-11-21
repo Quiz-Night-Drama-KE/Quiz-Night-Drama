@@ -22,7 +22,12 @@ export async function createNight(previous: NewNightState, formData: FormData): 
 
   const host = await getHost();
   if (!host) {
-    return { errors: { form: "You’ve been signed out. Sign in again to create a quiz night." }, savedCount: previous.savedCount };
+    return {
+      errors: {
+        form: "You’ve been signed out. Login again to create a quiz night.",
+      },
+      savedCount: previous.savedCount,
+    };
   }
 
   const { venue, night_date } = parsed.data;

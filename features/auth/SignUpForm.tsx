@@ -27,11 +27,12 @@ export function SignUpForm() {
             <Link href="/forgot-password" className={authLinkClass}>
               Reset your password
             </Link>{" "}
-            if you can’t sign in.
+            if you can’t login.
           </>
         }
       >
-        If <b>{state.email}</b> is new to Quiz Night Drama, we’ve sent a link to finish setting up your organization. It can take a minute to arrive.
+        If <b>{state.email}</b> is new to Quiz Night Drama, we’ve sent a link to
+        finish setting up your organization. It can take a minute to arrive.
       </CheckEmail>
     );
   }

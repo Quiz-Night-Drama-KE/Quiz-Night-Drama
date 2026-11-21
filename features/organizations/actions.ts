@@ -17,7 +17,7 @@ async function workIn(orgId: string): Promise<void> {
 /** Switches the organization the host is working in. */
 export async function switchOrganization(orgId: string): Promise<{ error?: string }> {
   const host = await getHost();
-  if (!host) return { error: "You’ve been signed out. Sign in again." };
+  if (!host) return { error: "You’ve been signed out. Login again." };
   if (!z.uuid().safeParse(orgId).success || !host.orgIds.includes(orgId)) return { error: "You’re not a member of that organization." };
   await workIn(orgId);
   revalidatePath("/", "layout");

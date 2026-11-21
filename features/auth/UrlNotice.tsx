@@ -4,7 +4,8 @@ import { useSearchParams } from "next/navigation";
 import { FormMessage } from "./FormMessage";
 
 const NOTICES: Record<string, string> = {
-  callback: "That link has expired or was already used. Sign in, or ask for a new link.",
+  callback:
+    "That link has expired or was already used. Login, or ask for a new link.",
   google: "Google sign-in isn’t available right now. Use your email instead.",
   deleted: "Your organization and account have been deleted.",
 };

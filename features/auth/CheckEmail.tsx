@@ -11,13 +11,16 @@ export function CheckEmail({ title, children, footnote }: Readonly<CheckEmailPro
         <CheckIcon aria-hidden className="size-6" />
       </span>
       <div className="grid gap-1.5">
-        <h2 tabIndex={-1} className="font-display text-[2rem] font-extrabold tracking-[-0.02em]">
+        <h2
+          tabIndex={-1}
+          className="font-display text-[2rem] font-extrabold tracking-[-0.02em]"
+        >
           {title}
         </h2>
         <p className="text-ink-600">{children}</p>
       </div>
       <Link href="/login" className={buttonVariants({ size: "lg" })}>
-        Back to sign in
+        Back to login
       </Link>
       {footnote && <p className="text-sm text-ink-600">{footnote}</p>}
     </div>

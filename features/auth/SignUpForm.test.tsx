@@ -20,6 +20,9 @@ describe("SignUpForm", () => {
     expect(await screen.findByText(/is new to Quiz Night Drama, we’ve sent a link/)).toBeInTheDocument();
     expect(screen.getByText(/Already have an account\? No email is sent/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Reset your password" })).toHaveAttribute("href", "/forgot-password");
-    expect(screen.getByRole("link", { name: "Back to sign in" })).toHaveAttribute("href", "/login");
+    expect(screen.getByRole("link", { name: "Back to login" })).toHaveAttribute(
+      "href",
+      "/login",
+    );
   });
 });

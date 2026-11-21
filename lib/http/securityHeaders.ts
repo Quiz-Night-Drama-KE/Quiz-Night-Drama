@@ -11,7 +11,7 @@ const HCAPTCHA = "https://hcaptcha.com https://*.hcaptcha.com";
  * never runs. Set per request in proxy.ts, so every page renders per request.
  * Styles keep 'unsafe-inline': components set style attributes, which nonces can't cover, and
  * CSS can't run code.
- * Forms: sign in with Google redirects through Supabase to Google, so both are allowed.
+ * Forms: login with Google redirects through Supabase to Google, so both are allowed.
  */
 export function contentSecurityPolicy(nonce: string): string {
   return [

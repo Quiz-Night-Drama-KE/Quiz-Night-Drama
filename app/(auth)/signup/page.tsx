@@ -17,7 +17,7 @@ export default function SignUpPage() {
         For quiz hosts starting their own quiz business on Quiz Night Drama.
         Already have an account?{" "}
         <Link href="/login" className={authLinkClass}>
-          Sign in
+          Login
         </Link>
       </AuthHeading>
       <Notice tone="info" title="Joining an existing team?">

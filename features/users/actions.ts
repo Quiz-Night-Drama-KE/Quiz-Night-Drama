@@ -16,7 +16,7 @@ const REMOVE_ERRORS: Record<string, string> = {
 export async function removeMember(userId: string): Promise<{ error?: string }> {
   if (!z.uuid().safeParse(userId).success) return { error: "That person couldn’t be found." };
   const host = await getHost();
-  if (!host) return { error: "You’ve been signed out. Sign in again." };
+  if (!host) return { error: "You’ve been signed out. Login again." };
   const { error } = await host.supabase.rpc("remove_organization_member", { target_org_id: host.orgId, target_user_id: userId });
   if (error) return { error: REMOVE_ERRORS[error.code] ?? "They couldn’t be removed. Try again." };
   revalidatePath("/users");
@@ -32,7 +32,7 @@ export async function updateMemberName(userId: string, name: string): Promise<{ 
   if (!z.uuid().safeParse(userId).success) return { error: "That person couldn’t be found." };
   if (!parsedName.success) return { error: parsedName.error.issues[0].message };
   const host = await getHost();
-  if (!host) return { error: "You’ve been signed out. Sign in again." };
+  if (!host) return { error: "You’ve been signed out. Login again." };
   if (host.role !== "owner") return { error: "Only the organization’s owner can edit other people’s details." };
   // RLS shows only this organization's members, so this also proves they belong to it.
   const { data: member } = await host.supabase.from("organization_members").select("user_id").eq("org_id", host.orgId).eq("user_id", userId).maybeSingle();
