@@ -1,3 +1,5 @@
+import type { TimelessRewrite } from "@/lib/ai/freshness";
+import type { Question } from "@/lib/questions/types";
 import type { Difficulty } from "@/lib/questions/difficulty";
 import type { QuestionType } from "@/lib/questions/types";
 
@@ -25,4 +27,24 @@ export type BankOverview = {
   venues: string[];
   hasNoVenue: boolean;
   years: string[];
+};
+
+/** A past question on the Questions page: the picker's fields plus what editing and resolving need. */
+export type LibraryItem = BankItem & {
+  /** The full question, to edit. */
+  question: Question;
+  timesPlayed: number;
+  /** Share of answers that were right, or null when it has never been played. */
+  percentCorrect: number | null;
+  /** The venue it was last asked at, if known. */
+  lastUsedVenue: string | null;
+  /** AI's suggested timeless version, when it flagged the question. */
+  rewrite: TimelessRewrite | null;
+};
+
+export type LibraryPage = {
+  items: LibraryItem[];
+  total: number;
+  page: number;
+  pageCount: number;
 };

@@ -1,0 +1,154 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { type FakeQuery, fakeSupabase } from "@/features/live/fakeSupabase";
+import { getHost } from "@/lib/auth/host";
+
+vi.mock("server-only", () => ({}));
+vi.mock("next/server", () => ({ connection: vi.fn(async () => {}) }));
+vi.mock("@/lib/auth/host", () => ({ getHost: vi.fn() }));
+
+const { LIBRARY_PAGE_SIZE, listLibraryQuestions } = await import("./queries");
+
+const ORG = "00000000-0000-4000-8000-000000000001";
+const night = { title: "Quiz at The Arc", night_date: "2025-05-01", venue: "The Arc" };
+
+const row = (id: string, over: Record<string, unknown> = {}) => ({
+  id,
+  night_id: "n1",
+  type: "typeanswer",
+  text: `Question ${id}`,
+  body: null,
+  options: null,
+  answer: { value: "Nairobi", alts: [] },
+  topic: "Geography",
+  times_played: 10,
+  times_correct: 8,
+  is_time_sensitive: false,
+  freshness_reason: null,
+  timeless_rewrite: null,
+  nights: night,
+  ...over,
+});
+
+const has = (query: FakeQuery, method: string, ...args: unknown[]) =>
+  query.filters.some(([name, ...rest]) => name === method && args.every((arg, index) => JSON.stringify(rest[index]) === JSON.stringify(arg)));
+
+/** Count queries have no ordering, range or id list; the difficulty scan has a limit; everything else loads rows. */
+function signIn(options: { count?: number; rows?: unknown[]; light?: unknown[]; uses?: unknown[] }) {
+  const fake = fakeSupabase((query) => {
+    if (query.table === "question_uses") return { data: options.uses ?? [] };
+    if (has(query, "range") || has(query, "in")) return { data: options.rows ?? [] };
+    if (has(query, "limit")) return { data: options.light ?? [] };
+    return { count: options.count ?? 0 };
+  });
+  vi.mocked(getHost).mockResolvedValue({ supabase: fake.supabase, orgId: ORG, userId: "u" } as never);
+  return fake;
+}
+
+beforeEach(() => vi.clearAllMocks());
+
+describe("listLibraryQuestions", () => {
+  it("returns nothing when signed out", async () => {
+    vi.mocked(getHost).mockResolvedValue(null);
+    expect(await listLibraryQuestions({}, 1)).toEqual({ items: [], total: 0, page: 1, pageCount: 1 });
+  });
+
+  it("only looks at this organization's approved questions from played or imported quizzes", async () => {
+    const { queries } = signIn({ count: 0 });
+    await listLibraryQuestions({}, 1);
+    const [count] = queries;
+    expect(has(count, "eq", "org_id", ORG)).toBe(true);
+    expect(has(count, "eq", "status", "approved")).toBe(true);
+    expect(has(count, "neq", "type", "info")).toBe(true);
+    // Each question once: reused copies are left out.
+    expect(has(count, "is", "copied_from", null)).toBe(true);
+    expect(has(count, "or", "status.eq.played,imported.eq.true", { referencedTable: "nights" })).toBe(true);
+  });
+
+  it("applies the search, topic, type and out-of-date filters in the database", async () => {
+    const { queries } = signIn({ count: 1, rows: [row("q1")] });
+    await listLibraryQuestions({ keyword: "nairobi", topic: "Geo_graphy", type: "button", outOfDate: true }, 1);
+    for (const query of queries.filter((entry) => entry.table === "questions")) {
+      expect(has(query, "ilike", "topic", String.raw`Geo\_graphy`)).toBe(true);
+      expect(query.filters.some(([method, filter]) => method === "or" && String(filter).includes("text.ilike"))).toBe(true);
+      expect(has(query, "eq", "type", "button")).toBe(true);
+      expect(has(query, "eq", "is_time_sensitive", true)).toBe(true);
+    }
+  });
+
+  it("pages through the results and works out the page count", async () => {
+    const { queries } = signIn({ count: 45, rows: [row("q1")] });
+    const page = await listLibraryQuestions({}, 3);
+    expect(page).toMatchObject({ total: 45, page: 3, pageCount: 3 });
+    expect(has(queries[1], "range", 2 * LIBRARY_PAGE_SIZE, 3 * LIBRARY_PAGE_SIZE - 1)).toBe(true);
+  });
+
+  it("clamps a page past the end to the last one", async () => {
+    const { queries } = signIn({ count: 21, rows: [row("q1")] });
+    expect((await listLibraryQuestions({}, 99)).page).toBe(2);
+    expect(has(queries[1], "range", LIBRARY_PAGE_SIZE, 2 * LIBRARY_PAGE_SIZE - 1)).toBe(true);
+  });
+
+  it("shapes a row with its answer, play stats, flag and last use", async () => {
+    signIn({
+      count: 1,
+      rows: [
+        row("q1", {
+          times_played: 8,
+          times_correct: 2,
+          is_time_sensitive: true,
+          freshness_reason: "Leaders change.",
+          timeless_rewrite: { question: "Who was president in 2022?", answer: "Uhuru" },
+        }),
+      ],
+      uses: [
+        { question_id: "q1", used_on: "2024-01-01", nights: { venue: "Old Pub" } },
+        { question_id: "q1", used_on: "2025-06-01", nights: { venue: "The Arc" } },
+      ],
+    });
+    const { items } = await listLibraryQuestions({}, 1);
+    expect(items[0]).toMatchObject({
+      id: "q1",
+      answer: "Nairobi",
+      topic: "Geography",
+      difficulty: "hard",
+      timesPlayed: 8,
+      percentCorrect: 25,
+      outOfDate: "Leaders change.",
+      rewrite: { question: "Who was president in 2022?", answer: "Uhuru" },
+      lastUsedOn: "2025-06-01",
+      lastUsedVenue: "The Arc",
+    });
+  });
+
+  it("falls back to the quiz's own date and venue when there's no use history, and to a default reason", async () => {
+    signIn({ count: 1, rows: [row("q1", { times_played: 0, times_correct: 0, is_time_sensitive: true })] });
+    const { items } = await listLibraryQuestions({}, 1);
+    expect(items[0]).toMatchObject({ lastUsedOn: "2025-05-01", lastUsedVenue: "The Arc", percentCorrect: null, difficulty: null });
+    expect(items[0].outOfDate).toMatch(/may have changed/);
+  });
+
+  it("leaves out rows that can't be read", async () => {
+    signIn({ count: 2, rows: [row("q1"), row("q2", { answer: "not an object" })] });
+    expect((await listLibraryQuestions({}, 1)).items.map((item) => item.id)).toEqual(["q1"]);
+  });
+
+  it("filters by measured difficulty, then loads only that page's questions in order", async () => {
+    const light = [
+      { id: "a", times_played: 10, times_correct: 9 },
+      { id: "b", times_played: 10, times_correct: 1 },
+      { id: "c", times_played: 10, times_correct: 8 },
+      { id: "d", times_played: 1, times_correct: 1 },
+    ];
+    const { queries } = signIn({ light, rows: [row("c"), row("a")] });
+    const page = await listLibraryQuestions({ difficulty: "easy" }, 1);
+    expect(page.total).toBe(2);
+    expect(queries.find((query) => has(query, "in", "id"))?.filters.find(([method]) => method === "in")?.[2]).toEqual(["a", "c"]);
+    expect(page.items.map((item) => item.id)).toEqual(["a", "c"]);
+  });
+
+  it("throws when the database fails, so the page shows its error state", async () => {
+    const fake = fakeSupabase(() => ({ error: { message: "boom" } }));
+    vi.mocked(getHost).mockResolvedValue({ supabase: fake.supabase, orgId: ORG, userId: "u" } as never);
+    await expect(listLibraryQuestions({}, 1)).rejects.toThrow("Couldn't load your questions: boom");
+  });
+});

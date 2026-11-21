@@ -1,0 +1,104 @@
+import { render, screen } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { LibraryItem, LibraryPage } from "@/features/question-bank/types";
+
+vi.mock("server-only", () => ({}));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), replace: vi.fn() }), usePathname: () => "/questions" }));
+vi.mock("@/features/question-bank/queries", () => ({ LIBRARY_PAGE_SIZE: 20, listLibraryQuestions: vi.fn() }));
+vi.mock("@/features/question-bank/actions", () => ({ getBankOverview: vi.fn() }));
+vi.mock("@/features/question-bank/libraryActions", () => ({ updateLibraryQuestion: vi.fn(), keepLibraryQuestion: vi.fn(), deleteLibraryQuestion: vi.fn() }));
+vi.mock("@/features/question-bank/tagActions", () => ({ tagQuestionTopics: vi.fn(), checkOutOfDateQuestions: vi.fn() }));
+vi.mock("@/features/night-plan/questionActions", () => ({ applyTimelessRewrite: vi.fn() }));
+vi.mock("@/features/import/ImportDialog", () => ({ ImportDialog: () => <button type="button">Import past quizzes</button> }));
+
+const { listLibraryQuestions } = await import("@/features/question-bank/queries");
+const { getBankOverview } = await import("@/features/question-bank/actions");
+const QuestionsPage = (await import("./page")).default;
+
+const overview = { topics: [{ name: "Geography", count: 3 }], untagged: 0, unchecked: 0, venues: [], hasNoVenue: false, years: [] };
+const item = (id: string): LibraryItem => ({
+  id,
+  nightId: "n1",
+  text: `Question ${id}`,
+  type: "typeanswer",
+  answer: "Nairobi",
+  topic: "Geography",
+  fromTitle: "Quiz",
+  fromDate: "2025-05-01",
+  fromVenue: null,
+  difficulty: null,
+  lastUsedOn: "2025-05-01",
+  lastUsedVenue: null,
+  outOfDate: null,
+  question: { type: "typeanswer", text: `Question ${id}`, answer: "Nairobi", alts: [] },
+  timesPlayed: 0,
+  percentCorrect: null,
+  rewrite: null,
+});
+const page = (over: Partial<LibraryPage>): LibraryPage => ({ items: [], total: 0, page: 1, pageCount: 1, ...over });
+
+/** Renders the page, running its async server component inside Suspense. */
+async function renderPage(params: Record<string, string> = {}) {
+  const tree = QuestionsPage({ searchParams: Promise.resolve(params) }) as ReactElement<{ children: ReactElement[] }>;
+  const suspense = tree.props.children[1] as ReactElement<{ children: ReactElement<Record<string, unknown>> & { type: (props: unknown) => Promise<ReactElement> } }>;
+  const inner = suspense.props.children;
+  render(
+    <>
+      {tree.props.children[0]}
+      {await inner.type(inner.props)}
+    </>,
+  );
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.mocked(getBankOverview).mockResolvedValue(overview);
+});
+
+describe("Questions page", () => {
+  it("lists the questions under a heading, with filters and a pager", async () => {
+    vi.mocked(listLibraryQuestions).mockResolvedValue(page({ items: [item("a"), item("b")], total: 45, pageCount: 3 }));
+    await renderPage();
+    expect(screen.getByRole("heading", { level: 1, name: "Questions" })).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem").some((row) => row.textContent?.includes("Question a"))).toBe(true);
+    expect(screen.getByRole("status")).toHaveTextContent("45 questions");
+    expect(screen.getByRole("navigation", { name: "Pages of questions" })).toBeInTheDocument();
+  });
+
+  it("reads the filters and page from the address", async () => {
+    vi.mocked(listLibraryQuestions).mockResolvedValue(page({ items: [item("a")], total: 1 }));
+    await renderPage({ q: "nairobi", outdated: "1", page: "2" });
+    expect(listLibraryQuestions).toHaveBeenCalledWith({ keyword: "nairobi", outOfDate: true }, 2);
+  });
+
+  it("explains an empty library and links to importing past quizzes", async () => {
+    vi.mocked(listLibraryQuestions).mockResolvedValue(page({}));
+    await renderPage();
+    expect(screen.getByRole("heading", { name: "No questions yet" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Import past quizzes" }).length).toBeGreaterThan(0);
+    expect(screen.queryByRole("search")).not.toBeInTheDocument();
+  });
+
+  it("says nothing matched when filters are on, with a way back", async () => {
+    vi.mocked(listLibraryQuestions).mockResolvedValue(page({}));
+    await renderPage({ q: "zzz" });
+    expect(screen.queryByRole("heading", { name: "No questions yet" })).not.toBeInTheDocument();
+    expect(screen.getByText(/No questions match/)).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Clear filters" })[0]).toHaveAttribute("href", "/questions");
+  });
+
+  it("shows the AI chores at the top when there are untagged or unchecked questions", async () => {
+    vi.mocked(getBankOverview).mockResolvedValue({ ...overview, untagged: 7, unchecked: 12 });
+    vi.mocked(listLibraryQuestions).mockResolvedValue(page({ items: [item("a")], total: 1 }));
+    await renderPage();
+    expect(screen.getByText("7 past questions have no topic yet")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Check for out-of-date questions" })).toBeInTheDocument();
+  });
+
+  it("throws when the overview can't load, so the error page shows", async () => {
+    vi.mocked(listLibraryQuestions).mockResolvedValue(page({}));
+    vi.mocked(getBankOverview).mockResolvedValue({ error: "You’ve been signed out." });
+    await expect(renderPage()).rejects.toThrow("signed out");
+  });
+});

@@ -6,7 +6,11 @@ import { Notice } from "@/components/ui/notice";
 import { tagQuestionTopics } from "./tagActions";
 
 /** Past questions without a topic can't be found by topic; AI sorts them, 150 at a time. */
-export function TopicTagNotice({ untagged, onTagged }: Readonly<{ untagged: number; onTagged: () => void }>) {
+export function TopicTagNotice({
+  untagged,
+  onTagged,
+  hint = "They won’t show here until sorted.",
+}: Readonly<{ untagged: number; onTagged: () => void; /** What not having a topic costs, in the place this is shown. */ hint?: string }>) {
   const [message, setMessage] = useState("");
   const [isPending, startTransition] = useTransition();
   if (!untagged) return null;
@@ -26,7 +30,7 @@ export function TopicTagNotice({ untagged, onTagged }: Readonly<{ untagged: numb
         </Button>
       }
     >
-      They won’t show here until sorted. Each click sorts 150 (1 AI unit).
+      {hint} Each click sorts 150 (1 AI unit).
       {message && (
         <p role="status" className="mt-1 font-bold">
           {message}

@@ -11,12 +11,12 @@ import { QUESTION_TYPES } from "@/lib/questions/types";
 import type { BankOverview } from "./types";
 
 const ANY = "any";
-const DIFFICULTIES = { easy: "Easy", medium: "Medium", hard: "Hard", unmeasured: "Not measured yet" } as const;
+export const DIFFICULTIES = { easy: "Easy", medium: "Medium", hard: "Hard", unmeasured: "Not measured yet" } as const;
 
 type FilterSelectProps = { id: string; label: string; value: string | undefined; options: [string, string][]; onChange: (value: string | undefined) => void };
 
 /** A labelled select with an "Any" choice that clears the filter. */
-function FilterSelect({ id, label, value, options, onChange }: Readonly<FilterSelectProps>) {
+export function FilterSelect({ id, label, value, options, onChange }: Readonly<FilterSelectProps>) {
   const labels = new Map(options);
   return (
     <div className="grid min-w-0 gap-1">

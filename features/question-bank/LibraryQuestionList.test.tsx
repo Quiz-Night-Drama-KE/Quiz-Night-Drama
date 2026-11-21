@@ -1,0 +1,224 @@
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { LibraryItem } from "./types";
+
+const refresh = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }), usePathname: () => "/questions" }));
+const actions = {
+  updateLibraryQuestion: vi.fn(),
+  keepLibraryQuestion: vi.fn(),
+  deleteLibraryQuestion: vi.fn(),
+  applyTimelessRewrite: vi.fn(),
+};
+vi.mock("./libraryActions", () => ({
+  updateLibraryQuestion: (...args: unknown[]) => actions.updateLibraryQuestion(...args),
+  keepLibraryQuestion: (...args: unknown[]) => actions.keepLibraryQuestion(...args),
+  deleteLibraryQuestion: (...args: unknown[]) => actions.deleteLibraryQuestion(...args),
+}));
+vi.mock("@/features/night-plan/questionActions", () => ({
+  applyTimelessRewrite: (...args: unknown[]) => actions.applyTimelessRewrite(...args),
+}));
+
+import { LibraryQuestionList } from "./LibraryQuestionList";
+
+const item = (over: Partial<LibraryItem> = {}): LibraryItem => ({
+  id: "q1",
+  nightId: "n1",
+  text: "What is the capital of Kenya?",
+  type: "typeanswer",
+  answer: "Nairobi",
+  topic: "Geography",
+  fromTitle: "Quiz at The Arc",
+  fromDate: "2025-05-01",
+  fromVenue: "The Arc",
+  difficulty: "easy",
+  lastUsedOn: "2025-05-01",
+  lastUsedVenue: "The Arc",
+  outOfDate: null,
+  question: { type: "typeanswer", text: "What is the capital of Kenya?", answer: "Nairobi", alts: [] },
+  timesPlayed: 12,
+  percentCorrect: 83,
+  rewrite: null,
+  ...over,
+});
+
+const flagged = item({
+  id: "q2",
+  text: "Who is the current president of Kenya?",
+  answer: "William Ruto",
+  outOfDate: "Office holders change.",
+  rewrite: { question: "Who became president of Kenya in 2022?", answer: "William Ruto" },
+  question: { type: "typeanswer", text: "Who is the current president of Kenya?", answer: "William Ruto", alts: [] },
+  timesPlayed: 0,
+  percentCorrect: null,
+  difficulty: null,
+});
+
+const topics = ["Geography", "Politics"];
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  actions.updateLibraryQuestion.mockResolvedValue({});
+  actions.keepLibraryQuestion.mockResolvedValue({});
+  actions.deleteLibraryQuestion.mockResolvedValue({});
+  actions.applyTimelessRewrite.mockResolvedValue({});
+});
+
+describe("LibraryQuestionList rows", () => {
+  it("shows topic, type, answer, how it has played, last use and the out-of-date reason", () => {
+    render(<LibraryQuestionList items={[item(), flagged]} topics={topics} />);
+    const rows = screen.getAllByRole("listitem");
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent("What is the capital of Kenya?");
+    expect(rows[0]).toHaveTextContent("Geography");
+    expect(rows[0]).toHaveTextContent("Type answer");
+    expect(rows[0]).toHaveTextContent("Nairobi");
+    expect(rows[0]).toHaveTextContent("12 answers · 83% correct");
+    expect(rows[0]).toHaveTextContent("The Arc");
+    expect(rows[0]).not.toHaveTextContent("May be out of date");
+    expect(rows[1]).toHaveTextContent("Not played yet");
+    expect(rows[1]).toHaveTextContent("May be out of date");
+    expect(rows[1]).toHaveTextContent("Office holders change.");
+    expect(rows[1]).toHaveTextContent("Who became president of Kenya in 2022?");
+  });
+
+  it("marks questions without a topic", () => {
+    render(<LibraryQuestionList items={[item({ topic: null })]} topics={topics} />);
+    expect(screen.getByText("No topic")).toBeInTheDocument();
+  });
+});
+
+describe("editing", () => {
+  it("saves the edited question and topic, then refreshes", async () => {
+    render(<LibraryQuestionList items={[item()]} topics={topics} />);
+    await userEvent.click(screen.getByRole("button", { name: "Edit “What is the capital of Kenya?”" }));
+    const dialog = await screen.findByRole("dialog", { name: "Edit question" });
+    const text = within(dialog).getByLabelText("Question");
+    await userEvent.clear(text);
+    await userEvent.type(text, "Which city is Kenya’s capital?");
+    const topic = within(dialog).getByLabelText("Topic");
+    await userEvent.clear(topic);
+    await userEvent.type(topic, "Politics");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(actions.updateLibraryQuestion).toHaveBeenCalled());
+    expect(actions.updateLibraryQuestion).toHaveBeenCalledWith({
+      questionId: "q1",
+      question: { type: "typeanswer", text: "Which city is Kenya’s capital?", answer: "Nairobi", alts: [] },
+      topic: "Politics",
+      resolvesFlag: false,
+    });
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("explains what's missing instead of saving", async () => {
+    render(<LibraryQuestionList items={[item()]} topics={topics} />);
+    await userEvent.click(screen.getByRole("button", { name: /^Edit “What is/ }));
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.clear(within(dialog).getByLabelText("Question"));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save changes" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("Write the question.");
+    expect(actions.updateLibraryQuestion).not.toHaveBeenCalled();
+  });
+
+  it("shows a server error and stays open", async () => {
+    actions.updateLibraryQuestion.mockResolvedValue({ error: "The question couldn’t be saved. Try again." });
+    render(<LibraryQuestionList items={[item()]} topics={topics} />);
+    await userEvent.click(screen.getByRole("button", { name: /^Edit “What is/ }));
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.type(within(dialog).getByLabelText("Question"), "!");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save changes" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("couldn’t be saved");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("asks before discarding unsaved changes, and closes freely when nothing changed", async () => {
+    render(<LibraryQuestionList items={[item()]} topics={topics} />);
+    await userEvent.click(screen.getByRole("button", { name: /^Edit “What is/ }));
+    let dialog = await screen.findByRole("dialog", { name: "Edit question" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+    await userEvent.click(screen.getByRole("button", { name: /^Edit “What is/ }));
+    dialog = await screen.findByRole("dialog", { name: "Edit question" });
+    await userEvent.type(within(dialog).getByLabelText("Question"), " Really?");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(await screen.findByText("Discard unsaved changes?")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Keep editing" }));
+    expect(screen.getByRole("dialog", { name: "Edit question" })).toBeInTheDocument();
+    await userEvent.click(within(screen.getByRole("dialog", { name: "Edit question" })).getByRole("button", { name: "Cancel" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Discard and leave" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(actions.updateLibraryQuestion).not.toHaveBeenCalled();
+  });
+
+  it("clears the flag when a flagged question is fixed by editing", async () => {
+    render(<LibraryQuestionList items={[flagged]} topics={topics} />);
+    await userEvent.click(screen.getByRole("button", { name: "Edit “Who is the current president of Kenya?” to fix it" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toHaveTextContent("Saving your edit clears this flag");
+    const text = within(dialog).getByLabelText("Question");
+    await userEvent.clear(text);
+    await userEvent.type(text, "Who was president of Kenya in 2023?");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(actions.updateLibraryQuestion).toHaveBeenCalledWith(expect.objectContaining({ questionId: "q2", resolvesFlag: true })));
+  });
+});
+
+describe("resolving an out-of-date flag", () => {
+  it("keeps the question as it is", async () => {
+    render(<LibraryQuestionList items={[flagged]} topics={topics} />);
+    await userEvent.click(screen.getByRole("button", { name: /^Keep “Who is the current/ }));
+    await waitFor(() => expect(actions.keepLibraryQuestion).toHaveBeenCalledWith("q2"));
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+  });
+
+  it("uses the suggested rewording", async () => {
+    render(<LibraryQuestionList items={[flagged]} topics={topics} />);
+    await userEvent.click(screen.getByRole("button", { name: /^Use the suggested rewording/ }));
+    await waitFor(() => expect(actions.applyTimelessRewrite).toHaveBeenCalledWith("n1", "q2"));
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+  });
+
+  it("offers no rewording button when AI suggested none", () => {
+    render(<LibraryQuestionList items={[{ ...flagged, rewrite: null }]} topics={topics} />);
+    expect(screen.queryByRole("button", { name: /suggested rewording/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Keep “/ })).toBeInTheDocument();
+  });
+
+  it("shows why it failed and doesn't refresh", async () => {
+    actions.applyTimelessRewrite.mockResolvedValue({ error: "This rewording can’t be applied automatically. Edit the question instead." });
+    render(<LibraryQuestionList items={[flagged]} topics={topics} />);
+    await userEvent.click(screen.getByRole("button", { name: /^Use the suggested rewording/ }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("can’t be applied automatically");
+    expect(refresh).not.toHaveBeenCalled();
+  });
+});
+
+describe("deleting", () => {
+  it("asks first, naming the question, and deletes only when confirmed", async () => {
+    render(<LibraryQuestionList items={[item()]} topics={topics} />);
+    await userEvent.click(screen.getByRole("button", { name: "Delete “What is the capital of Kenya?”" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Delete this question?" });
+    expect(dialog).toHaveTextContent("Quiz at The Arc");
+    expect(actions.deleteLibraryQuestion).not.toHaveBeenCalled();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+    expect(actions.deleteLibraryQuestion).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole("button", { name: /^Delete “What is/ }));
+    await userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Delete question" }));
+    await waitFor(() => expect(actions.deleteLibraryQuestion).toHaveBeenCalledWith("q1"));
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+  });
+
+  it("keeps the dialog open with the error when deleting fails", async () => {
+    actions.deleteLibraryQuestion.mockResolvedValue({ error: "The question couldn’t be deleted. Try again." });
+    render(<LibraryQuestionList items={[item()]} topics={topics} />);
+    await userEvent.click(screen.getByRole("button", { name: /^Delete “What is/ }));
+    await userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Delete question" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("couldn’t be deleted");
+    expect(refresh).not.toHaveBeenCalled();
+  });
+});

@@ -11,7 +11,7 @@ export type FakeQuery = {
 type Result = { data?: unknown; error?: { code?: string; message: string } | null; count?: number | null };
 type Handler = (query: FakeQuery) => Result | undefined;
 
-const CHAIN = ["eq", "neq", "in", "gte", "lte", "is", "not", "order", "limit", "ilike", "or"] as const;
+const CHAIN = ["eq", "neq", "in", "gte", "lte", "is", "not", "order", "limit", "ilike", "or", "range"] as const;
 
 /**
  * A stand-in for the Supabase client in server action tests. Every query is

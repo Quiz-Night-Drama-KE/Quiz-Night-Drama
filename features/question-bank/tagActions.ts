@@ -15,6 +15,7 @@ export async function tagQuestionTopics(): Promise<{
   if (!host) return { error: SIGNED_OUT };
   const result = await tagUntagged(host);
   revalidatePath("/plan", "layout");
+  revalidatePath("/questions");
   return result;
 }
 
@@ -28,5 +29,6 @@ export async function checkOutOfDateQuestions(): Promise<{
   if (!host) return { error: SIGNED_OUT };
   const result = await checkFreshness(host);
   revalidatePath("/plan", "layout");
+  revalidatePath("/questions");
   return result;
 }
