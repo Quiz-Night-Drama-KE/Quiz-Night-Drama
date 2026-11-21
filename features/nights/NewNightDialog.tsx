@@ -29,6 +29,7 @@ export function NewNightDialog({ venues }: Readonly<{ venues: string[] }>) {
         variant="accent"
         size="icon"
         aria-label="New quiz night"
+        data-slot="primary-fab"
         className="fixed right-4 bottom-[calc(5.4rem+env(safe-area-inset-bottom))] z-25 size-14 min-[860px]:hidden"
       >
         <FabPlusIcon aria-hidden className="size-7" />
