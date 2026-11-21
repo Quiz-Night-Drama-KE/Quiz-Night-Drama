@@ -2,6 +2,7 @@ import "server-only";
 
 import { connection } from "next/server";
 import { type AiCheck, readAiCheck } from "@/lib/ai/aiCheck";
+import { readTimelessRewrite, type TimelessRewrite } from "@/lib/ai/freshness";
 import { type NightReadiness, nightReadiness } from "@/lib/nights/readiness";
 import { fromQuestionColumns } from "@/lib/questions/storage";
 import type { Question } from "@/lib/questions/types";
@@ -14,6 +15,11 @@ export type PlannedQuestion = {
   source: "import" | "ai" | "manual";
   question: Question;
   aiCheck: AiCheck | null;
+  /**
+   * Set when AI judged the question possibly out of date, read from its own columns so it
+   * survives a later "Check with AI" (which replaces ai_check).
+   */
+  outOfDate?: { reason: string; rewrite: TimelessRewrite | null } | null;
 };
 
 export type PlannedRound = {
@@ -46,7 +52,7 @@ export async function getNightPlan(nightId: string): Promise<NightPlan | null> {
   const { data: night, error } = await supabase
     .from("nights")
     .select(
-      "id, org_id, title, venue, night_date, status, rounds!rounds_night_id_fkey(id, position, topic, planned_count, ai_notes), questions!questions_night_id_fkey(id, round_id, position, created_at, type, text, body, options, answer, status, source, ai_check)",
+      "id, org_id, title, venue, night_date, status, rounds!rounds_night_id_fkey(id, position, topic, planned_count, ai_notes), questions!questions_night_id_fkey(id, round_id, position, created_at, type, text, body, options, answer, status, source, ai_check, is_time_sensitive, freshness_reason, timeless_rewrite)",
     )
     .eq("id", nightId)
     .order("position", { referencedTable: "rounds" })
@@ -71,6 +77,9 @@ export async function getNightPlan(nightId: string): Promise<NightPlan | null> {
       source: row.source as PlannedQuestion["source"],
       question,
       aiCheck: readAiCheck(row.ai_check),
+      outOfDate: row.is_time_sensitive
+        ? { reason: row.freshness_reason ?? "The answer may have changed since this was written.", rewrite: readTimelessRewrite(row.timeless_rewrite) }
+        : null,
     });
   }
 

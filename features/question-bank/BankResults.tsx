@@ -7,38 +7,90 @@ import { QuestionTypeChip } from "@/features/questions/questionTypes";
 import { formatShortDate } from "@/lib/nights/title";
 import type { BankItem } from "./types";
 
-const DIFFICULTY_LABELS = { easy: "Easy", medium: "Medium", hard: "Hard" } as const;
+const DIFFICULTY_LABELS = {
+  easy: "Easy",
+  medium: "Medium",
+  hard: "Hard",
+} as const;
 
-type BankResultsProps = { items: BankItem[]; selected: string[]; room: number; onToggle: (id: string) => void };
+type BankResultsProps = {
+  items: BankItem[];
+  selected: string[];
+  room: number;
+  onToggle: (id: string) => void;
+};
 
 /** "Wed 21 Oct 2026 · The Arc": when and where a past night was played. */
 function nightLine(item: BankItem): string {
-  return [item.fromDate ? formatShortDate(item.fromDate.slice(0, 10)) : "", item.fromVenue ?? ""].filter(Boolean).join(" · ");
+  return [
+    item.fromDate ? formatShortDate(item.fromDate.slice(0, 10)) : "",
+    item.fromVenue ?? "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 /** This page's questions, grouped under the past night each came from, in order. */
-function groupByNight(items: BankItem[]): { nightId: string; title: string; line: string; items: BankItem[] }[] {
-  const groups: { nightId: string; title: string; line: string; items: BankItem[] }[] = [];
+function groupByNight(
+  items: BankItem[],
+): { nightId: string; title: string; line: string; items: BankItem[] }[] {
+  const groups: {
+    nightId: string;
+    title: string;
+    line: string;
+    items: BankItem[];
+  }[] = [];
   for (const item of items) {
     const group = groups.find((entry) => entry.nightId === item.nightId);
     if (group) group.items.push(item);
-    else groups.push({ nightId: item.nightId, title: item.fromTitle, line: nightLine(item), items: [item] });
+    else
+      groups.push({
+        nightId: item.nightId,
+        title: item.fromTitle,
+        line: nightLine(item),
+        items: [item],
+      });
   }
   return groups;
 }
 
-function ResultRow({ item, isChosen, isLocked, onToggle }: Readonly<{ item: BankItem; isChosen: boolean; isLocked: boolean; onToggle: () => void }>) {
+function ResultRow({
+  item,
+  isChosen,
+  isLocked,
+  onToggle,
+}: Readonly<{
+  item: BankItem;
+  isChosen: boolean;
+  isLocked: boolean;
+  onToggle: () => void;
+}>) {
   return (
     <li>
       <label className="flex min-h-11 cursor-pointer items-start gap-3 px-3 py-2.5 hover:bg-ink-50 has-disabled:cursor-not-allowed has-disabled:opacity-60">
-        <Checkbox className="mt-0.5" checked={isChosen} disabled={isLocked} onCheckedChange={onToggle} />
+        <Checkbox
+          className="mt-0.5"
+          checked={isChosen}
+          disabled={isLocked}
+          onCheckedChange={onToggle}
+        />
         <span className="grid min-w-0 flex-1 gap-1">
           <span className="font-semibold">{item.text}</span>
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-600">
             <QuestionTypeChip type={item.type} />
             <span className="min-w-0">{item.answer}</span>
-            {item.difficulty && <Chip>{DIFFICULTY_LABELS[item.difficulty]}</Chip>}
+            {item.difficulty && (
+              <Chip>{DIFFICULTY_LABELS[item.difficulty]}</Chip>
+            )}
+            {item.outOfDate && (
+              <Chip variant="warning">May be out of date</Chip>
+            )}
           </span>
+          {item.outOfDate && (
+            <span className="text-sm text-ink-700">
+              {item.outOfDate} It will wait for your review.
+            </span>
+          )}
         </span>
       </label>
     </li>
@@ -46,13 +98,22 @@ function ResultRow({ item, isChosen, isLocked, onToggle }: Readonly<{ item: Bank
 }
 
 /** Matching past questions under the night they came from, each with a checkbox. Once the round is full, the rest can't be ticked. */
-export function BankResults({ items, selected, room, onToggle }: Readonly<BankResultsProps>) {
+export function BankResults({
+  items,
+  selected,
+  room,
+  onToggle,
+}: Readonly<BankResultsProps>) {
   const isFull = selected.length >= room;
   const pager = usePagination(items);
   return (
     <div className="grid gap-3">
       {groupByNight(pager.pageItems).map((group) => (
-        <section key={group.nightId} aria-label={group.title} className="overflow-hidden rounded-md border border-ink-200">
+        <section
+          key={group.nightId}
+          aria-label={group.title}
+          className="overflow-hidden rounded-md border border-ink-200"
+        >
           <header className="grid gap-0.5 border-b border-ink-200 bg-ink-50 px-3 py-2">
             <h3 className="text-sm font-bold">{group.title}</h3>
             {group.line && <p className="text-xs text-ink-600">{group.line}</p>}
@@ -60,7 +121,15 @@ export function BankResults({ items, selected, room, onToggle }: Readonly<BankRe
           <ul className="divide-y divide-ink-100">
             {group.items.map((item) => {
               const isChosen = selected.includes(item.id);
-              return <ResultRow key={item.id} item={item} isChosen={isChosen} isLocked={!isChosen && isFull} onToggle={() => onToggle(item.id)} />;
+              return (
+                <ResultRow
+                  key={item.id}
+                  item={item}
+                  isChosen={isChosen}
+                  isLocked={!isChosen && isFull}
+                  onToggle={() => onToggle(item.id)}
+                />
+              );
             })}
           </ul>
         </section>

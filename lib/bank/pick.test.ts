@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { type BankQuestion, pickQuestions } from "./pick";
 
-const question = (id: string, nightId: string, text: string, lastUsedOn: string | null = null): BankQuestion => ({ id, nightId, text, lastUsedOn });
+const question = (
+  id: string,
+  nightId: string,
+  text: string,
+  lastUsedOn: string | null = null,
+): BankQuestion => ({ id, nightId, text, lastUsedOn });
 
 /** A repeatable stand-in for Math.random. */
 function seeded(seed: number) {
@@ -32,29 +37,78 @@ describe("pickQuestions", () => {
 
   it("takes no more than the cap from any one past night", () => {
     for (let seed = 1; seed <= 20; seed++) {
-      const picked = pickQuestions(bank, 7, { maxPerNight: 2, random: seeded(seed) });
-      expect(picked.filter((entry) => entry.nightId === "night-a").length).toBeLessThanOrEqual(2);
+      const picked = pickQuestions(bank, 7, {
+        maxPerNight: 2,
+        random: seeded(seed),
+      });
+      expect(
+        picked.filter((entry) => entry.nightId === "night-a").length,
+      ).toBeLessThanOrEqual(2);
     }
   });
 
   it("returns fewer when the cap leaves too few, rather than breaking it", () => {
-    expect(pickQuestions(bank, 7, { maxPerNight: 1, random: seeded(3) })).toHaveLength(3);
+    expect(
+      pickQuestions(bank, 7, { maxPerNight: 1, random: seeded(3) }),
+    ).toHaveLength(3);
   });
 
   it("skips near-duplicates of each other and of questions already in the night", () => {
-    const withCopy = [...bank, question("d1", "night-d", "What is the capital of Kenya")];
-    const picked = pickQuestions(withCopy, 8, { maxPerNight: 4, avoidTexts: ["Which river is the longest in Kenya?"], random: seeded(5) });
+    const withCopy = [
+      ...bank,
+      question("d1", "night-d", "What is the capital of Kenya"),
+    ];
+    const picked = pickQuestions(withCopy, 8, {
+      maxPerNight: 4,
+      avoidTexts: ["Which river is the longest in Kenya?"],
+      random: seeded(5),
+    });
     expect(picked.map((entry) => entry.id)).not.toContain("a1");
-    expect(picked.filter((entry) => ["a2", "d1"].includes(entry.id))).toHaveLength(1);
+    expect(
+      picked.filter((entry) => ["a2", "d1"].includes(entry.id)),
+    ).toHaveLength(1);
   });
 
   it("favours questions not used recently", () => {
     const today = new Date("2026-10-20");
-    const mixed = [question("old", "n1", "Fresh question about rivers", "2025-01-01"), question("recent", "n2", "Stale question about lakes", "2026-10-01")];
+    const mixed = [
+      question("old", "n1", "Fresh question about rivers", "2025-01-01"),
+      question("recent", "n2", "Stale question about lakes", "2026-10-01"),
+    ];
     let freshFirst = 0;
     for (let seed = 1; seed <= 200; seed++) {
-      if (pickQuestions(mixed, 1, { today, random: seeded(seed) })[0].id === "old") freshFirst++;
+      if (
+        pickQuestions(mixed, 1, { today, random: seeded(seed) })[0].id === "old"
+      )
+        freshFirst++;
     }
     expect(freshFirst).toBeGreaterThan(120);
+  });
+});
+
+describe("pickQuestions with out-of-date questions", () => {
+  it("picks questions flagged as out of date less often", () => {
+    const fresh = {
+      id: "f",
+      nightId: "a",
+      text: "Capital of Kenya?",
+      lastUsedOn: null,
+    };
+    const dated = {
+      id: "d",
+      nightId: "b",
+      text: "Current Miss Universe?",
+      lastUsedOn: null,
+      outOfDate: "Changes yearly.",
+    };
+    let datedFirst = 0;
+    let seed = 1;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let run = 0; run < 400; run++) {
+      if (pickQuestions([fresh, dated], 1, { random })[0].id === "d")
+        datedFirst++;
+    }
+    expect(datedFirst).toBeLessThan(140);
+    expect(datedFirst).toBeGreaterThan(0);
   });
 });

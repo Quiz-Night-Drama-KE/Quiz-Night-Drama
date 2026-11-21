@@ -14,6 +14,15 @@ export type BankItem = {
   fromVenue: string | null;
   difficulty: Difficulty | null;
   lastUsedOn: string | null;
+  /** Why AI thinks the answer may have changed since it was written; null if it doesn't (or hasn't checked). */
+  outOfDate: string | null;
 };
 
-export type BankOverview = { topics: { name: string; count: number }[]; untagged: number; venues: string[]; hasNoVenue: boolean; years: string[] };
+export type BankOverview = {
+  topics: { name: string; count: number }[];
+  untagged: number;
+  unchecked: number;
+  venues: string[];
+  hasNoVenue: boolean;
+  years: string[];
+};

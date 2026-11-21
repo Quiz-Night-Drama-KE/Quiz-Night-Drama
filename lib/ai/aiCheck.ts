@@ -13,6 +13,18 @@ export const aiCheckSchema = z.object({
   promptVersion: z.string(),
   /** What the question looked like when checked, so an unchanged question isn't checked (and paid for) twice. */
   fingerprint: z.string().optional(),
+  /**
+   * Set on a question reused from the bank that AI thinks may be out of date: why, and a
+   * suggested timeless rewording (or null). The host decides what to do; AI never edits it.
+   */
+  outOfDate: z
+    .object({
+      reason: z.string(),
+      rewrite: z
+        .object({ question: z.string(), answer: z.string() })
+        .nullable(),
+    })
+    .optional(),
 });
 
 export type AiCheck = z.infer<typeof aiCheckSchema>;
@@ -28,6 +40,14 @@ export function questionFingerprint(question: unknown): string {
 }
 
 /** True when the checker already judged this exact question with the current prompt. */
-export function isAlreadyChecked(check: AiCheck | null, fingerprint: string, promptVersion: string): boolean {
-  return check?.by === "checker" && check.promptVersion === promptVersion && check.fingerprint === fingerprint;
+export function isAlreadyChecked(
+  check: AiCheck | null,
+  fingerprint: string,
+  promptVersion: string,
+): boolean {
+  return (
+    check?.by === "checker" &&
+    check.promptVersion === promptVersion &&
+    check.fingerprint === fingerprint
+  );
 }

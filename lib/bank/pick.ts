@@ -1,7 +1,13 @@
 import { findDuplicate } from "@/lib/import/similarity";
 
 /** A past question that could be reused, with where it came from and when it was last asked. */
-export type BankQuestion = { id: string; nightId: string; text: string; lastUsedOn: string | null };
+export type BankQuestion = {
+  id: string;
+  nightId: string;
+  text: string;
+  lastUsedOn: string | null;
+  outOfDate?: string | null;
+};
 
 export type PickOptions = {
   /** At most this many from any one past night, so a new round never feels like a rerun. */
@@ -16,22 +22,44 @@ export type PickOptions = {
 
 const DAY_MS = 864e5;
 
-/** Fresh questions (never used, or not for a while) are three times as likely to come up. */
-function weightOf(question: BankQuestion, today: Date, freshAfterDays: number): number {
-  if (!question.lastUsedOn) return 3;
-  const days = (today.getTime() - Date.parse(question.lastUsedOn)) / DAY_MS;
-  return days >= freshAfterDays ? 3 : 1;
+/** Questions AI flagged as possibly out of date are this many times less likely to come up. */
+const OUT_OF_DATE_PENALTY = 4;
+
+/** Fresh questions (never used, or not for a while) are three times as likely to come up; out-of-date ones much less. */
+function weightOf(
+  question: BankQuestion,
+  today: Date,
+  freshAfterDays: number,
+): number {
+  const days = question.lastUsedOn
+    ? (today.getTime() - Date.parse(question.lastUsedOn)) / DAY_MS
+    : Infinity;
+  const weight = days >= freshAfterDays ? 3 : 1;
+  return question.outOfDate ? weight / OUT_OF_DATE_PENALTY : weight;
 }
 
 /**
  * Picks up to `count` questions at random, favouring fresh ones, with no more than
  * `maxPerNight` from any single past night and no near-duplicates.
  */
-export function pickQuestions<Q extends BankQuestion>(candidates: Q[], count: number, options: PickOptions = {}): Q[] {
-  const { maxPerNight = 3, avoidTexts = [], freshAfterDays = 180, today = new Date(), random = Math.random } = options;
+export function pickQuestions<Q extends BankQuestion>(
+  candidates: Q[],
+  count: number,
+  options: PickOptions = {},
+): Q[] {
+  const {
+    maxPerNight = 3,
+    avoidTexts = [],
+    freshAfterDays = 180,
+    today = new Date(),
+    random = Math.random,
+  } = options;
   // Weighted shuffle (Efraimidis–Spirakis): sort by random^(1/weight), highest first.
   const order = candidates
-    .map((question) => ({ question, key: random() ** (1 / weightOf(question, today, freshAfterDays)) }))
+    .map((question) => ({
+      question,
+      key: random() ** (1 / weightOf(question, today, freshAfterDays)),
+    }))
     .sort((a, b) => b.key - a.key)
     .map((entry) => entry.question);
 

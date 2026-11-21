@@ -256,6 +256,7 @@ export type Database = {
           phase: string
           pin: string
           players_per_team: number | null
+          reveal_step: number | null
           shown: number
           updated_at: string
         }
@@ -272,6 +273,7 @@ export type Database = {
           phase?: string
           pin: string
           players_per_team?: number | null
+          reveal_step?: number | null
           shown?: number
           updated_at?: string
         }
@@ -288,6 +290,7 @@ export type Database = {
           phase?: string
           pin?: string
           players_per_team?: number | null
+          reveal_step?: number | null
           shown?: number
           updated_at?: string
         }
@@ -490,6 +493,10 @@ export type Database = {
           updated_at: string
           topic: string | null
           copied_from: string | null
+          freshness_checked_at: string | null
+          is_time_sensitive: boolean | null
+          freshness_reason: string | null
+          timeless_rewrite: Json | null
         }
         Insert: {
           ai_check?: Json | null
@@ -512,6 +519,10 @@ export type Database = {
           updated_at?: string
           topic?: string | null
           copied_from?: string | null
+          freshness_checked_at?: string | null
+          is_time_sensitive?: boolean | null
+          freshness_reason?: string | null
+          timeless_rewrite?: Json | null
         }
         Update: {
           ai_check?: Json | null
@@ -534,6 +545,10 @@ export type Database = {
           updated_at?: string
           topic?: string | null
           copied_from?: string | null
+          freshness_checked_at?: string | null
+          is_time_sensitive?: boolean | null
+          freshness_reason?: string | null
+          timeless_rewrite?: Json | null
         }
         Relationships: [
           {
