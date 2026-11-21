@@ -20,12 +20,12 @@ grant select on orgs to authenticated;
 
 -- Nights with messy venue text, to backfill from: "Pub" three ways in A, "pub" once in B.
 insert into public.nights (org_id, owner_id, title, venue, night_date)
-select a, '00000000-0000-4000-8000-00000000d0a1', 'N1', 'The Pub', '2026-01-01' from orgs
-union all select a, '00000000-0000-4000-8000-00000000d0a1', 'N2', '  the pub ', '2026-02-01' from orgs
-union all select a, '00000000-0000-4000-8000-00000000d0a1', 'N3', 'THE PUB', '2026-03-01' from orgs
-union all select a, '00000000-0000-4000-8000-00000000d0a1', 'N4', 'Bar', '2026-04-01' from orgs
-union all select a, '00000000-0000-4000-8000-00000000d0a1', 'N5', '   ', '2026-05-01' from orgs
-union all select b, '00000000-0000-4000-8000-00000000d0b1', 'N6', 'the pub', '2026-01-01' from orgs;
+select a, '00000000-0000-4000-8000-00000000d0a1'::uuid, 'N1', 'The Pub', '2026-01-01'::date from orgs
+union all select a, '00000000-0000-4000-8000-00000000d0a1'::uuid, 'N2', '  the pub ', '2026-02-01'::date from orgs
+union all select a, '00000000-0000-4000-8000-00000000d0a1'::uuid, 'N3', 'THE PUB', '2026-03-01'::date from orgs
+union all select a, '00000000-0000-4000-8000-00000000d0a1'::uuid, 'N4', 'Bar', '2026-04-01'::date from orgs
+union all select a, '00000000-0000-4000-8000-00000000d0a1'::uuid, 'N5', '   ', '2026-05-01'::date from orgs
+union all select b, '00000000-0000-4000-8000-00000000d0b1'::uuid, 'N6', 'the pub', '2026-01-01'::date from orgs;
 
 delete from public.venues where org_id in (select a from orgs union select b from orgs);
 
