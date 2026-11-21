@@ -28,6 +28,9 @@ export function LegalContents({ articleId }: Readonly<{ articleId: string }>) {
     // Reading the rendered headings is the point: the pages stay plain JSX with no section list to maintain.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSections(headings.map((heading) => ({ id: heading.id, title: heading.textContent ?? "" })));
+    // Highlight the first section on arrival, or the one the link pointed to (e.g. /privacy#retention).
+    const linked = headings.find((heading) => `#${heading.id}` === window.location.hash);
+    setActiveId((linked ?? headings[0])?.id ?? "");
 
     if (typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(

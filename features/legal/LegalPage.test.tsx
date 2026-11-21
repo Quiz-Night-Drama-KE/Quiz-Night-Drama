@@ -17,5 +17,8 @@ describe("LegalPage", () => {
 
     await waitFor(() => expect(screen.getAllByRole("link", { name: /Who this covers/ })[0]).toHaveAttribute("href", "#who-this-covers"));
     expect(screen.getAllByRole("link", { name: /How long we keep it/ })[0]).toHaveAttribute("href", "#retention");
+    // The first section is selected on arrival.
+    expect(screen.getAllByRole("link", { name: /Who this covers/ })[0]).toHaveAttribute("aria-current", "location");
+    expect(screen.getAllByRole("link", { name: /How long we keep it/ })[0]).not.toHaveAttribute("aria-current");
   });
 });
