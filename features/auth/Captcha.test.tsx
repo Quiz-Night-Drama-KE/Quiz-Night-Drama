@@ -28,7 +28,6 @@ describe("Captcha", () => {
     beforeEach(() => {
       vi.stubEnv("NEXT_PUBLIC_HCAPTCHA_SITE_KEY", "site-key");
       Object.values(api).forEach((mock) => mock.mockClear());
-      vi.stubGlobal("matchMedia", () => ({ matches: false }));
     });
 
     async function renderLoaded(resetOn: unknown) {
@@ -43,6 +42,12 @@ describe("Captcha", () => {
     }
 
     it("renders the widget with the site key once the script loads", async () => {
+      await renderLoaded({});
+      expect(api.render).toHaveBeenCalledWith(expect.any(HTMLDivElement), { sitekey: "site-key", theme: "light" });
+    });
+
+    it("stays light on a computer in dark mode, because the app has no dark mode", async () => {
+      vi.stubGlobal("matchMedia", () => ({ matches: true }));
       await renderLoaded({});
       expect(api.render).toHaveBeenCalledWith(expect.any(HTMLDivElement), { sitekey: "site-key", theme: "light" });
     });

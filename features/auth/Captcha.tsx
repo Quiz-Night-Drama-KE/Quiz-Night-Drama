@@ -51,8 +51,8 @@ export function Captcha({ resetOn }: { resetOn: unknown }) {
     loadHCaptcha()
       .then((api) => {
         if (cancelled) return;
-        const theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-        widgetRef.current = { api, id: api.render(container, { sitekey: SITE_KEY, theme }) };
+        // Always light: the app has no dark mode, so a dark widget would clash on a dark-mode computer.
+        widgetRef.current = { api, id: api.render(container, { sitekey: SITE_KEY, theme: "light" }) };
       })
       .catch((error) => console.error(error));
     return () => {
