@@ -14,10 +14,8 @@ describe("isCurrentSection", () => {
 });
 
 describe("NAV_ITEMS", () => {
-  it("puts Questions between Go live and Past quizzes", () => {
-    const labels = NAV_ITEMS.map((item) => item.label);
-    expect(labels.indexOf("Questions")).toBe(labels.indexOf("Go live") + 1);
-    expect(labels.indexOf("Past quizzes")).toBe(labels.indexOf("Questions") + 1);
-    expect(NAV_ITEMS.find((item) => item.label === "Questions")?.href).toBe("/questions");
+  it("lists the five destinations in the order hosts use them", () => {
+    expect(NAV_ITEMS.map((item) => item.label)).toEqual(["Plan", "Go live", "Questions", "Venues", "Past quizzes"]);
+    expect(NAV_ITEMS.find((item) => item.label === "Venues")?.href).toBe("/venues");
   });
 });

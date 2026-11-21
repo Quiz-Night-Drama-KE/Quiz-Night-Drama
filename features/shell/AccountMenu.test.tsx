@@ -30,8 +30,9 @@ describe("AccountMenu", () => {
     expect(screen.getByRole("menu")).toHaveTextContent("host@example.com");
     expect(screen.getByRole("menu")).toHaveTextContent("Organization: Quiz Night Drama");
     expect(screen.getByRole("menuitem", { name: "Account settings" })).toHaveAttribute("href", "/account");
-    expect(screen.getByRole("menuitem", { name: "Users" })).toHaveAttribute("href", "/users");
-    expect(screen.getByRole("menuitem", { name: "Venues" })).toHaveAttribute("href", "/venues");
+    expect(screen.getByRole("menuitem", { name: "Team" })).toHaveAttribute("href", "/users");
+    // Venues moved to the main navigation.
+    expect(screen.queryByRole("menuitem", { name: "Venues" })).not.toBeInTheDocument();
   });
 
   it("signs out from the menu", async () => {

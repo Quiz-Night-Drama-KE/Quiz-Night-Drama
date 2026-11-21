@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef } from "react";
-import { ChevronDownIcon, LogOutIcon, MapPinIcon, OrganizationIcon, SettingsIcon, UsersIcon } from "@/components/icons";
+import { ChevronDownIcon, LogOutIcon, OrganizationIcon, SettingsIcon, UsersIcon } from "@/components/icons";
 import { Chip } from "@/components/ui/badge";
 import {
   DropdownMenu,
@@ -110,11 +110,7 @@ export function AccountMenu({ email, name, organizationName, role, organizations
             </DropdownMenuItem>
             <DropdownMenuItem render={<Link href="/users" />}>
               <UsersIcon aria-hidden className="size-4.5 text-ink-600" />
-              Users
-            </DropdownMenuItem>
-            <DropdownMenuItem render={<Link href="/venues" />}>
-              <MapPinIcon aria-hidden className="size-4.5 text-ink-600" />
-              Venues
+              Team
             </DropdownMenuItem>
           </div>
           <DropdownMenuSeparator className="mx-0 my-0" />

@@ -11,7 +11,7 @@ import { listInvitations, listMembers } from "@/features/users/queries";
 import { manageableRoles } from "@/lib/account/members";
 import { getHost } from "@/lib/auth/host";
 
-export const metadata: Metadata = { title: "Users · Quiz Night Drama" };
+export const metadata: Metadata = { title: "Team · Quiz Night Drama" };
 
 async function Users() {
   await connection();
@@ -45,7 +45,7 @@ async function Users() {
 export default function UsersPage() {
   return (
     <>
-      <PageHeader title="Users" description="Everyone in your organization. The owner invites and removes people; everyone they invite joins as an admin." />
+      <PageHeader title="Team" description="Everyone in your organization. The owner invites and removes people; everyone they invite joins as an admin." />
       <Suspense fallback={<ListSkeleton />}>
         <Users />
       </Suspense>
