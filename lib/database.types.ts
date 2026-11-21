@@ -476,6 +476,7 @@ export type Database = {
       }
       questions: {
         Row: {
+          archived_at: string | null
           ai_check: Json | null
           answer: Json
           body: string | null
@@ -502,6 +503,7 @@ export type Database = {
           timeless_rewrite: Json | null
         }
         Insert: {
+          archived_at?: string | null
           ai_check?: Json | null
           answer?: Json
           body?: string | null
@@ -528,6 +530,7 @@ export type Database = {
           timeless_rewrite?: Json | null
         }
         Update: {
+          archived_at?: string | null
           ai_check?: Json | null
           answer?: Json
           body?: string | null
@@ -727,37 +730,25 @@ export type Database = {
       venues: {
         Row: {
           archived_at: string | null
-          area: string | null
           created_at: string
-          default_max_teams: number | null
-          default_players_per_team: number | null
           id: string
           name: string
-          notes: string | null
           org_id: string
           updated_at: string
         }
         Insert: {
           archived_at?: string | null
-          area?: string | null
           created_at?: string
-          default_max_teams?: number | null
-          default_players_per_team?: number | null
           id?: string
           name: string
-          notes?: string | null
           org_id: string
           updated_at?: string
         }
         Update: {
           archived_at?: string | null
-          area?: string | null
           created_at?: string
-          default_max_teams?: number | null
-          default_players_per_team?: number | null
           id?: string
           name?: string
-          notes?: string | null
           org_id?: string
           updated_at?: string
         }
@@ -874,12 +865,8 @@ export type Database = {
       }
       update_venue: {
         Args: {
-          venue_area: string | null
           venue_id: string
-          venue_max_teams: number | null
           venue_name: string
-          venue_notes: string | null
-          venue_players_per_team: number | null
         }
         Returns: undefined
       }

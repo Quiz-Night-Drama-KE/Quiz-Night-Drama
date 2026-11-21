@@ -21,10 +21,6 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh, push: vi.fn() }
 const venue = (overrides: Partial<VenueRow>): VenueRow => ({
   id: "v1",
   name: "Kilimani Taproom",
-  area: "Kilimani",
-  notes: null,
-  defaultMaxTeams: null,
-  defaultPlayersPerTeam: null,
   archivedAt: null,
   nightCount: 0,
   playedCount: 0,
@@ -48,21 +44,17 @@ describe("VenueList", () => {
     expect(screen.getByRole("button", { name: "Add venue" })).toBeInTheDocument();
   });
 
-  it("lists each venue with its area, nights played, last night and limits", () => {
+  it("lists each venue with its nights played and last night", () => {
     render(
       <VenueList
         venues={[
-          venue({ playedCount: 3, nightCount: 4, lastPlayedOn: "2026-10-21", defaultMaxTeams: 12, defaultPlayersPerTeam: 5, notes: "Ask for Wanjiru" }),
-          venue({ id: "v2", name: "Westlands Pub", area: null }),
+          venue({ playedCount: 3, nightCount: 4, lastPlayedOn: "2026-10-21" }),
+          venue({ id: "v2", name: "Westlands Pub" }),
         ]}
       />,
     );
     const first = screen.getByRole("heading", { name: "Kilimani Taproom" }).closest("li") as HTMLElement;
-    expect(first).toHaveTextContent("Kilimani");
     expect(first).toHaveTextContent("3 nights played · last on Wednesday 21 October 2026");
-    expect(first).toHaveTextContent("Up to 12 teams");
-    expect(first).toHaveTextContent("5 players per team");
-    expect(first).toHaveTextContent("Ask for Wanjiru");
     expect(screen.getByRole("heading", { name: "Westlands Pub" }).closest("li")).toHaveTextContent("No nights played here yet");
   });
 
@@ -77,23 +69,20 @@ describe("VenueList", () => {
     await userEvent.click(screen.getByRole("button", { name: "Add venue" }));
     const dialog = await screen.findByRole("dialog", { name: "Add a venue" });
     await userEvent.type(within(dialog).getByLabelText(/Name/), "Rooftop Bar");
-    await userEvent.type(within(dialog).getByLabelText("Area"), "Westlands");
-    await userEvent.type(within(dialog).getByLabelText("Usual most teams"), "10");
     await userEvent.click(within(dialog).getByRole("button", { name: "Add venue" }));
 
     await waitFor(() =>
-      expect(saveVenue).toHaveBeenCalledWith(null, { name: "Rooftop Bar", area: "Westlands", notes: "", maxTeams: "10", playersPerTeam: "" }),
+      expect(saveVenue).toHaveBeenCalledWith(null, { name: "Rooftop Bar" }),
     );
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
   it("edits a venue with its values filled in, and shows the unique-name error", async () => {
     saveVenue.mockResolvedValue({ errors: { name: "You already have a venue called “Westlands Pub”." } });
-    render(<><AddVenueButton /><VenueList venues={[venue({ defaultMaxTeams: 12 })]} /></>);
+    render(<><AddVenueButton /><VenueList venues={[venue({})]} /></>);
     await userEvent.click(screen.getByRole("button", { name: "Edit Kilimani Taproom" }));
     const dialog = await screen.findByRole("dialog", { name: "Edit Kilimani Taproom" });
     expect(within(dialog).getByLabelText(/Name/)).toHaveValue("Kilimani Taproom");
-    expect(within(dialog).getByLabelText("Usual most teams")).toHaveValue(12);
 
     await userEvent.clear(within(dialog).getByLabelText(/Name/));
     await userEvent.type(within(dialog).getByLabelText(/Name/), "Westlands Pub");
@@ -108,7 +97,7 @@ describe("VenueList", () => {
     render(<><AddVenueButton /><VenueList venues={[venue({})]} /></>);
     await userEvent.click(screen.getByRole("button", { name: "Edit Kilimani Taproom" }));
     const dialog = await screen.findByRole("dialog");
-    await userEvent.type(within(dialog).getByLabelText("Area"), " East");
+    await userEvent.type(within(dialog).getByLabelText(/Name/), " East");
     await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
 
     expect(await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" })).toBeInTheDocument();

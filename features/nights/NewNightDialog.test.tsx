@@ -41,7 +41,7 @@ describe("NewNightDialog", () => {
   });
 
   it("fills the title from the venue and date until the host types their own", async () => {
-    render(<NewNightDialog venues={[{ name: "Kilimani Taproom", area: "Kilimani" }]} />);
+    render(<NewNightDialog venues={[{ name: "Kilimani Taproom" }]} />);
     await openDialog();
 
     await userEvent.type(screen.getByRole("combobox", { name: /Venue/ }), "Kilim");

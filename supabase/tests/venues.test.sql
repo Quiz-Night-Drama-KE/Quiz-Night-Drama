@@ -5,7 +5,7 @@
 -- Run with `supabase test db` (needs Docker; CI), or paste into the Supabase SQL Editor.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(12);
+select plan(11);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-00000000d0a1', 'venues-a@example.com', '{"organization_name":"Venues A"}'),
@@ -57,14 +57,11 @@ select throws_ok(
   '42501', null, 'A cannot add a venue to B');
 
 select lives_ok(
-  $$ insert into public.venues (org_id, name, default_max_teams) select a, 'Cafe', 12 from orgs $$,
+  $$ insert into public.venues (org_id, name) select a, 'Cafe' from orgs $$,
   'A can add a venue');
-select throws_ok(
-  $$ insert into public.venues (org_id, name, default_players_per_team) select a, 'Too big', 21 from orgs $$,
-  '23514', null, 'Team size defaults are limited to 1-20');
 
 select lives_ok(
-  $$ select public.update_venue((select id from public.venues where lower(name) = 'bar'), 'Rooftop Bar', 'Westlands', null, 8::smallint, null) $$,
+  $$ select public.update_venue((select id from public.venues where lower(name) = 'bar'), 'Rooftop Bar') $$,
   'A can rename a venue');
 select is((select venue from public.nights where title = 'N4'), 'Rooftop Bar', 'Renaming a venue rewrites its nights');
 select is((select venue_key from public.nights where title = 'N4'), 'rooftop bar', 'The night''s venue key follows the new name');
@@ -73,7 +70,7 @@ select is((select venue_key from public.nights where title = 'N4'), 'rooftop bar
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000d0b1","role":"authenticated"}';
 
 select throws_ok(
-  $$ select public.update_venue('00000000-0000-4000-8000-00000000dead', 'x', null, null, null, null) $$,
+  $$ select public.update_venue('00000000-0000-4000-8000-00000000dead', 'x') $$,
   'P0002', null, 'B cannot rename a venue that is not theirs');
 
 select * from finish();

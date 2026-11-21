@@ -13,7 +13,7 @@ const { ensureVenue } = await import("@/lib/venues/ensureVenue");
 
 const ORG = "00000000-0000-4000-8000-000000000001";
 const VENUE = "00000000-0000-4000-8000-000000000002";
-const input = { name: "  The Pub ", area: " Westlands ", notes: "", maxTeams: "12", playersPerTeam: "" };
+const input = { name: "  The Pub " };
 
 type Respond = Parameters<typeof fakeSupabase>[0];
 type RpcResult = { error: { code: string; message: string } | null };
@@ -34,17 +34,14 @@ beforeEach(() => {
 
 describe("saveVenue", () => {
   it("validates before checking the session", async () => {
-    const result = await saveVenue(null, { ...input, name: "  ", maxTeams: "500", playersPerTeam: "0" });
+    const result = await saveVenue(null, { name: "  " });
     expect(result.errors?.name).toBe("Enter the venue’s name.");
-    expect(result.errors?.maxTeams).toMatch(/1 to 100/);
-    expect(result.errors?.playersPerTeam).toMatch(/1 to 20/);
     expect(getHost).not.toHaveBeenCalled();
   });
 
-  it("limits the name and notes", async () => {
-    const result = await saveVenue(null, { ...input, name: "x".repeat(81), notes: "n".repeat(501) });
+  it("limits the name", async () => {
+    const result = await saveVenue(null, { name: "x".repeat(81) });
     expect(result.errors?.name).toMatch(/80 characters/);
-    expect(result.errors?.notes).toMatch(/500 characters/);
   });
 
   it("asks a signed-out host to log in", async () => {
@@ -54,14 +51,7 @@ describe("saveVenue", () => {
   it("adds a venue to the host's organization, trimmed", async () => {
     const { queries } = signIn();
     expect(await saveVenue(null, input)).toEqual({});
-    expect(writes(queries, "insert")[0].payload).toEqual({
-      org_id: ORG,
-      name: "The Pub",
-      area: "Westlands",
-      notes: null,
-      default_max_teams: 12,
-      default_players_per_team: null,
-    });
+    expect(writes(queries, "insert")[0].payload).toEqual({ org_id: ORG, name: "The Pub" });
     expect(revalidatePath).toHaveBeenCalledWith("/venues");
   });
 
@@ -74,14 +64,7 @@ describe("saveVenue", () => {
   it("renames through the database function, which renames the nights too", async () => {
     const { rpc } = signIn((query) => (query.action === "select" ? { data: { id: VENUE } } : undefined));
     expect(await saveVenue(VENUE, input)).toEqual({});
-    expect(rpc).toHaveBeenCalledWith("update_venue", {
-      venue_id: VENUE,
-      venue_name: "The Pub",
-      venue_area: "Westlands",
-      venue_notes: null,
-      venue_max_teams: 12,
-      venue_players_per_team: null,
-    });
+    expect(rpc).toHaveBeenCalledWith("update_venue", { venue_id: VENUE, venue_name: "The Pub" });
   });
 
   it("won't save a venue outside the organization", async () => {

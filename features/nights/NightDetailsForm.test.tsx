@@ -5,8 +5,8 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { NightDetailsForm } from "./NightDetailsForm";
 
 const venues = [
-  { name: "Kilimani Taproom", area: "Kilimani" },
-  { name: "Westlands Pub", area: null },
+  { name: "Kilimani Taproom" },
+  { name: "Westlands Pub" },
 ];
 const action = vi.fn(async () => ({}));
 function renderForm(extra: Partial<React.ComponentProps<typeof NightDetailsForm>> = {}) {
@@ -22,11 +22,11 @@ function renderForm(extra: Partial<React.ComponentProps<typeof NightDetailsForm>
 const props = { action, venues, submitLabel: "Save", pendingLabel: "Saving…", onSaved: () => {} };
 
 describe("NightDetailsForm venue picking", () => {
-  it("offers the saved venues with their area", async () => {
+  it("offers the saved venues", async () => {
     renderForm();
     await userEvent.type(screen.getByRole("combobox", { name: /Venue/ }), "a");
 
-    expect(await screen.findByRole("option", { name: /^Kilimani Taproom\s*Kilimani$/ })).toBeInTheDocument();
+    expect(await screen.findByRole("option", { name: "Kilimani Taproom" })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "Westlands Pub" })).toBeInTheDocument();
   });
 

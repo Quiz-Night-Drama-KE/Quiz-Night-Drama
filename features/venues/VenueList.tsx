@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ChevronDownIcon, MapPinIcon, PencilIcon, PlusIcon, Trash2Icon } from "@/components/icons";
-import { Chip } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -38,18 +37,8 @@ export function AddVenueButton() {
 function VenueDetails({ venue }: Readonly<{ venue: VenueRow }>) {
   return (
     <div className="grid min-w-0 flex-1 gap-1.5">
-      <div className="flex flex-wrap items-baseline gap-x-2">
-        <h3 className="font-display text-lg font-extrabold break-words">{venue.name}</h3>
-        {venue.area && <span className="text-ink-600">{venue.area}</span>}
-      </div>
+      <h3 className="font-display text-lg font-extrabold break-words">{venue.name}</h3>
       <p className="text-sm text-ink-600">{playedSummary(venue)}</p>
-      {(venue.defaultMaxTeams || venue.defaultPlayersPerTeam) && (
-        <p className="flex flex-wrap gap-1.5">
-          {venue.defaultMaxTeams && <Chip>Up to {plural(venue.defaultMaxTeams, "team")}</Chip>}
-          {venue.defaultPlayersPerTeam && <Chip>{plural(venue.defaultPlayersPerTeam, "player")} per team</Chip>}
-        </p>
-      )}
-      {venue.notes && <p className="text-sm whitespace-pre-line">{venue.notes}</p>}
     </div>
   );
 }
@@ -147,7 +136,7 @@ export function VenueList({ venues }: Readonly<{ venues: VenueRow[] }>) {
         </section>
       ) : (
         <EmptyState title={archived.length ? "No active venues" : "No venues yet"} icon={MapPinIcon}>
-          Venues are the places you run quizzes. Save each one once, then pick it when you plan a night. It also keeps questions from repeating where they were already asked, and can pre-fill that venue’s usual team limits when you go live.
+          Venues are the places you run quizzes. Save each one once, then pick it when you plan a night. It also keeps questions from repeating where they were already asked.
         </EmptyState>
       )}
       {archived.length > 0 && (

@@ -64,7 +64,7 @@ export async function listVenues(): Promise<VenueOption[]> {
   await connection();
   const host = await getHost();
   if (!host) return [];
-  const { data } = await host.supabase.from("venues").select("name, area").eq("org_id", host.orgId).is("archived_at", null).order("name");
+  const { data } = await host.supabase.from("venues").select("name").eq("org_id", host.orgId).is("archived_at", null).order("name");
   return data ?? [];
 }
 

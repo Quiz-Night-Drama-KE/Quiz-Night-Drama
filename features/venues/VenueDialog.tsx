@@ -3,20 +3,15 @@
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
-import { TextareaField, TextField } from "@/components/ui/form-fields";
+import { TextField } from "@/components/ui/form-fields";
 import { useUnsavedChanges, useValuesDirty } from "@/components/ui/unsaved-changes";
 import { FormMessage } from "@/features/auth/FormMessage";
-import { MAX_PLAYERS_PER_TEAM, MAX_TEAMS } from "@/lib/live/teamLimits";
 import { saveVenue } from "./actions";
 import type { VenueRow } from "./queries";
-import { VENUE_NAME_MAX, VENUE_NOTES_MAX, type VenueField, type VenueInput, type VenueResult } from "./schema";
+import { VENUE_NAME_MAX, type VenueField, type VenueInput, type VenueResult } from "./schema";
 
 const valuesFor = (venue?: VenueRow): VenueInput => ({
   name: venue?.name ?? "",
-  area: venue?.area ?? "",
-  notes: venue?.notes ?? "",
-  maxTeams: venue?.defaultMaxTeams ? String(venue.defaultMaxTeams) : "",
-  playersPerTeam: venue?.defaultPlayersPerTeam ? String(venue.defaultPlayersPerTeam) : "",
 });
 
 type VenueFormProps = { venue?: VenueRow; onSaved: () => void };
@@ -59,54 +54,6 @@ function VenueForm({ venue, onSaved }: Readonly<VenueFormProps>) {
         value={values.name}
         onChange={(event) => update("name", event.target.value)}
         hint={venue ? "Renaming changes the venue on every quiz night held here." : undefined}
-      />
-      <TextField
-        id="venue-area"
-        label="Area"
-        placeholder="e.g. Westlands"
-        maxLength={VENUE_NAME_MAX}
-        autoComplete="off"
-        error={errors.area}
-        value={values.area}
-        onChange={(event) => update("area", event.target.value)}
-      />
-      <div className="grid gap-4 min-[480px]:grid-cols-2">
-        <TextField
-          id="venue-max-teams"
-          label="Usual most teams"
-          hint="Filled in when you go live here."
-          type="number"
-          inputMode="numeric"
-          min={1}
-          max={MAX_TEAMS}
-          placeholder="No limit"
-          error={errors.maxTeams}
-          value={values.maxTeams}
-          onChange={(event) => update("maxTeams", event.target.value)}
-        />
-        <TextField
-          id="venue-players"
-          label="Usual players per team"
-          hint="Filled in when you go live here."
-          type="number"
-          inputMode="numeric"
-          min={1}
-          max={MAX_PLAYERS_PER_TEAM}
-          placeholder="No limit"
-          error={errors.playersPerTeam}
-          value={values.playersPerTeam}
-          onChange={(event) => update("playersPerTeam", event.target.value)}
-        />
-      </div>
-      <TextareaField
-        id="venue-notes"
-        label="Notes"
-        hint="Only your team sees these, e.g. who to ask for, sound setup."
-        maxLength={VENUE_NOTES_MAX}
-        rows={3}
-        error={errors.notes}
-        value={values.notes}
-        onChange={(event) => update("notes", event.target.value)}
       />
       <FormMessage>{result.error}</FormMessage>
       <DialogFooter className="justify-end">

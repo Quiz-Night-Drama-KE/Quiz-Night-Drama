@@ -68,7 +68,6 @@ export function NightDetailsForm({ action, venues, initialValues, submitLabel, p
               id={control.id}
               name="venue"
               options={venues.map((venue) => venue.name)}
-              descriptions={Object.fromEntries(venues.flatMap((venue) => (venue.area ? [[venue.name, venue.area]] : [])))}
               value={values.venue}
               onValueChange={(value) => update("venue", value)}
               createLabel={(value) => `Add new venue “${value}”`}

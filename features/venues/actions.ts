@@ -27,12 +27,10 @@ export async function saveVenue(venueId: string | null, input: VenueInput): Prom
   if (venueId !== null && !id.safeParse(venueId).success) return { error: NOT_FOUND };
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };
-  const { name, area, notes, maxTeams, playersPerTeam } = parsed.data;
+  const { name } = parsed.data;
 
   if (venueId === null) {
-    const { error } = await host.supabase
-      .from("venues")
-      .insert({ org_id: host.orgId, name, area: area || null, notes: notes || null, default_max_teams: maxTeams, default_players_per_team: playersPerTeam });
+    const { error } = await host.supabase.from("venues").insert({ org_id: host.orgId, name });
     if (error) {
       return error.code === UNIQUE_VIOLATION ? { errors: { name: nameTaken(name) } } : { error: "The venue couldn’t be saved. Try again." };
     }
@@ -43,14 +41,7 @@ export async function saveVenue(venueId: string | null, input: VenueInput): Prom
   // The venue must belong to the host's organization (RLS would also hide any other).
   const { data: existing } = await host.supabase.from("venues").select("id").eq("id", venueId).eq("org_id", host.orgId).maybeSingle();
   if (!existing) return { error: NOT_FOUND };
-  const { error } = await host.supabase.rpc("update_venue", {
-    venue_id: venueId,
-    venue_name: name,
-    venue_area: area || null,
-    venue_notes: notes || null,
-    venue_max_teams: maxTeams,
-    venue_players_per_team: playersPerTeam,
-  });
+  const { error } = await host.supabase.rpc("update_venue", { venue_id: venueId, venue_name: name });
   if (error) {
     if (error.code === UNIQUE_VIOLATION) {
       return error.message.includes("nights_org_venue_date_key")

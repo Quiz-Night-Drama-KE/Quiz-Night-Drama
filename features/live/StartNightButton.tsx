@@ -17,18 +17,13 @@ import { startGame } from "./actions";
  */
 type StartNightButtonProps = {
   nightId: string;
-  /** The night's venue's usual limits, offered as the starting values. The host can change or clear them. */
-  defaultMaxTeams?: number | null;
-  defaultPlayersPerTeam?: number | null;
 };
 
-export function StartNightButton({ nightId, defaultMaxTeams, defaultPlayersPerTeam }: Readonly<StartNightButtonProps>) {
+export function StartNightButton({ nightId }: Readonly<StartNightButtonProps>) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
-  const initialMaxTeams = defaultMaxTeams ? String(defaultMaxTeams) : "";
-  const initialPlayersPerTeam = defaultPlayersPerTeam ? String(defaultPlayersPerTeam) : "";
-  const [maxTeams, setMaxTeams] = useState(initialMaxTeams);
-  const [playersPerTeam, setPlayersPerTeam] = useState(initialPlayersPerTeam);
+  const [maxTeams, setMaxTeams] = useState("");
+  const [playersPerTeam, setPlayersPerTeam] = useState("");
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
 
@@ -50,10 +45,10 @@ export function StartNightButton({ nightId, defaultMaxTeams, defaultPlayersPerTe
       </Button>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent>
-          <UnsavedChanges isDirty={maxTeams !== initialMaxTeams || playersPerTeam !== initialPlayersPerTeam} />
+          <UnsavedChanges isDirty={maxTeams !== "" || playersPerTeam !== ""} />
           <DialogTitle>Before you go live</DialogTitle>
           <DialogDescription>
-            Set how many teams can join and how many players each team should have. Leave either blank for no limit.{(initialMaxTeams || initialPlayersPerTeam) && " Filled in from this venue’s usual limits."}
+            Set how many teams can join and how many players each team should have. Leave either blank for no limit.
           </DialogDescription>
           <form
             className="grid gap-4"
