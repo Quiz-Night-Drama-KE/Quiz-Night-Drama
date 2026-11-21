@@ -75,6 +75,16 @@ describe("Questions page", () => {
     expect(listLibraryQuestions).toHaveBeenCalledWith({ keyword: "nairobi", outOfDate: true }, 2);
   });
 
+  it("shows a calm empty state with a retry, not the error page, when the questions can't load", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(listLibraryQuestions).mockRejectedValue(new Error("column questions.archived_at does not exist"));
+    await renderPage();
+    expect(screen.getByRole("heading", { name: "Your questions didn’t load" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Try again" })).toHaveAttribute("href", "/questions");
+    expect(consoleError).toHaveBeenCalled();
+    consoleError.mockRestore();
+  });
+
   it("explains an empty library and links to importing past quizzes", async () => {
     vi.mocked(listLibraryQuestions).mockResolvedValue(page({}));
     await renderPage();
@@ -99,9 +109,10 @@ describe("Questions page", () => {
     expect(screen.getByRole("button", { name: "Check for out-of-date questions" })).toBeInTheDocument();
   });
 
-  it("throws when the overview can't load, so the error page shows", async () => {
+  it("shows the same retry state when the overview can't load", async () => {
     vi.mocked(listLibraryQuestions).mockResolvedValue(page({}));
     vi.mocked(getBankOverview).mockResolvedValue({ error: "You’ve been signed out." });
-    await expect(renderPage()).rejects.toThrow("signed out");
+    await renderPage();
+    expect(screen.getByRole("heading", { name: "Your questions didn’t load" })).toBeInTheDocument();
   });
 });

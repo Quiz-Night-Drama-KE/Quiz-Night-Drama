@@ -19,8 +19,27 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 async function Questions({ searchParams }: Readonly<{ searchParams: SearchParams }>) {
   const { filters, page: requestedPage } = parseLibraryParams(await searchParams);
-  const [library, overview] = await Promise.all([listLibraryQuestions(filters, requestedPage), getBankOverview()]);
-  if ("error" in overview) throw new Error(overview.error);
+  const loaded = await Promise.all([listLibraryQuestions(filters, requestedPage), getBankOverview()]).catch((error: unknown) => {
+    console.error("Couldn't load the Questions page", error);
+    return null;
+  });
+  // A failed load shows a calm empty state with a retry, not the error page: nothing is lost.
+  if (!loaded || "error" in loaded[1]) {
+    return (
+      <EmptyState
+        title="Your questions didn’t load"
+        icon={EmptyQuestionsIcon}
+        action={
+          <Link href={libraryHref(filters)} className={buttonVariants({ variant: "outline" })}>
+            Try again
+          </Link>
+        }
+      >
+        Nothing has been lost. Try again in a moment. If it keeps happening, contact support.
+      </EmptyState>
+    );
+  }
+  const [library, overview] = loaded;
   const isFiltered = hasLibraryFilters(filters);
 
   if (!library.total && !isFiltered) {
