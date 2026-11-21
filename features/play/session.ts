@@ -20,15 +20,31 @@ export async function teamToken(): Promise<string | null> {
   return (await cookies()).get(TEAM_COOKIE)?.value ?? null;
 }
 
-/** What this phone's team sees, or null when it isn't in a running game. */
-export async function loadPlayerView(): Promise<PlayerView | null> {
+/**
+ * Where this phone stands: never joined (or lost its team cookie), its game has finished,
+ * or playing. Throws when the database can't be reached, so callers can show a retry.
+ */
+export type PlayerState = { status: "not_joined" } | { status: "ended" } | { status: "playing"; view: PlayerView };
+
+export async function loadPlayerState(): Promise<PlayerState> {
   const token = await teamToken();
-  if (!token) return null;
+  if (!token) return { status: "not_joined" };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("player_game_data", { team_token: token });
   if (error) {
     console.error("Couldn't load player view", error.code, error.message);
+    throw new Error("Couldn't load player view");
+  }
+  const view = buildPlayerView(data);
+  return view ? { status: "playing", view } : { status: "ended" };
+}
+
+/** What this phone's team sees, or null when it isn't in a running game or the game can't be read. */
+export async function loadPlayerView(): Promise<PlayerView | null> {
+  try {
+    const state = await loadPlayerState();
+    return state.status === "playing" ? state.view : null;
+  } catch {
     return null;
   }
-  return buildPlayerView(data);
 }

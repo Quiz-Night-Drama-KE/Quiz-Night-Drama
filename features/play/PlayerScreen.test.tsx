@@ -5,11 +5,12 @@ import type { PlayerView } from "@/lib/live/playerView";
 import { PlayerScreen } from "./PlayerScreen";
 
 const submitAnswer = vi.fn<(questionId: string, value: unknown) => Promise<{ error?: string }>>();
+const leaveGame = vi.fn<() => Promise<void>>();
 const flagMark = vi.fn<(questionId: string, note: string) => Promise<{ error?: string }>>();
 vi.mock("./actions", () => ({
   submitAnswer: (questionId: string, value: unknown) => submitAnswer(questionId, value),
   flagMark: (questionId: string, note: string) => flagMark(questionId, note),
-  leaveGame: vi.fn(),
+  leaveGame: () => leaveGame(),
 }));
 vi.mock("@/features/live/useGameEvents", () => ({ useGameEvents: () => () => {} }));
 
@@ -39,14 +40,19 @@ const view: PlayerView = {
   ],
 };
 
-function mockState(state: PlayerView | null) {
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => state }));
+function stateFor(state: PlayerView | "ended" | "not_joined") {
+  return typeof state === "string" ? { status: state } : { status: "playing", view: state };
+}
+
+function mockState(state: PlayerView | "ended" | "not_joined") {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => stateFor(state) }));
 }
 
 describe("PlayerScreen", () => {
   beforeEach(() => {
     submitAnswer.mockReset().mockResolvedValue({});
     flagMark.mockReset().mockResolvedValue({});
+    leaveGame.mockReset().mockResolvedValue(undefined);
   });
   afterEach(() => vi.unstubAllGlobals());
 
@@ -89,10 +95,93 @@ describe("PlayerScreen", () => {
   });
 
   it("says when the game has ended", async () => {
-    mockState(null);
+    mockState("ended");
     render(<PlayerScreen />);
     expect(await screen.findByRole("heading", { name: "This game has ended" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Join another game" })).toHaveAttribute("href", "/join");
+  });
+
+  it("tells a phone that hasn't joined to join, not that the game ended", async () => {
+    mockState("not_joined");
+    render(<PlayerScreen />);
+    expect(await screen.findByRole("heading", { name: "Join a game" })).toBeInTheDocument();
+    expect(screen.queryByText("This game has ended")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Join a game" })).toHaveAttribute("href", "/join");
+  });
+
+  it("offers a retry when the first load fails, then shows the game", async () => {
+    const fetchState = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError("Failed to fetch"))
+      .mockResolvedValue({ ok: true, json: async () => stateFor(view) });
+    vi.stubGlobal("fetch", fetchState);
+    render(<PlayerScreen />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Can’t reach the game");
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("heading", { name: "Brainiacs" })).toBeInTheDocument();
+  });
+
+  it("treats a server error like a failed load", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 503, json: async () => ({ error: "unavailable" }) }));
+    render(<PlayerScreen />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Can’t reach the game");
+  });
+
+  it("keeps the questions on screen and shows a banner while offline, then reloads when back online", async () => {
+    const fetchState = vi.fn().mockResolvedValue({ ok: true, json: async () => stateFor(view) });
+    vi.stubGlobal("fetch", fetchState);
+    render(<PlayerScreen />);
+    expect(await screen.findByRole("heading", { name: "Brainiacs" })).toBeInTheDocument();
+
+    window.dispatchEvent(new Event("offline"));
+    expect(await screen.findByText("You’re offline. Reconnecting…")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Question 1" })).toBeInTheDocument();
+
+    const callsBefore = fetchState.mock.calls.length;
+    window.dispatchEvent(new Event("online"));
+    await waitFor(() => expect(fetchState.mock.calls.length).toBeGreaterThan(callsBefore));
+    await waitFor(() => expect(screen.queryByText("You’re offline. Reconnecting…")).not.toBeInTheDocument());
+  });
+
+  it("marks the chosen single-choice option with an icon, not just colour", async () => {
+    mockState({ ...view, current: [{ ...view.current[0], myAnswer: "Nairobi" }] });
+    render(<PlayerScreen />);
+    const chosen = await screen.findByRole("button", { name: "B. Nairobi" });
+    expect(chosen).toHaveAttribute("aria-pressed", "true");
+    expect(chosen.querySelector("svg")).not.toBeNull();
+  });
+
+  it("shows a teammate's newer typed answer unless this phone is mid-edit", async () => {
+    const typed = view.current[1];
+    let state = { ...view, current: [{ ...typed, myAnswer: "Sauti Sol" }] };
+    const fetchState = vi.fn().mockImplementation(async () => ({ ok: true, json: async () => stateFor(state) }));
+    vi.stubGlobal("fetch", fetchState);
+    render(<PlayerScreen />);
+    const input = await screen.findByLabelText("Answer to question 2");
+    await waitFor(() => expect(input).toHaveValue("Sauti Sol"));
+    expect(screen.getByRole("button", { name: "Saved" })).toBeInTheDocument();
+
+    state = { ...view, current: [{ ...typed, myAnswer: "Gidi Gidi Maji Maji" }] };
+    window.dispatchEvent(new Event("online"));
+    await waitFor(() => expect(input).toHaveValue("Gidi Gidi Maji Maji"));
+
+    await userEvent.clear(input);
+    await userEvent.type(input, "My own guess");
+    state = { ...view, current: [{ ...typed, myAnswer: "Someone else" }] };
+    window.dispatchEvent(new Event("online"));
+    await waitFor(() => expect(fetchState).toHaveBeenCalledTimes(3));
+    expect(input).toHaveValue("My own guess");
+    expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
+  });
+
+  it("asks before leaving the game", async () => {
+    mockState(view);
+    render(<PlayerScreen />);
+    await userEvent.click(await screen.findByRole("button", { name: "Leave game" }));
+    expect(await screen.findByRole("alertdialog")).toHaveTextContent("Leave this game?");
+    expect(leaveGame).not.toHaveBeenCalled();
+    await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Leave game" }));
+    await waitFor(() => expect(leaveGame).toHaveBeenCalled());
   });
 
   it("shows an info slide's check-in and saves the team's choice", async () => {

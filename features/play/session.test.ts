@@ -1,0 +1,48 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+const cookieValue = vi.fn<() => string | undefined>();
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => (cookieValue() ? { value: cookieValue() } : undefined) }) }));
+const rpc = vi.fn();
+vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ rpc }) }));
+const buildPlayerView = vi.fn();
+vi.mock("@/lib/live/playerView", () => ({ buildPlayerView: (raw: unknown) => buildPlayerView(raw) }));
+
+const { loadPlayerState, loadPlayerView } = await import("./session");
+
+describe("loadPlayerState", () => {
+  beforeEach(() => {
+    cookieValue.mockReset();
+    rpc.mockReset();
+    buildPlayerView.mockReset();
+  });
+
+  it("says a phone with no team cookie hasn't joined", async () => {
+    expect(await loadPlayerState()).toEqual({ status: "not_joined" });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("says the game ended when the team's game is closed", async () => {
+    cookieValue.mockReturnValue("token");
+    rpc.mockResolvedValue({ data: null, error: null });
+    buildPlayerView.mockReturnValue(null);
+    expect(await loadPlayerState()).toEqual({ status: "ended" });
+  });
+
+  it("returns the view while playing", async () => {
+    cookieValue.mockReturnValue("token");
+    rpc.mockResolvedValue({ data: { raw: true }, error: null });
+    buildPlayerView.mockReturnValue({ gameId: "g" });
+    expect(await loadPlayerState()).toEqual({ status: "playing", view: { gameId: "g" } });
+  });
+
+  it("throws when the database fails, rather than claiming the game ended", async () => {
+    cookieValue.mockReturnValue("token");
+    rpc.mockResolvedValue({ data: null, error: { code: "500", message: "down" } });
+    const consoleError = vi.mocked(console.error).mockImplementation(() => {});
+    await expect(loadPlayerState()).rejects.toThrow();
+    expect(await loadPlayerView()).toBeNull();
+    expect(consoleError).toHaveBeenCalledWith("Couldn't load player view", "500", "down");
+    consoleError.mockClear();
+  });
+});

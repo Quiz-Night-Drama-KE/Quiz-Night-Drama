@@ -12,8 +12,15 @@ function placeholderFor(question: CurrentQuestion): string {
 
 /** Typed answer or number-range question: a single input saved on submit. */
 export function TextAnswer({ question, onSave }: Readonly<AnswerProps>) {
-  const saved = question.myAnswer;
-  const [text, setText] = useState(typeof saved === "string" ? saved : "");
+  const saved = typeof question.myAnswer === "string" ? question.myAnswer : "";
+  const [text, setText] = useState(saved);
+  const [lastSaved, setLastSaved] = useState(saved);
+  // A teammate or a retry changed the saved answer: show it, unless this phone has unsaved typing.
+  if (saved !== lastSaved) {
+    setLastSaved(saved);
+    if (text === lastSaved) setText(saved);
+  }
+  const isSaved = saved !== "" && text.trim() === saved;
   return (
     <form
       className="flex gap-2"
@@ -28,9 +35,12 @@ export function TextAnswer({ question, onSave }: Readonly<AnswerProps>) {
         placeholder={placeholderFor(question)}
         value={text}
         maxLength={100}
+        enterKeyHint="done"
         onChange={(event) => setText(event.target.value)}
       />
-      <Button type="submit">Save</Button>
+      <Button type="submit" variant={isSaved ? "outline" : "default"}>
+        {isSaved ? "Saved" : "Save"}
+      </Button>
     </form>
   );
 }

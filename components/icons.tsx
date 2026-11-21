@@ -21,6 +21,7 @@ import {
   CaretUpIcon as CaretUp,
   CheckIcon as Check,
   CheckCircleIcon as CheckCircle,
+  CircleIcon as Circle,
   CheckSquareIcon as CheckSquare,
   ChecksIcon as Checks,
   CircleNotchIcon as CircleNotch,
@@ -101,6 +102,7 @@ export const SparklesIcon = bold(Sparkle, "SparklesIcon");
 export const LoaderCircleIcon = bold(CircleNotch, "LoaderCircleIcon");
 export const CircleAlertIcon = bold(WarningCircle, "CircleAlertIcon");
 export const CircleCheckIcon = bold(CheckCircle, "CircleCheckIcon");
+export const CircleIcon = bold(Circle, "CircleIcon");
 export const CircleHelpIcon = bold(Question, "CircleHelpIcon");
 export const CircleXIcon = bold(XCircle, "CircleXIcon");
 export const ChevronRightIcon = bold(CaretRight, "ChevronRightIcon");

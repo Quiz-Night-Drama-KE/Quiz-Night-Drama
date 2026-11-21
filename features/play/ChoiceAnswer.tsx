@@ -1,4 +1,4 @@
-import { SquareCheckIcon, SquareIcon } from "@/components/icons";
+import { CircleCheckIcon, CircleIcon, SquareCheckIcon, SquareIcon } from "@/components/icons";
 import { Toggle } from "@/components/ui/toggle";
 import { LETTERS, type AnswerProps } from "./answerTypes";
 
@@ -6,11 +6,15 @@ import { LETTERS, type AnswerProps } from "./answerTypes";
 export function ButtonAnswer({ question, onSave }: Readonly<AnswerProps>) {
   return (
     <div className="grid gap-2">
-      {(question.options ?? []).map((option, index) => (
-        <Toggle key={option} variant="option" pressed={question.myAnswer === option} onPressedChange={() => onSave(option)}>
-          {LETTERS[index]}. {option}
-        </Toggle>
-      ))}
+      {(question.options ?? []).map((option, index) => {
+        const isChosen = question.myAnswer === option;
+        return (
+          <Toggle key={option} variant="option" pressed={isChosen} onPressedChange={() => onSave(option)}>
+            {isChosen ? <CircleCheckIcon aria-hidden /> : <CircleIcon aria-hidden />}
+            {LETTERS[index]}. {option}
+          </Toggle>
+        );
+      })}
     </div>
   );
 }
