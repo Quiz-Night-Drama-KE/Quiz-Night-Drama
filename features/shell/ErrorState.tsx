@@ -36,7 +36,7 @@ export function ErrorState({ error, retry, title = "Something went wrong", messa
           </Link>
         )}
       </div>
-      {digest && <p className="text-xs text-ink-400">Error reference: {digest}</p>}
+      {digest && <p className="text-xs text-ink-600">Error reference: {digest}</p>}
     </div>
   );
 }
