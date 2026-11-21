@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/features/legal/LegalPage";
+import { OPERATOR_NAME, PRIVACY_EMAIL, SUPPORT_EMAIL, SUPPORT_WHATSAPP_DISPLAY, whatsAppSupportUrl } from "@/lib/site/contact";
 
 export const metadata: Metadata = { title: "Privacy Policy · Quiz Night Drama" };
 
@@ -7,8 +8,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage title="Privacy Policy" updated="19 October 2026">
       <p>
-        Quiz Night Drama (“we”, “us”) is run by [Company legal name], [registered
-        address], Kenya. This policy explains what personal data we handle when
+        Quiz Night Drama (“we”, “us”) is run by {OPERATOR_NAME}, Kenya. This policy explains what personal data we handle when
         hosts use Quiz Night Drama to plan and run quiz nights, and when teams play
         on their phones. We act under the Kenya Data Protection Act, 2019 and
         are [registered / applying to register] with the Office of the Data
@@ -83,9 +83,9 @@ export default function PrivacyPage() {
       <p>
         When a host asks the AI to write or check questions, we send the round
         topic, the night’s existing questions and recent rejection feedback to
-        OpenAI. We don’t send player data. OpenAI processes this under its API
-        terms, which say it doesn’t train on API data by default, and keeps it
-        for up to 30 days for abuse monitoring.
+        Anthropic. We don’t send player data. Anthropic processes this under its
+        commercial terms, which say it doesn’t train its models on this data, and
+        keeps it only for a limited period for safety and abuse monitoring.
       </p>
 
       <h2>Who we share it with</h2>
@@ -109,7 +109,7 @@ export default function PrivacyPage() {
             <td>Global edge network</td>
           </tr>
           <tr>
-            <td>OpenAI</td>
+            <td>Anthropic</td>
             <td>AI question writing</td>
             <td>United States</td>
           </tr>
@@ -189,7 +189,7 @@ export default function PrivacyPage() {
         to or restrict how we use it, and withdraw consent where we rely on it.
         Players can ask the host to rename or remove their team, or contact us
         with the game code and team name. Email{" "}
-        <a href="mailto:privacy@[domain]">privacy@[domain]</a>; we reply within
+        <a href={`mailto:${PRIVACY_EMAIL}`}>{PRIVACY_EMAIL}</a>; we reply within
         [21] days. You can also complain to the Office of the Data Protection
         Commissioner (odpc.go.ke).
       </p>
@@ -218,13 +218,11 @@ export default function PrivacyPage() {
 
       <h2>Changes</h2>
       <p>
-        We’ll inform teh host by email at least 30 days before significant
+        We’ll inform the host by email at least 30 days before significant
         changes take effect. Questions? Email{" "}
-        <a
-          href="mailto:hello@[domain]"
-          className="font-bold text-indigo-700 underline"
-        >
-          hello@[domain]
+        <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> or WhatsApp{" "}
+        <a href={whatsAppSupportUrl()} target="_blank" rel="noopener noreferrer">
+          {SUPPORT_WHATSAPP_DISPLAY}
         </a>
         .
       </p>

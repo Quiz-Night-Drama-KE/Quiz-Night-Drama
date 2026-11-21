@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/features/legal/LegalPage";
+import { OPERATOR_NAME, SUPPORT_EMAIL, SUPPORT_WHATSAPP_DISPLAY, whatsAppSupportUrl } from "@/lib/site/contact";
 
 export const metadata: Metadata = { title: "Terms of Service · Quiz Night Drama" };
 
@@ -8,7 +9,7 @@ export default function TermsPage() {
   return (
     <LegalPage title="Terms of Service" updated="19 October 2026">
       <p>
-        These terms are an agreement between you and [Company legal name] (“we”, “us”) for using Quiz Night Drama app. By creating an
+        These terms are an agreement between you and {OPERATOR_NAME} (“we”, “us”) for using the Quiz Night Drama app. By creating an
         account or joining a game you agree to them. If you use Quiz Night Drama for an organization, you confirm you can agree
         on its behalf.
       </p>
@@ -54,7 +55,7 @@ export default function TermsPage() {
 
       <h2>Data protection</h2>
       <p>
-        Our <Link href="/privacy" className="font-bold text-indigo-700 underline">Privacy Policy</Link> explains how we handle
+        Our <Link href="/privacy">Privacy Policy</Link> explains how we handle
         personal data, including how long we keep it. Where we process players’ data for your organization, we do so on your
         instructions as your data processor, under [a data processing agreement].
       </p>
@@ -86,7 +87,10 @@ export default function TermsPage() {
       <h2>Changes and contact</h2>
       <p>
         We’ll tell you by email at least 30 days before significant changes take effect. Questions? Email{" "}
-        <a href="mailto:hello@[domain]" className="font-bold text-indigo-700 underline">hello@[domain]</a>.
+        <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> or WhatsApp{" "}
+        <a href={whatsAppSupportUrl()} target="_blank" rel="noopener noreferrer">
+          {SUPPORT_WHATSAPP_DISPLAY}
+        </a>.
       </p>
     </LegalPage>
   );
