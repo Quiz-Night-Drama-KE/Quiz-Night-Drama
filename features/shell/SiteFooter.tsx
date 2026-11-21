@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { SUPPORT_EMAIL, whatsAppSupportUrl } from "@/lib/site/contact";
+import { SUPPORT_EMAIL } from "@/lib/site/contact";
 
 const linkClass =
   "inline-flex min-h-11 items-center rounded-sm font-semibold underline-offset-2 hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-white";
@@ -21,9 +21,6 @@ export function SiteFooter({ className }: Readonly<{ className?: string }>) {
         </Link>
         <a href={`mailto:${SUPPORT_EMAIL}`} className={linkClass}>
           Email support
-        </a>
-        <a href={whatsAppSupportUrl()} target="_blank" rel="noopener noreferrer" className={linkClass}>
-          WhatsApp
         </a>
       </nav>
     </footer>
