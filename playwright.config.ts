@@ -9,7 +9,7 @@ try {
 
 /**
  * End-to-end tests against a production build of the app and the real Supabase project.
- * They login as a dedicated test host (E2E_HOST_EMAIL / E2E_HOST_PASSWORD), whose
+ * They log in as a dedicated test host (E2E_HOST_EMAIL / E2E_HOST_PASSWORD), whose
  * own organization keeps test data apart from real quiz nights.
  */
 export default defineConfig({

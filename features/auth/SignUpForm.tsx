@@ -27,7 +27,7 @@ export function SignUpForm() {
             <Link href="/forgot-password" className={authLinkClass}>
               Reset your password
             </Link>{" "}
-            if you can’t login.
+            if you can’t log in.
           </>
         }
       >

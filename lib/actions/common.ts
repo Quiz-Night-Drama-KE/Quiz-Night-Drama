@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /** Shown when a server action runs without a signed-in host. */
 export const SIGNED_OUT =
-  "You’ve been signed out. Login again to keep working.";
+  "You’ve been signed out. Log in again to keep working.";
 
 /** Postgres' code for a unique constraint violation. */
 export const UNIQUE_VIOLATION = "23505";

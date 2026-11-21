@@ -92,7 +92,7 @@ export function AccountForms({ displayName, email, organizationName, role, delet
         <SettingsGroup
           id="security"
           title="Security"
-          description="How you login. Keep these up to date so you never lose access."
+          description="How you log in. Keep these up to date so you never lose access."
         >
           <SecuritySettings email={email} />
         </SettingsGroup>

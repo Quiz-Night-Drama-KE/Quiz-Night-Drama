@@ -17,7 +17,7 @@ const INVITE_ERRORS: Record<string, string> = {
 
 /**
  * Invites someone to the organization as an admin. New people get a branded email with a link to set up
- * their account; people who already have an account see the invitation when they next login.
+ * their account; people who already have an account see the invitation when they next log in.
  */
 export async function inviteMember(previous: InviteState, formData: FormData): Promise<InviteState> {
   const email = emailSchema.safeParse(formData.get("email") ?? "");
@@ -25,7 +25,7 @@ export async function inviteMember(previous: InviteState, formData: FormData): P
   const role = { data: "admin" as const };
   if (!email.success) return { error: email.error.issues[0].message };
   const host = await getHost();
-  if (!host) return { error: "You’ve been signed out. Login again." };
+  if (!host) return { error: "You’ve been signed out. Log in again." };
 
   const { data, error } = await host.supabase.rpc("create_invitation", { target_org_id: host.orgId, invite_email: email.data, invite_role: role.data });
   const invitation = data?.[0];
@@ -36,7 +36,7 @@ export async function inviteMember(previous: InviteState, formData: FormData): P
   if (invitation.has_account) {
     return {
       sentCount: sent,
-      message: `${email.data} already has a Quiz Night Drama account, so they’ll see your invitation next time they login.`,
+      message: `${email.data} already has a Quiz Night Drama account, so they’ll see your invitation next time they log in.`,
     };
   }
   const [{ data: organization }, { data: claims }] = await Promise.all([
@@ -64,7 +64,7 @@ export async function inviteMember(previous: InviteState, formData: FormData): P
 export async function cancelInvitation(invitationId: string): Promise<{ error?: string }> {
   if (!z.uuid().safeParse(invitationId).success) return { error: "That invitation couldn’t be found." };
   const host = await getHost();
-  if (!host) return { error: "You’ve been signed out. Login again." };
+  if (!host) return { error: "You’ve been signed out. Log in again." };
   const { error } = await host.supabase.rpc("cancel_invitation", { target_invitation_id: invitationId });
   if (error) return { error: error.code === "42501" ? "You can’t cancel this invitation." : "The invitation couldn’t be cancelled. Try again." };
   revalidatePath("/users");

@@ -24,7 +24,7 @@ export async function createNight(previous: NewNightState, formData: FormData): 
   if (!host) {
     return {
       errors: {
-        form: "You’ve been signed out. Login again to create a quiz night.",
+        form: "You’ve been signed out. Log in again to create a quiz night.",
       },
       savedCount: previous.savedCount,
     };

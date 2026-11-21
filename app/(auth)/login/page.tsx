@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Login · Quiz Night Drama" };
 export default function LoginPage() {
   return (
     <>
-      <AuthHeading title="Login to Quiz Night Drama">
+      <AuthHeading title="Log in to Quiz Night Drama">
         Starting a quiz business?{" "}
         <Link href="/signup" className={authLinkClass}>
           Create an organization

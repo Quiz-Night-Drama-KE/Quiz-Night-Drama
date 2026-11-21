@@ -13,7 +13,7 @@ import { removeOrganizationImages } from "@/lib/storage/organizationImages";
 export type FormState = { error?: string; message?: string; savedCount?: number };
 
 const SIGNED_OUT =
-  "You’ve been signed out. Login again to change your account.";
+  "You’ve been signed out. Log in again to change your account.";
 const saved = (previous: FormState, message: string): FormState => ({ message, savedCount: (previous.savedCount ?? 0) + 1 });
 
 export async function updateDisplayName(previous: FormState, formData: FormData): Promise<FormState> {
