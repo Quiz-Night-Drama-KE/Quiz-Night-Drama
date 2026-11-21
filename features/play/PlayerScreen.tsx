@@ -34,7 +34,7 @@ function GameEnded() {
     <div className="grid gap-3">
       <h1 className="font-display text-[1.6rem] font-extrabold">This game has ended</h1>
       <p className="text-ink-600">Thanks for playing. Your host has the final scores.</p>
-      <Link href="/join" className={buttonVariants({ size: "lg", variant: "outline" })}>
+      <Link href="/join" className={buttonVariants({ variant: "outline" })}>
         Join another game
       </Link>
     </div>
@@ -65,7 +65,7 @@ function LeaveGameButton() {
   return (
     <ConfirmDialog
       trigger={
-        <Button type="button" variant="link" size="sm" className="justify-self-start">
+        <Button type="button" variant="destructive" size="sm" className="justify-self-start">
           Leave game
         </Button>
       }

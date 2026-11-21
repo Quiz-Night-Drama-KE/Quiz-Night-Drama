@@ -70,6 +70,6 @@ describe("QuizQuestionList", () => {
 describe("QuizQuestionList difficulty", () => {
   it("shows measured difficulty when there are enough results", () => {
     render(<QuizQuestionList nightId={NIGHT} questions={[{ ...questions[0], difficulty: { level: "hard", percentCorrect: 25 } }]} />);
-    expect(screen.getByText("Hard · 25%")).toBeInTheDocument();
+    expect(screen.getByText("Hard, 25% correct")).toBeInTheDocument();
   });
 });

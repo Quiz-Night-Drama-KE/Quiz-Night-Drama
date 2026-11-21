@@ -25,7 +25,7 @@ export function FlagForm({ onFlag, onDone }: Readonly<Props>) {
       <Input aria-label="What’s wrong with the mark?" placeholder="What’s wrong with the mark?" maxLength={300} value={note} onChange={(event) => setNote(event.target.value)} />
       <FormMessage>{error}</FormMessage>
       <div className="flex gap-2">
-        <Button type="button" variant="ghost" size="sm" onClick={onDone}>
+        <Button type="button" variant="outline" size="sm" onClick={onDone}>
           Cancel
         </Button>
         <Button type="submit" size="sm" disabled={isPending}>

@@ -57,12 +57,12 @@ export function ReviewSection({ nightId, pending, rounds }: Readonly<ReviewSecti
         </h2>
         <div className="flex flex-wrap gap-4">
           {checkable.length > 0 && (
-            <Button variant="link" size="sm" disabled={isChecking} onClick={() => check(checkable.map((item) => item.id))}>
+            <Button variant="outline" size="sm" disabled={isChecking} onClick={() => check(checkable.map((item) => item.id))}>
               {checking.length > 1 ? <LoaderCircleIcon aria-hidden className="animate-spin" /> : <SparklesIcon aria-hidden />}
               {checking.length > 1 ? "Checking…" : "Check all with AI"}
             </Button>
           )}
-          <Button variant="link" size="sm" disabled={isPending} onClick={() => approve(pending.map((item) => item.id))}>
+          <Button variant="outline" size="sm" disabled={isPending} onClick={() => approve(pending.map((item) => item.id))}>
             <CheckCheckIcon aria-hidden />
             Approve all
           </Button>
@@ -96,7 +96,7 @@ export function ReviewSection({ nightId, pending, rounds }: Readonly<ReviewSecti
             )}
             <div className="flex flex-wrap items-center justify-end gap-2">
               {question.type !== "info" && (
-                <Button variant="link" size="sm" className="mr-auto" disabled={isChecking} onClick={() => check([id])}>
+                <Button variant="outline" size="sm" className="mr-auto" disabled={isChecking} onClick={() => check([id])}>
                   {checking.includes(id) ? <LoaderCircleIcon aria-hidden className="animate-spin" /> : <SparklesIcon aria-hidden />}
                   {checkLabel(checking.includes(id), aiCheck?.by === "checker")}
                 </Button>

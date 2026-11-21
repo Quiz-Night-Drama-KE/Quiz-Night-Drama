@@ -8,7 +8,7 @@ import { listVenueRows } from "@/features/venues/queries";
 import { AddVenueButton, VenueList } from "@/features/venues/VenueList";
 import { getHost } from "@/lib/auth/host";
 
-export const metadata: Metadata = { title: "Venues · Quiz Night Drama" };
+export const metadata: Metadata = { title: "Venues – Quiz Night Drama" };
 
 async function Venues() {
   await connection();

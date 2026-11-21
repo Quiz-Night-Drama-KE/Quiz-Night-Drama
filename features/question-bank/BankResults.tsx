@@ -20,14 +20,14 @@ type BankResultsProps = {
   onToggle: (id: string) => void;
 };
 
-/** "Wed 21 Oct 2026 · The Arc": when and where a past night was played. */
+/** "Wed 21 Oct 2026, The Arc": when and where a past night was played. */
 function nightLine(item: BankItem): string {
   return [
     item.fromDate ? formatShortDate(item.fromDate.slice(0, 10)) : "",
     item.fromVenue ?? "",
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(", ");
 }
 
 /** This page's questions, grouped under the past night each came from, in order. */

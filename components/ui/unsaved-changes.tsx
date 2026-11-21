@@ -47,7 +47,7 @@ function DiscardChangesDialog({ open, onKeep, onDiscard }: Readonly<{ open: bool
         >
           <AlertDialog.Title className="font-display text-2xl leading-tight font-extrabold">{DISCARD_TITLE}</AlertDialog.Title>
           <AlertDialog.Description className="text-ink-600">{DISCARD_DESCRIPTION}</AlertDialog.Description>
-          <div className="flex flex-wrap justify-end gap-2 border-t border-ink-200 pt-3">
+          <div className="flex flex-col-reverse gap-2 border-t border-ink-200 pt-3 min-[460px]:flex-row min-[460px]:justify-end [&>*]:w-full min-[460px]:[&>*]:w-auto">
             <AlertDialog.Close render={<Button ref={keepRef} variant="outline" />}>Keep editing</AlertDialog.Close>
             <Button variant="destructive-solid" onClick={onDiscard}>
               Discard and leave

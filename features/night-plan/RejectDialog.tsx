@@ -87,7 +87,7 @@ export function RejectDialog({ nightId, questionId, questionText, topic }: Reado
         />
         <FormMessage>{error}</FormMessage>
         <DialogFooter>
-          <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
+          <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
           <Button variant="destructive-solid" disabled={isPending} onClick={reject}>
             {isPending ? "Rejecting…" : "Reject question"}
           </Button>

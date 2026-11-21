@@ -60,7 +60,7 @@ export function CreateMenu({ variant, venues, canInvite }: Readonly<CreateMenuPr
             ref={triggerRef}
             aria-label="Create"
             data-slot="primary-fab"
-            render={<Button variant="accent" size="icon" />}
+            render={<Button size="icon" />}
             className="fixed right-4 bottom-[calc(5.4rem+env(safe-area-inset-bottom))] z-25 size-14 min-[860px]:hidden"
           >
             <FabPlusIcon aria-hidden className="size-7" />

@@ -6,6 +6,7 @@ import { ArchiveIcon, PencilIcon, RestoreIcon, Trash2Icon } from "@/components/i
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/badge";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Notice } from "@/components/ui/notice";
 import { applyTimelessRewrite } from "@/features/night-plan/questionActions";
 import { QuestionTypeChip } from "@/features/questions/questionTypes";
 import { FormMessage } from "@/features/auth/FormMessage";
@@ -15,17 +16,17 @@ import type { LibraryItem } from "./types";
 
 const DIFFICULTY_LABELS = { easy: "Easy", medium: "Medium", hard: "Hard" } as const;
 
-/** "Played 4 times · 62% correct" or "Not played yet". */
+/** "Played 4 times, 62% correct" or "Not played yet". */
 export function playedLine(item: Pick<LibraryItem, "timesPlayed" | "percentCorrect">): string {
   if (!item.timesPlayed) return "Not played yet";
-  const percent = item.percentCorrect === null ? "" : ` · ${item.percentCorrect}% correct`;
+  const percent = item.percentCorrect === null ? "" : `, ${item.percentCorrect}% correct`;
   return `${item.timesPlayed} answer${item.timesPlayed === 1 ? "" : "s"}${percent}`;
 }
 
-/** "Wed 21 Oct 2026 · The Arc", or "Never" when there's no date. */
+/** "Wed 21 Oct 2026, The Arc", or "Never" when there's no date. */
 export function lastUsedLine(item: Pick<LibraryItem, "lastUsedOn" | "lastUsedVenue">): string {
   if (!item.lastUsedOn) return "Not recorded";
-  return [formatShortDate(item.lastUsedOn.slice(0, 10)), item.lastUsedVenue ?? ""].filter(Boolean).join(" · ");
+  return [formatShortDate(item.lastUsedOn.slice(0, 10)), item.lastUsedVenue ?? ""].filter(Boolean).join(", ");
 }
 
 type Props = { item: LibraryItem; onEdit: () => void };
@@ -52,7 +53,7 @@ function ResolveFlag({ item, onEdit }: Readonly<Props>) {
       router.refresh();
     });
   return (
-    <div className="grid gap-2 rounded-md border border-butter-400/60 bg-butter-50 p-3">
+    <Notice tone="warning">
       <p className="text-sm text-ink-900">
         <b>Why it may be out of date:</b> {item.outOfDate}
       </p>
@@ -76,7 +77,7 @@ function ResolveFlag({ item, onEdit }: Readonly<Props>) {
           Edit to fix
         </Button>
       </div>
-    </div>
+    </Notice>
   );
 }
 
@@ -118,7 +119,7 @@ export function LibraryQuestionRow({ item, onEdit }: Readonly<Props>) {
         <p className="font-semibold break-words">{item.text}</p>
         <p className="flex flex-wrap items-center gap-1.5">
           {isArchived && (
-            <Chip variant="secondary">
+            <Chip>
               <ArchiveIcon aria-hidden />
               Archived
             </Chip>
@@ -149,7 +150,7 @@ export function LibraryQuestionRow({ item, onEdit }: Readonly<Props>) {
             </Button>
             <ConfirmDialog
               trigger={
-                <Button size="sm" variant="outline" aria-label={`Archive “${item.text}”`}>
+                <Button size="sm" variant="destructive" aria-label={`Archive “${item.text}”`}>
                   <ArchiveIcon aria-hidden />
                   Archive
                 </Button>

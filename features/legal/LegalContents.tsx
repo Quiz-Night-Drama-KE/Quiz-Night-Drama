@@ -90,7 +90,7 @@ export function LegalContents({ articleId }: Readonly<{ articleId: string }>) {
         </nav>
       </details>
       <nav aria-label="On this page" className="sticky top-6 hidden max-h-[calc(100dvh-3rem)] overflow-y-auto min-[1024px]:block">
-        <p className="mb-3 pl-3 text-xs font-bold tracking-wider text-ink-600 uppercase">On this page</p>
+        <p className="mb-3 pl-3 text-sm font-bold text-ink-700">On this page</p>
         {list}
       </nav>
     </>

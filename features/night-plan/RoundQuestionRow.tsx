@@ -5,6 +5,7 @@ import { CheckIcon, PencilIcon, Trash2Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/badge";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Notice } from "@/components/ui/notice";
 import { QuestionTypeChip } from "@/features/questions/questionTypes";
 import { describeAnswer } from "@/lib/questions/storage";
 import {
@@ -53,11 +54,8 @@ function OutOfDateReview({
     });
   const { rewrite } = outOfDate;
   return (
-    <div
-      role="group"
-      aria-label={`Question ${questionNumber} may be out of date`}
-      className="ml-7 grid gap-2 rounded-md border border-warning bg-warning-bg px-3 py-2 text-sm text-ink-900"
-    >
+    <div role="group" aria-label={`Question ${questionNumber} may be out of date`} className="ml-7">
+    <Notice tone="warning" className="text-sm">
       <p>
         <b>Why it may be out of date:</b> {outOfDate.reason}
       </p>
@@ -104,6 +102,7 @@ function OutOfDateReview({
           {error}
         </p>
       )}
+    </Notice>
     </div>
   );
 }

@@ -4,9 +4,9 @@ import { cn } from "@/lib/utils"
 
 const TONES: Record<"info" | "warning" | "success" | "danger", { icon: AppIcon; box: string; icon_: string }> = {
   info: { icon: InfoIcon, box: "border-cyan-200 bg-cyan-50", icon_: "text-cyan-700" },
-  warning: { icon: WarningIcon, box: "border-butter-400/60 bg-butter-50", icon_: "text-butter-700" },
-  success: { icon: CircleCheckIcon, box: "border-mint-200 bg-mint-50", icon_: "text-mint-700" },
-  danger: { icon: CircleAlertIcon, box: "border-red-200 bg-red-50", icon_: "text-red-700" },
+  warning: { icon: WarningIcon, box: "border-warning/30 bg-warning-bg", icon_: "text-warning" },
+  success: { icon: CircleCheckIcon, box: "border-success/30 bg-success-bg", icon_: "text-success" },
+  danger: { icon: CircleAlertIcon, box: "border-danger/30 bg-danger-bg", icon_: "text-danger" },
 }
 
 type NoticeProps = {

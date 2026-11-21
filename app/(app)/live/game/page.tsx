@@ -6,7 +6,7 @@ import { getRunningGame } from "@/features/live/queries";
 import { joinUrlFor } from "@/features/live/venue";
 import { ListSkeleton } from "@/features/shell/PageHeader";
 
-export const metadata: Metadata = { title: "Live game · Quiz Night Drama" };
+export const metadata: Metadata = { title: "Live game – Quiz Night Drama" };
 
 async function RunningGame() {
   const game = await getRunningGame();

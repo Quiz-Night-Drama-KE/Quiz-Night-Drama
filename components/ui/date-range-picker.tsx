@@ -103,7 +103,7 @@ function DateRangePicker({ value, onValueChange, years = [], className, label = 
           />
         </div>
         <div className="flex items-center justify-between gap-2 border-t border-ink-200 px-3 py-2">
-          <Button variant="link" size="sm" disabled={!isSet} onClick={() => onValueChange({})}>
+          <Button variant="outline" size="sm" disabled={!isSet} onClick={() => onValueChange({})}>
             Clear
           </Button>
           <Button size="sm" onClick={() => setIsOpen(false)}>

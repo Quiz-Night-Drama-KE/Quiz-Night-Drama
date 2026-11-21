@@ -40,7 +40,7 @@ function FormField({ id, label, hint, hintClassName, error, required, labelActio
       {required && (
         <>
           {" "}
-          <span aria-hidden className="text-red-700">
+          <span aria-hidden className="text-danger">
             *
           </span>
         </>

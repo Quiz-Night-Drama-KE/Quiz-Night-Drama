@@ -3,7 +3,7 @@ import Link from "next/link";
 import { LegalPage } from "@/features/legal/LegalPage";
 import { OPERATOR_NAME, SUPPORT_EMAIL, SUPPORT_WHATSAPP_DISPLAY, whatsAppSupportUrl } from "@/lib/site/contact";
 
-export const metadata: Metadata = { title: "Terms of Service · Quiz Night Drama" };
+export const metadata: Metadata = { title: "Terms of Service – Quiz Night Drama" };
 
 export default function TermsPage() {
   return (

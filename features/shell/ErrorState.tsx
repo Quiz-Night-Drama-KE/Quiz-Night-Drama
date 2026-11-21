@@ -23,7 +23,7 @@ export function ErrorState({ error, retry, title = "Something went wrong", messa
   const digest = typeof error === "object" && error && "digest" in error ? String((error as { digest?: unknown }).digest ?? "") : "";
   return (
     <div role="alert" className="mx-auto grid max-w-[60ch] justify-items-center gap-3 px-4 py-14 text-center">
-      <span aria-hidden className="grid size-16 place-items-center rounded-full bg-red-50 text-red-700">
+      <span aria-hidden className="grid size-16 place-items-center rounded-full bg-danger-bg text-danger">
         <ErrorStateIcon className="size-9" />
       </span>
       <h1 className="font-display text-2xl font-extrabold">{title}</h1>

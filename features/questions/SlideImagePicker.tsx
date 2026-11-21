@@ -90,7 +90,7 @@ export function SlideImagePicker({ orgId, path, onChange }: Readonly<SlideImageP
           />
         </label>
         {url && (
-          <Button variant="ghost" size="sm" onClick={() => onChange("")}>
+          <Button variant="outline" size="sm" onClick={() => onChange("")}>
             <Trash2Icon aria-hidden />
             Remove image
           </Button>

@@ -90,7 +90,7 @@ function QuestionItem({ nightId, item }: Readonly<{ nightId: string; item: QuizQ
                 <QuestionTypeChip type={question.type} />
                 {item.difficulty && (
                   <Chip variant={DIFFICULTY_CHIP[item.difficulty.level]} title={`${item.difficulty.percentCorrect}% got it right`}>
-                    {DIFFICULTY_LABEL[item.difficulty.level]} · {item.difficulty.percentCorrect}%
+                    {DIFFICULTY_LABEL[item.difficulty.level]}, {item.difficulty.percentCorrect}% correct
                   </Chip>
                 )}
               </span>
@@ -104,7 +104,7 @@ function QuestionItem({ nightId, item }: Readonly<{ nightId: string; item: QuizQ
                 <FormMessage>{error}</FormMessage>
                 <div className="flex justify-end gap-2">
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
                     onClick={() => {
                       setDraft(null);

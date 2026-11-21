@@ -85,7 +85,7 @@ export function StartNightButton({ nightId }: Readonly<StartNightButtonProps>) {
             </div>
             <FormMessage>{error}</FormMessage>
             <DialogFooter>
-              <DialogClose render={<Button type="button" variant="ghost" />}>Cancel</DialogClose>
+              <DialogClose render={<Button type="button" variant="outline" />}>Cancel</DialogClose>
               <Button type="submit" variant="accent" disabled={isPending}>
                 <PlayIcon aria-hidden />
                 {isPending ? "Starting…" : "Start the night"}

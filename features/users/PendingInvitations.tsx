@@ -3,6 +3,7 @@
 import { useTransition, useState } from "react";
 import { Chip } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { PaginationFor, usePagination } from "@/components/ui/pagination";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { ROLE_LABELS, type Role } from "@/lib/account/identity";
@@ -24,7 +25,11 @@ export function PendingInvitations({ invitations, manageable }: Readonly<{ invit
       formData.set("email", invitation.email);
       setFeedback(await inviteMember({}, formData));
     });
-  const cancel = (invitation: Invitation) => startTransition(async () => setFeedback(await cancelInvitation(invitation.id)));
+  const cancel = async (invitation: Invitation) => {
+    const result = await cancelInvitation(invitation.id);
+    setFeedback(result);
+    return result;
+  };
 
   return (
     <section aria-labelledby="pending-heading" className="grid gap-2">
@@ -41,12 +46,20 @@ export function PendingInvitations({ invitations, manageable }: Readonly<{ invit
             <Chip variant={invitation.role === "admin" ? "button" : "default"}>{ROLE_LABELS[invitation.role]}</Chip>
             {manageable.includes(invitation.role) && (
               <span className="flex gap-1">
-                <Button variant="ghost" size="sm" disabled={isPending} onClick={() => resend(invitation)}>
+                <Button variant="outline" size="sm" disabled={isPending} onClick={() => resend(invitation)}>
                   Resend
                 </Button>
-                <Button variant="ghost" size="sm" disabled={isPending} onClick={() => cancel(invitation)} aria-label={`Cancel invitation for ${invitation.email}`}>
-                  Cancel
-                </Button>
+                <ConfirmDialog
+                  trigger={
+                    <Button variant="destructive" size="sm" disabled={isPending} aria-label={`Cancel invitation for ${invitation.email}`}>
+                      Cancel invitation
+                    </Button>
+                  }
+                  title={`Cancel the invitation for ${invitation.email}?`}
+                  description="The invitation link stops working. You can send a new invitation later."
+                  confirmLabel="Cancel invitation"
+                  onConfirm={() => cancel(invitation)}
+                />
               </span>
             )}
           </li>

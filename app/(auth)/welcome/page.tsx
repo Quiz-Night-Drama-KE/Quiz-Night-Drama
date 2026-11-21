@@ -10,7 +10,7 @@ import { listMyInvitations } from "@/features/organizations/queries";
 import { ROLE_LABELS } from "@/lib/account/identity";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Join your team · Quiz Night Drama" };
+export const metadata: Metadata = { title: "Join your team – Quiz Night Drama" };
 
 /** Reached from an invitation email through /auth/confirm, which signs the person in first. */
 async function Welcome() {

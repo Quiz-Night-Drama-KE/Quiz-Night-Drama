@@ -65,7 +65,7 @@ function EditorBody({ item, topics, onDone }: Readonly<EditorBodyProps>) {
       <div className="grid gap-1">
         <DialogTitle>Edit question</DialogTitle>
         <DialogDescription>
-          {QUESTION_TYPE_INFO[draft.type].label} · from {item.fromTitle || "a past quiz"}. The change applies to the question in your library and in that past quiz.
+          {QUESTION_TYPE_INFO[draft.type].label}, from {item.fromTitle || "a past quiz"}. The change applies to the question in your library and in that past quiz.
         </DialogDescription>
       </div>
       {item.outOfDate && (
@@ -92,7 +92,7 @@ function EditorBody({ item, topics, onDone }: Readonly<EditorBodyProps>) {
       </div>
       <FormMessage>{problem}</FormMessage>
       <DialogFooter>
-        <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
+        <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
         <Button onClick={save} disabled={isPending}>
           {isPending ? "Saving…" : "Save changes"}
         </Button>

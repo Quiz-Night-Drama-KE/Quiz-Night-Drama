@@ -39,7 +39,7 @@ export function ColumnMapping({ idPrefix, headers, review, setReview }: Readonly
           <Field key={field.key}>
             <FieldLabel htmlFor={`${idPrefix}-map-${field.key}`}>
               {field.label}
-              {field.isRequired && <span aria-hidden className="text-red-700"> *</span>}
+              {field.isRequired && <span aria-hidden className="text-danger"> *</span>}
             </FieldLabel>
             <Select
               value={review.map[field.key] === null ? "none" : String(review.map[field.key])}

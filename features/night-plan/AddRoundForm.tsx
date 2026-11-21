@@ -81,7 +81,7 @@ export function AddRoundForm({ nightId, topics, onSaved }: Readonly<AddRoundForm
           onChange={clear("ai_notes")}
         />
         <FormMessage>{state.errors?.form}</FormMessage>
-        <DialogFooter className="justify-end">
+        <DialogFooter>
           <DialogClose render={<Button variant="outline" type="button" />}>Cancel</DialogClose>
           <Button type="submit" disabled={isPending}>
             <PlusIcon aria-hidden />

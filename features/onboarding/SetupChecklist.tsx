@@ -143,7 +143,7 @@ export function SetupChecklist({ state, venues, canInvite }: Readonly<SetupCheck
       </ol>
       <FormMessage>{error}</FormMessage>
       <div>
-        <Button variant="ghost" size="sm" onClick={hide} disabled={isPending} className="-ml-3 pointer-coarse:min-h-11">
+        <Button variant="outline" size="sm" onClick={hide} disabled={isPending}>
           Hide checklist
         </Button>
       </div>

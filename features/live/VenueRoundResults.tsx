@@ -10,7 +10,7 @@ export function VenueRoundResults({ results }: Readonly<{ results: RoundResults 
       <div className="grid justify-items-center gap-2 text-center">
         <p className={eyebrow}>
           Round {results.roundNumber + 1}
-          {results.topic && ` · ${results.topic}`} results
+          {results.topic && `, ${results.topic}`} results
         </p>
         <h1 className={cn(big, "text-[clamp(1.8rem,3.6vw,3.4rem)]")}>
           {results.isFinalRound ? "Last round marked" : "Check your marks on your phone"}

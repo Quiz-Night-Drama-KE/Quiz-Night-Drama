@@ -79,7 +79,7 @@ export function ImportCard({ item, position, total, decision, onMove, onEdit, on
           Keep this question?
         </p>
         <div role="group" aria-label="Decision" className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" aria-pressed={decision === "reject"} onClick={() => onDecide("reject")} className="aria-pressed:bg-red-50 aria-pressed:text-red-700">
+          <Button variant="outline" size="sm" aria-pressed={decision === "reject"} onClick={() => onDecide("reject")} className="aria-pressed:bg-danger-bg aria-pressed:text-danger">
             <XIcon aria-hidden />
             {decision === "reject" ? "Rejected" : "Reject"}
           </Button>

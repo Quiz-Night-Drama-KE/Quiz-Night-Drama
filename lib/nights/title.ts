@@ -23,7 +23,7 @@ const plural = (count: number, word: string) => `${count} ${word}${count === 1 ?
 
 /**
  * The line under a night's title, without repeating what the title already says:
- * "Kilimani Taproom, Wed 21 Oct 2026" gets just "1 round · 10 questions".
+ * "Kilimani Taproom, Wed 21 Oct 2026" gets just "1 round, 10 questions".
  */
 export function nightSummary(night: { title: string; venue: string; nightDate: string | null; roundCount: number; questionCount: number }): string {
   const title = night.title.toLowerCase();
@@ -34,5 +34,5 @@ export function nightSummary(night: { title: string; venue: string; nightDate: s
     plural(night.roundCount, "round"),
     plural(night.questionCount, "question"),
   ];
-  return parts.filter(Boolean).join(" · ");
+  return parts.filter(Boolean).join(", ");
 }

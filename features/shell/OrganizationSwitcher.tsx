@@ -17,7 +17,7 @@ export function OrganizationSwitcher({ organizations, activeId }: Readonly<{ org
     <>
       <DropdownMenuSeparator className="mx-0 my-0" />
       <DropdownMenuGroup className="p-1.5">
-        <DropdownMenuLabel className="px-2.5 pt-1 pb-1.5 text-xs font-bold tracking-wide text-ink-600 uppercase">Switch organization</DropdownMenuLabel>
+        <DropdownMenuLabel className="px-2.5 pt-1 pb-1.5 text-sm font-bold text-ink-700">Switch organization</DropdownMenuLabel>
         <DropdownMenuRadioGroup
           value={activeId}
           onValueChange={(orgId: string) => {

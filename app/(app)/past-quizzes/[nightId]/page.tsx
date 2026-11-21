@@ -10,7 +10,7 @@ import { QuizQuestionList } from "@/features/quiz/QuizQuestionList";
 import { getPastQuiz, QUESTIONS_PER_PAGE } from "@/features/quiz/queries";
 import { EmptyState, ListSkeleton } from "@/features/shell/PageHeader";
 
-export const metadata: Metadata = { title: "Quiz · Quiz Night Drama" };
+export const metadata: Metadata = { title: "Quiz – Quiz Night Drama" };
 
 type Params = Promise<{ nightId: string }>;
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;

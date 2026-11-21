@@ -6,7 +6,7 @@ import { LegalConsent } from "@/features/auth/LegalConsent";
 import { SignUpForm } from "@/features/auth/SignUpForm";
 
 export const metadata: Metadata = {
-  title: "Create your organization · Quiz Night Drama",
+  title: "Create your organization – Quiz Night Drama",
 };
 
 /** Sign-up is for quiz hosts starting their own organization; everyone else joins by invitation. */

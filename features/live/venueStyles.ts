@@ -9,4 +9,4 @@ export const eyebrow =
   "font-display text-[clamp(1rem,1.6vw,1.4rem)] font-semibold text-(--color-screen-muted)";
 
 export const roundLabel = (round: VenueView["round"]) =>
-  round ? `Round ${round.number + 1} · ${round.topic}` : "";
+  round ? `Round ${round.number + 1} – ${round.topic}` : "";

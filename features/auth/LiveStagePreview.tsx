@@ -66,7 +66,7 @@ export function LiveStagePreview() {
       onBlur={() => setIsPaused(false)}
     >
       <div className="flex items-center justify-between">
-        <p className="text-xs font-bold tracking-wider text-ink-600 uppercase">Live stage preview</p>
+        <p className="text-sm font-bold text-ink-700">Live stage preview</p>
         <button
           type="button"
           onClick={() => goTo(index + 1)}
@@ -119,7 +119,7 @@ export function LiveStagePreview() {
             {isRevealed ? <EyeOffIcon aria-hidden className="size-4" /> : <EyeIcon aria-hidden className="size-4" />}
             {isRevealed ? "Hide answer" : "Reveal answer"}
           </button>
-          <p aria-live="polite" className="text-sm font-bold text-mint-700">
+          <p aria-live="polite" className="text-sm font-bold text-success">
             {isRevealed ? question.answer : ""}
           </p>
         </div>

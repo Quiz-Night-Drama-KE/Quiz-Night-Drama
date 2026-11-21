@@ -70,7 +70,6 @@ export function LegalPage({
 
       <div className="border-b border-ink-200 bg-white px-5 pt-10 pb-8">
         <div className="mx-auto grid max-w-[1100px] gap-3">
-          <p className="text-xs font-bold tracking-wider text-indigo-700 uppercase">Legal</p>
           <h1 tabIndex={-1} className="font-display text-[clamp(2rem,5vw,3rem)] leading-tight font-extrabold outline-none">{title}</h1>
           <p className="justify-self-start rounded-pill bg-ink-100 px-3 py-1 text-sm font-semibold text-ink-700">Last updated {updated}</p>
         </div>

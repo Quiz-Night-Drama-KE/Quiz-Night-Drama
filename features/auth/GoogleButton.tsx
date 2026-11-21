@@ -9,7 +9,7 @@ import { signInWithGoogle } from "./actions";
 function GoogleSubmit() {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" variant="outline" size="lg" disabled={pending}>
+    <Button type="submit" variant="outline" disabled={pending}>
       {pending ? (
         <>
           <LoaderCircleIcon aria-hidden className="animate-spin" />

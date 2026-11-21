@@ -61,7 +61,7 @@ export function UploadStep({ upload, onFile }: Readonly<{ upload: Upload; onFile
         className={cn(
           "relative grid cursor-pointer justify-items-center gap-2.5 rounded-lg border-2 border-dashed border-indigo-200 bg-indigo-50 px-5 py-8 text-center transition-colors hover:border-indigo-700 has-[input:focus-visible]:border-solid has-[input:focus-visible]:border-indigo-700",
           isDragging && "border-solid border-indigo-700 bg-indigo-100",
-          isError && "border-red-200 bg-red-50",
+          isError && "border-danger/30 bg-danger-bg",
         )}
       >
         <input
@@ -80,13 +80,13 @@ export function UploadStep({ upload, onFile }: Readonly<{ upload: Upload; onFile
           aria-hidden
           className={cn(
             "grid size-14 place-items-center rounded-full border-2 border-indigo-200 bg-white text-indigo-700",
-            isError && "border-red-200 text-red-700",
+            isError && "border-danger/30 text-danger",
           )}
         >
           <UploadStateIcon upload={upload} />
         </span>
         {upload.state === "error" && (
-          <span role="alert" className="font-bold text-red-700">
+          <span role="alert" className="font-bold text-danger">
             {upload.message}
           </span>
         )}
@@ -106,12 +106,11 @@ export function UploadStep({ upload, onFile }: Readonly<{ upload: Upload; onFile
         </span>
       </label>
       <p className="flex items-start gap-2 text-sm text-ink-600">
-        <ShieldCheckIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-mint-700" />
+        <ShieldCheckIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-success" />
         Your file is read on this device. Player names and emails in exports are ignored and never saved.
       </p>
       <DialogFooter>
-        <span />
-        <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
+        <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
       </DialogFooter>
     </>
   );

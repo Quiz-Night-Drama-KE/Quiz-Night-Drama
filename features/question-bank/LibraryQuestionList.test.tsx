@@ -83,7 +83,7 @@ describe("LibraryQuestionList rows", () => {
     expect(rows[0]).toHaveTextContent("Geography");
     expect(rows[0]).toHaveTextContent("Type answer");
     expect(rows[0]).toHaveTextContent("Nairobi");
-    expect(rows[0]).toHaveTextContent("12 answers · 83% correct");
+    expect(rows[0]).toHaveTextContent("12 answers, 83% correct");
     expect(rows[0]).toHaveTextContent("The Arc");
     expect(rows[0]).not.toHaveTextContent("May be out of date");
     expect(rows[1]).toHaveTextContent("Not played yet");

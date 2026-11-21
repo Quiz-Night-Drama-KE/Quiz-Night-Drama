@@ -12,8 +12,8 @@ import type { AttentionMap } from "./useConvertibleDraft";
 /** Colour-coded parts: indigo question, green correct answer, red wrong answers, cyan other accepted answers. */
 const TONES = {
   question: "border-indigo-200 [&>header]:bg-indigo-50 [&>header]:text-indigo-700",
-  correct: "border-mint-400 [&>header]:bg-mint-100 [&>header]:text-mint-700",
-  wrong: "border-red-200 [&>header]:bg-red-50 [&>header]:text-red-700",
+  correct: "border-mint-400 [&>header]:bg-success-bg [&>header]:text-success",
+  wrong: "border-danger/30 [&>header]:bg-danger-bg [&>header]:text-danger",
   accepted: "border-cyan-200 [&>header]:bg-cyan-50 [&>header]:text-cyan-700",
   mixed: "border-ink-200 [&>header]:bg-ink-50 [&>header]:text-ink-900",
 } as const;
@@ -70,7 +70,7 @@ export function QuestionPart({ tone, label, hint, labelFor, ai, attention, child
           {hint && <small className="text-[0.8rem] font-normal text-ink-600">{hint}</small>}
         </span>
         {ai && (
-          <Button variant="link" size="sm" disabled={ai.isDisabled} onClick={ai.onGenerate} aria-label={`Generate ${label.toLowerCase()} with AI`}>
+          <Button variant="accent" size="sm" disabled={ai.isDisabled} onClick={ai.onGenerate} aria-label={`Generate ${label.toLowerCase()} with AI`}>
             {ai.isBusy ? <LoaderCircleIcon aria-hidden className="animate-spin" /> : <SparklesIcon aria-hidden />}
             {ai.isBusy ? "Writing…" : "Generate with AI"}
           </Button>
@@ -79,7 +79,7 @@ export function QuestionPart({ tone, label, hint, labelFor, ai, attention, child
       <div className="grid gap-2 px-3 pt-2.5 pb-3">
         {attention && (
           <p id={attention.id} className="flex items-start gap-1.5 text-sm font-bold text-ink-900">
-            <WarningIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-butter-700" />
+            <WarningIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" />
             <span>Check this: {attention.message}</span>
           </p>
         )}

@@ -19,7 +19,7 @@ export function CheckEmail({ title, children, footnote }: Readonly<CheckEmailPro
         </h2>
         <p className="text-ink-600">{children}</p>
       </div>
-      <Link href="/login" className={buttonVariants({ size: "lg" })}>
+      <Link href="/login" className={buttonVariants()}>
         Back to login
       </Link>
       {footnote && <p className="text-sm text-ink-600">{footnote}</p>}

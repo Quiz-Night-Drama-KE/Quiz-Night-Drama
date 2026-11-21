@@ -103,7 +103,7 @@ export function NightDetailsForm({ action, venues, initialValues, submitLabel, p
       </div>
       <FormMessage>{state.errors?.form}</FormMessage>
       <DialogFooter>
-        <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
+        <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
         <Button type="submit" disabled={isPending}>
           {isPending ? pendingLabel : submitLabel}
         </Button>

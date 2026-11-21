@@ -28,7 +28,7 @@ export function DiscardReviewDialog({ title, workCount, onConfirm, onCancel }: R
           <AlertDialog.Description className="text-ink-600">
             The questions will be read again from the file, so your review of {plural(workCount, "question")} (what you kept or left out, and any answers you edited) will be lost. You can’t undo this.
           </AlertDialog.Description>
-          <div className="flex flex-wrap justify-end gap-2 border-t border-ink-200 pt-3">
+          <div className="flex flex-col-reverse gap-2 border-t border-ink-200 pt-3 min-[460px]:flex-row min-[460px]:justify-end [&>*]:w-full min-[460px]:[&>*]:w-auto">
             <AlertDialog.Close render={<Button ref={cancelRef} variant="outline" />}>Keep my review</AlertDialog.Close>
             <Button variant="destructive-solid" onClick={onConfirm}>
               Change and start over

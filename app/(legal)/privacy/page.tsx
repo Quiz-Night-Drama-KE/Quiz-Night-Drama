@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { LegalPage } from "@/features/legal/LegalPage";
 import { OPERATOR_NAME, PRIVACY_EMAIL, SUPPORT_EMAIL, SUPPORT_WHATSAPP_DISPLAY, whatsAppSupportUrl } from "@/lib/site/contact";
 
-export const metadata: Metadata = { title: "Privacy Policy · Quiz Night Drama" };
+export const metadata: Metadata = { title: "Privacy Policy – Quiz Night Drama" };
 
 export default function PrivacyPage() {
   return (

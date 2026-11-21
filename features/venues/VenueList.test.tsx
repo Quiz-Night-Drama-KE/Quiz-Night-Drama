@@ -54,7 +54,7 @@ describe("VenueList", () => {
       />,
     );
     const first = screen.getByRole("heading", { name: "Kilimani Taproom" }).closest("li") as HTMLElement;
-    expect(first).toHaveTextContent("3 nights played · last on Wednesday 21 October 2026");
+    expect(first).toHaveTextContent("3 nights played, last on Wednesday 21 October 2026");
     expect(screen.getByRole("heading", { name: "Westlands Pub" }).closest("li")).toHaveTextContent("No nights played here yet");
   });
 

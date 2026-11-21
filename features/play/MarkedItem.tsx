@@ -28,7 +28,7 @@ function FlagAction({ onFlag }: Readonly<{ onFlag: (note: string) => Promise<str
   const [isFlagging, setIsFlagging] = useState(false);
   if (isFlagging) return <FlagForm onFlag={onFlag} onDone={() => setIsFlagging(false)} />;
   return (
-    <Button variant="ghost" size="sm" className="justify-self-start" onClick={() => setIsFlagging(true)}>
+    <Button variant="outline" size="sm" className="justify-self-start" onClick={() => setIsFlagging(true)}>
       <FlagIcon aria-hidden />
       Flag this mark
     </Button>
@@ -38,7 +38,7 @@ function FlagAction({ onFlag }: Readonly<{ onFlag: (note: string) => Promise<str
 /** One marked question: the team's answer, right or wrong, and a way to flag a wrong mark. */
 export function MarkedItem({ item, onFlag }: Readonly<{ item: MarkedQuestion; onFlag: (note: string) => Promise<string | undefined> }>) {
   return (
-    <li className={cn("grid gap-1.5 rounded-md border bg-white px-3.5 py-3", item.isCorrect ? "border-mint-400 bg-mint-50" : "border-red-200")}>
+    <li className={cn("grid gap-1.5 rounded-md border bg-white px-3.5 py-3", item.isCorrect ? "border-mint-400 bg-mint-50" : "border-danger/30")}>
       <p className="font-bold">
         {item.number}. {item.text}
       </p>

@@ -19,7 +19,7 @@ export function MarkToggle({ teamName, isRight, disabled, onChange }: Readonly<M
       onPressedChange={onChange}
       aria-label={`${teamName}: marked ${isRight ? "right" : "wrong"}. Change it.`}
       disabled={disabled}
-      className="w-24 justify-center rounded-pill border-2 border-red-200 bg-red-50 text-red-700 hover:bg-red-50 hover:text-red-700 data-pressed:border-mint-400 data-pressed:bg-mint-100 data-pressed:text-mint-700"
+      className="w-24 justify-center rounded-pill border-2 border-danger/30 bg-danger-bg text-danger hover:bg-danger-bg hover:text-danger data-pressed:border-mint-400 data-pressed:bg-success-bg data-pressed:text-success"
     >
       {isRight ? <CheckIcon aria-hidden /> : <XIcon aria-hidden />}
       {isRight ? "Right" : "Wrong"}

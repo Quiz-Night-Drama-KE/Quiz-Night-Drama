@@ -17,7 +17,7 @@ const plural = (count: number, word: string) => `${count} ${word}${count === 1 ?
 
 function playedSummary(venue: VenueRow): string {
   if (!venue.playedCount) return "No nights played here yet";
-  return `${plural(venue.playedCount, "night")} played · last on ${formatLongDate(venue.lastPlayedOn)}`;
+  return `${plural(venue.playedCount, "night")} played, last on ${formatLongDate(venue.lastPlayedOn)}`;
 }
 
 /** "Add venue", shown in the page header like every other page's main action. */
@@ -77,7 +77,7 @@ function ActiveVenue({ venue }: Readonly<{ venue: VenueRow }>) {
         {venue.nightCount === 0 && <DeleteButton venue={venue} />}
         <ConfirmDialog
           trigger={
-            <Button variant="outline" size="sm" aria-label={`Archive ${venue.name}`}>
+            <Button variant="destructive" size="sm" aria-label={`Archive ${venue.name}`}>
               Archive
             </Button>
           }

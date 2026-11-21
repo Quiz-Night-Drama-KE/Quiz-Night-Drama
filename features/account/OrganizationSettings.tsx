@@ -49,7 +49,7 @@ export function OrganizationSettings({ organizationName, role, deletionImpact }:
       </SettingsSection>
       {role === "owner" && (
         <SettingsSection id="delete-organization" icon={WarningIcon} title="Delete organization" description="Only the owner can do this. It permanently removes the organization, everything in it, and its members.">
-          <div className="grid gap-3 rounded-lg border border-red-200 bg-white p-4 min-[860px]:p-5">
+          <div className="grid gap-3 rounded-lg border border-danger/30 bg-white p-4 min-[860px]:p-5">
             <p className="text-[0.95rem]">
               All quiz nights, questions, venue history, live games, teams and answers, and uploaded images are deleted straight away. This can’t be undone.
             </p>

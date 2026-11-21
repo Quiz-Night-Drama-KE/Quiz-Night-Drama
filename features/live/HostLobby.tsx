@@ -40,7 +40,7 @@ export function HostLobby({ game, joinUrl, isPending, onError, onStart, withNoti
           <span className="font-bold">
             <span className="sr-only">Step 1: </span>Open the venue screen on the TV
           </span>
-          <a href="/screen" target="_blank" rel="noopener" className={buttonVariants({ size: "sm" })}>
+          <a href="/screen" target="_blank" rel="noopener" className={buttonVariants({ variant: "outline", size: "sm" })}>
             <MonitorIcon aria-hidden />
             Open the venue screen
             <ExternalLinkIcon aria-hidden />
@@ -68,7 +68,7 @@ export function HostLobby({ game, joinUrl, isPending, onError, onStart, withNoti
           </Button>
           <ConfirmDialog
             trigger={
-              <Button variant="ghost" size="sm">
+              <Button variant="outline" size="sm">
                 <RefreshCwIcon aria-hidden />
                 New PIN
               </Button>

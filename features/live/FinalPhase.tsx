@@ -25,7 +25,7 @@ function PodiumCard({ place, isOnScreen }: Readonly<{ place: PodiumPlace; isOnSc
         {place.teams.length > 1 && ", tied"}
       </p>
       {isOnScreen && (
-        <p className="flex items-center gap-1 text-sm font-bold text-mint-700">
+        <p className="flex items-center gap-1 text-sm font-bold text-success">
           <CheckIcon aria-hidden className="size-4" /> On the venue screen
         </p>
       )}
@@ -68,7 +68,7 @@ export function FinalPhase({ game, isPending, run }: Readonly<{ game: HostGame; 
               {podiumOrder.map((place) => (
                 <Button
                   key={place.place}
-                  variant={place === nextPlace ? "accent" : "outline"}
+                  variant={place === nextPlace ? "default" : "outline"}
                   disabled={place !== nextPlace || isPending}
                   onClick={() => run(() => revealPlace(game.id, place.place))}
                 >

@@ -28,7 +28,7 @@ function ResultMark({ result, isScreen }: Readonly<{ result: QuestionResult; isS
       className={cn(
         "inline-grid place-items-center rounded-full",
         size,
-        isCorrect ? "bg-mint-100 text-mint-700" : "bg-red-50 text-red-700",
+        isCorrect ? "bg-success-bg text-success" : "bg-danger-bg text-danger",
       )}
     >
       {isCorrect ? <CheckIcon aria-hidden className={icon} /> : <XIcon aria-hidden className={icon} />}

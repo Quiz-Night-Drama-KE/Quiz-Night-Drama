@@ -38,7 +38,7 @@ export function QuestionProgress(props: Readonly<QuestionProgressProps>) {
           </div>
         </div>
         {undecided > 0 && (
-          <Button variant="link" size="sm" disabled={isFilling} onClick={onApproveRemaining}>
+          <Button variant="outline" size="sm" disabled={isFilling} onClick={onApproveRemaining}>
             {isFilling ? <LoaderCircleIcon aria-hidden className="animate-spin" /> : <CheckCheckIcon aria-hidden />}
             {isFilling ? "Filling in answers…" : "Approve all remaining"}
           </Button>
@@ -58,8 +58,8 @@ export function QuestionProgress(props: Readonly<QuestionProgressProps>) {
               onClick={() => onJump(index)}
               className={cn(
                 "size-8 rounded-full border-2 border-ink-200 bg-white text-xs text-ink-600 hover:bg-ink-50",
-                decision === "approve" && "border-mint-400 bg-mint-100 text-mint-700",
-                decision === "reject" && "border-red-200 bg-red-50 text-red-700",
+                decision === "approve" && "border-mint-400 bg-success-bg text-success",
+                decision === "reject" && "border-danger/30 bg-danger-bg text-danger",
                 index === position && "border-indigo-700 shadow-[0_0_0_2px_var(--indigo-100)]",
               )}
             >

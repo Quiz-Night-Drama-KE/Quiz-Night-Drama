@@ -56,7 +56,7 @@ function VenueForm({ venue, onSaved }: Readonly<VenueFormProps>) {
         hint={venue ? "Renaming changes the venue on every quiz night held here." : undefined}
       />
       <FormMessage>{result.error}</FormMessage>
-      <DialogFooter className="justify-end">
+      <DialogFooter>
         <DialogClose render={<Button variant="outline" type="button" />}>Cancel</DialogClose>
         <Button type="submit" disabled={isPending}>
           {isPending ? "Saving…" : venue ? "Save venue" : "Add venue"}

@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { DialogFooter, DialogTitle } from "@/components/ui/dialog";
+import { Notice } from "@/components/ui/notice";
 import { useConfirmDiscard } from "@/components/ui/unsaved-changes";
 import { FormMessage } from "@/features/auth/FormMessage";
 import type { ImportStatus } from "@/lib/import/items";
@@ -79,24 +80,22 @@ export function ReviewStep({ review, setReview, onRestart, onImported }: Readonl
             />
           </>
         ) : (
-          <p className="rounded-md bg-success-bg px-3.5 py-2.5 text-success">
+          <Notice tone={items.length ? "success" : "warning"}>
             {items.length ? `All ${counts.ready} questions are ready to import.` : "No questions were found in this sheet. Check the column matches above."}
-          </p>
+          </Notice>
         )}
       </section>
 
       <FormMessage>{error}</FormMessage>
 
+      {undecided > 0 && <p className="text-right text-sm text-ink-600">{undecided} to decide</p>}
       <DialogFooter>
         <Button variant="outline" onClick={async () => (await confirmDiscard()) && onRestart()}>
           Choose another file
         </Button>
-        <div className="flex flex-wrap items-center gap-3">
-          {undecided > 0 && <span className="text-sm text-ink-600">{undecided} to decide</span>}
-          <Button onClick={runImport} disabled={!approved.length || undecided > 0 || !!blocker || isPending} title={blocker || undefined}>
-            {isPending ? "Importing…" : `Import ${plural(approved.length, "question")}`}
-          </Button>
-        </div>
+        <Button onClick={runImport} disabled={!approved.length || undecided > 0 || !!blocker || isPending} title={blocker || undefined}>
+          {isPending ? "Importing…" : `Import ${plural(approved.length, "question")}`}
+        </Button>
       </DialogFooter>
     </>
   );

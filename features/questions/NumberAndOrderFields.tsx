@@ -55,7 +55,7 @@ export function ReorderFields({ ids, draft, update, aiFor, attention }: Readonly
     <QuestionPart tone="correct" label="Items in the correct order" hint="Teams see them shuffled" ai={aiFor("items")} attention={note}>
       {draft.items.map((item, index) => (
         <div key={`${ids}-item-${index}`} className="flex items-center gap-2">
-          <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-mint-100 font-extrabold text-mint-700">
+          <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-success-bg font-extrabold text-success">
             {index + 1}
           </span>
           <DraftInput

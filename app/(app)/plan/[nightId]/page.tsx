@@ -16,7 +16,7 @@ import { ListSkeleton } from "@/features/shell/PageHeader";
 import { PRESET_TOPICS } from "@/lib/nights/topics";
 import { Notice } from "@/components/ui/notice";
 
-export const metadata: Metadata = { title: "Quiz night · Quiz Night Drama" };
+export const metadata: Metadata = { title: "Quiz night – Quiz Night Drama" };
 
 type Params = Promise<{ nightId: string }>;
 

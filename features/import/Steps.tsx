@@ -19,7 +19,7 @@ export function Steps({ step }: Readonly<{ step: 1 | 2 }>) {
               className={cn(
                 "grid size-6 place-items-center rounded-full bg-ink-100 text-xs",
                 isCurrent && "bg-indigo-700 text-white",
-                isDone && "bg-mint-100 text-mint-700",
+                isDone && "bg-success-bg text-success",
               )}
             >
               {isDone ? <CheckIcon className="size-3.5" /> : number}

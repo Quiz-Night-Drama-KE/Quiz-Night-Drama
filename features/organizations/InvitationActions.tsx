@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { respondToInvitation } from "./actions";
 
@@ -16,9 +17,17 @@ export function InvitationActions({ invitationId, organizationName }: Readonly<{
         <Button size="sm" disabled={isPending} onClick={() => respond(true)}>
           Join {organizationName}
         </Button>
-        <Button size="sm" variant="ghost" disabled={isPending} onClick={() => respond(false)}>
-          Decline
-        </Button>
+        <ConfirmDialog
+          trigger={
+            <Button size="sm" variant="destructive" disabled={isPending}>
+              Decline
+            </Button>
+          }
+          title={`Decline the invitation to ${organizationName}?`}
+          description="The invitation link stops working. Ask the owner to send a new one if you change your mind."
+          confirmLabel="Decline invitation"
+          onConfirm={async () => ({ error: (await respondToInvitation(invitationId, false)).error })}
+        />
       </div>
       <FormMessage>{error}</FormMessage>
     </div>

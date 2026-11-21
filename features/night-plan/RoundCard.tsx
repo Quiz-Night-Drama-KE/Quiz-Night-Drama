@@ -3,6 +3,7 @@
 import { LoaderCircleIcon, PlusIcon, SparklesIcon, Trash2Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Notice } from "@/components/ui/notice";
 import { Progress } from "@/components/ui/progress";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { BankDialog } from "@/features/question-bank/BankDialog";
@@ -81,7 +82,7 @@ export function RoundCard({
                 Writing questions…
               </span>
             ) : (
-              <Button variant="link" size="sm" disabled={!!fillingRoundId} onClick={onFillWithAi}>
+              <Button variant="outline" size="sm" disabled={!!fillingRoundId} onClick={onFillWithAi}>
                 <SparklesIcon aria-hidden />
                 Fill the gaps with AI
               </Button>
@@ -113,9 +114,9 @@ export function RoundCard({
           {aiMessage.isError ? (
             <FormMessage>{aiMessage.text}</FormMessage>
           ) : (
-            <p role="status" className="rounded-md bg-success-bg px-3.5 py-2 text-[0.92rem] text-success">
+            <Notice tone="success" role="status">
               {aiMessage.text}
-            </p>
+            </Notice>
           )}
         </div>
       )}

@@ -8,7 +8,7 @@ import { ReadyNightList } from "@/features/live/ReadyNightList";
 import { RunningGameNotice } from "@/features/live/RunningGameNotice";
 import { EmptyState, ListSkeleton, PageHeader } from "@/features/shell/PageHeader";
 
-export const metadata: Metadata = { title: "Go live · Quiz Night Drama" };
+export const metadata: Metadata = { title: "Go live – Quiz Night Drama" };
 
 async function Live() {
   const [game, nights] = await Promise.all([getRunningGame(), listNightsToStart()]);

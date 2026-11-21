@@ -13,7 +13,7 @@ import { EmptyState, ListSkeleton, PageHeader } from "@/features/shell/PageHeade
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 
-export const metadata: Metadata = { title: "Questions · Quiz Night Drama" };
+export const metadata: Metadata = { title: "Questions – Quiz Night Drama" };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 

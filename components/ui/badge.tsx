@@ -10,7 +10,6 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: "bg-ink-100 text-ink-900",
-        secondary: "bg-ink-100 text-ink-900",
         outline: "border border-(--color-border-subtle) bg-white text-ink-900",
         success: "bg-success-bg text-success",
         warning: "bg-warning-bg text-warning",

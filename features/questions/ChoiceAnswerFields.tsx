@@ -44,7 +44,7 @@ export function CheckboxFields({ ids, draft, update, aiFor, attention }: Readonl
             onPressedChange={(isCorrect) => update({ checkboxOptions: replaceAt(draft.checkboxOptions, index, { ...option, isCorrect }) })}
             aria-label={`Option ${index + 1} is ${option.isCorrect ? "correct" : "wrong"}. Change it.`}
             size="sm"
-            className="w-25 shrink-0 justify-center rounded-pill border-2 border-red-200 bg-red-50 text-[0.82rem] text-red-700 hover:bg-red-50 hover:text-red-700 data-pressed:border-mint-400 data-pressed:bg-mint-100 data-pressed:text-mint-700"
+            className="w-25 shrink-0 justify-center rounded-pill border-2 border-danger/30 bg-danger-bg text-[0.82rem] text-danger hover:bg-danger-bg hover:text-danger data-pressed:border-mint-400 data-pressed:bg-success-bg data-pressed:text-success"
           >
             {option.isCorrect ? <CheckIcon aria-hidden className="size-4" /> : <XIcon aria-hidden className="size-4" />}
             {option.isCorrect ? "Correct" : "Wrong"}
@@ -82,7 +82,7 @@ export function TypeAnswerFields({ ids, draft, update, aiFor, attention }: Reado
             onValueChange={(value) => update({ alts: replaceAt(draft.alts, index, value) })}
           />
         ))}
-        <Button type="button" variant="link" size="sm" className="justify-self-start" onClick={() => update({ alts: [...draft.alts, ""] })}>
+        <Button type="button" variant="outline" size="sm" className="justify-self-start" onClick={() => update({ alts: [...draft.alts, ""] })}>
           <PlusIcon aria-hidden />
           Add another
         </Button>

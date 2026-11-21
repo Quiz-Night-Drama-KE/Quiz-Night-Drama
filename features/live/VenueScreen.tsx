@@ -56,7 +56,7 @@ export function VenueScreen() {
         {view && (
           <p className="hidden min-w-0 flex-1 truncate text-center font-display text-[clamp(1rem,1.4vw,1.25rem)] font-semibold text-(--color-screen-muted) min-[700px]:block">
             {view.title}
-            {view.venue && ` · ${view.venue}`}
+            {view.venue && `, ${view.venue}`}
           </p>
         )}
         <Toggle

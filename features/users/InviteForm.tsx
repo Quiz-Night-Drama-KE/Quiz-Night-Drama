@@ -1,10 +1,11 @@
 "use client";
 
 import { useActionState, useRef, useState } from "react";
-import { CheckIcon, PlusIcon } from "@/components/icons";
+import { PlusIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { TextField } from "@/components/ui/form-fields";
+import { Notice } from "@/components/ui/notice";
 import { useFormDirty, useUnsavedChanges } from "@/components/ui/unsaved-changes";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { inviteMember, type InviteState } from "./inviteActions";
@@ -20,12 +21,11 @@ function InviteFields() {
       <TextField id="invite-email" name="email" label="Email address" type="email" inputMode="email" autoComplete="off" placeholder="name@example.com" autoFocus />
       <FormMessage>{state.error}</FormMessage>
       {state.message && (
-        <p role="status" className="flex items-center gap-1.5 text-sm font-bold text-success">
-          <CheckIcon aria-hidden className="size-4" />
+        <Notice tone="success" role="status">
           {state.message}
-        </p>
+        </Notice>
       )}
-      <DialogFooter className="justify-end">
+      <DialogFooter>
         <DialogClose render={<Button variant="outline" type="button" />}>Done</DialogClose>
         <Button type="submit" disabled={isPending}>
           {isPending ? "Sending…" : "Send invite"}

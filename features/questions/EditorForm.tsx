@@ -41,7 +41,7 @@ export function EditorForm({ target, lastType, onTypeChosen, onDone }: Readonly<
         onTypeChosen={onTypeChosen}
         suggest={{ task: suggestTask, isBusy: aiTask === suggestTask, isDisabled: !!aiTask || isPending, onSuggest: () => question.askAi(suggestTask) }}
         afterAnswers={
-          <Button variant="accent" size="lg" disabled={!!aiTask || isPending} onClick={() => question.askAi("all")}>
+          <Button variant="accent" disabled={!!aiTask || isPending} onClick={() => question.askAi("all")}>
             {aiTask === "all" ? <LoaderCircleIcon aria-hidden className="animate-spin" /> : <SparklesIcon aria-hidden />}
             {aiTask === "all" ? "Filling in…" : "Autocomplete with AI"}
           </Button>
@@ -52,7 +52,7 @@ export function EditorForm({ target, lastType, onTypeChosen, onDone }: Readonly<
       {question.venueRepeat && <VenueRepeatNotice venueRepeat={question.venueRepeat} isPending={isPending} onSaveAnyway={() => question.save(true)} />}
 
       <DialogFooter>
-        <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
+        <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
         <Button onClick={() => question.save()} disabled={isPending || !!aiTask}>
           {saveLabel(isPending, question.isEditing, question.isLastInRound)}
         </Button>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AuthHeading } from "@/features/auth/AuthHeading";
 import { ResetPasswordForm } from "@/features/auth/ResetPasswordForm";
 
-export const metadata: Metadata = { title: "Set a new password · Quiz Night Drama" };
+export const metadata: Metadata = { title: "Set a new password – Quiz Night Drama" };
 
 /** Reached from the reset email, through /auth/callback, which signs the person in first. */
 export default function ResetPasswordPage() {

@@ -5,8 +5,10 @@ import { cn } from "@/lib/utils"
 /**
  * Chunky pill buttons: a 3px ink outline and a solid drop in a lighter tone of
  * the fill (--btn-drop). Pressing moves the button down onto its drop.
- * One primary (default) or accent button per view; everything else is outline,
- * ghost or link.
+ * default: the one main action of a view. accent: Go live / Start the night / Generate with AI only.
+ * outline: every other labelled action (Cancel, Back, Edit...). ghost: icon-only and dense row toolbars.
+ * link: an action inside a sentence or single helper line. destructive opens a delete/archive/end
+ * confirmation; destructive-solid is only the confirm button inside it.
  */
 const buttonVariants = cva(
   [
@@ -26,19 +28,18 @@ const buttonVariants = cva(
         accent:
           "[--btn-drop:var(--shadow-magenta)] bg-(--color-action-accent-bg) text-(--color-action-accent-fg) hover:bg-(--color-action-accent-bg-hover)",
         outline: "[--btn-drop:var(--shadow-neutral)] bg-white text-ink-900 hover:bg-ink-50",
-        secondary: "[--btn-drop:var(--shadow-neutral)] bg-white text-ink-900 hover:bg-ink-50",
-        destructive: "[--btn-drop:var(--shadow-red)] bg-white text-danger hover:bg-red-50",
-        "destructive-solid": "[--btn-drop:var(--shadow-red)] bg-red-700 text-white hover:bg-red-800",
+        destructive: "[--btn-drop:var(--shadow-red)] bg-white text-danger hover:bg-danger-bg",
+        "destructive-solid": "[--btn-drop:var(--shadow-red)] bg-danger text-white hover:brightness-90",
         ghost:
           "mb-0 border-transparent shadow-none active:not-disabled:translate-y-0 active:not-disabled:shadow-none bg-transparent text-ink-900 hover:bg-ink-100",
         link: "mb-0 h-auto pointer-coarse:min-h-11 border-0 p-0 shadow-none active:not-disabled:translate-y-0 active:not-disabled:shadow-none text-link underline decoration-indigo-200 underline-offset-3 hover:decoration-2 hover:decoration-(--color-link)",
       },
       size: {
         default: "min-h-11 px-4 py-2 text-base",
-        sm: "min-h-9 gap-1 border-[2.5px] px-3 py-1 text-sm [--lift:var(--lift-sm)] [&_svg:not([class*='size-'])]:size-4",
+        sm: "min-h-9 pointer-coarse:min-h-11 gap-1 border-[2.5px] px-3 py-1 text-sm [--lift:var(--lift-sm)] [&_svg:not([class*='size-'])]:size-4",
         lg: "h-(--control-height) w-full px-5 text-[1.05rem]",
         icon: "size-11",
-        "icon-sm": "size-9 [--lift:var(--lift-sm)] [&_svg:not([class*='size-'])]:size-4",
+        "icon-sm": "size-9 pointer-coarse:size-11 [--lift:var(--lift-sm)] [&_svg:not([class*='size-'])]:size-4",
       },
     },
     compoundVariants: [

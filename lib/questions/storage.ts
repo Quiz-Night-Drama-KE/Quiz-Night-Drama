@@ -81,7 +81,7 @@ export function describeAnswer(question: Question): string {
       return question.items.join(" → ");
     case "range":
       const value = question.unit ? `${question.value} ${question.unit}` : String(question.value);
-      return question.min === question.max ? value : `${value} · accepts ${question.min}–${question.max}`;
+      return question.min === question.max ? value : `${value} (accepts ${question.min}–${question.max})`;
     case "typeanswer":
       return question.alts.length ? `${question.answer} (also ${question.alts.join(", ")})` : question.answer;
     case "info":

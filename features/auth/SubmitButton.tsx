@@ -5,7 +5,7 @@ type SubmitButtonProps = { isPending: boolean; pendingLabel: string; children: R
 
 export function SubmitButton({ isPending, pendingLabel, children }: Readonly<SubmitButtonProps>) {
   return (
-    <Button type="submit" size="lg" disabled={isPending} aria-live="polite">
+    <Button type="submit" disabled={isPending} aria-live="polite">
       {isPending ? (
         <>
           <LoaderCircleIcon aria-hidden className="animate-spin" />

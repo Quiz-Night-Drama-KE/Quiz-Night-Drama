@@ -53,7 +53,7 @@ export function EditMemberDialog({ userId, email, name }: Readonly<EditMemberDia
         >
           <TextField id={`member-name-${userId}`} label="Name" maxLength={80} autoComplete="off" value={value} onChange={(event) => setValue(event.target.value)} />
           <FormMessage>{error}</FormMessage>
-          <DialogFooter className="justify-end">
+          <DialogFooter>
             <DialogClose render={<Button variant="outline" type="button" />}>Cancel</DialogClose>
             <Button type="submit" disabled={isPending || !value.trim() || value.trim() === name}>
               {isPending ? "Saving…" : "Save"}

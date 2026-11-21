@@ -12,7 +12,7 @@ import { manageableRoles } from "@/lib/account/members";
 import { getHost } from "@/lib/auth/host";
 import { EmptyState, ListSkeleton, PageHeader } from "@/features/shell/PageHeader";
 
-export const metadata: Metadata = { title: "Plan · Quiz Night Drama" };
+export const metadata: Metadata = { title: "Plan – Quiz Night Drama" };
 
 async function Drafts() {
   const nights = await listDraftNights();

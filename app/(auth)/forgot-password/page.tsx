@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AuthHeading, authLinkClass } from "@/features/auth/AuthHeading";
 import { ForgotPasswordForm } from "@/features/auth/ForgotPasswordForm";
 
-export const metadata: Metadata = { title: "Reset your password · Quiz Night Drama" };
+export const metadata: Metadata = { title: "Reset your password – Quiz Night Drama" };
 
 export default function ForgotPasswordPage() {
   return (

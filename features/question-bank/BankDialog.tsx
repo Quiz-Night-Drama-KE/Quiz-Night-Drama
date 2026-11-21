@@ -142,7 +142,7 @@ function BankPicker({
         </p>
       )}
       <FormMessage>{addError}</FormMessage>
-      <DialogFooter className="justify-end">
+      <DialogFooter>
         <DialogClose render={<Button variant="outline" type="button" />}>
           Cancel
         </DialogClose>
