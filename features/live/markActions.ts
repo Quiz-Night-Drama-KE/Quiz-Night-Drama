@@ -1,10 +1,10 @@
 "use server";
 
 import { getHost } from "@/lib/auth/host";
-import { acceptTypedAnswer, id, loadGame, refresh, SIGNED_OUT, type LiveResult } from "./liveActionHelpers";
+import { acceptTypedAnswer, id, loadGame, refresh, SIGNED_OUT, type ActionResult } from "./liveActionHelpers";
 
 /** Sets a team's mark on a question by hand, overriding the automatic mark. */
-export async function setMark(gameId: string, teamId: string, questionId: string, isCorrect: boolean): Promise<LiveResult> {
+export async function setMark(gameId: string, teamId: string, questionId: string, isCorrect: boolean): Promise<ActionResult> {
   if (![gameId, teamId, questionId].every((value) => id.safeParse(value).success)) return { error: "That answer couldn’t be found." };
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };
@@ -13,7 +13,7 @@ export async function setMark(gameId: string, teamId: string, questionId: string
   const { data: team } = await host.supabase.from("teams").select("org_id").eq("id", teamId).eq("game_id", gameId).maybeSingle();
   if (!team) return { error: "That team couldn’t be found." };
 
-  const { data: updated, error: updateError } = await host.supabase.from("answers").update({ override: isCorrect }).eq("team_id", teamId).eq("question_id", questionId).select("team_id");
+  const { data: updated, error: updateError } = await host.supabase.from("answers").update({ override: isCorrect }).eq("game_id", gameId).eq("team_id", teamId).eq("question_id", questionId).select("team_id");
   if (updateError) return { error: "The mark couldn’t be changed. Try again." };
   if (!updated?.length) {
     // The team left it blank, so there's no answer row yet: record a blank answer with the host's mark.
@@ -35,7 +35,7 @@ export async function setMark(gameId: string, teamId: string, questionId: string
  * Settles a flagged mark. Awarding sets the mark to right; acceptInFuture also
  * adds the team's typed answer to the question's accepted answers.
  */
-export async function settleDispute(disputeId: string, decision: "awarded" | "kept", reply: string, acceptInFuture: boolean): Promise<LiveResult> {
+export async function settleDispute(disputeId: string, decision: "awarded" | "kept", reply: string, acceptInFuture: boolean): Promise<ActionResult> {
   if (!id.safeParse(disputeId).success || !["awarded", "kept"].includes(decision)) return { error: "That flag couldn’t be found." };
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };

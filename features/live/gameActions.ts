@@ -2,12 +2,12 @@
 
 import { getHost } from "@/lib/auth/host";
 import { advanceGame, type GamePhase, type HostStep } from "@/lib/live/state";
-import { id, loadGame, markRound, refresh, SIGNED_OUT, type LiveResult } from "./liveActionHelpers";
+import { id, loadGame, markRound, refresh, SIGNED_OUT, type ActionResult } from "./liveActionHelpers";
 
 const STEPS = ["startRound", "revealNext", "endRound", "nextRound", "finish"] as const;
 
 /** Moves the game one step on. Ending a round marks every answer in it automatically. */
-export async function advance(gameId: string, step: HostStep): Promise<LiveResult> {
+export async function advance(gameId: string, step: HostStep): Promise<ActionResult> {
   if (!id.safeParse(gameId).success || !STEPS.includes(step)) return { error: "That game isn’t running." };
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };
@@ -58,7 +58,7 @@ export async function advance(gameId: string, step: HostStep): Promise<LiveResul
 }
 
 /** Ends a game without saving results: the night goes back to the Library as a draft. */
-export async function abandonGame(gameId: string): Promise<LiveResult> {
+export async function abandonGame(gameId: string): Promise<ActionResult> {
   if (!id.safeParse(gameId).success) return { error: "That game isn’t running." };
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };

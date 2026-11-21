@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { markAnswer, type OpenQuestion, validAnswer } from "./answers";
+import type { Question } from "@/lib/questions/types";
 import { formatPin, generatePin } from "./pin";
 import { isMarkedCorrect, standings } from "./scoring";
 import { advanceGame, type GameState } from "./state";
@@ -98,6 +99,26 @@ describe("answers", () => {
     expect(markAnswer({ value: "nairobbi" }, { type: "typeanswer", text: "?", answer: "Nairobi", alts: [] })).toEqual({ correct: true, isCloseMatch: true });
     expect(markAnswer({ value: "5199" }, { type: "range", text: "?", value: 5199, min: 5000, max: 5400 })).toEqual({ correct: true, isCloseMatch: false });
     expect(markAnswer(null, { type: "typeanswer", text: "?", answer: "Nairobi", alts: [] })).toEqual({ correct: false, isCloseMatch: false });
+  });
+
+  it("marks malformed stored answers wrong instead of throwing", () => {
+    const wrong = { correct: false, isCloseMatch: false };
+    const typed: Question = { type: "typeanswer", text: "?", answer: "Nairobi", alts: [] };
+    const range: Question = { type: "range", text: "?", value: 5199, min: 5000, max: 5400 };
+    const choice: Question = { type: "button", text: "?", options: ["A", "B"], answer: "A" };
+    const multi: Question = { type: "checkbox", text: "?", options: ["A", "B", "C"], answers: ["A", "B"] };
+    const order: Question = { type: "reorder", text: "?", items: ["1", "2", "3"] };
+    for (const payload of [undefined, "Nairobi", 42, [], { value: 7 }, { value: { nested: true } }, { other: "Nairobi" }, { value: ["Nairobi"] }, { value: "x".repeat(2000) }]) {
+      expect(markAnswer(payload, typed)).toEqual(wrong);
+    }
+    expect(markAnswer({ value: ["5199"] }, range)).toEqual(wrong);
+    expect(markAnswer({ value: ["A"] }, choice)).toEqual(wrong);
+    expect(markAnswer({ value: "A,B" }, multi)).toEqual(wrong);
+    expect(markAnswer({ value: [1, 2] }, multi)).toEqual(wrong);
+    expect(markAnswer({ value: "123" }, order)).toEqual(wrong);
+    expect(markAnswer({ value: Array.from({ length: 50 }, () => "1") }, order)).toEqual(wrong);
+    expect(markAnswer({ value: ["A", "B"] }, multi)).toEqual({ correct: true, isCloseMatch: false });
+    expect(markAnswer({ value: ["1", "2", "3"] }, order)).toEqual({ correct: true, isCloseMatch: false });
   });
 });
 

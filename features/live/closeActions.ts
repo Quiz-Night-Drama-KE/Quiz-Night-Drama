@@ -2,14 +2,14 @@
 
 import { getHost } from "@/lib/auth/host";
 import { isMarkedCorrect } from "@/lib/live/scoring";
-import { id, loadGame, refresh, SIGNED_OUT, type LiveResult } from "./liveActionHelpers";
+import { id, loadGame, refresh, SIGNED_OUT, type ActionResult } from "./liveActionHelpers";
 
 /**
  * Closes a finished night: records where each question was used (so it isn't
  * repeated at this venue), adds the results to each question's difficulty
  * statistics, and moves the night to Quizzes.
  */
-export async function closeGame(gameId: string): Promise<LiveResult> {
+export async function closeGame(gameId: string): Promise<ActionResult> {
   if (!id.safeParse(gameId).success) return { error: "That game isn’t running." };
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };

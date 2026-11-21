@@ -59,9 +59,27 @@ export function validAnswer(question: OpenQuestion, value: unknown): AnswerPaylo
   }
 }
 
-/** Marks a stored answer against its question. */
+const storedText = z.string().max(100);
+const storedList = z.array(storedText).max(20);
+
+/**
+ * The stored value in the shape its question type expects, or undefined. Players can
+ * reach submit_answer directly with any JSON, so the shape isn't trusted here.
+ */
+function storedValue(payload: unknown, question: Question): SubmittedAnswer {
+  const value = z.object({ value: z.unknown() }).safeParse(payload);
+  if (!value.success) return undefined;
+  const expectsList = question.type === "checkbox" || question.type === "reorder";
+  const parsed = (expectsList ? storedList : storedText).safeParse(value.data.value);
+  return parsed.success ? parsed.data : undefined;
+}
+
+/** Marks a stored answer against its question. A malformed answer is marked wrong, never thrown. */
 export function markAnswer(payload: unknown, question: Question): { correct: boolean; isCloseMatch: boolean } {
-  const value = z.object({ value: z.union([z.string(), z.array(z.string())]) }).safeParse(payload);
-  const result = gradeAnswer(value.success ? (value.data.value as SubmittedAnswer) : undefined, question);
-  return { correct: result.ok === true, isCloseMatch: !!result.isCloseMatch };
+  try {
+    const result = gradeAnswer(storedValue(payload, question), question);
+    return { correct: result.ok === true, isCloseMatch: !!result.isCloseMatch };
+  } catch {
+    return { correct: false, isCloseMatch: false };
+  }
 }

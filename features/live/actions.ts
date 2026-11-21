@@ -3,4 +3,4 @@ export { startGame, newPin, removeTeam } from "./startActions";
 export { advance, abandonGame } from "./gameActions";
 export { setMark, settleDispute } from "./markActions";
 export { closeGame } from "./closeActions";
-export type { LiveResult } from "./liveActionHelpers";
+export type { ActionResult } from "./liveActionHelpers";
