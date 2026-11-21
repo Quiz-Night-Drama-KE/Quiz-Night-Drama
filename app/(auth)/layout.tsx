@@ -1,4 +1,5 @@
 import { Wordmark } from "@/components/brand/Wordmark";
+import { LiveStagePreview } from "@/features/auth/LiveStagePreview";
 
 /** Sign-in pages: a brand panel beside the form from 860px; just the wordmark on phones. */
 export default function AuthLayout({
@@ -19,28 +20,9 @@ export default function AuthLayout({
             night from your phone.
           </p>
         </div>
-        <figure
-          aria-hidden
-          className="m-0 hidden max-w-110 gap-4 rounded-lg border border-ink-200 bg-white px-6 py-5 shadow-raised min-[860px]:grid"
-        >
-          <p className="font-display text-[0.95rem] font-semibold text-ink-600">
-            Round 3: Kenyan Music
-          </p>
-          <div className="flex items-center gap-4">
-            <span className="grid size-14 shrink-0 place-items-center rounded-full bg-pink-500 font-display text-2xl font-extrabold text-indigo-700 shadow-[0_0_0_4px_var(--white),0_0_0_6px_var(--indigo-700)]">
-              7
-            </span>
-            <p className="font-display text-[1.3rem] leading-tight font-extrabold">
-              Name the duo behind the 2002 anthem “Unbwogable”.
-            </p>
-          </div>
-          <div className="h-2 overflow-hidden rounded-pill bg-ink-100">
-            <i className="block h-full w-3/4 rounded-pill bg-cyan-500" />
-          </div>
-          <small className="text-sm text-ink-600">
-            9 of 12 teams have answered
-          </small>
-        </figure>
+        <div className="hidden min-[860px]:block">
+          <LiveStagePreview />
+        </div>
       </aside>
       <main className="grid grid-cols-[minmax(0,1fr)] content-start justify-items-center px-5 pt-8 pb-10 min-[860px]:content-center min-[860px]:py-10">
         <div className="grid w-full max-w-100 gap-5">{children}</div>
