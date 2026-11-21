@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { VenueResult } from "./schema";
 import type { VenueRow } from "./queries";
-import { VenueList } from "./VenueList";
+import { AddVenueButton, VenueList } from "./VenueList";
 
 const saveVenue = vi.fn<(id: string | null, input: Record<string, string>) => Promise<VenueResult>>();
 const archiveVenue = vi.fn<(id: string) => Promise<{ error?: string }>>();
@@ -42,7 +42,7 @@ beforeEach(() => {
 
 describe("VenueList", () => {
   it("explains what venues are for when there are none, and still offers Add venue", () => {
-    render(<VenueList venues={[]} />);
+    render(<><AddVenueButton /><VenueList venues={[]} /></>);
     expect(screen.getByRole("heading", { name: "No venues yet" })).toBeInTheDocument();
     expect(screen.getByText(/places you run quizzes/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add venue" })).toBeInTheDocument();
@@ -67,13 +67,13 @@ describe("VenueList", () => {
   });
 
   it("offers Delete only for venues with no nights", () => {
-    render(<VenueList venues={[venue({}), venue({ id: "v2", name: "Westlands Pub", nightCount: 2, playedCount: 2, lastPlayedOn: "2026-01-01" })]} />);
+    render(<><AddVenueButton /><VenueList venues={[venue({}), venue({ id: "v2", name: "Westlands Pub", nightCount: 2, playedCount: 2, lastPlayedOn: "2026-01-01" })]} /></>);
     expect(screen.getByRole("button", { name: "Delete Kilimani Taproom" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Delete Westlands Pub" })).not.toBeInTheDocument();
   });
 
   it("adds a venue", async () => {
-    render(<VenueList venues={[]} />);
+    render(<><AddVenueButton /><VenueList venues={[]} /></>);
     await userEvent.click(screen.getByRole("button", { name: "Add venue" }));
     const dialog = await screen.findByRole("dialog", { name: "Add a venue" });
     await userEvent.type(within(dialog).getByLabelText(/Name/), "Rooftop Bar");
@@ -89,7 +89,7 @@ describe("VenueList", () => {
 
   it("edits a venue with its values filled in, and shows the unique-name error", async () => {
     saveVenue.mockResolvedValue({ errors: { name: "You already have a venue called “Westlands Pub”." } });
-    render(<VenueList venues={[venue({ defaultMaxTeams: 12 })]} />);
+    render(<><AddVenueButton /><VenueList venues={[venue({ defaultMaxTeams: 12 })]} /></>);
     await userEvent.click(screen.getByRole("button", { name: "Edit Kilimani Taproom" }));
     const dialog = await screen.findByRole("dialog", { name: "Edit Kilimani Taproom" });
     expect(within(dialog).getByLabelText(/Name/)).toHaveValue("Kilimani Taproom");
@@ -105,7 +105,7 @@ describe("VenueList", () => {
   });
 
   it("asks before discarding an edit", async () => {
-    render(<VenueList venues={[venue({})]} />);
+    render(<><AddVenueButton /><VenueList venues={[venue({})]} /></>);
     await userEvent.click(screen.getByRole("button", { name: "Edit Kilimani Taproom" }));
     const dialog = await screen.findByRole("dialog");
     await userEvent.type(within(dialog).getByLabelText("Area"), " East");
@@ -117,7 +117,7 @@ describe("VenueList", () => {
   });
 
   it("archives after confirming", async () => {
-    render(<VenueList venues={[venue({})]} />);
+    render(<><AddVenueButton /><VenueList venues={[venue({})]} /></>);
     await userEvent.click(screen.getByRole("button", { name: "Archive Kilimani Taproom" }));
     expect(await screen.findByRole("alertdialog", { name: "Archive Kilimani Taproom?" })).toBeInTheDocument();
     expect(archiveVenue).not.toHaveBeenCalled();
@@ -126,7 +126,7 @@ describe("VenueList", () => {
   });
 
   it("keeps archived venues in a collapsed section and restores them", async () => {
-    render(<VenueList venues={[venue({}), venue({ id: "v2", name: "Old Pub", archivedAt: "2026-11-01T00:00:00Z" })]} />);
+    render(<><AddVenueButton /><VenueList venues={[venue({}), venue({ id: "v2", name: "Old Pub", archivedAt: "2026-11-01T00:00:00Z" })]} /></>);
     expect(screen.queryByText("Old Pub")).not.toBeInTheDocument();
     const toggle = screen.getByRole("button", { name: /Archived \(1\)/ });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -139,7 +139,7 @@ describe("VenueList", () => {
   });
 
   it("deletes an unused venue after confirming", async () => {
-    render(<VenueList venues={[venue({})]} />);
+    render(<><AddVenueButton /><VenueList venues={[venue({})]} /></>);
     await userEvent.click(screen.getByRole("button", { name: "Delete Kilimani Taproom" }));
     await userEvent.click(await screen.findByRole("button", { name: "Delete venue" }));
     await waitFor(() => expect(deleteVenue).toHaveBeenCalledWith("v1"));

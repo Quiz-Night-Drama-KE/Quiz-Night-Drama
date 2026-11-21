@@ -21,7 +21,8 @@ function playedSummary(venue: VenueRow): string {
   return `${plural(venue.playedCount, "night")} played · last on ${formatLongDate(venue.lastPlayedOn)}`;
 }
 
-function AddVenueButton() {
+/** "Add venue", shown in the page header like every other page's main action. */
+export function AddVenueButton() {
   return (
     <VenueDialog
       renderTrigger={(open) => (
@@ -133,9 +134,6 @@ export function VenueList({ venues }: Readonly<{ venues: VenueRow[] }>) {
   const archived = venues.filter((venue) => venue.archivedAt);
   return (
     <div className="grid max-w-260 gap-6">
-      <div className="flex justify-end max-[859px]:justify-start">
-        <AddVenueButton />
-      </div>
       {active.length ? (
         <section aria-labelledby="venues-heading" className="grid gap-3">
           <h2 id="venues-heading" className="font-display text-lg font-extrabold">
