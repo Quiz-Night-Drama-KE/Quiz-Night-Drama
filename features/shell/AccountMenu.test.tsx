@@ -16,10 +16,15 @@ describe("AccountMenu", () => {
     expect(screen.getByRole("button", { name: "Account: rachel.kenyani@example.com" })).toHaveTextContent("RK");
   });
 
+  it("shows the organization's name beside the avatar, so hosts can see where they're working", () => {
+    render(<AccountMenu email="host@example.com" organizationName="Nairobi Quiz Co." />);
+    expect(screen.getByRole("button", { name: "Account: host@example.com, Nairobi Quiz Co." })).toHaveTextContent("Nairobi Quiz Co.");
+  });
+
   it("opens from the avatar and shows who is signed in, and where", async () => {
     render(<AccountMenu email="host@example.com" organizationName="Quiz Night Drama" />);
 
-    await userEvent.click(screen.getByRole("button", { name: "Account: host@example.com" }));
+    await userEvent.click(screen.getByRole("button", { name: "Account: host@example.com, Quiz Night Drama" }));
 
     expect(await screen.findByRole("menu")).toHaveTextContent("Signed in as");
     expect(screen.getByRole("menu")).toHaveTextContent("host@example.com");
@@ -63,7 +68,7 @@ describe("AccountMenu with a name", () => {
       { id: "org-b", name: "Nairobi Quiz Co.", role: "host" as const },
     ];
     render(<AccountMenu email="host@example.com" organizationName="Pop's Diner" role="owner" organizations={organizations} activeOrgId="org-a" />);
-    await userEvent.click(screen.getByRole("button", { name: "Account: host@example.com" }));
+    await userEvent.click(screen.getByRole("button", { name: "Account: host@example.com, Pop's Diner" }));
     expect(await screen.findByRole("menuitemradio", { name: /Pop's Diner/ })).toHaveAttribute("aria-checked", "true");
     await userEvent.click(screen.getByRole("menuitemradio", { name: /Nairobi Quiz Co\./ }));
     await waitFor(() => expect(switchOrganization).toHaveBeenCalledWith("org-b"));

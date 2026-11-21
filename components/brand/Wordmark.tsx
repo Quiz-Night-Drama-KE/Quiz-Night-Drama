@@ -1,6 +1,8 @@
 import { cn } from "@/lib/utils";
 
 const SIZES = {
+  /** Signed-in app header: a little quieter, so the navigation leads. */
+  sm: "text-[1.3rem] min-[860px]:text-[1.5rem]",
   /** App header. */
   md: "text-[1.5rem] min-[860px]:text-[1.8rem]",
   /** Sign-in brand panel: header size on phones, larger beside the form. */

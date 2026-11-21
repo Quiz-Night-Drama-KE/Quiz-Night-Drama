@@ -70,9 +70,12 @@ export function AccountMenu({ email, name, organizationName, role, organizations
       />
       <DropdownMenu>
         <DropdownMenuTrigger
-          aria-label={`Account: ${[name, email].filter(Boolean).join(", ")}`}
+          aria-label={`Account: ${[name, email, organizationName].filter(Boolean).join(", ")}`}
           className="group flex cursor-pointer items-center gap-1 rounded-pill p-0.5 pr-1.5 outline-none hover:bg-ink-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring) data-popup-open:bg-ink-100"
         >
+          {organizationName && (
+            <span className="hidden max-w-48 truncate pl-2 text-sm font-bold text-ink-700 min-[860px]:block">{organizationName}</span>
+          )}
           <Avatar label={label} size="sm" />
           <ChevronDownIcon aria-hidden className="size-3.5 text-ink-600 transition-transform group-data-popup-open:rotate-180" />
         </DropdownMenuTrigger>

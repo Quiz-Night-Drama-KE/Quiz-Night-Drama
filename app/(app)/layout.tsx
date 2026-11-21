@@ -6,7 +6,8 @@ import { InvitationsBanner } from "@/features/organizations/InvitationsBanner";
 import { CurrentAccount } from "@/features/shell/CurrentAccount";
 import { SiteFooter } from "@/features/shell/SiteFooter";
 import { WhatsAppButton } from "@/features/shell/WhatsAppButton";
-import { TabBar, TabBarLinks, TopNav, TopNavLinks } from "@/features/shell/MainNav";
+import { LiveAwareTabBar, LiveAwareTopNav } from "@/features/shell/LiveAwareNav";
+import { TabBarLinks, TopNavLinks } from "@/features/shell/MainNav";
 
 /** The signed-in app. The proxy sends signed-out visitors to /login before they get here. */
 export default function AppLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -16,11 +17,11 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
     <div className="group flex min-h-dvh flex-col">
       <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-ink-200 bg-white px-4 py-2 min-[860px]:gap-4 min-[860px]:px-5 min-[860px]:py-2.5">
         <Link href="/plan" aria-label="Quiz Night Drama, home" className="inline-flex min-h-11 items-center rounded-sm">
-          <Wordmark />
+          <Wordmark size="sm" />
         </Link>
         {/* Reading the URL needs a Suspense boundary on dynamic routes; the fallback is the same links. */}
         <Suspense fallback={<TopNavLinks pathname="" />}>
-          <TopNav />
+          <LiveAwareTopNav />
         </Suspense>
         <span className="flex-1" />
         <Suspense fallback={<span className="size-9 rounded-full bg-ink-100" />}>
@@ -37,7 +38,7 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
       <SiteFooter className="px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] min-[860px]:pb-2" />
       <WhatsAppButton className="max-[859px]:bottom-[calc(5.4rem+env(safe-area-inset-bottom))] max-[859px]:group-has-[[data-slot=primary-fab]]:bottom-[calc(9.4rem+env(safe-area-inset-bottom))]" />
       <Suspense fallback={<TabBarLinks pathname="" />}>
-        <TabBar />
+        <LiveAwareTabBar />
       </Suspense>
     </div>
     </UnsavedChangesProvider>

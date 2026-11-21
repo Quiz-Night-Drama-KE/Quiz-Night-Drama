@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { connection } from "next/server";
 import { getHost } from "@/lib/auth/host";
 import { type Mark, type RoundResults, roundResults, type Standing, standings } from "@/lib/live/scoring";
@@ -172,3 +173,16 @@ export async function listNightsToStart(): Promise<ReadyNight[]> {
     };
   });
 }
+
+/** Whether the host's organization has a game running now. Cached per request: the header asks twice. */
+export const hasRunningGame = cache(async (): Promise<boolean> => {
+  await connection();
+  const host = await getHost();
+  if (!host) return false;
+  const { count } = await host.supabase
+    .from("games")
+    .select("id", { count: "exact", head: true })
+    .eq("org_id", host.orgId)
+    .neq("phase", "closed");
+  return (count ?? 0) > 0;
+});
