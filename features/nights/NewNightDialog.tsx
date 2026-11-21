@@ -1,6 +1,6 @@
 "use client";
 
-import { FabPlusIcon, PlusIcon } from "@/components/icons";
+import { PlusIcon } from "@/components/icons";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -12,7 +12,7 @@ export { type NightDetails, NightDetailsForm } from "./NightDetailsForm";
 
 type NewNightDialogProps = {
   venues: VenueOption[];
-  /** Replaces the default button and phone FAB, e.g. with a card; call `open` to start. */
+  /** Replaces the default button, e.g. with a card; call `open` to start. */
   renderTrigger?: (open: () => void) => React.ReactNode;
 };
 
@@ -30,22 +30,10 @@ export function NewNightDialog({ venues, renderTrigger }: Readonly<NewNightDialo
       {renderTrigger ? (
         renderTrigger(open)
       ) : (
-        <>
-      <Button onClick={open} className="max-[859px]:hidden">
-        <PlusIcon aria-hidden />
-        New quiz night
-      </Button>
-      <Button
-        onClick={open}
-        variant="accent"
-        size="icon"
-        aria-label="New quiz night"
-        data-slot="primary-fab"
-        className="fixed right-4 bottom-[calc(5.4rem+env(safe-area-inset-bottom))] z-25 size-14 min-[860px]:hidden"
-      >
-        <FabPlusIcon aria-hidden className="size-7" />
-      </Button>
-        </>
+        <Button onClick={open}>
+          <PlusIcon aria-hidden />
+          New quiz night
+        </Button>
       )}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent>

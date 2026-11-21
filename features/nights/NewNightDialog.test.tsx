@@ -34,6 +34,12 @@ async function pickThe28th(): Promise<string> {
 describe("NewNightDialog", () => {
   beforeEach(() => createNight.mockReset());
 
+  it("is one header button; the phone's floating button is the Create menu's", () => {
+    const { container } = render(<NewNightDialog venues={[]} />);
+    expect(screen.getAllByRole("button", { name: "New quiz night" })).toHaveLength(1);
+    expect(container.querySelector("[data-slot=primary-fab]")).toBeNull();
+  });
+
   it("fills the title from the venue and date until the host types their own", async () => {
     render(<NewNightDialog venues={[{ name: "Kilimani Taproom", area: "Kilimani" }]} />);
     await openDialog();

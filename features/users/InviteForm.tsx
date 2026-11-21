@@ -35,21 +35,29 @@ function InviteFields() {
   );
 }
 
+type InviteFormProps = {
+  /** Replaces the default button, e.g. with a menu item; call `open` to start. */
+  renderTrigger?: (open: () => void) => React.ReactNode;
+};
+
 /** "Invite someone" button that opens a dialog (a bottom sheet on phones). Invited people join as admins. */
-export function InviteForm() {
+export function InviteForm({ renderTrigger }: Readonly<InviteFormProps> = {}) {
   const [isOpen, setIsOpen] = useState(false);
   const [formKey, setFormKey] = useState(0);
+  const open = () => {
+    setFormKey((key) => key + 1);
+    setIsOpen(true);
+  };
   return (
     <>
-      <Button
-        onClick={() => {
-          setFormKey((key) => key + 1);
-          setIsOpen(true);
-        }}
-      >
-        <PlusIcon aria-hidden />
-        Invite someone
-      </Button>
+      {renderTrigger ? (
+        renderTrigger(open)
+      ) : (
+        <Button onClick={open}>
+          <PlusIcon aria-hidden />
+          Invite someone
+        </Button>
+      )}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent className="min-[860px]:w-[min(520px,calc(100vw-1.5rem))]">
           <DialogTitle>Invite someone</DialogTitle>

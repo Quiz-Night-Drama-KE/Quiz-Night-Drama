@@ -107,6 +107,7 @@ export async function importQuiz(
   });
 
   revalidatePath("/past-quizzes");
+  revalidatePath("/plan");
   return {};
 }
 

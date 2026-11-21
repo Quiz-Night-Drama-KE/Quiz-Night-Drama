@@ -2,10 +2,14 @@ import type { Metadata } from "next";
 import { EmptyLibraryIcon } from "@/components/icons";
 import { Suspense } from "react";
 import { ImportDialog } from "@/features/import/ImportDialog";
-import { FirstRunPanel } from "@/features/nights/FirstRunPanel";
 import { NewNightDialog } from "@/features/nights/NewNightDialog";
 import { NightGrid } from "@/features/nights/NightGrid";
-import { hasAnyNights, listDraftNights, listVenues } from "@/features/nights/queries";
+import { listDraftNights, listVenues } from "@/features/nights/queries";
+import { SetupChecklist } from "@/features/onboarding/SetupChecklist";
+import { getSetupProgress } from "@/features/onboarding/queries";
+import { shouldShowChecklist } from "@/features/onboarding/setup";
+import { manageableRoles } from "@/lib/account/members";
+import { getHost } from "@/lib/auth/host";
 import { EmptyState, ListSkeleton, PageHeader } from "@/features/shell/PageHeader";
 
 export const metadata: Metadata = { title: "Plan · Quiz Night Drama" };
@@ -13,8 +17,6 @@ export const metadata: Metadata = { title: "Plan · Quiz Night Drama" };
 async function Drafts() {
   const nights = await listDraftNights();
   if (!nights.length) {
-    // A brand-new organization (no drafts, played or imported nights) gets the getting-started cards instead.
-    if (!(await hasAnyNights())) return <FirstRunPanel venues={await listVenues()} />;
     return (
       <EmptyState title="No drafts yet"
         icon={EmptyLibraryIcon}>
@@ -23,6 +25,13 @@ async function Drafts() {
     );
   }
   return <NightGrid nights={nights} />;
+}
+
+/** The setup checklist, until every step is done or the host hides it. */
+async function Setup() {
+  const [progress, host] = await Promise.all([getSetupProgress(), getHost()]);
+  if (!progress || !host || !shouldShowChecklist(progress)) return null;
+  return <SetupChecklist state={progress.state} venues={await listVenues()} canInvite={manageableRoles(host.role).length > 0} />;
 }
 
 async function NewNightButton() {
@@ -44,6 +53,9 @@ export default function LibraryPage() {
           </div>
         }
       />
+      <Suspense>
+        <Setup />
+      </Suspense>
       <Suspense fallback={<ListSkeleton />}>
         <Drafts />
       </Suspense>

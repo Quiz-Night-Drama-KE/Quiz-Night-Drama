@@ -396,18 +396,21 @@ export type Database = {
           created_at: string
           id: string
           name: string
+          setup_checklist_dismissed_at: string | null
         }
         Insert: {
           ai_daily_request_limit?: number
           created_at?: string
           id?: string
           name: string
+          setup_checklist_dismissed_at?: string | null
         }
         Update: {
           ai_daily_request_limit?: number
           created_at?: string
           id?: string
           name?: string
+          setup_checklist_dismissed_at?: string | null
         }
         Relationships: []
       }
@@ -773,6 +776,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      dismiss_setup_checklist: {
+        Args: { target_org_id: string }
+        Returns: undefined
+      }
       finish_ai_request: {
         Args: {
           request_id: string

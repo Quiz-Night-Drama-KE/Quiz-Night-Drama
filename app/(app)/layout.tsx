@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { UnsavedChangesProvider } from "@/components/ui/unsaved-changes";
 import { InvitationsBanner } from "@/features/organizations/InvitationsBanner";
+import { CurrentCreateMenu } from "@/features/shell/CurrentCreateMenu";
 import { CurrentAccount } from "@/features/shell/CurrentAccount";
 import { SiteFooter } from "@/features/shell/SiteFooter";
 import { WhatsAppButton } from "@/features/shell/WhatsAppButton";
@@ -24,6 +25,9 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
           <LiveAwareTopNav />
         </Suspense>
         <span className="flex-1" />
+        <Suspense fallback={null}>
+          <CurrentCreateMenu variant="button" />
+        </Suspense>
         <Suspense fallback={<span className="size-9 rounded-full bg-ink-100" />}>
           <CurrentAccount />
         </Suspense>
@@ -36,6 +40,9 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
       </main>
       {/* On phones the fixed tab bar covers the bottom of the screen, so the footer sits above it. */}
       <SiteFooter className="px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] min-[860px]:pb-2" />
+      <Suspense fallback={null}>
+        <CurrentCreateMenu variant="fab" />
+      </Suspense>
       <WhatsAppButton className="max-[859px]:bottom-[calc(5.4rem+env(safe-area-inset-bottom))] max-[859px]:group-has-[[data-slot=primary-fab]]:bottom-[calc(9.4rem+env(safe-area-inset-bottom))]" />
       <Suspense fallback={<TabBarLinks pathname="" />}>
         <LiveAwareTabBar />

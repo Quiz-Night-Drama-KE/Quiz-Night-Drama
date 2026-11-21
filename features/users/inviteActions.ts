@@ -32,6 +32,7 @@ export async function inviteMember(previous: InviteState, formData: FormData): P
   if (error || !invitation) return { error: INVITE_ERRORS[error?.code ?? ""] ?? "The invitation couldn’t be created. Try again." };
   const sent = (previous.sentCount ?? 0) + 1;
   revalidatePath("/users");
+  revalidatePath("/plan");
 
   if (invitation.has_account) {
     return {
