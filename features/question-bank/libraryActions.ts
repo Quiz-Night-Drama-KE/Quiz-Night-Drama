@@ -12,6 +12,8 @@ import { findQuestionProblem } from "@/lib/questions/validate";
 
 const NOT_FOUND = "This question couldn’t be found. Reload the page and try again.";
 
+const IN_HISTORY = "This question is part of a past quiz, so it can’t be deleted. Archive it instead.";
+
 /** Clears everything about an out-of-date flag, so the question isn't flagged again until it's edited. */
 const CLEARED_FLAG = {
   is_time_sensitive: false,
@@ -83,14 +85,57 @@ export async function keepLibraryQuestion(questionId: string): Promise<ActionRes
 }
 
 /**
- * Deletes a past question. It also leaves the past quiz it was asked in, and
- * the history of where it was used goes with it.
+ * Archives a past question: it is no longer offered when picking questions for new nights, but the
+ * past quiz it was asked in and its history are kept. It can be restored.
+ */
+export async function archiveLibraryQuestion(questionId: string): Promise<ActionResult> {
+  return setArchived(questionId, new Date().toISOString());
+}
+
+/** Restores an archived question so it is offered for new nights again. */
+export async function restoreLibraryQuestion(questionId: string): Promise<ActionResult> {
+  return setArchived(questionId, null);
+}
+
+async function setArchived(questionId: string, archivedAt: string | null): Promise<ActionResult> {
+  const parsed = id.safeParse(questionId);
+  if (!parsed.success) return { error: NOT_FOUND };
+  const host = await getHost();
+  if (!host) return { error: SIGNED_OUT };
+  const { data, error } = await host.supabase
+    .from("questions")
+    .update({ archived_at: archivedAt })
+    .eq("id", parsed.data)
+    .eq("org_id", host.orgId)
+    .select("id");
+  if (error) return { error: `The question couldn’t be ${archivedAt ? "archived" : "restored"}. Try again.` };
+  if (!data?.length) return { error: NOT_FOUND };
+  revalidatePath("/questions");
+  return {};
+}
+
+/**
+ * Deletes a question that was never part of a played or imported night (so nothing in any past
+ * quiz or history is lost). Anything else has to be archived.
  */
 export async function deleteLibraryQuestion(questionId: string): Promise<ActionResult> {
   const parsed = id.safeParse(questionId);
   if (!parsed.success) return { error: NOT_FOUND };
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };
+
+  const { data: question, error: lookupError } = await host.supabase
+    .from("questions")
+    .select("id, nights!questions_night_id_fkey(status, imported)")
+    .eq("id", parsed.data)
+    .eq("org_id", host.orgId)
+    .maybeSingle();
+  if (lookupError) return { error: "The question couldn’t be deleted. Try again." };
+  if (!question) return { error: NOT_FOUND };
+  const night = (Array.isArray(question.nights) ? question.nights[0] : question.nights) as { status: string; imported: boolean } | null;
+  const { count: uses } = await host.supabase.from("question_uses").select("question_id", { count: "exact", head: true }).eq("question_id", parsed.data);
+  if (night?.status === "played" || night?.imported || uses) return { error: IN_HISTORY };
+
   const { data, error } = await host.supabase
     .from("questions")
     .delete()

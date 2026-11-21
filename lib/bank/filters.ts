@@ -13,6 +13,8 @@ export const bankFiltersSchema = z.object({
   to: z.iso.date().optional(),
   /** Only questions AI flagged as possibly out of date (the Questions page). */
   outOfDate: z.boolean().optional(),
+  /** The Questions page lists archived questions instead of live ones. */
+  archived: z.boolean().optional(),
 });
 
 /** The venue filter value for past quizzes with no venue (most imports). */

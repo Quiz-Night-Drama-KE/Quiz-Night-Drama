@@ -35,6 +35,8 @@ const item = (id: string): LibraryItem => ({
   timesPlayed: 0,
   percentCorrect: null,
   rewrite: null,
+  archivedAt: null,
+  canDelete: false,
 });
 const page = (over: Partial<LibraryPage>): LibraryPage => ({ items: [], total: 0, page: 1, pageCount: 1, ...over });
 

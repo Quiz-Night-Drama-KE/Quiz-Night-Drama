@@ -42,6 +42,17 @@ describe("LibraryFilters", () => {
     expect(replace).toHaveBeenCalledWith("/questions?q=x&topic=Music");
   });
 
+  it("puts Show archived in the address and takes it out again", async () => {
+    const { unmount } = render(<LibraryFilters filters={{}} topics={topics} total={3} />);
+    await userEvent.click(screen.getByRole("checkbox", { name: "Show archived" }));
+    expect(replace).toHaveBeenCalledWith("/questions?archived=1");
+    unmount();
+    render(<LibraryFilters filters={{ archived: true }} topics={topics} total={3} />);
+    expect(screen.getByRole("checkbox", { name: "Show archived" })).toBeChecked();
+    await userEvent.click(screen.getByRole("checkbox", { name: "Show archived" }));
+    expect(replace).toHaveBeenLastCalledWith("/questions");
+  });
+
   it("filters by out of date", async () => {
     render(<LibraryFilters filters={{}} topics={topics} total={3} />);
     await userEvent.click(screen.getByRole("checkbox", { name: "May be out of date" }));

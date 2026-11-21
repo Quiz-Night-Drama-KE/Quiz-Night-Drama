@@ -56,7 +56,9 @@ async function matchingRows(
     .eq("org_id", host.orgId)
     .neq("night_id", nightId)
     .neq("type", "info")
-    .eq("status", "approved");
+    .eq("status", "approved")
+    // Archived questions are never offered for new nights.
+    .is("archived_at", null);
   // "History" also finds "Kenyan History" and "World History".
   if (filters.topic)
     query = query.ilike("topic", `%${likePattern(filters.topic)}%`);

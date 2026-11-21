@@ -64,6 +64,26 @@ describe("listLibraryQuestions", () => {
     expect(has(count, "or", "status.eq.played,imported.eq.true", { referencedTable: "nights" })).toBe(true);
   });
 
+  it("hides archived questions by default and lists only archived ones with the filter", async () => {
+    const hidden = signIn({ count: 0 });
+    await listLibraryQuestions({}, 1);
+    expect(has(hidden.queries[0], "is", "archived_at", null)).toBe(true);
+    expect(has(hidden.queries[0], "not", "archived_at", "is", null)).toBe(false);
+    const shown = signIn({ count: 1, rows: [row("q1", { archived_at: "2025-06-01T00:00:00Z" })] });
+    const { items } = await listLibraryQuestions({ archived: true }, 1);
+    for (const query of shown.queries.filter((entry) => entry.table === "questions")) {
+      expect(has(query, "not", "archived_at", "is", null)).toBe(true);
+      expect(has(query, "is", "archived_at", null)).toBe(false);
+    }
+    expect(items[0]).toMatchObject({ archivedAt: "2025-06-01T00:00:00Z" });
+  });
+
+  it("only allows deleting a question that isn't in a played or imported night", async () => {
+    signIn({ count: 2, rows: [row("q1", { nights: { ...night, status: "played", imported: false } }), row("q2", { nights: { ...night, status: "draft", imported: false } })] });
+    const { items } = await listLibraryQuestions({}, 1);
+    expect(items.map((item) => item.canDelete)).toEqual([false, true]);
+  });
+
   it("applies the search, topic, type and out-of-date filters in the database", async () => {
     const { queries } = signIn({ count: 1, rows: [row("q1")] });
     await listLibraryQuestions({ keyword: "nairobi", topic: "Geo_graphy", type: "button", outOfDate: true }, 1);

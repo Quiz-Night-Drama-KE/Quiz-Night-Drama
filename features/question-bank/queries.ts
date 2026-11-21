@@ -16,7 +16,7 @@ export const LIBRARY_PAGE_SIZE = 20;
 const DIFFICULTY_SCAN_LIMIT = 5000;
 
 const NIGHT_COLUMNS = "nights!questions_night_id_fkey!inner(title, night_date, venue, status, imported)";
-const ROW_COLUMNS = `id, night_id, type, text, body, options, answer, topic, times_played, times_correct, is_time_sensitive, freshness_reason, timeless_rewrite, ${NIGHT_COLUMNS}`;
+const ROW_COLUMNS = `id, night_id, type, text, body, options, answer, topic, times_played, times_correct, is_time_sensitive, freshness_reason, timeless_rewrite, archived_at, ${NIGHT_COLUMNS}`;
 const LIGHT_COLUMNS = `id, times_played, times_correct, ${NIGHT_COLUMNS}`;
 
 type Row = {
@@ -33,7 +33,8 @@ type Row = {
   is_time_sensitive: boolean | null;
   freshness_reason: string | null;
   timeless_rewrite: Json | null;
-  nights: { title: string; night_date: string | null; venue: string | null } | null;
+  archived_at: string | null;
+  nights: { title: string; night_date: string | null; venue: string | null; status: string; imported: boolean } | null;
 };
 
 type FilterApi = {
@@ -42,6 +43,7 @@ type FilterApi = {
   ilike: (column: string, pattern: string) => FilterApi;
   or: (filter: string, options?: { referencedTable: string }) => FilterApi;
   is: (column: string, value: null) => FilterApi;
+  not: (column: string, operator: string, value: null) => FilterApi;
 };
 
 /** The organization's past, approved questions from played or imported quizzes that match the filters. */
@@ -53,6 +55,8 @@ function applyFilters<Query>(query: Query, host: Host, filters: BankFilters): Qu
     // Each question once: copies reused into later nights point back to their original.
     .is("copied_from", null)
     .or("status.eq.played,imported.eq.true", { referencedTable: "nights" });
+  // Archived questions are hidden unless the host asks for them.
+  filtered = filters.archived ? filtered.not("archived_at", "is", null) : filtered.is("archived_at", null);
   if (filters.topic) filtered = filtered.ilike("topic", likePattern(filters.topic));
   if (filters.keyword) filtered = filtered.or(wordsFilter(filters.keyword));
   if (filters.type) filtered = filtered.eq("type", filters.type);
@@ -107,6 +111,8 @@ function toItem(row: Row, last: Map<string, { on: string; venue: string | null }
       lastUsedOn: use?.on ?? row.nights?.night_date ?? null,
       lastUsedVenue: use ? use.venue : (row.nights?.venue ?? null),
       outOfDate: row.is_time_sensitive ? (row.freshness_reason ?? "The answer may have changed since this was written.") : null,
+      archivedAt: row.archived_at,
+      canDelete: !row.nights || (row.nights.status !== "played" && !row.nights.imported),
       question,
       timesPlayed: row.times_played,
       percentCorrect: row.times_played ? Math.round((row.times_correct / row.times_played) * 100) : null,

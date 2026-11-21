@@ -9,12 +9,16 @@ const actions = {
   updateLibraryQuestion: vi.fn(),
   keepLibraryQuestion: vi.fn(),
   deleteLibraryQuestion: vi.fn(),
+  archiveLibraryQuestion: vi.fn(),
+  restoreLibraryQuestion: vi.fn(),
   applyTimelessRewrite: vi.fn(),
 };
 vi.mock("./libraryActions", () => ({
   updateLibraryQuestion: (...args: unknown[]) => actions.updateLibraryQuestion(...args),
   keepLibraryQuestion: (...args: unknown[]) => actions.keepLibraryQuestion(...args),
   deleteLibraryQuestion: (...args: unknown[]) => actions.deleteLibraryQuestion(...args),
+  archiveLibraryQuestion: (...args: unknown[]) => actions.archiveLibraryQuestion(...args),
+  restoreLibraryQuestion: (...args: unknown[]) => actions.restoreLibraryQuestion(...args),
 }));
 vi.mock("@/features/night-plan/questionActions", () => ({
   applyTimelessRewrite: (...args: unknown[]) => actions.applyTimelessRewrite(...args),
@@ -40,6 +44,8 @@ const item = (over: Partial<LibraryItem> = {}): LibraryItem => ({
   timesPlayed: 12,
   percentCorrect: 83,
   rewrite: null,
+  archivedAt: null,
+  canDelete: false,
   ...over,
 });
 
@@ -62,6 +68,8 @@ beforeEach(() => {
   actions.updateLibraryQuestion.mockResolvedValue({});
   actions.keepLibraryQuestion.mockResolvedValue({});
   actions.deleteLibraryQuestion.mockResolvedValue({});
+  actions.archiveLibraryQuestion.mockResolvedValue({});
+  actions.restoreLibraryQuestion.mockResolvedValue({});
   actions.applyTimelessRewrite.mockResolvedValue({});
 });
 
@@ -196,12 +204,62 @@ describe("resolving an out-of-date flag", () => {
   });
 });
 
+describe("archiving", () => {
+  it("offers Archive, not Delete, for a question from a played or imported quiz", () => {
+    render(<LibraryQuestionList items={[item()]} topics={topics} />);
+    expect(screen.getByRole("button", { name: "Archive “What is the capital of Kenya?”" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Delete/ })).not.toBeInTheDocument();
+  });
+
+  it("explains what archiving does and archives only when confirmed", async () => {
+    render(<LibraryQuestionList items={[item()]} topics={topics} />);
+    await userEvent.click(screen.getByRole("button", { name: "Archive “What is the capital of Kenya?”" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Archive this question?" });
+    expect(dialog).toHaveTextContent("won’t be offered");
+    expect(dialog).toHaveTextContent("Quiz at The Arc");
+    expect(dialog).toHaveTextContent("restore");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+    expect(actions.archiveLibraryQuestion).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole("button", { name: /^Archive “What is/ }));
+    await userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Archive question" }));
+    await waitFor(() => expect(actions.archiveLibraryQuestion).toHaveBeenCalledWith("q1"));
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+  });
+
+  it("keeps the dialog open with the error when archiving fails", async () => {
+    actions.archiveLibraryQuestion.mockResolvedValue({ error: "The question couldn’t be archived. Try again." });
+    render(<LibraryQuestionList items={[item()]} topics={topics} />);
+    await userEvent.click(screen.getByRole("button", { name: /^Archive “What is/ }));
+    await userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Archive question" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("couldn’t be archived");
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it("marks an archived question with text and offers Restore instead of Archive", async () => {
+    render(<LibraryQuestionList items={[item({ archivedAt: "2025-06-01T00:00:00Z" })]} topics={topics} />);
+    expect(screen.getByText("Archived")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Archive/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Restore “What is the capital of Kenya?”" }));
+    await waitFor(() => expect(actions.restoreLibraryQuestion).toHaveBeenCalledWith("q1"));
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+  });
+
+  it("shows the error when restoring fails", async () => {
+    actions.restoreLibraryQuestion.mockResolvedValue({ error: "The question couldn’t be restored. Try again." });
+    render(<LibraryQuestionList items={[item({ archivedAt: "2025-06-01T00:00:00Z" })]} topics={topics} />);
+    await userEvent.click(screen.getByRole("button", { name: /^Restore/ }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("couldn’t be restored");
+    expect(refresh).not.toHaveBeenCalled();
+  });
+});
+
 describe("deleting", () => {
   it("asks first, naming the question, and deletes only when confirmed", async () => {
-    render(<LibraryQuestionList items={[item()]} topics={topics} />);
+    render(<LibraryQuestionList items={[item({ canDelete: true })]} topics={topics} />);
     await userEvent.click(screen.getByRole("button", { name: "Delete “What is the capital of Kenya?”" }));
     const dialog = await screen.findByRole("alertdialog", { name: "Delete this question?" });
-    expect(dialog).toHaveTextContent("Quiz at The Arc");
     expect(actions.deleteLibraryQuestion).not.toHaveBeenCalled();
     await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
@@ -215,7 +273,7 @@ describe("deleting", () => {
 
   it("keeps the dialog open with the error when deleting fails", async () => {
     actions.deleteLibraryQuestion.mockResolvedValue({ error: "The question couldn’t be deleted. Try again." });
-    render(<LibraryQuestionList items={[item()]} topics={topics} />);
+    render(<LibraryQuestionList items={[item({ canDelete: true })]} topics={topics} />);
     await userEvent.click(screen.getByRole("button", { name: /^Delete “What is/ }));
     await userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Delete question" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("couldn’t be deleted");

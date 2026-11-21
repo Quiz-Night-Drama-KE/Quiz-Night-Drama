@@ -24,6 +24,7 @@ export async function getBankOverview(): Promise<
         .select("topic")
         .eq("org_id", host.orgId)
         .neq("type", "info")
+        .is("archived_at", null)
         .not("topic", "is", null)
         .limit(10000),
       host.supabase
@@ -31,6 +32,7 @@ export async function getBankOverview(): Promise<
         .select("id", { count: "exact", head: true })
         .eq("org_id", host.orgId)
         .neq("type", "info")
+        .is("archived_at", null)
         .is("topic", null),
       host.supabase
         .from("nights")
@@ -131,7 +133,9 @@ export async function addFromBank(
       .select(
         "id, type, text, body, options, answer, topic, times_played, times_correct, freshness_checked_at, is_time_sensitive, freshness_reason, timeless_rewrite",
       )
-      .in("id", ids.data),
+      .in("id", ids.data)
+      .eq("org_id", host.orgId)
+      .is("archived_at", null),
   ]);
   if (!round || !originals?.length)
     return { error: "This round couldn’t be found." };

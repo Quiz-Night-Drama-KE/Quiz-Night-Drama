@@ -75,6 +75,10 @@ export function LibraryFilters({ filters, topics, total }: Readonly<Props>) {
           <Checkbox checked={!!filters.outOfDate} onCheckedChange={(checked) => change({ outOfDate: checked ? true : undefined })} />
           May be out of date
         </label>
+        <label className="flex min-h-11 cursor-pointer items-center gap-2.5 self-end text-sm font-bold">
+          <Checkbox checked={!!filters.archived} onCheckedChange={(checked) => change({ archived: checked ? true : undefined })} />
+          Show archived
+        </label>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p role="status" className="text-sm text-ink-600">

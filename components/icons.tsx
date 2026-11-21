@@ -6,6 +6,8 @@
  */
 import type { Icon as PhosphorIcon, IconProps } from "@phosphor-icons/react";
 import {
+  ArchiveIcon as Archive,
+  ArrowCounterClockwiseIcon as ArrowCounterClockwise,
   ArrowDownIcon as ArrowDown,
   ArrowSquareOutIcon as ArrowSquareOut,
   ArrowUpIcon as ArrowUp,
@@ -94,6 +96,8 @@ export const MapPinIcon = bold(MapPin, "MapPinIcon");
 export const CalendarIcon = bold(CalendarBlank, "CalendarIcon");
 export const ListChecksIcon = bold(ListChecks, "ListChecksIcon");
 export const PencilIcon = bold(PencilSimple, "PencilIcon");
+export const ArchiveIcon = bold(Archive, "ArchiveIcon");
+export const RestoreIcon = bold(ArrowCounterClockwise, "RestoreIcon");
 export const Trash2Icon = bold(Trash, "Trash2Icon");
 export const CheckIcon = bold(Check, "CheckIcon");
 export const XIcon = bold(X, "XIcon");

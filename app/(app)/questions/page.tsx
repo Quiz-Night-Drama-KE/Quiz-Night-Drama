@@ -43,7 +43,7 @@ async function Questions({ searchParams }: Readonly<{ searchParams: SearchParams
           </>
         ) : (
           <p className="grid justify-items-center gap-2 rounded-md bg-ink-50 px-4 py-8 text-center text-ink-600">
-            No questions match. Try other words or fewer filters.
+            {filters.archived ? "No archived questions match. Try other words or fewer filters." : "No questions match. Try other words or fewer filters."}
             <Link href={libraryHref({})} className={buttonVariants({ variant: "outline", size: "sm" })}>
               Clear filters
             </Link>
@@ -59,7 +59,7 @@ export default function QuestionsPage({ searchParams }: Readonly<{ searchParams:
     <>
       <PageHeader
         title="Questions"
-        description="Every question from the quizzes you’ve played or imported. Fix, tidy or remove them here; they’re the first place to look when you fill a round."
+        description="Every question from the quizzes you’ve played or imported. Fix, tidy or archive them here; they’re the first place to look when you fill a round."
         actions={<ImportDialog variant="outline" />}
       />
       <Suspense fallback={<ListSkeleton />}>
