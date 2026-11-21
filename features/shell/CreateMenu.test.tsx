@@ -49,7 +49,8 @@ describe("CreateMenu", () => {
     screen.getByRole("button", { name: "Create" }).focus();
     await userEvent.keyboard("{Enter}");
     expect(await screen.findByRole("menu")).toBeInTheDocument();
-    expect(screen.getByRole("menuitem", { name: "New quiz night" })).toHaveFocus();
+    // Base UI moves focus into the menu a frame after it opens.
+    await waitFor(() => expect(screen.getByRole("menuitem", { name: "New quiz night" })).toHaveFocus());
     await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
     expect(await screen.findByRole("dialog", { name: "Add a venue" })).toBeInTheDocument();
   });

@@ -71,7 +71,9 @@ describe("AccountForms", () => {
   it("changes the email, showing the current one", async () => {
     render(<AccountForms {...props} />);
     expect(screen.getByLabelText("Current email")).toHaveValue("host@example.com");
-    await userEvent.type(screen.getByLabelText("New email"), "new@example.com");
+    // Paste rather than type key by key: same change for the guard, far less work under full-suite load.
+    await userEvent.click(screen.getByLabelText("New email"));
+    await userEvent.paste("new@example.com");
     await userEvent.click(screen.getByRole("button", { name: "Change email" }));
     await waitFor(() => expect(actions.updateEmail.mock.calls[0][1].get("email")).toBe("new@example.com"));
   });
