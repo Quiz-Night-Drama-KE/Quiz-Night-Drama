@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { WhatsAppLogo } from "@/components/brand/WhatsAppLogo";
-import { ArrowUpIcon, MailIcon } from "@/components/icons";
+import { MailIcon } from "@/components/icons";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { buttonVariants } from "@/components/ui/button";
 import { SiteFooter } from "@/features/shell/SiteFooter";
 import { WhatsAppButton } from "@/features/shell/WhatsAppButton";
 import { PRODUCT_NAME, SUPPORT_EMAIL, whatsAppSupportUrl } from "@/lib/site/contact";
 import { cn } from "@/lib/utils";
+import { BackToTopButton } from "./BackToTopButton";
 import { LegalContents } from "./LegalContents";
 
 const ARTICLE_ID = "legal-document";
@@ -43,7 +44,7 @@ export function LegalPage({
   children: React.ReactNode;
 }>) {
   return (
-    <div id="top" className="flex min-h-dvh flex-col bg-secondary">
+    <div className="flex min-h-dvh flex-col bg-secondary">
       <header className="border-b border-ink-200 bg-white px-5 py-4">
         <div className="mx-auto flex max-w-[1100px] items-center justify-between gap-4">
           <Link href="/" aria-label={`${PRODUCT_NAME} home`} className="inline-block">
@@ -70,7 +71,7 @@ export function LegalPage({
       <div className="border-b border-ink-200 bg-white px-5 pt-10 pb-8">
         <div className="mx-auto grid max-w-[1100px] gap-3">
           <p className="text-xs font-bold tracking-wider text-indigo-700 uppercase">Legal</p>
-          <h1 className="font-display text-[clamp(2rem,5vw,3rem)] leading-tight font-extrabold">{title}</h1>
+          <h1 tabIndex={-1} className="font-display text-[clamp(2rem,5vw,3rem)] leading-tight font-extrabold outline-none">{title}</h1>
           <p className="justify-self-start rounded-pill bg-ink-100 px-3 py-1 text-sm font-semibold text-ink-700">Last updated {updated}</p>
         </div>
       </div>
@@ -96,13 +97,11 @@ export function LegalPage({
             <a href={whatsAppSupportUrl()} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", size: "sm" })}>
               <WhatsAppLogo className="size-4 text-[#008069]" /> WhatsApp
             </a>
-            <a href="#top" className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "ml-auto")}>
-              <ArrowUpIcon aria-hidden /> Back to top
-            </a>
           </div>
         </section>
       </main>
       <SiteFooter className="px-5" />
+      <BackToTopButton />
       <WhatsAppButton />
     </div>
   );
