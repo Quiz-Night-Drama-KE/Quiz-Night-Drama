@@ -17,6 +17,7 @@ const JOIN_ERRORS: Record<string, { field?: JoinState["field"]; message: string 
   TNP02: { field: "pin", message: "No game is running with that PIN. Check the venue screen." },
   TNP03: { field: "name", message: "Another team already has that name. Try another." },
   TNP04: { field: "pin", message: "This game has finished, so teams can’t join any more." },
+  TNP05: { field: "pin", message: "This game is full. Ask the host if they can make room." },
 };
 
 export async function joinGame(_previous: JoinState, formData: FormData): Promise<JoinState> {

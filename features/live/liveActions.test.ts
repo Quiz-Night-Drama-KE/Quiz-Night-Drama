@@ -1,0 +1,280 @@
+import { revalidatePath } from "next/cache";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { getHost } from "@/lib/auth/host";
+import { SIGNED_OUT } from "@/lib/actions/common";
+import { fakeSupabase, hasEq, type FakeQuery } from "./fakeSupabase";
+
+vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("@/lib/auth/host", () => ({ getHost: vi.fn() }));
+
+const { startGame, newPin, removeTeam } = await import("./startActions");
+const { advance, abandonGame } = await import("./gameActions");
+const { setMark, settleDispute } = await import("./markActions");
+const { closeGame } = await import("./closeActions");
+
+const ORG = "00000000-0000-4000-8000-000000000001";
+const NIGHT = "00000000-0000-4000-8000-000000000002";
+const GAME = "00000000-0000-4000-8000-000000000003";
+const TEAM = "00000000-0000-4000-8000-000000000004";
+const QUESTION = "00000000-0000-4000-8000-000000000005";
+const DISPUTE = "00000000-0000-4000-8000-000000000006";
+const ROUND = "00000000-0000-4000-8000-000000000007";
+
+type Respond = Parameters<typeof fakeSupabase>[0];
+
+function signIn(respond?: Respond) {
+  const fake = fakeSupabase(respond);
+  vi.mocked(getHost).mockResolvedValue({ supabase: fake.supabase, orgId: ORG, userId: "user-1", role: "owner", email: "host@example.com" } as never);
+  return fake;
+}
+
+const runningGame = (overrides: Record<string, unknown> = {}) => ({ id: GAME, night_id: NIGHT, phase: "question", current_round: 0, shown: 1, marked_rounds: 0, pin: "123456", ...overrides });
+const isGameLoad = (query: FakeQuery) => query.table === "games" && query.action === "select";
+const writes = (queries: FakeQuery[], table: string, action: FakeQuery["action"]) => queries.filter((query) => query.table === table && query.action === action);
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.mocked(getHost).mockResolvedValue(null);
+});
+
+describe("startGame", () => {
+  it("rejects a malformed night id before checking the session", async () => {
+    expect(await startGame("nope")).toEqual({ error: "That quiz night couldn’t be found." });
+    expect(getHost).not.toHaveBeenCalled();
+  });
+
+  it("asks a signed-out host to sign in", async () => {
+    expect(await startGame(NIGHT)).toEqual({ error: SIGNED_OUT });
+  });
+
+  it("won't start a night with questions still to review", async () => {
+    signIn((query) => (query.table === "nights" ? { data: { id: NIGHT, org_id: ORG, status: "draft", rounds: [], questions: [{ status: "pending" }] } } : undefined));
+    expect(await startGame(NIGHT)).toEqual({ error: "Review every question before making the night live." });
+  });
+
+  it("freezes the night's questions into a new game and marks the night live", async () => {
+    const night = {
+      id: NIGHT,
+      org_id: ORG,
+      status: "draft",
+      rounds: [{ id: ROUND, position: 0, topic: "Kenya" }],
+      questions: [{ id: QUESTION, round_id: ROUND, position: 0, created_at: "2026-01-01", status: "approved" }],
+    };
+    const { queries } = signIn((query) => {
+      if (query.table === "nights" && query.action === "select") return { data: night };
+      if (query.table === "games" && query.action === "insert") return { data: { id: GAME } };
+    });
+    expect(await startGame(NIGHT)).toEqual({});
+    expect(writes(queries, "games", "insert")[0].payload).toMatchObject({ org_id: ORG, night_id: NIGHT, pin: expect.stringMatching(/^\d{6}$/) });
+    expect(writes(queries, "game_questions", "insert")[0].payload).toEqual([{ game_id: GAME, question_id: QUESTION, org_id: ORG, round_number: 0, round_topic: "Kenya", position: 0 }]);
+    expect(writes(queries, "nights", "update")[0].payload).toEqual({ status: "live" });
+    expect(revalidatePath).toHaveBeenCalledWith("/live");
+  });
+
+  it("saves the host's team limits on the new game, with blanks as no limit", async () => {
+    const night = {
+      id: NIGHT,
+      org_id: ORG,
+      status: "draft",
+      rounds: [{ id: ROUND, position: 0, topic: "Kenya" }],
+      questions: [{ id: QUESTION, round_id: ROUND, position: 0, created_at: "2026-01-01", status: "approved" }],
+    };
+    const { queries } = signIn((query) => {
+      if (query.table === "nights" && query.action === "select") return { data: night };
+      if (query.table === "games" && query.action === "insert") return { data: { id: GAME } };
+    });
+    expect(await startGame(NIGHT, { maxTeams: "12", playersPerTeam: "" })).toEqual({});
+    expect(writes(queries, "games", "insert")[0].payload).toMatchObject({ max_teams: 12, players_per_team: null });
+  });
+
+  it("rejects team limits out of range before touching the database", async () => {
+    const { queries } = signIn();
+    expect(await startGame(NIGHT, { maxTeams: "0" })).toEqual({ error: "Enter a number of teams from 1 to 100, or leave it blank." });
+    expect(await startGame(NIGHT, { playersPerTeam: "50" })).toEqual({ error: "Enter players per team from 1 to 20, or leave it blank." });
+    expect(queries).toHaveLength(0);
+  });
+});
+
+describe("newPin", () => {
+  it("asks a signed-out host to sign in", async () => {
+    expect(await newPin(GAME)).toEqual({ error: SIGNED_OUT });
+  });
+
+  it("rejects a game that isn't running", async () => {
+    signIn();
+    expect(await newPin("nope")).toEqual({ error: "That game isn’t running." });
+    expect(await newPin(GAME)).toEqual({ error: "That game isn’t running." });
+  });
+
+  it("sets a different PIN", async () => {
+    const { queries } = signIn((query) => (isGameLoad(query) ? { data: runningGame() } : undefined));
+    expect(await newPin(GAME)).toEqual({});
+    const update = writes(queries, "games", "update")[0];
+    expect(update.payload).toEqual({ pin: expect.stringMatching(/^\d{6}$/) });
+    expect((update.payload as { pin: string }).pin).not.toBe("123456");
+  });
+});
+
+describe("removeTeam", () => {
+  it("returns an error for malformed ids instead of throwing", async () => {
+    expect(await removeTeam("nope", TEAM)).toEqual({ error: "That team couldn’t be found." });
+    expect(await removeTeam(GAME, "nope")).toEqual({ error: "That team couldn’t be found." });
+  });
+
+  it("asks a signed-out host to sign in", async () => {
+    expect(await removeTeam(GAME, TEAM)).toEqual({ error: SIGNED_OUT });
+  });
+
+  it("deletes the team from that game only", async () => {
+    const { queries } = signIn();
+    expect(await removeTeam(GAME, TEAM)).toEqual({});
+    const remove = writes(queries, "teams", "delete")[0];
+    expect(hasEq(remove, "id", TEAM) && hasEq(remove, "game_id", GAME)).toBe(true);
+  });
+});
+
+describe("advance", () => {
+  it("rejects malformed ids and unknown steps", async () => {
+    expect(await advance("nope", "revealNext")).toEqual({ error: "That game isn’t running." });
+    expect(await advance(GAME, "jump" as never)).toEqual({ error: "That game isn’t running." });
+    expect(getHost).not.toHaveBeenCalled();
+  });
+
+  it("asks a signed-out host to sign in", async () => {
+    expect(await advance(GAME, "revealNext")).toEqual({ error: SIGNED_OUT });
+  });
+
+  it("passes on the state machine's refusal", async () => {
+    signIn((query) => (isGameLoad(query) ? { data: runningGame({ phase: "lobby" }) } : undefined));
+    expect(await advance(GAME, "finish")).toEqual({ error: "Mark this round first." });
+  });
+
+  it("reveals the next question, guarded against double-clicks", async () => {
+    const { queries } = signIn((query) => {
+      if (isGameLoad(query)) return { data: runningGame() };
+      if (query.table === "game_questions") return { data: [0, 1, 2].map((position) => ({ question_id: QUESTION, round_number: 0, position })) };
+    });
+    expect(await advance(GAME, "revealNext")).toEqual({});
+    const update = writes(queries, "games", "update")[0];
+    expect(update.payload).toMatchObject({ phase: "question", shown: 2 });
+    expect(hasEq(update, "shown", 1) && hasEq(update, "phase", "question")).toBe(true);
+  });
+
+  it("marks the round automatically when it ends", async () => {
+    const { queries } = signIn((query) => {
+      if (isGameLoad(query)) return { data: runningGame() };
+      if (query.table === "game_questions") return { data: [{ question_id: QUESTION, round_number: 0, position: 0 }] };
+      if (query.table === "questions") return { data: [{ id: QUESTION, type: "typeanswer", text: "Capital?", body: null, options: null, answer: { value: "Nairobi", alts: [] } }] };
+      if (query.table === "answers" && query.action === "select") return { data: [{ team_id: TEAM, question_id: QUESTION, payload: { value: "nairobi" } }] };
+    });
+    expect(await advance(GAME, "endRound")).toEqual({});
+    const mark = writes(queries, "answers", "update")[0];
+    expect(mark.payload).toEqual({ auto_correct: true, is_close_match: false, override: null });
+    expect(hasEq(mark, "game_id", GAME)).toBe(true);
+    expect(writes(queries, "games", "update")[0].payload).toMatchObject({ phase: "marking", marked_rounds: 1 });
+  });
+});
+
+describe("abandonGame", () => {
+  it("rejects a malformed id and a signed-out host", async () => {
+    expect(await abandonGame("nope")).toEqual({ error: "That game isn’t running." });
+    expect(await abandonGame(GAME)).toEqual({ error: SIGNED_OUT });
+  });
+
+  it("closes the game and returns the night to drafts", async () => {
+    const { queries } = signIn((query) => (isGameLoad(query) ? { data: runningGame() } : undefined));
+    expect(await abandonGame(GAME)).toEqual({});
+    expect(writes(queries, "games", "update")[0].payload).toMatchObject({ phase: "closed" });
+    expect(writes(queries, "nights", "update")[0].payload).toEqual({ status: "draft" });
+  });
+});
+
+describe("setMark", () => {
+  it("rejects malformed ids and a signed-out host", async () => {
+    expect(await setMark(GAME, "nope", QUESTION, true)).toEqual({ error: "That answer couldn’t be found." });
+    expect(await setMark(GAME, TEAM, QUESTION, true)).toEqual({ error: SIGNED_OUT });
+  });
+
+  it("rejects a team from another game", async () => {
+    signIn((query) => (isGameLoad(query) ? { data: runningGame() } : undefined));
+    expect(await setMark(GAME, TEAM, QUESTION, true)).toEqual({ error: "That team couldn’t be found." });
+  });
+
+  it("overrides the answer, scoped to the game", async () => {
+    const { queries } = signIn((query) => {
+      if (isGameLoad(query)) return { data: runningGame() };
+      if (query.table === "teams") return { data: { org_id: ORG } };
+      if (query.table === "answers" && query.action === "update") return { data: [{ team_id: TEAM }] };
+    });
+    expect(await setMark(GAME, TEAM, QUESTION, false)).toEqual({});
+    const update = writes(queries, "answers", "update")[0];
+    expect(update.payload).toEqual({ override: false });
+    expect(hasEq(update, "game_id", GAME) && hasEq(update, "team_id", TEAM) && hasEq(update, "question_id", QUESTION)).toBe(true);
+    expect(writes(queries, "answers", "insert")).toHaveLength(0);
+  });
+
+  it("records a blank answer when the team left it empty", async () => {
+    const { queries } = signIn((query) => {
+      if (isGameLoad(query)) return { data: runningGame() };
+      if (query.table === "teams") return { data: { org_id: ORG } };
+      if (query.table === "answers" && query.action === "update") return { data: [] };
+    });
+    expect(await setMark(GAME, TEAM, QUESTION, true)).toEqual({});
+    expect(writes(queries, "answers", "insert")[0].payload).toMatchObject({ game_id: GAME, team_id: TEAM, payload: { value: "" }, override: true });
+  });
+});
+
+describe("settleDispute", () => {
+  it("rejects malformed input and a signed-out host", async () => {
+    expect(await settleDispute("nope", "kept", "", false)).toEqual({ error: "That flag couldn’t be found." });
+    expect(await settleDispute(DISPUTE, "maybe" as never, "", false)).toEqual({ error: "That flag couldn’t be found." });
+    expect(await settleDispute(DISPUTE, "kept", "", false)).toEqual({ error: SIGNED_OUT });
+  });
+
+  it("won't settle a flag twice", async () => {
+    signIn((query) => (query.table === "disputes" ? { data: { id: DISPUTE, status: "kept" } } : undefined));
+    expect(await settleDispute(DISPUTE, "kept", "", false)).toEqual({ error: "That flag has already been settled." });
+  });
+
+  it("keeps the mark and saves a trimmed reply", async () => {
+    const { queries } = signIn((query) => (query.table === "disputes" && query.action === "select" ? { data: { id: DISPUTE, game_id: GAME, team_id: TEAM, question_id: QUESTION, status: "open" } } : undefined));
+    expect(await settleDispute(DISPUTE, "kept", "  Spelling counts  ", false)).toEqual({});
+    expect(writes(queries, "disputes", "update")[0].payload).toMatchObject({ status: "kept", reply: "Spelling counts" });
+    expect(writes(queries, "answers", "update")).toHaveLength(0);
+  });
+});
+
+describe("closeGame", () => {
+  it("rejects a malformed id and a signed-out host", async () => {
+    expect(await closeGame("nope")).toEqual({ error: "That game isn’t running." });
+    expect(await closeGame(GAME)).toEqual({ error: SIGNED_OUT });
+  });
+
+  it("won't close before the final phase or with open flags", async () => {
+    signIn((query) => (isGameLoad(query) ? { data: runningGame() } : undefined));
+    expect(await closeGame(GAME)).toEqual({ error: "Finish the quiz before closing the night." });
+    signIn((query) => {
+      if (isGameLoad(query)) return { data: runningGame({ phase: "final" }) };
+      if (query.table === "disputes") return { count: 1 };
+    });
+    expect(await closeGame(GAME)).toEqual({ error: "Settle every flagged mark before closing the night." });
+  });
+
+  it("records question use and difficulty, then closes the night", async () => {
+    const { queries } = signIn((query) => {
+      if (isGameLoad(query)) return { data: runningGame({ phase: "final" }) };
+      if (query.table === "disputes") return { count: 0 };
+      if (query.table === "game_questions") return { data: [{ question_id: QUESTION, org_id: ORG }] };
+      if (query.table === "teams") return { data: [{ id: TEAM }, { id: "other-team" }] };
+      if (query.table === "answers") return { data: [{ question_id: QUESTION, auto_correct: true, override: null }] };
+      if (query.table === "nights" && query.action === "select") return { data: { id: NIGHT, venue: " The Alchemist ", night_date: "2026-11-20" } };
+      if (query.table === "questions" && query.action === "select") return { data: [{ id: QUESTION, type: "typeanswer", times_played: 4, times_correct: 1 }] };
+    });
+    expect(await closeGame(GAME)).toEqual({});
+    expect(writes(queries, "question_uses", "upsert")[0].payload).toEqual([expect.objectContaining({ question_id: QUESTION, night_id: NIGHT, venue_key: "the alchemist" })]);
+    expect(writes(queries, "questions", "update")[0].payload).toEqual({ times_played: 6, times_correct: 2 });
+    expect(writes(queries, "nights", "update")[0].payload).toEqual({ status: "played" });
+    expect(writes(queries, "games", "update")[0].payload).toMatchObject({ phase: "closed" });
+  });
+});

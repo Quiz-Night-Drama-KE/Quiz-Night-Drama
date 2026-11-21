@@ -17,7 +17,10 @@ export function VenueLobby({ view }: Readonly<{ view: VenueView }>) {
       ),
     },
     { id: "pin", content: <>Enter the game PIN</> },
-    { id: "name", content: <>Pick a team name. One phone per team</> },
+    {
+      id: "name",
+      content: <>Pick a team name. One phone per team{view.playersPerTeam ? `, up to ${view.playersPerTeam} players` : ""}</>,
+    },
   ];
   const teamCount = view.teams.length;
   return (
@@ -60,7 +63,9 @@ export function VenueLobby({ view }: Readonly<{ view: VenueView }>) {
           <p className="flex items-center gap-2 font-bold max-[859px]:justify-center">
             <UsersIcon aria-hidden className="size-5" />
             {teamCount
-              ? `${teamCount} team${plural(teamCount)} in`
+              ? view.maxTeams
+                ? `${teamCount} of ${view.maxTeams} teams in`
+                : `${teamCount} team${plural(teamCount)} in`
               : "Waiting for teams"}
             {!teamCount && (
               <span

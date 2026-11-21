@@ -36,6 +36,8 @@ const base: HostGame = {
   shown: 0,
   markedRounds: 0,
   title: "Friday trivia",
+  maxTeams: null,
+  playersPerTeam: null,
   venue: "Kilimani Taproom",
   rounds: [{ number: 0, topic: "Geography", questions: [capital, river] }],
   teams: [],
@@ -59,6 +61,12 @@ describe("HostControls", () => {
     rerender(<HostControls game={{ ...base, teams }} joinUrl="" />);
     await userEvent.click(screen.getByRole("button", { name: "Start round 1" }));
     await waitFor(() => expect(actions.advance).toHaveBeenCalledWith("g", "startRound"));
+  });
+
+  it("shows the host's team limits in the lobby", () => {
+    render(<HostControls game={{ ...base, teams, maxTeams: 12, playersPerTeam: 6 }} joinUrl="" />);
+    expect(screen.getByRole("heading", { name: "Teams (2 of 12)" })).toBeInTheDocument();
+    expect(screen.getByText("Teams of up to 6 players.")).toBeInTheDocument();
   });
 
   it("shows the current question with its answer and how many teams answered", async () => {

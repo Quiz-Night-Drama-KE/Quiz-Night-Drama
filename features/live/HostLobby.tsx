@@ -57,7 +57,10 @@ export function HostLobby({ game, joinUrl, isPending, onError, onStart, withNoti
         </div>
       </div>
       <p className="text-sm text-ink-600">Teams scan the QR code on the venue screen or enter the PIN. One phone per team. Late teams can join after you start.</p>
-      <h2 className="font-bold">Teams ({game.teams.length})</h2>
+      {game.playersPerTeam && <p className="text-sm text-ink-600">Teams of up to {game.playersPerTeam} players.</p>}
+      <h2 className="font-bold">
+        Teams ({game.maxTeams ? `${game.teams.length} of ${game.maxTeams}` : game.teams.length})
+      </h2>
       {game.teams.length ? (
         <ul className="grid gap-1.5">
           {game.teams.map((team) => (

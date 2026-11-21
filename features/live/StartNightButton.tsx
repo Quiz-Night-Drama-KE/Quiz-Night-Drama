@@ -3,29 +3,86 @@
 import { PlayIcon } from "@/components/icons";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
+import { TextField } from "@/components/ui/form-fields";
 import { FormMessage } from "@/features/auth/FormMessage";
+import { MAX_PLAYERS_PER_TEAM, MAX_TEAMS } from "@/lib/live/teamLimits";
 import { startGame } from "./actions";
 
-/** Starts a ready night (the Go live list only shows nights with full, reviewed rounds). */
+/**
+ * Starts a ready night (the Go live list only shows nights with full, reviewed rounds).
+ * First asks for optional team limits: how many teams may join and how many players a team should have.
+ */
 export function StartNightButton({ nightId }: Readonly<{ nightId: string }>) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [maxTeams, setMaxTeams] = useState("");
+  const [playersPerTeam, setPlayersPerTeam] = useState("");
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
+
+  const start = (limits: { maxTeams: string; playersPerTeam: string }) =>
+    startTransition(async () => {
+      const result = await startGame(nightId, limits);
+      setError(result.error ?? "");
+      if (!result.error) setIsOpen(false);
+    });
+
   return (
-    <div className="grid justify-items-start gap-2">
-      <Button
-        variant="accent"
-        disabled={isPending}
-        onClick={() =>
-          startTransition(async () => {
-            const result = await startGame(nightId);
-            setError(result.error ?? "");
-          })
-        }
-      >
+    <>
+      <Button variant="accent" onClick={() => setIsOpen(true)}>
         <PlayIcon aria-hidden />
-        {isPending ? "Starting…" : "Start this night"}
+        Start this night
       </Button>
-      <FormMessage>{error}</FormMessage>
-    </div>
+      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <DialogContent>
+          <DialogTitle>Before you go live</DialogTitle>
+          <DialogDescription>
+            Set how many teams can join and how many players each team should have. Leave either blank for no limit.
+          </DialogDescription>
+          <form
+            className="grid gap-4"
+            onSubmit={(event) => {
+              event.preventDefault();
+              start({ maxTeams, playersPerTeam });
+            }}
+          >
+            <div className="grid gap-4 min-[480px]:grid-cols-2">
+              <TextField
+                id="limit-max-teams"
+                label="Most teams"
+                hint="New teams are turned away once it’s full."
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={MAX_TEAMS}
+                placeholder="No limit"
+                value={maxTeams}
+                onChange={(event) => setMaxTeams(event.target.value)}
+              />
+              <TextField
+                id="limit-players"
+                label="Players per team"
+                hint="Shown to teams when they join."
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={MAX_PLAYERS_PER_TEAM}
+                placeholder="No limit"
+                value={playersPerTeam}
+                onChange={(event) => setPlayersPerTeam(event.target.value)}
+              />
+            </div>
+            <FormMessage>{error}</FormMessage>
+            <DialogFooter>
+              <DialogClose render={<Button type="button" variant="ghost" />}>Cancel</DialogClose>
+              <Button type="submit" variant="accent" disabled={isPending}>
+                <PlayIcon aria-hidden />
+                {isPending ? "Starting…" : "Start the night"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

@@ -250,10 +250,12 @@ export type Database = {
           current_round: number
           id: string
           marked_rounds: number
+          max_teams: number | null
           night_id: string
           org_id: string
           phase: string
           pin: string
+          players_per_team: number | null
           shown: number
           updated_at: string
         }
@@ -264,10 +266,12 @@ export type Database = {
           current_round?: number
           id?: string
           marked_rounds?: number
+          max_teams?: number | null
           night_id: string
           org_id: string
           phase?: string
           pin: string
+          players_per_team?: number | null
           shown?: number
           updated_at?: string
         }
@@ -278,10 +282,12 @@ export type Database = {
           current_round?: number
           id?: string
           marked_rounds?: number
+          max_teams?: number | null
           night_id?: string
           org_id?: string
           phase?: string
           pin?: string
+          players_per_team?: number | null
           shown?: number
           updated_at?: string
         }
@@ -661,6 +667,7 @@ export type Database = {
       }
       teams: {
         Row: {
+          device_hash: string | null
           game_id: string
           id: string
           joined_at: string
@@ -670,6 +677,7 @@ export type Database = {
           token_hash: string
         }
         Insert: {
+          device_hash?: string | null
           game_id: string
           id?: string
           joined_at?: string
@@ -679,6 +687,7 @@ export type Database = {
           token_hash: string
         }
         Update: {
+          device_hash?: string | null
           game_id?: string
           id?: string
           joined_at?: string

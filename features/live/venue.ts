@@ -32,6 +32,8 @@ export type VenueView = {
   joinAddress: string;
   qrSvg: string | null;
   teams: string[];
+  maxTeams: number | null;
+  playersPerTeam: number | null;
   round: { number: number; topic: string } | null;
   question: VenueQuestion | null;
   standings: Standing[] | null;
@@ -104,6 +106,8 @@ export async function getVenueView(): Promise<VenueView | null> {
           })
         : null,
     teams: game.teams.map((team) => team.name),
+    maxTeams: game.maxTeams,
+    playersPerTeam: game.playersPerTeam,
     round: game.phase === "lobby" || !round ? null : { number: round.number, topic: round.topic },
     question: currentQuestion(game),
     // Final standings stay hidden until every flagged mark is settled.

@@ -22,6 +22,9 @@ export type HostGame = {
   markedRounds: number;
   title: string;
   venue: string;
+  /** The host's limits for this game, or null for none. */
+  maxTeams: number | null;
+  playersPerTeam: number | null;
   rounds: { number: number; topic: string; questions: GameQuestion[] }[];
   teams: { id: string; name: string }[];
   answers: GameAnswer[];
@@ -38,7 +41,7 @@ export async function getRunningGame(): Promise<HostGame | null> {
 
   const { data: game } = await supabase
     .from("games")
-    .select("id, night_id, pin, phase, current_round, shown, marked_rounds, nights!games_night_id_org_id_fkey(title, venue)")
+    .select("id, night_id, pin, phase, current_round, shown, marked_rounds, max_teams, players_per_team, nights!games_night_id_org_id_fkey(title, venue)")
     .eq("org_id", host.orgId)
     .neq("phase", "closed")
     .maybeSingle();
@@ -90,6 +93,8 @@ export async function getRunningGame(): Promise<HostGame | null> {
     markedRounds: game.marked_rounds,
     title: night?.title ?? "Quiz night",
     venue: night?.venue ?? "",
+    maxTeams: game.max_teams,
+    playersPerTeam: game.players_per_team,
     rounds,
     teams: teams ?? [],
     answers: gameAnswers,

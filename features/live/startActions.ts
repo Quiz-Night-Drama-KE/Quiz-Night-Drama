@@ -2,11 +2,18 @@
 
 import { getHost } from "@/lib/auth/host";
 import { generatePin } from "@/lib/live/pin";
-import { id, loadGame, refresh, SIGNED_OUT, UNIQUE_VIOLATION, type LiveResult } from "./liveActionHelpers";
+import { teamLimitsSchema } from "@/lib/live/teamLimits";
+import { id, loadGame, refresh, SIGNED_OUT, UNIQUE_VIOLATION, type ActionResult } from "./liveActionHelpers";
 
-/** Starts a draft night: freezes its approved questions into a new game with a fresh PIN. */
-export async function startGame(nightId: string): Promise<LiveResult> {
+/**
+ * Starts a draft night: freezes its approved questions into a new game with a fresh PIN.
+ * The optional team limits cap how many teams can join and tell teams how many players to bring.
+ */
+export async function startGame(nightId: string, limits: { maxTeams?: string | number | null; playersPerTeam?: string | number | null } = {}): Promise<ActionResult> {
   if (!id.safeParse(nightId).success) return { error: "That quiz night couldn’t be found." };
+  const parsedLimits = teamLimitsSchema.safeParse(limits);
+  if (!parsedLimits.success) return { error: parsedLimits.error.issues[0].message };
+  const { maxTeams, playersPerTeam } = parsedLimits.data;
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };
   const { supabase } = host;
@@ -33,7 +40,7 @@ export async function startGame(nightId: string): Promise<LiveResult> {
   // Retry with a new PIN in the rare case another running game already has it.
   let gameId: string | null = null;
   for (let attempt = 0; attempt < 5 && !gameId; attempt++) {
-    const { data, error } = await supabase.from("games").insert({ org_id: night.org_id, night_id: night.id, pin: generatePin() }).select("id").single();
+    const { data, error } = await supabase.from("games").insert({ org_id: night.org_id, night_id: night.id, pin: generatePin(), max_teams: maxTeams, players_per_team: playersPerTeam }).select("id").single();
     if (data) gameId = data.id;
     else if (error?.code !== UNIQUE_VIOLATION) return { error: "The game couldn’t be started. Try again." };
     else if (error.message.includes("games_running_org_key")) return { error: "Another game is already running. End it first." };
@@ -61,7 +68,7 @@ export async function startGame(nightId: string): Promise<LiveResult> {
   return {};
 }
 
-export async function newPin(gameId: string): Promise<LiveResult> {
+export async function newPin(gameId: string): Promise<ActionResult> {
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };
   const game = id.safeParse(gameId).success ? await loadGame(host, gameId) : null;
@@ -80,10 +87,11 @@ export async function newPin(gameId: string): Promise<LiveResult> {
   return { error: "A new PIN couldn’t be made. Try again." };
 }
 
-export async function removeTeam(gameId: string, teamId: string): Promise<LiveResult> {
+export async function removeTeam(gameId: string, teamId: string): Promise<ActionResult> {
+  if (!id.safeParse(gameId).success || !id.safeParse(teamId).success) return { error: "That team couldn’t be found." };
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };
-  const { error } = await host.supabase.from("teams").delete().eq("id", id.parse(teamId)).eq("game_id", id.parse(gameId));
+  const { error } = await host.supabase.from("teams").delete().eq("id", teamId).eq("game_id", gameId);
   if (error) return { error: "The team couldn’t be removed. Try again." };
   refresh();
   return {};
