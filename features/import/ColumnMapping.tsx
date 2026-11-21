@@ -4,8 +4,10 @@ import { ChevronDownIcon } from "@/components/icons";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useState } from "react";
 import { IMPORT_FIELDS } from "@/lib/import/table";
-import type { Review, SetReview } from "./review";
+import { DiscardReviewDialog } from "./DiscardReviewDialog";
+import { type Review, reviewWorkCount, type SetReview } from "./review";
 
 type ColumnMappingProps = { idPrefix: string; headers: string[]; review: Review; setReview: SetReview };
 
@@ -14,6 +16,18 @@ const columnLabel = (headers: string[], index: number) => headers[index] || `Col
 /** Lets the host say which column holds what in a plain table. */
 export function ColumnMapping({ idPrefix, headers, review, setReview }: Readonly<ColumnMappingProps>) {
   const needsMapping = review.map.question === null || review.map.answer === null;
+  const [pending, setPending] = useState<{ title: string; apply: () => void } | null>(null);
+  const workCount = reviewWorkCount(review);
+
+  const remap = (key: (typeof IMPORT_FIELDS)[number]["key"], column: number | null) =>
+    setReview((current) => ({ ...current, map: { ...current.map, [key]: column }, decisions: {}, edits: {}, current: 0 }));
+  /** A new match re-reads every row, so ask first when there are review decisions or edits to lose. */
+  const changeColumn = (field: (typeof IMPORT_FIELDS)[number], value: string | null) => {
+    const column = value === "none" || value === null ? null : Number(value);
+    if (column === review.map[field.key]) return;
+    if (!workCount) return remap(field.key, column);
+    setPending({ title: `Change the ${field.label} column?`, apply: () => remap(field.key, column) });
+  };
   return (
     <Collapsible defaultOpen={needsMapping} className="group rounded-md border border-ink-200 bg-white">
       <CollapsibleTrigger className="flex w-full cursor-pointer items-center justify-between rounded-md px-3.5 py-2.5 font-bold outline-none focus-visible:outline-2 focus-visible:outline-(--color-focus-ring)">
@@ -29,15 +43,7 @@ export function ColumnMapping({ idPrefix, headers, review, setReview }: Readonly
             </FieldLabel>
             <Select
               value={review.map[field.key] === null ? "none" : String(review.map[field.key])}
-              onValueChange={(value) =>
-                setReview((current) => ({
-                  ...current,
-                  map: { ...current.map, [field.key]: value === "none" || value === null ? null : Number(value) },
-                  decisions: {},
-                  edits: {},
-                  current: 0,
-                }))
-              }
+              onValueChange={(value) => changeColumn(field, value)}
             >
               <SelectTrigger id={`${idPrefix}-map-${field.key}`} size="sm">
                 <SelectValue>{(value: string) => (value === "none" ? "Not in file" : columnLabel(headers, Number(value)))}</SelectValue>
@@ -54,6 +60,15 @@ export function ColumnMapping({ idPrefix, headers, review, setReview }: Readonly
           </Field>
         ))}
       </CollapsibleContent>
+      <DiscardReviewDialog
+        title={pending?.title ?? null}
+        workCount={workCount}
+        onCancel={() => setPending(null)}
+        onConfirm={() => {
+          pending?.apply();
+          setPending(null);
+        }}
+      />
     </Collapsible>
   );
 }

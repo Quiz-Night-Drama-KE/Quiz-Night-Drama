@@ -11,8 +11,14 @@ import { type Review, startReview, type Upload } from "./review";
 import { ReviewStep } from "./ReviewStep";
 import { UploadStep } from "./UploadStep";
 
-/** Import past questions: upload a spreadsheet, approve what needs a look, and it becomes a past quiz. */
-export function ImportDialog() {
+/** Import past quizzes: upload a spreadsheet, approve what needs a look, and it becomes a past quiz. */
+type ImportDialogProps = {
+  /** Replaces the default button, e.g. with a card; call `open` to start an import. */
+  renderTrigger?: (open: () => void) => React.ReactNode;
+  variant?: React.ComponentProps<typeof Button>["variant"];
+};
+
+export function ImportDialog({ renderTrigger, variant }: Readonly<ImportDialogProps> = {}) {
   const [isOpen, setIsOpen] = useState(false);
   const [upload, setUpload] = useState<Upload>({ state: "idle" });
   const [review, setReview] = useState<Review | null>(null);
@@ -34,17 +40,21 @@ export function ImportDialog() {
     }
   };
 
+  const open = () => {
+    restart();
+    setIsOpen(true);
+  };
+
   return (
     <>
-      <Button
-        onClick={() => {
-          restart();
-          setIsOpen(true);
-        }}
-      >
-        <UploadIcon aria-hidden />
-        Import past questions
-      </Button>
+      {renderTrigger ? (
+        renderTrigger(open)
+      ) : (
+        <Button variant={variant} onClick={open}>
+          <UploadIcon aria-hidden />
+          Import past quizzes
+        </Button>
+      )}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent>
           {review ? (

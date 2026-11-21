@@ -85,3 +85,8 @@ export const formatPlayedDate = (dateIso: string) => {
   const noon = `${dateIso}T12:00:00`;
   return new Date(noon).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 };
+
+/** How many questions the host has decided on or edited: work a column or sheet change would throw away. */
+export function reviewWorkCount(review: Pick<Review, "decisions" | "edits">): number {
+  return new Set([...Object.keys(review.decisions), ...Object.keys(review.edits)]).size;
+}

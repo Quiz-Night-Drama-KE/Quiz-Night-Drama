@@ -39,7 +39,7 @@ export function UploadStep({ upload, onFile }: Readonly<{ upload: Upload; onFile
   return (
     <>
       <div className="grid gap-2.5">
-        <DialogTitle>Import past questions</DialogTitle>
+        <DialogTitle>Import past quizzes</DialogTitle>
         <Steps step={1} />
         <p className="text-ink-600">Bring in questions from earlier quiz nights. You’ll review everything before it’s saved.</p>
       </div>

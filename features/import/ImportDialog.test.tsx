@@ -30,7 +30,7 @@ const sheet = {
 
 async function uploadFile(name = "quiz.csv") {
   render(<ImportDialog />);
-  await userEvent.click(screen.getByRole("button", { name: "Import past questions" }));
+  await userEvent.click(screen.getByRole("button", { name: "Import past quizzes" }));
   const dialog = await screen.findByRole("dialog");
   const input = dialog.querySelector<HTMLInputElement>("input[type=file]")!;
   await userEvent.upload(input, new File(["x"], name, { type: "text/csv" }), { applyAccept: false });
@@ -170,5 +170,64 @@ describe("ImportDialog", () => {
     expect(screen.getByText("Answer filled in by AI")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Import 2 questions" }));
     await waitFor(() => expect(importQuiz.mock.calls[0][0].questions[0].question).toMatchObject({ answer: "Death Valley" }));
+  });
+  describe("changes that start the review over", () => {
+    async function approveFirst() {
+      const card = await screen.findByRole("article", { name: "Question 1 of 3" });
+      await userEvent.click(within(card).getByRole("button", { name: "Approve" }));
+      expect(screen.getByText("3 of 3 decided")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /: approved$/ })).toBeInTheDocument();
+    }
+
+    async function chooseAnswerColumn(option: string) {
+      await userEvent.click(screen.getByRole("button", { name: "Match your columns" }));
+      await userEvent.click(screen.getByRole("combobox", { name: /^Answer/ }));
+      await userEvent.click(await screen.findByRole("option", { name: option }));
+    }
+
+    it("asks before a column change drops the host's decisions, and keeps them on cancel", async () => {
+      await uploadFile();
+      await approveFirst();
+      await chooseAnswerColumn("Options");
+
+      const confirm = await screen.findByRole("alertdialog", { name: "Change the Answer column?" });
+      expect(confirm).toHaveTextContent("your review of 1 question");
+      await userEvent.click(within(confirm).getByRole("button", { name: "Keep my review" }));
+
+      await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+      expect(screen.getByText("3 of 3 decided")).toBeInTheDocument();
+    });
+
+    it("re-reads the file once the host confirms the column change", async () => {
+      await uploadFile();
+      await approveFirst();
+      await chooseAnswerColumn("Options");
+      await userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Change and start over" }));
+
+      await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+      expect(screen.queryByRole("button", { name: /: approved$/ })).not.toBeInTheDocument();
+    });
+
+    it("changes the column straight away when nothing has been decided yet", async () => {
+      parseFile.mockResolvedValue([{ name: "Sheet1", rows: [["Question", "Answer", "Notes"], ["Capital of Kenya?", "Nairobi", "x"]] }]);
+      listLibraryQuestionTexts.mockResolvedValue([]);
+      await uploadFile();
+      await screen.findByRole("heading", { name: "Approve questions" });
+      await chooseAnswerColumn("Notes");
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    });
+
+    it("asks before switching sheet when there are decisions to lose", async () => {
+      parseFile.mockResolvedValue([sheet, { ...sheet, name: "Sheet2" }]);
+      await uploadFile();
+      await approveFirst();
+      await userEvent.click(screen.getByRole("combobox", { name: "Sheet" }));
+      await userEvent.click(await screen.findByRole("option", { name: "Sheet2" }));
+
+      const confirm = await screen.findByRole("alertdialog", { name: "Switch to the “Sheet2” sheet?" });
+      await userEvent.click(within(confirm).getByRole("button", { name: "Keep my review" }));
+      await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+      expect(screen.getByText("3 of 3 decided")).toBeInTheDocument();
+    });
   });
 });

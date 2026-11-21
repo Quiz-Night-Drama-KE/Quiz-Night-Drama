@@ -1,13 +1,14 @@
 "use client";
 
 import { CalendarIcon } from "@/components/icons";
-import { useId } from "react";
+import { useId, useState } from "react";
 import { DatePicker } from "@/components/ui/date-picker";
 import { FormField, TextField } from "@/components/ui/form-fields";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { defaultQuizTitle } from "@/lib/import/items";
 import { ColumnMapping } from "./ColumnMapping";
-import { formatPlayedDate, plural, readSheet, type Review, type SetReview, startReview } from "./review";
+import { DiscardReviewDialog } from "./DiscardReviewDialog";
+import { formatPlayedDate, plural, readSheet, type Review, reviewWorkCount, type SetReview, startReview } from "./review";
 
 type QuizDetailsProps = { review: Review; setReview: SetReview; questionCount: number };
 
@@ -16,6 +17,16 @@ export function QuizDetails({ review, setReview, questionCount }: Readonly<QuizD
   const ids = useId();
   const sheet = readSheet(review.sheets[review.sheetIndex]);
   const playedOn = review.date ? ` played on ${formatPlayedDate(review.date)}` : "";
+
+  const [pendingSheet, setPendingSheet] = useState<number | null>(null);
+  const workCount = reviewWorkCount(review);
+  const switchSheet = (index: number) => setReview((current) => startReview(current.fileName, current.sheets, index, current.library));
+  /** Another sheet starts the review over, so ask first when there are decisions or edits to lose. */
+  const chooseSheet = (index: number) => {
+    if (index === review.sheetIndex) return;
+    if (workCount) return setPendingSheet(index);
+    switchSheet(index);
+  };
 
   const setDate = (date: string) =>
     setReview((current) => ({ ...current, date, title: current.isTitleTouched ? current.title : defaultQuizTitle(date) }));
@@ -45,7 +56,7 @@ export function QuizDetails({ review, setReview, questionCount }: Readonly<QuizD
           {(control) => (
             <Select
               value={String(review.sheetIndex)}
-              onValueChange={(value) => setReview((current) => startReview(current.fileName, current.sheets, Number(value), current.library))}
+              onValueChange={(value) => chooseSheet(Number(value))}
             >
               <SelectTrigger id={control.id}>
                 <SelectValue>{(value: string) => review.sheets[Number(value)]?.name}</SelectValue>
@@ -61,6 +72,15 @@ export function QuizDetails({ review, setReview, questionCount }: Readonly<QuizD
           )}
         </FormField>
       )}
+      <DiscardReviewDialog
+        title={pendingSheet === null ? null : `Switch to the “${review.sheets[pendingSheet]?.name}” sheet?`}
+        workCount={workCount}
+        onCancel={() => setPendingSheet(null)}
+        onConfirm={() => {
+          if (pendingSheet !== null) switchSheet(pendingSheet);
+          setPendingSheet(null);
+        }}
+      />
       {sheet.kind === "table" && <ColumnMapping idPrefix={ids} headers={sheet.headers} review={review} setReview={setReview} />}
     </section>
   );
