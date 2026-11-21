@@ -37,12 +37,11 @@ export type UpdateLibraryQuestionInput = {
   resolvesFlag?: boolean;
 };
 
-/** Saves an edited past question: its text, answer or options, and topic. */
+/** Saves an edited past question, which may have changed type: its text, answer or options, and topic. */
 export async function updateLibraryQuestion(input: UpdateLibraryQuestionInput): Promise<ActionResult> {
   const parsed = updateInput.safeParse(input);
   if (!parsed.success) return { error: "Something in this question isn’t valid. Check each part and try again." };
   let question = parsed.data.question as Question;
-  if (question.type === "info") return { error: "Info slides can’t be edited here." };
   const problem = findQuestionProblem(question);
   if (problem) return { error: problem };
   const host = await getHost();

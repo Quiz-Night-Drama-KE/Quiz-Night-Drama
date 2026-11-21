@@ -40,6 +40,8 @@ export type LibraryItem = BankItem & {
   lastUsedVenue: string | null;
   /** When it was archived; null while it is offered for new nights. */
   archivedAt: string | null;
+  /** When a played question last changed type, so its "% correct" was measured on the old one; null otherwise. */
+  typeChangedAt: string | null;
   /** True only when it was never part of a played or imported night, so deleting loses no history. */
   canDelete: boolean;
   /** AI's suggested timeless version, when it flagged the question. */

@@ -140,6 +140,12 @@ describe("listLibraryQuestions", () => {
     });
   });
 
+  it("carries when a played question changed type, and nothing otherwise", async () => {
+    signIn({ count: 2, rows: [row("q1", { type_changed_at: "2026-11-01T00:00:00Z" }), row("q2", { type_changed_at: null })] });
+    const { items } = await listLibraryQuestions({}, 1);
+    expect(items.map((item) => item.typeChangedAt)).toEqual(["2026-11-01T00:00:00Z", null]);
+  });
+
   it("falls back to the quiz's own date and venue when there's no use history, and to a default reason", async () => {
     signIn({ count: 1, rows: [row("q1", { times_played: 0, times_correct: 0, is_time_sensitive: true })] });
     const { items } = await listLibraryQuestions({}, 1);

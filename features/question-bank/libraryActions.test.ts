@@ -40,9 +40,33 @@ describe("updateLibraryQuestion", () => {
     expect(getHost).not.toHaveBeenCalled();
   });
 
-  it("won't edit info slides here", async () => {
-    const result = await updateLibraryQuestion({ questionId: QUESTION, question: { type: "info", text: "Hello", body: "" }, topic: "" });
-    expect(result).toEqual({ error: "Info slides can’t be edited here." });
+  it("applies the night plan's validation to every type", async () => {
+    const bad: Question[] = [
+      { type: "button", text: "Q?", options: ["A", "B", "C", "C"], answer: "A" },
+      { type: "checkbox", text: "Q?", options: ["A", "B", "C", "D"], answers: [] },
+      { type: "reorder", text: "Q?", items: ["A", "A"] },
+      { type: "range", text: "Q?", value: 10, min: 1, max: 5 },
+      { type: "info", text: " ", body: "" },
+    ];
+    for (const question of bad) {
+      const result = await updateLibraryQuestion({ questionId: QUESTION, question, topic: "" });
+      expect(result.error, question.type).toBeTruthy();
+    }
+    expect(getHost).not.toHaveBeenCalled();
+  });
+
+  it("saves a question whose type changed, replacing its stored answer", async () => {
+    const { queries } = signIn();
+    for (const [question, expected] of [
+      [{ type: "checkbox", text: "Q?", options: ["A", "B", "C", "D"], answers: ["A", "C"] }, { type: "checkbox", options: ["A", "B", "C", "D"], answer: { answers: ["A", "C"] } }],
+      [{ type: "reorder", text: "Q?", items: ["A", "B", "C"] }, { type: "reorder", options: null, answer: { items: ["A", "B", "C"] } }],
+      [{ type: "range", text: "Q?", value: 5, min: 1, max: 9, unit: "km" }, { type: "range", options: null, answer: { value: 5, min: 1, max: 9, unit: "km" } }],
+      [{ type: "info", text: "Hello", body: "Happy hour" }, { type: "info", body: "Happy hour", answer: {} }],
+    ] as [Question, object][]) {
+      expect(await updateLibraryQuestion({ questionId: QUESTION, question, topic: "" })).toEqual({});
+      expect(queries.at(-1)).toMatchObject({ action: "update", payload: expected });
+      expect(hasEq(queries.at(-1)!, "org_id", ORG)).toBe(true);
+    }
   });
 
   it("asks a signed-out host to log in", async () => {

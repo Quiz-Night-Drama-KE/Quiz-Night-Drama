@@ -45,6 +45,7 @@ const item = (over: Partial<LibraryItem> = {}): LibraryItem => ({
   percentCorrect: 83,
   rewrite: null,
   archivedAt: null,
+  typeChangedAt: null,
   canDelete: false,
   ...over,
 });
@@ -159,6 +160,70 @@ describe("editing", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Discard and leave" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(actions.updateLibraryQuestion).not.toHaveBeenCalled();
+  });
+
+  it("changes a question's type, carrying the answer over and flagging what's left to fill in", async () => {
+    actions.updateLibraryQuestion.mockResolvedValue({});
+    render(<LibraryQuestionList items={[item()]} topics={topics} />);
+    await userEvent.click(screen.getByRole("button", { name: /^Edit “What is/ }));
+    const dialog = await screen.findByRole("dialog", { name: "Edit question" });
+    expect(within(dialog).queryByRole("button", { name: "Info slide" })).not.toBeInTheDocument();
+
+    await userEvent.click(within(dialog).getByRole("button", { name: "Button" }));
+
+    expect(within(dialog).getByLabelText("Correct answer")).toHaveValue("Nairobi");
+    expect(within(dialog).getByRole("status")).toHaveTextContent("Changed from Type answer to Button");
+    const wrong = within(dialog).getByLabelText("Wrong answer 1");
+    expect(wrong).toHaveAttribute("aria-invalid", "true");
+    const note = document.getElementById(wrong.getAttribute("aria-describedby") ?? "");
+    expect(note).toHaveTextContent("Check this: Add three wrong answers.");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save changes" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("Add all three wrong answers.");
+    expect(actions.updateLibraryQuestion).not.toHaveBeenCalled();
+
+    for (const [index, option] of ["Mombasa", "Kisumu", "Nakuru"].entries()) {
+      await userEvent.type(within(dialog).getByLabelText(`Wrong answer ${index + 1}`), option);
+    }
+    expect(within(dialog).getByLabelText("Wrong answer 1")).not.toHaveAttribute("aria-invalid");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(actions.updateLibraryQuestion).toHaveBeenCalled());
+    expect(actions.updateLibraryQuestion.mock.calls[0][0]).toMatchObject({
+      question: { type: "button", answer: "Nairobi", options: ["Nairobi", "Mombasa", "Kisumu", "Nakuru"] },
+    });
+  });
+
+  it("switches back to restore the draft as it was, and treats that as unchanged", async () => {
+    render(<LibraryQuestionList items={[item({ question: { type: "typeanswer", text: "Capital?", answer: "Nairobi", alts: ["Nai"] } })]} topics={topics} />);
+    await userEvent.click(screen.getByRole("button", { name: /^Edit “What is/ }));
+    const dialog = await screen.findByRole("dialog", { name: "Edit question" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Button" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Switch back to Type answer" }));
+
+    expect(within(dialog).getByLabelText("Correct answer")).toHaveValue("Nairobi");
+    expect(within(dialog).getByLabelText("Other accepted answer 1")).toHaveValue("Nai");
+    expect(within(dialog).queryByRole("status")).not.toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("asks before discarding a type change", async () => {
+    render(<LibraryQuestionList items={[item()]} topics={topics} />);
+    await userEvent.click(screen.getByRole("button", { name: /^Edit “What is/ }));
+    const dialog = await screen.findByRole("dialog", { name: "Edit question" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Checkbox" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(await screen.findByText("Discard unsaved changes?")).toBeInTheDocument();
+  });
+
+  it("notes that % correct was measured before the type changed", () => {
+    render(<LibraryQuestionList items={[item({ typeChangedAt: "2026-11-01T00:00:00Z" })]} topics={topics} />);
+    expect(screen.getByText(/83% correct/)).toBeInTheDocument();
+    expect(screen.getByText("Measured before the type changed")).toBeInTheDocument();
+  });
+
+  it("shows no such note for a question that never changed type, or was never played", () => {
+    render(<LibraryQuestionList items={[item(), item({ id: "q9", typeChangedAt: "2026-11-01T00:00:00Z", timesPlayed: 0, percentCorrect: null })]} topics={topics} />);
+    expect(screen.queryByText("Measured before the type changed")).not.toBeInTheDocument();
   });
 
   it("clears the flag when a flagged question is fixed by editing", async () => {

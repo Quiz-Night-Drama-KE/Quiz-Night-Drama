@@ -3,16 +3,18 @@
 import { CheckIcon, PlusIcon, XIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Toggle } from "@/components/ui/toggle";
-import { type DraftFieldsProps, DraftInput, QuestionPart, replaceAt } from "./QuestionPart";
+import { attentionFor, attentionInputProps, type DraftFieldsProps, DraftInput, flaggedAt, QuestionPart, replaceAt } from "./QuestionPart";
 
 /** Button questions: one correct answer and three wrong ones. */
-export function ButtonFields({ ids, draft, update, aiFor }: Readonly<DraftFieldsProps>) {
+export function ButtonFields({ ids, draft, update, aiFor, attention }: Readonly<DraftFieldsProps>) {
+  const correctNote = attentionFor(ids, attention, "correct");
+  const wrongNote = attentionFor(ids, attention, "wrong");
   return (
     <>
-      <QuestionPart tone="correct" label="Correct answer" labelFor={`${ids}-correct`} ai={aiFor("correct")}>
-        <DraftInput id={`${ids}-correct`} value={draft.correct} placeholder="Required" onValueChange={(correct) => update({ correct })} />
+      <QuestionPart tone="correct" label="Correct answer" labelFor={`${ids}-correct`} ai={aiFor("correct")} attention={correctNote}>
+        <DraftInput id={`${ids}-correct`} value={draft.correct} placeholder="Required" onValueChange={(correct) => update({ correct })} {...attentionInputProps(correctNote)} />
       </QuestionPart>
-      <QuestionPart tone="wrong" label="Wrong answers" hint="Teams see all four in a random order" ai={aiFor("wrong")}>
+      <QuestionPart tone="wrong" label="Wrong answers" hint="Teams see all four in a random order" ai={aiFor("wrong")} attention={wrongNote}>
         {draft.wrong.map((wrong, index) => (
           <DraftInput
             key={`${ids}-wrong-${index}`}
@@ -21,6 +23,7 @@ export function ButtonFields({ ids, draft, update, aiFor }: Readonly<DraftFields
             placeholder="Required"
             aria-label={`Wrong answer ${index + 1}`}
             onValueChange={(value) => update({ wrong: replaceAt(draft.wrong, index, value) })}
+            {...attentionInputProps(wrongNote, flaggedAt(draft.wrong, index))}
           />
         ))}
       </QuestionPart>
@@ -29,9 +32,11 @@ export function ButtonFields({ ids, draft, update, aiFor }: Readonly<DraftFields
 }
 
 /** Checkbox questions: four options, each marked correct or wrong. */
-export function CheckboxFields({ ids, draft, update, aiFor }: Readonly<DraftFieldsProps>) {
+export function CheckboxFields({ ids, draft, update, aiFor, attention }: Readonly<DraftFieldsProps>) {
+  const note = attentionFor(ids, attention, "options");
+  const texts = draft.checkboxOptions.map((option) => option.text);
   return (
-    <QuestionPart tone="mixed" label="Answers" hint="Tap a label to mark it correct or wrong" ai={aiFor("options")}>
+    <QuestionPart tone="mixed" label="Answers" hint="Tap a label to mark it correct or wrong" ai={aiFor("options")} attention={note}>
       {draft.checkboxOptions.map((option, index) => (
         <div key={`${ids}-option-${index}`} className="flex items-center gap-2">
           <Toggle
@@ -50,6 +55,7 @@ export function CheckboxFields({ ids, draft, update, aiFor }: Readonly<DraftFiel
             placeholder="Required"
             aria-label={`Option ${index + 1}`}
             onValueChange={(text) => update({ checkboxOptions: replaceAt(draft.checkboxOptions, index, { ...option, text }) })}
+            {...attentionInputProps(note, flaggedAt(texts, index))}
           />
         </div>
       ))}
@@ -58,11 +64,12 @@ export function CheckboxFields({ ids, draft, update, aiFor }: Readonly<DraftFiel
 }
 
 /** Typed answers: the answer, plus other answers that also count. */
-export function TypeAnswerFields({ ids, draft, update, aiFor }: Readonly<DraftFieldsProps>) {
+export function TypeAnswerFields({ ids, draft, update, aiFor, attention }: Readonly<DraftFieldsProps>) {
+  const note = attentionFor(ids, attention, "correct");
   return (
     <>
-      <QuestionPart tone="correct" label="Correct answer" labelFor={`${ids}-correct`} ai={aiFor("correct")}>
-        <DraftInput id={`${ids}-correct`} value={draft.correct} placeholder="Required" onValueChange={(correct) => update({ correct })} />
+      <QuestionPart tone="correct" label="Correct answer" labelFor={`${ids}-correct`} ai={aiFor("correct")} attention={note}>
+        <DraftInput id={`${ids}-correct`} value={draft.correct} placeholder="Required" onValueChange={(correct) => update({ correct })} {...attentionInputProps(note)} />
       </QuestionPart>
       <QuestionPart tone="accepted" label="Other accepted answers" hint="Small typos are accepted anyway" ai={aiFor("alternatives")}>
         {draft.alts.map((alt, index) => (

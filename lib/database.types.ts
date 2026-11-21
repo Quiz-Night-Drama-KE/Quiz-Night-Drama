@@ -501,6 +501,7 @@ export type Database = {
           is_time_sensitive: boolean | null
           freshness_reason: string | null
           timeless_rewrite: Json | null
+          type_changed_at: string | null
         }
         Insert: {
           archived_at?: string | null
@@ -528,6 +529,7 @@ export type Database = {
           is_time_sensitive?: boolean | null
           freshness_reason?: string | null
           timeless_rewrite?: Json | null
+          type_changed_at?: string | null
         }
         Update: {
           archived_at?: string | null
@@ -555,6 +557,7 @@ export type Database = {
           is_time_sensitive?: boolean | null
           freshness_reason?: string | null
           timeless_rewrite?: Json | null
+          type_changed_at?: string | null
         }
         Relationships: [
           {

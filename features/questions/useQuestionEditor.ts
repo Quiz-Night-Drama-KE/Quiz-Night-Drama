@@ -11,12 +11,14 @@ import type { QuestionType } from "@/lib/questions/types";
 import { valuesDiffer } from "@/lib/forms/dirtiness";
 import type { EditorTarget } from "./editorTarget";
 import type { AiHelp } from "./QuestionPart";
+import { useConvertibleDraft } from "./useConvertibleDraft";
 
 /** The editor form's draft, AI help and saving, including "save and next question". */
 export function useQuestionEditor(target: EditorTarget, lastType: QuestionType, onDone: () => void) {
   const ids = useId();
   const isEditing = !!target.existing;
-  const [draft, setDraft] = useState<QuestionDraft>(() => (target.existing ? draftFromQuestion(target.existing.question) : emptyDraft(lastType)));
+  const converting = useConvertibleDraft(target.existing ? draftFromQuestion(target.existing.question) : emptyDraft(lastType));
+  const { draft } = converting;
   // What's there to lose: an edited question against how it was, a new one against a blank of its type.
   const [original] = useState(draft);
   useUnsavedChanges(valuesDiffer(draft, isEditing ? original : emptyDraft(draft.type)));
@@ -28,11 +30,27 @@ export function useQuestionEditor(target: EditorTarget, lastType: QuestionType, 
 
   const questionNumber = target.questionCount + savedHere + 1;
   const isLastInRound = questionNumber >= target.plannedCount;
-  const update = (change: Partial<QuestionDraft>) => {
-    setDraft((previous) => ({ ...previous, ...change }));
+  const settle = () => {
     setProblem("");
     setVenueRepeat(null);
   };
+  // The shared draft state, with the editor's own messages cleared whenever the host changes something.
+  const editor = {
+    ...converting,
+    update: (change: Partial<QuestionDraft>) => {
+      converting.update(change);
+      settle();
+    },
+    changeType: (type: QuestionType) => {
+      converting.changeType(type);
+      settle();
+    },
+    undoSwitch: () => {
+      converting.undoSwitch();
+      settle();
+    },
+  };
+  const { update } = editor;
 
   const askAi = async (task: FieldTask) => {
     setAiTask(task);
@@ -45,7 +63,7 @@ export function useQuestionEditor(target: EditorTarget, lastType: QuestionType, 
     }
     const spec = result.spec;
     // Merge into the latest draft, in case the host kept typing while AI worked.
-    setDraft((current) => (current.type === spec.type ? mergeSuggestion(current, spec, task) : current));
+    converting.replace((current) => (current.type === spec.type ? mergeSuggestion(current, spec, task) : current));
   };
   const aiFor = (task: FieldTask): AiHelp | undefined =>
     draft.type === "info" ? undefined : { onGenerate: () => askAi(task), isBusy: aiTask === task, isDisabled: !!aiTask || isPending };
@@ -79,10 +97,10 @@ export function useQuestionEditor(target: EditorTarget, lastType: QuestionType, 
       }
       // Next question: same type, empty fields.
       setSavedHere((count) => count + 1);
-      setDraft(emptyDraft(draft.type));
+      converting.reset(emptyDraft(draft.type));
       document.getElementById(`${ids}-text`)?.focus();
     });
   };
 
-  return { ids, draft, update, problem, isPending, aiTask, askAi, aiFor, venueRepeat, save, isEditing, isLastInRound, questionNumber };
+  return { ids, editor, draft, update, problem, isPending, aiTask, askAi, aiFor, venueRepeat, save, isEditing, isLastInRound, questionNumber };
 }

@@ -1,0 +1,105 @@
+"use client";
+
+import { LoaderCircleIcon, SparklesIcon } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
+import { Textarea } from "@/components/ui/textarea";
+import type { FieldTask } from "@/lib/ai/prompts";
+import { QUESTION_TYPES, type QuestionType } from "@/lib/questions/types";
+import { ButtonFields, CheckboxFields, TypeAnswerFields } from "./ChoiceAnswerFields";
+import { InfoSlideFields } from "./InfoSlideFields";
+import { RangeFields, ReorderFields } from "./NumberAndOrderFields";
+import { type AiHelp, type DraftFieldsProps, QuestionPart } from "./QuestionPart";
+import { QuestionTypePicker } from "./QuestionTypePicker";
+import { QUESTION_TYPE_INFO } from "./questionTypes";
+import type { ConvertibleDraft } from "./useConvertibleDraft";
+
+const ANSWER_FIELDS: Record<Exclude<QuestionType, "info">, (props: Readonly<DraftFieldsProps>) => React.ReactNode> = {
+  button: ButtonFields,
+  checkbox: CheckboxFields,
+  typeanswer: TypeAnswerFields,
+  range: RangeFields,
+  reorder: ReorderFields,
+};
+
+type SuggestOptions = { task: Extract<FieldTask, "wrong" | "options">; isBusy: boolean; isDisabled: boolean; onSuggest: () => void };
+
+/** What changed when the type was switched, with Undo and, where AI can help, a suggestion for the empty options. */
+function SwitchNotice({ editor, suggest }: Readonly<{ editor: ConvertibleDraft; suggest?: SuggestOptions }>) {
+  const { switchedFrom, draft, attention } = editor;
+  if (!switchedFrom) return null;
+  const from = QUESTION_TYPE_INFO[switchedFrom].label;
+  const hasAttention = Object.keys(attention).length > 0;
+  const blanksToFill = draft.type === "button" ? draft.wrong.some((wrong) => !wrong.trim()) : draft.checkboxOptions.some((option) => !option.text.trim());
+  const canSuggest = !!suggest && ((draft.type === "button" && suggest.task === "wrong") || (draft.type === "checkbox" && suggest.task === "options")) && blanksToFill;
+  return (
+    <Notice
+      role="status"
+      tone={hasAttention ? "warning" : "info"}
+      title={`Changed from ${from} to ${QUESTION_TYPE_INFO[draft.type].label}`}
+      action={
+        <span className="flex flex-wrap gap-2">
+          <Button type="button" size="sm" variant="outline" onClick={editor.undoSwitch}>
+            Switch back to {from}
+          </Button>
+          {canSuggest && (
+            <Button type="button" size="sm" variant="outline" disabled={suggest.isDisabled} onClick={suggest.onSuggest}>
+              {suggest.isBusy ? <LoaderCircleIcon aria-hidden className="animate-spin" /> : <SparklesIcon aria-hidden />}
+              {suggest.isBusy ? "Suggesting…" : draft.type === "button" ? "Suggest wrong options with AI" : "Suggest options with AI"}
+            </Button>
+          )}
+        </span>
+      }
+    >
+      {hasAttention ? "We kept what fits. The parts marked “Check this” need a look." : "We kept what fits. Switching back restores what you had."}
+    </Notice>
+  );
+}
+
+type QuestionFieldsProps = {
+  ids: string;
+  editor: ConvertibleDraft;
+  aiFor: (task: FieldTask) => AiHelp | undefined;
+  /** Types the host can choose between; all of them by default. */
+  types?: readonly QuestionType[];
+  /** Needed to edit info slides (images are stored in the organization's folder). */
+  orgId?: string;
+  onTypeChosen?: (type: QuestionType) => void;
+  suggest?: SuggestOptions;
+  /** Shown under the answer fields of questions that have them. */
+  afterAnswers?: React.ReactNode;
+};
+
+/** The parts every question editor shares: type, question, answers (or an info slide's fields), and what changed on a type switch. */
+export function QuestionFields({ ids, editor, aiFor, types = QUESTION_TYPES, orgId, onTypeChosen, suggest, afterAnswers }: Readonly<QuestionFieldsProps>) {
+  const { draft, update, attention } = editor;
+  const type = draft.type;
+  const AnswerFields = type === "info" ? null : ANSWER_FIELDS[type];
+  return (
+    <>
+      <QuestionTypePicker
+        labelId={`${ids}-types`}
+        value={type}
+        types={types}
+        onChange={(chosen) => {
+          editor.changeType(chosen);
+          onTypeChosen?.(chosen);
+        }}
+      />
+      <SwitchNotice editor={editor} suggest={suggest} />
+
+      <QuestionPart tone="question" label={type === "info" ? "Title" : "Question"} labelFor={`${ids}-text`} ai={aiFor("question")}>
+        <Textarea id={`${ids}-text`} rows={2} value={draft.text} placeholder="Required" onChange={(event) => update({ text: event.target.value })} />
+      </QuestionPart>
+
+      {AnswerFields ? (
+        <>
+          <AnswerFields ids={ids} draft={draft} update={update} aiFor={aiFor} attention={attention} />
+          {afterAnswers}
+        </>
+      ) : (
+        orgId && <InfoSlideFields ids={ids} draft={draft} update={update} orgId={orgId} />
+      )}
+    </>
+  );
+}

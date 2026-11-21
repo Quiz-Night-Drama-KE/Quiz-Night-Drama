@@ -121,6 +121,100 @@ describe("QuestionEditor", () => {
     expect(saveQuestion.mock.calls[0][0]).toMatchObject({ questionId: existing.id, question: { alts: ["Gidi Gidi"] } });
   });
 
+  it("carries the answer over when the type changes, and flags what the host must fill in", async () => {
+    render(<QuestionEditor target={target} onClose={() => {}} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Type answer" }));
+    await userEvent.type(screen.getByLabelText("Question"), "Capital of Kenya?");
+    await userEvent.type(screen.getByLabelText("Correct answer"), "Nairobi");
+
+    await userEvent.click(screen.getByRole("button", { name: "Button" }));
+
+    expect(screen.getByLabelText("Question")).toHaveValue("Capital of Kenya?");
+    expect(screen.getByLabelText("Correct answer")).toHaveValue("Nairobi");
+    expect(screen.getByRole("status")).toHaveTextContent("Changed from Type answer to Button");
+    for (const number of [1, 2, 3]) {
+      const field = screen.getByLabelText(`Wrong answer ${number}`);
+      expect(field).toHaveAttribute("aria-invalid", "true");
+      expect(document.getElementById(field.getAttribute("aria-describedby") ?? "")).toHaveTextContent("Check this: Add three wrong answers.");
+    }
+    expect(screen.getByLabelText("Correct answer")).not.toHaveAttribute("aria-invalid");
+
+    await userEvent.type(screen.getByLabelText("Wrong answer 1"), "Mombasa");
+    expect(screen.getByLabelText("Wrong answer 1")).not.toHaveAttribute("aria-invalid");
+  });
+
+  it("flags the range of a numeric answer moved to Range", async () => {
+    render(<QuestionEditor target={target} onClose={() => {}} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Type answer" }));
+    await userEvent.type(screen.getByLabelText("Question"), "How tall is Mt Kenya?");
+    await userEvent.type(screen.getByLabelText("Correct answer"), "5199");
+
+    await userEvent.click(screen.getByRole("button", { name: "Range" }));
+
+    expect(screen.getByLabelText("Correct number")).toHaveValue("5199");
+    expect(screen.getByLabelText("Correct number")).not.toHaveAttribute("aria-invalid");
+    expect(screen.getByLabelText("Accept from")).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText("Accept up to")).toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("switching back restores the draft as it was, until it's saved", async () => {
+    render(<QuestionEditor target={target} onClose={() => {}} />);
+    await userEvent.type(await screen.findByLabelText("Question"), "Capital of Kenya?");
+    await userEvent.type(screen.getByLabelText("Correct answer"), "Nairobi");
+    await userEvent.type(screen.getByLabelText("Wrong answer 2"), "Kisumu");
+
+    await userEvent.click(screen.getByRole("button", { name: "Type answer" }));
+    expect(screen.queryByLabelText("Wrong answer 2")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Switch back to Button" }));
+
+    expect(screen.getByLabelText("Wrong answer 2")).toHaveValue("Kisumu");
+    expect(screen.getByLabelText("Correct answer")).toHaveValue("Nairobi");
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+
+    // Picking the old type again from the tiles restores it too.
+    await userEvent.click(screen.getByRole("button", { name: "Range" }));
+    await userEvent.click(screen.getByRole("button", { name: "Button" }));
+    expect(screen.getByLabelText("Wrong answer 2")).toHaveValue("Kisumu");
+  });
+
+  it("offers AI wrong options after converting to Button, and merges them in", async () => {
+    suggestForEditor.mockResolvedValue({ spec: spec({ answer: "Nairobi", options: ["Nairobi", "Mombasa", "Kisumu", "Nakuru"] }) });
+    render(<QuestionEditor target={target} onClose={() => {}} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Type answer" }));
+    await userEvent.type(screen.getByLabelText("Question"), "Capital of Kenya?");
+    await userEvent.type(screen.getByLabelText("Correct answer"), "Nairobi");
+    await userEvent.click(screen.getByRole("button", { name: "Button" }));
+
+    await userEvent.click(screen.getByRole("button", { name: "Suggest wrong options with AI" }));
+
+    await waitFor(() => expect(screen.getByLabelText("Wrong answer 3")).toHaveValue("Nakuru"));
+    expect(suggestForEditor.mock.calls[0][0]).toMatchObject({ task: "wrong", draft: { type: "button", correct: "Nairobi" } });
+    expect(screen.getByLabelText("Wrong answer 1")).not.toHaveAttribute("aria-invalid");
+  });
+
+  it("makes no fuss when a blank question changes type", async () => {
+    render(<QuestionEditor target={target} onClose={() => {}} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Checkbox" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Changed from Button to Checkbox");
+    expect(screen.getByLabelText("Option 1")).not.toHaveAttribute("aria-invalid");
+  });
+
+  it("saves a converted question and clears the switch notice for the next one", async () => {
+    render(<QuestionEditor target={target} onClose={() => {}} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Type answer" }));
+    await userEvent.type(screen.getByLabelText("Question"), "Capital of Kenya?");
+    await userEvent.type(screen.getByLabelText("Correct answer"), "Nairobi");
+    await userEvent.click(screen.getByRole("button", { name: "Button" }));
+    for (const [index, option] of ["Mombasa", "Kisumu", "Nakuru"].entries()) {
+      await userEvent.type(screen.getByLabelText(`Wrong answer ${index + 1}`), option);
+    }
+    await userEvent.click(screen.getByRole("button", { name: "Save and next question" }));
+
+    await waitFor(() => expect(saveQuestion.mock.calls[0]?.[0].question).toMatchObject({ type: "button", answer: "Nairobi" }));
+    expect(await screen.findByText("Question 3 of 3")).toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
   it("shows a server error and keeps the dialog open", async () => {
     saveQuestion.mockResolvedValue({ error: "The question couldn’t be saved. Try again." });
     render(<QuestionEditor target={target} onClose={() => {}} />);

@@ -16,7 +16,7 @@ export const LIBRARY_PAGE_SIZE = 20;
 const DIFFICULTY_SCAN_LIMIT = 5000;
 
 const NIGHT_COLUMNS = "nights!questions_night_id_fkey!inner(title, night_date, venue, status, imported)";
-const ROW_COLUMNS = `id, night_id, type, text, body, options, answer, topic, times_played, times_correct, is_time_sensitive, freshness_reason, timeless_rewrite, archived_at, ${NIGHT_COLUMNS}`;
+const ROW_COLUMNS = `id, night_id, type, text, body, options, answer, topic, times_played, times_correct, is_time_sensitive, freshness_reason, timeless_rewrite, archived_at, type_changed_at, ${NIGHT_COLUMNS}`;
 const LIGHT_COLUMNS = `id, times_played, times_correct, ${NIGHT_COLUMNS}`;
 
 type Row = {
@@ -34,6 +34,7 @@ type Row = {
   freshness_reason: string | null;
   timeless_rewrite: Json | null;
   archived_at: string | null;
+  type_changed_at: string | null;
   nights: { title: string; night_date: string | null; venue: string | null; status: string; imported: boolean } | null;
 };
 
@@ -112,6 +113,7 @@ function toItem(row: Row, last: Map<string, { on: string; venue: string | null }
       lastUsedVenue: use ? use.venue : (row.nights?.venue ?? null),
       outOfDate: row.is_time_sensitive ? (row.freshness_reason ?? "The answer may have changed since this was written.") : null,
       archivedAt: row.archived_at,
+      typeChangedAt: row.type_changed_at,
       canDelete: !row.nights || (row.nights.status !== "played" && !row.nights.imported),
       question,
       timesPlayed: row.times_played,

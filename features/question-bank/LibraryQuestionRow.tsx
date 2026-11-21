@@ -131,7 +131,10 @@ export function LibraryQuestionRow({ item, onEdit }: Readonly<Props>) {
       </div>
       <dl className="grid gap-x-4 gap-y-2 min-[600px]:grid-cols-3">
         <Fact label="Answer">{item.answer}</Fact>
-        <Fact label="Played">{playedLine(item)}</Fact>
+        <Fact label="Played">
+          {playedLine(item)}
+          {item.typeChangedAt && item.percentCorrect !== null && <small className="block text-xs text-ink-600">Measured before the type changed</small>}
+        </Fact>
         <Fact label="Last used">{lastUsedLine(item)}</Fact>
       </dl>
       {item.outOfDate && !isArchived && <ResolveFlag item={item} onEdit={onEdit} />}

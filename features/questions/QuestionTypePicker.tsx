@@ -15,10 +15,10 @@ const TILE_COLOURS = {
   "info-slide": "bg-type-info-bg text-type-info-fg",
 } as const;
 
-type QuestionTypePickerProps = { labelId: string; value: QuestionType; onChange: (type: QuestionType) => void };
+type QuestionTypePickerProps = { labelId: string; value: QuestionType; onChange: (type: QuestionType) => void; types?: readonly QuestionType[] };
 
 /** Tiles for choosing the question type. */
-export function QuestionTypePicker({ labelId, value, onChange }: Readonly<QuestionTypePickerProps>) {
+export function QuestionTypePicker({ labelId, value, onChange, types = QUESTION_TYPES }: Readonly<QuestionTypePickerProps>) {
   return (
     <div className="grid gap-2">
       <span id={labelId} className="text-sm font-bold">
@@ -33,7 +33,7 @@ export function QuestionTypePicker({ labelId, value, onChange }: Readonly<Questi
         }}
         className="grid w-full grid-cols-2 gap-1.5 min-[521px]:grid-cols-3"
       >
-        {QUESTION_TYPES.map((type) => {
+        {types.map((type) => {
           const { label, hint, chip } = QUESTION_TYPE_INFO[type];
           const Icon = QUESTION_TYPE_TILE_ICONS[type];
           return (
