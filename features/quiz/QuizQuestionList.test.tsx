@@ -22,8 +22,8 @@ describe("QuizQuestionList", () => {
 
   it("keeps quiz numbering and shows each answer", () => {
     render(<QuizQuestionList nightId={NIGHT} questions={questions} />);
-    // None of these have a topic yet, so they share one section, open as the first.
-    const items = within(screen.getByRole("list", { name: "No topic yet questions" })).getAllByRole("listitem");
+    // Fewer than 10, none sorted yet: one round, open as the first.
+    const items = within(screen.getByRole("list", { name: "Round 1 questions" })).getAllByRole("listitem");
     expect(items[0]).toHaveTextContent("Question 11: Capital of Kenya?");
     expect(items[0]).toHaveTextContent("Answer: Mombasa");
     expect(items[1]).toHaveTextContent("Answer: Kenyatta → Moi");
@@ -31,21 +31,29 @@ describe("QuizQuestionList", () => {
     expect(items[3]).toHaveTextContent("This question couldn’t be read.");
   });
 
-  it("groups questions by topic in quiz order, untagged last, with only the first section open", async () => {
-    const tagged = [
-      { ...questions[0], id: "a", number: 1, topic: "Geography" },
-      { ...questions[0], id: "b", number: 2, topic: null },
-      { ...questions[0], id: "c", number: 3, topic: "Kenyan Music" },
-      { ...questions[0], id: "d", number: 4, topic: "geography " },
+  it("groups questions into rounds of 10 in quiz order, named by their main category, first round open", async () => {
+    const make = (number: number, topic: string | null) => ({ ...questions[0], id: `q${number}`, number, topic });
+    const quiz = [
+      // Round 1: a mix, so General Knowledge.
+      ...Array.from({ length: 10 }, (_, index) => make(index + 1, ["Geography", "Sports", "Entertainment", "Language", "Business"][index % 5])),
+      // Round 2: mostly Geography, including an older narrow topic that belongs to it.
+      ...Array.from({ length: 10 }, (_, index) => make(index + 11, index < 7 ? "Geography" : index === 7 ? "Kenyan Geography" : "Sports")),
+      // Round 3: not sorted yet, and short.
+      ...Array.from({ length: 3 }, (_, index) => make(index + 21, null)),
     ];
-    render(<QuizQuestionList nightId={NIGHT} questions={tagged} />);
-    const sections = screen.getAllByRole("button", { name: /question/ }).filter((button) => button.hasAttribute("aria-expanded"));
-    expect(sections.map((button) => button.textContent)).toEqual(["Geography2 questions", "Kenyan Music1 question", "No topic yet1 question"]);
+    render(<QuizQuestionList nightId={NIGHT} questions={quiz} />);
+    const sections = screen.getAllByRole("button").filter((button) => button.hasAttribute("aria-expanded"));
+    expect(sections.map((button) => button.textContent)).toEqual([
+      "Round 1: General Knowledge10 questions",
+      "Round 2: Geography10 questions",
+      "Round 33 questions",
+    ]);
     expect(sections.map((button) => button.getAttribute("aria-expanded"))).toEqual(["true", "false", "false"]);
-    expect(within(screen.getByRole("list", { name: "Geography questions" })).getAllByRole("listitem").map((item) => item.textContent?.match(/Question (\d+)/)?.[1])).toEqual(["1", "4"]);
 
     await userEvent.click(sections[1]);
-    expect(screen.getByRole("list", { name: "Kenyan Music questions" })).toBeInTheDocument();
+    const round2 = within(screen.getByRole("list", { name: "Round 2: Geography questions" })).getAllByRole("listitem");
+    expect(round2[0]).toHaveTextContent("Question 11:");
+    expect(round2).toHaveLength(10);
   });
 
   it("only offers answer editing where it applies", () => {

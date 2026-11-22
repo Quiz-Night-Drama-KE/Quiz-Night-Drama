@@ -11,6 +11,7 @@ import { FormMessage } from "@/features/auth/FormMessage";
 import { AnswerEditor } from "@/features/import/AnswerEditor";
 import { describeAnswer } from "@/lib/questions/storage";
 import type { Question, QuestionDraft } from "@/lib/questions/types";
+import { categoryFor } from "@/lib/bank/categories";
 import { completeQuestion } from "@/lib/import/items";
 import { updateAnswer } from "./actions";
 
@@ -129,31 +130,48 @@ function QuestionItem({ nightId, item }: Readonly<{ nightId: string; item: QuizQ
   );
 }
 
-export const NO_TOPIC = "No topic yet";
+/** Most quiz nights run rounds of 10; imports keep the questions' order but not where rounds began. */
+export const ROUND_SIZE = 10;
 
-/** Questions grouped by topic, in the order each topic first comes up in the quiz; untagged ones last. */
-export function groupByTopic(questions: QuizQuestion[]): { topic: string; questions: QuizQuestion[] }[] {
-  const groups = new Map<string, { topic: string; questions: QuizQuestion[] }>();
-  for (const item of questions) {
-    const name = item.topic?.trim() || NO_TOPIC;
-    const key = name.toLowerCase();
-    if (!groups.has(key)) groups.set(key, { topic: name, questions: [] });
-    groups.get(key)!.questions.push(item);
-  }
-  const ordered = [...groups.values()];
-  return [...ordered.filter((group) => group.topic !== NO_TOPIC), ...ordered.filter((group) => group.topic === NO_TOPIC)];
+/** A round is named after a category when at least this share of its sorted questions are in it. */
+const MAIN_CATEGORY_SHARE = 0.6;
+
+/** A round's name from its questions' categories: the main one, "General Knowledge" for a mix, or none until they're sorted. */
+export function roundName(questions: QuizQuestion[]): string | null {
+  const categories = questions.flatMap((item) => {
+    const topic = item.topic?.trim();
+    return topic ? [categoryFor(topic) ?? topic] : [];
+  });
+  if (!categories.length) return null;
+  const counts = new Map<string, number>();
+  for (const category of categories) counts.set(category, (counts.get(category) ?? 0) + 1);
+  const [main, count] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
+  return count / categories.length >= MAIN_CATEGORY_SHARE ? main : "General Knowledge";
 }
 
-/** The quiz's questions in a collapsible section per topic (the first one open), numbered in quiz order. */
+/** The quiz's questions in rounds of ROUND_SIZE, in quiz order, each named by its content. */
+export function groupIntoRounds(questions: QuizQuestion[]): { title: string; questions: QuizQuestion[] }[] {
+  const ordered = [...questions].sort((a, b) => a.number - b.number);
+  const rounds: { title: string; questions: QuizQuestion[] }[] = [];
+  for (let start = 0; start < ordered.length; start += ROUND_SIZE) {
+    const round = ordered.slice(start, start + ROUND_SIZE);
+    const name = roundName(round);
+    const number = rounds.length + 1;
+    rounds.push({ title: name ? `Round ${number}: ${name}` : `Round ${number}`, questions: round });
+  }
+  return rounds;
+}
+
+/** The quiz's questions in a collapsible section per round (the first one open), numbered in quiz order. */
 export function QuizQuestionList({ nightId, questions }: Readonly<{ nightId: string; questions: QuizQuestion[] }>) {
-  const groups = groupByTopic(questions);
+  const groups = groupIntoRounds(questions);
   return (
-    <div aria-label="Questions by topic" role="group" className="grid gap-3">
+    <div aria-label="Questions by round" role="group" className="grid gap-3">
       {groups.map((group, index) => (
-        <Collapsible key={group.topic} defaultOpen={index === 0} className="group overflow-hidden rounded-lg border border-ink-200 bg-white">
+        <Collapsible key={group.title} defaultOpen={index === 0} className="group overflow-hidden rounded-lg border border-ink-200 bg-white">
           <CollapsibleTrigger className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-left outline-none hover:bg-ink-50 focus-visible:outline-2 focus-visible:outline-(--color-focus-ring) min-[860px]:px-5">
             <span className="flex flex-wrap items-center gap-2">
-              <span className={group.topic === NO_TOPIC ? "font-display text-lg font-extrabold text-ink-600" : "font-display text-lg font-extrabold"}>{group.topic}</span>
+              <span className="font-display text-lg font-extrabold">{group.title}</span>
               <Chip>
                 {group.questions.length} question{group.questions.length === 1 ? "" : "s"}
               </Chip>
@@ -161,7 +179,7 @@ export function QuizQuestionList({ nightId, questions }: Readonly<{ nightId: str
             <ChevronDownIcon aria-hidden className="size-4 shrink-0 transition-transform group-data-open:rotate-180" />
           </CollapsibleTrigger>
           <CollapsibleContent>
-            <ol aria-label={`${group.topic} questions`} className="border-t border-ink-200">
+            <ol aria-label={`${group.title} questions`} className="border-t border-ink-200">
               {group.questions.map((item) => (
                 <QuestionItem key={item.id} nightId={nightId} item={item} />
               ))}
