@@ -20,14 +20,32 @@ const questions = [
 describe("QuizQuestionList", () => {
   beforeEach(() => updateAnswer.mockReset().mockResolvedValue({}));
 
-  it("numbers questions across pages and shows each answer", () => {
+  it("keeps quiz numbering and shows each answer", () => {
     render(<QuizQuestionList nightId={NIGHT} questions={questions} />);
-    const items = within(screen.getByRole("list", { name: "Questions" })).getAllByRole("listitem");
+    // None of these have a topic yet, so they share one section, open as the first.
+    const items = within(screen.getByRole("list", { name: "No topic yet questions" })).getAllByRole("listitem");
     expect(items[0]).toHaveTextContent("Question 11: Capital of Kenya?");
     expect(items[0]).toHaveTextContent("Answer: Mombasa");
     expect(items[1]).toHaveTextContent("Answer: Kenyatta → Moi");
     expect(items[2]).toHaveTextContent("Info slide, not scored");
     expect(items[3]).toHaveTextContent("This question couldn’t be read.");
+  });
+
+  it("groups questions by topic in quiz order, untagged last, with only the first section open", async () => {
+    const tagged = [
+      { ...questions[0], id: "a", number: 1, topic: "Geography" },
+      { ...questions[0], id: "b", number: 2, topic: null },
+      { ...questions[0], id: "c", number: 3, topic: "Kenyan Music" },
+      { ...questions[0], id: "d", number: 4, topic: "geography " },
+    ];
+    render(<QuizQuestionList nightId={NIGHT} questions={tagged} />);
+    const sections = screen.getAllByRole("button", { name: /question/ }).filter((button) => button.hasAttribute("aria-expanded"));
+    expect(sections.map((button) => button.textContent)).toEqual(["Geography2 questions", "Kenyan Music1 question", "No topic yet1 question"]);
+    expect(sections.map((button) => button.getAttribute("aria-expanded"))).toEqual(["true", "false", "false"]);
+    expect(within(screen.getByRole("list", { name: "Geography questions" })).getAllByRole("listitem").map((item) => item.textContent?.match(/Question (\d+)/)?.[1])).toEqual(["1", "4"]);
+
+    await userEvent.click(sections[1]);
+    expect(screen.getByRole("list", { name: "Kenyan Music questions" })).toBeInTheDocument();
   });
 
   it("only offers answer editing where it applies", () => {

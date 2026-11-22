@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import { CheckIcon, PencilIcon } from "@/components/icons";
+import { CheckIcon, ChevronDownIcon, PencilIcon } from "@/components/icons";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Chip } from "@/components/ui/badge";
 import { QuestionTypeChip } from "@/features/questions/questionTypes";
 import type { Difficulty } from "@/lib/questions/difficulty";
@@ -13,7 +14,7 @@ import type { Question, QuestionDraft } from "@/lib/questions/types";
 import { completeQuestion } from "@/lib/import/items";
 import { updateAnswer } from "./actions";
 
-type QuizQuestion = { id: string; number: number; question: Question | null; difficulty?: { level: Difficulty; percentCorrect: number } | null };
+type QuizQuestion = { id: string; number: number; topic?: string | null; question: Question | null; difficulty?: { level: Difficulty; percentCorrect: number } | null };
 
 const DIFFICULTY_LABEL: Record<Difficulty, string> = { easy: "Easy", medium: "Medium", hard: "Hard" };
 const DIFFICULTY_CHIP = { easy: "success", medium: "warning", hard: "destructive" } as const;
@@ -128,12 +129,46 @@ function QuestionItem({ nightId, item }: Readonly<{ nightId: string; item: QuizQ
   );
 }
 
+export const NO_TOPIC = "No topic yet";
+
+/** Questions grouped by topic, in the order each topic first comes up in the quiz; untagged ones last. */
+export function groupByTopic(questions: QuizQuestion[]): { topic: string; questions: QuizQuestion[] }[] {
+  const groups = new Map<string, { topic: string; questions: QuizQuestion[] }>();
+  for (const item of questions) {
+    const name = item.topic?.trim() || NO_TOPIC;
+    const key = name.toLowerCase();
+    if (!groups.has(key)) groups.set(key, { topic: name, questions: [] });
+    groups.get(key)!.questions.push(item);
+  }
+  const ordered = [...groups.values()];
+  return [...ordered.filter((group) => group.topic !== NO_TOPIC), ...ordered.filter((group) => group.topic === NO_TOPIC)];
+}
+
+/** The quiz's questions in a collapsible section per topic (the first one open), numbered in quiz order. */
 export function QuizQuestionList({ nightId, questions }: Readonly<{ nightId: string; questions: QuizQuestion[] }>) {
+  const groups = groupByTopic(questions);
   return (
-    <ol aria-label="Questions" className="overflow-hidden rounded-lg border border-ink-200 bg-white">
-      {questions.map((item) => (
-        <QuestionItem key={item.id} nightId={nightId} item={item} />
+    <div aria-label="Questions by topic" role="group" className="grid gap-3">
+      {groups.map((group, index) => (
+        <Collapsible key={group.topic} defaultOpen={index === 0} className="group overflow-hidden rounded-lg border border-ink-200 bg-white">
+          <CollapsibleTrigger className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-left outline-none hover:bg-ink-50 focus-visible:outline-2 focus-visible:outline-(--color-focus-ring) min-[860px]:px-5">
+            <span className="flex flex-wrap items-center gap-2">
+              <span className={group.topic === NO_TOPIC ? "font-display text-lg font-extrabold text-ink-600" : "font-display text-lg font-extrabold"}>{group.topic}</span>
+              <Chip>
+                {group.questions.length} question{group.questions.length === 1 ? "" : "s"}
+              </Chip>
+            </span>
+            <ChevronDownIcon aria-hidden className="size-4 shrink-0 transition-transform group-data-open:rotate-180" />
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <ol aria-label={`${group.topic} questions`} className="border-t border-ink-200">
+              {group.questions.map((item) => (
+                <QuestionItem key={item.id} nightId={nightId} item={item} />
+              ))}
+            </ol>
+          </CollapsibleContent>
+        </Collapsible>
       ))}
-    </ol>
+    </div>
   );
 }

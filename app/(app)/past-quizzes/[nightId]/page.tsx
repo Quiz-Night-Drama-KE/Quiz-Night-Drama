@@ -5,26 +5,21 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 import { PastQuizHeader } from "@/features/quiz/PastQuizHeader";
-import { QuizPager } from "@/features/quiz/QuizPager";
 import { QuizQuestionList } from "@/features/quiz/QuizQuestionList";
-import { getPastQuiz, QUESTIONS_PER_PAGE } from "@/features/quiz/queries";
+import { getPastQuiz } from "@/features/quiz/queries";
 import { EmptyState, ListSkeleton } from "@/features/shell/PageHeader";
 
 export const metadata: Metadata = { title: "Quiz – Quiz Night Drama" };
 
 type Params = Promise<{ nightId: string }>;
-type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-async function PastQuizPage({ params, searchParams }: Readonly<{ params: Params; searchParams: SearchParams }>) {
-  const [{ nightId }, { page: pageParam }] = await Promise.all([params, searchParams]);
+async function PastQuizPage({ params }: Readonly<{ params: Params }>) {
+  const { nightId } = await params;
   if (!z.uuid().safeParse(nightId).success) notFound();
-  const requestedPage = Number.parseInt(typeof pageParam === "string" ? pageParam : "1", 10) || 1;
 
-  const quiz = await getPastQuiz(nightId, requestedPage);
+  const quiz = await getPastQuiz(nightId);
   if (!quiz) notFound();
 
-  const first = (quiz.page - 1) * QUESTIONS_PER_PAGE + 1;
-  const last = first + quiz.questions.length - 1;
 
   return (
     <>
@@ -35,10 +30,7 @@ async function PastQuizPage({ params, searchParams }: Readonly<{ params: Params;
       <PastQuizHeader quiz={quiz} />
 
       {quiz.questions.length ? (
-        <>
-          <QuizQuestionList nightId={quiz.id} questions={quiz.questions} />
-          {quiz.pageCount > 1 && <QuizPager quizId={quiz.id} page={quiz.page} pageCount={quiz.pageCount} first={first} last={last} total={quiz.questionCount} />}
-        </>
+        <QuizQuestionList nightId={quiz.id} questions={quiz.questions} />
       ) : (
         <EmptyState title="No questions" icon={EmptyQuestionsIcon}>
           This quiz has no questions saved.
@@ -48,10 +40,10 @@ async function PastQuizPage({ params, searchParams }: Readonly<{ params: Params;
   );
 }
 
-export default function Page({ params, searchParams }: Readonly<{ params: Params; searchParams: SearchParams }>) {
+export default function Page({ params }: Readonly<{ params: Params }>) {
   return (
     <Suspense fallback={<ListSkeleton />}>
-      <PastQuizPage params={params} searchParams={searchParams} />
+      <PastQuizPage params={params} />
     </Suspense>
   );
 }

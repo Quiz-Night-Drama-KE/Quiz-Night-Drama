@@ -10,10 +10,10 @@ vi.mock("next/navigation", () => ({
     throw new Error("NEXT_REDIRECT");
   }),
 }));
-vi.mock("@/features/night-plan/queries", () => ({ getNightPlan: vi.fn() }));
+vi.mock("@/features/night-plan/queries", () => ({ getNightPlan: vi.fn(), listNightQuestionTopics: vi.fn(async () => []) }));
 vi.mock("@/features/nights/queries", () => ({ listVenues: vi.fn(async () => []), listTopics: vi.fn(async () => []) }));
 vi.mock("@/features/question-bank/actions", () => ({ getBankOverview: vi.fn(async () => ({ topics: [], untagged: 0, unchecked: 0, venues: [], hasNoVenue: false, years: [] })) }));
-vi.mock("@/features/quiz/queries", () => ({ getPastQuiz: vi.fn(), QUESTIONS_PER_PAGE: 20 }));
+vi.mock("@/features/quiz/queries", () => ({ getPastQuiz: vi.fn() }));
 
 const { getNightPlan } = await import("@/features/night-plan/queries");
 const { getPastQuiz } = await import("@/features/quiz/queries");
@@ -44,15 +44,13 @@ describe("plan/[nightId]", () => {
 });
 
 describe("past-quizzes/[nightId]", () => {
-  const searchParams = Promise.resolve({});
-
   it("shows 404 for a malformed id without querying", async () => {
-    await expect(renderInner(PastQuizPage({ params: Promise.resolve({ nightId: "123" }), searchParams }))).rejects.toThrow("NEXT_NOT_FOUND");
+    await expect(renderInner(PastQuizPage({ params: Promise.resolve({ nightId: "123" }) }))).rejects.toThrow("NEXT_NOT_FOUND");
     expect(getPastQuiz).not.toHaveBeenCalled();
   });
 
   it("shows 404 when the quiz isn't visible (missing or another organization's)", async () => {
     vi.mocked(getPastQuiz).mockResolvedValue(null);
-    await expect(renderInner(PastQuizPage({ params: Promise.resolve({ nightId: VALID_ID }), searchParams }))).rejects.toThrow("NEXT_NOT_FOUND");
+    await expect(renderInner(PastQuizPage({ params: Promise.resolve({ nightId: VALID_ID }) }))).rejects.toThrow("NEXT_NOT_FOUND");
   });
 });

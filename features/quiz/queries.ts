@@ -6,7 +6,8 @@ import { fromQuestionColumns } from "@/lib/questions/storage";
 import type { Question } from "@/lib/questions/types";
 import { createClient } from "@/lib/supabase/server";
 
-export const QUESTIONS_PER_PAGE = 10;
+/** The most questions one quiz page shows; real quizzes have well under this. */
+const MAX_QUESTIONS = 500;
 
 export type PastQuiz = {
   id: string;
@@ -15,8 +16,8 @@ export type PastQuiz = {
   nightDate: string;
   imported: boolean;
   questionCount: number;
-  /** This page's questions, numbered across the whole quiz. */
-  questions: { id: string; number: number; question: Question | null; difficulty: ReturnType<typeof measuredDifficulty> }[];
+  /** Every question, numbered in quiz order, with the topic it was sorted into (null until it's tagged). */
+  questions: { id: string; number: number; topic: string | null; question: Question | null; difficulty: ReturnType<typeof measuredDifficulty> }[];
   /** The whole quiz, from recorded results (MyQuiz exports and closed nights). */
   summary: {
     /** Share of answers that were right, or null when there are no results. */
@@ -25,12 +26,10 @@ export type PastQuiz = {
     /** Teams or players who answered the most-played question. */
     players: number;
   };
-  page: number;
-  pageCount: number;
 };
 
-/** A played quiz with one page of its questions, or null if it isn't the host's (RLS) or isn't played. */
-export async function getPastQuiz(nightId: string, requestedPage: number): Promise<PastQuiz | null> {
+/** A played quiz with all its questions, or null if it isn't the host's (RLS) or isn't played. */
+export async function getPastQuiz(nightId: string): Promise<PastQuiz | null> {
   await connection();
   const supabase = await createClient();
   const { data: night, error } = await supabase
@@ -42,17 +41,14 @@ export async function getPastQuiz(nightId: string, requestedPage: number): Promi
   if (!night || night.status !== "played") return null;
 
   const questionCount = night.questions[0]?.count ?? 0;
-  const pageCount = Math.max(1, Math.ceil(questionCount / QUESTIONS_PER_PAGE));
-  const page = Math.min(Math.max(1, requestedPage), pageCount);
-  const from = (page - 1) * QUESTIONS_PER_PAGE;
 
   const { data: rows, error: questionsError } = await supabase
     .from("questions")
-    .select("id, type, text, body, options, answer, times_played, times_correct")
+    .select("id, type, text, body, options, answer, topic, times_played, times_correct")
     .eq("night_id", nightId)
     .order("position")
     .order("created_at")
-    .range(from, from + QUESTIONS_PER_PAGE - 1);
+    .limit(MAX_QUESTIONS);
   if (questionsError) throw new Error(`Couldn't load this quiz's questions: ${questionsError.message}`);
 
   const { data: results } = await supabase.from("questions").select("times_played, times_correct").eq("night_id", nightId).neq("type", "info");
@@ -73,7 +69,8 @@ export async function getPastQuiz(nightId: string, requestedPage: number): Promi
     questionCount,
     questions: rows.map((row, index) => ({
       id: row.id,
-      number: from + index + 1,
+      number: index + 1,
+      topic: row.topic,
       question: fromQuestionColumns(row),
       difficulty: row.type === "info" ? null : measuredDifficulty(row.times_played, row.times_correct),
     })),
@@ -82,7 +79,5 @@ export async function getPastQuiz(nightId: string, requestedPage: number): Promi
       difficulty,
       players: Math.max(0, ...(results ?? []).map((row) => row.times_played)),
     },
-    page,
-    pageCount,
   };
 }
