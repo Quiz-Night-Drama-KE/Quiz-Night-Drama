@@ -816,6 +816,10 @@ export type Database = {
         }
         Returns: string
       }
+      leave_game: {
+        Args: { team_token: string }
+        Returns: undefined
+      }
       join_game: {
         Args: { client_ip: string; device_key: string; game_pin: string; team_name: string }
         Returns: {

@@ -83,7 +83,14 @@ export async function flagMark(questionId: string, note: string): Promise<PlayRe
   return {};
 }
 
+/** Leaves the game: the team is removed (so its name leaves the venue screen), then this phone forgets it. */
 export async function leaveGame(): Promise<void> {
+  const token = await teamToken();
+  if (token) {
+    const supabase = await createClient();
+    // Best effort: even if removing the team fails, this phone still leaves.
+    await supabase.rpc("leave_game", { team_token: token });
+  }
   (await cookies()).delete(TEAM_COOKIE);
   redirect("/join");
 }
