@@ -8,6 +8,7 @@ import type { GamePhase, RevealStep } from "@/lib/live/state";
 import { type NightReadiness, nightReadiness } from "@/lib/nights/readiness";
 import { fromQuestionColumns } from "@/lib/questions/storage";
 import type { Question } from "@/lib/questions/types";
+import { maxPointsOf } from "@/lib/questions/music";
 
 export type GameQuestion = { id: string; round: number; position: number; question: Question };
 export type GameAnswer = { teamId: string; questionId: string; payload: unknown; isCloseMatch: boolean } & Mark;
@@ -55,7 +56,7 @@ export async function getRunningGame(): Promise<HostGame | null> {
   const [{ data: slots }, { data: teams }, { data: answers }, { data: disputes }] = await Promise.all([
     supabase.from("game_questions").select("question_id, round_number, round_topic, position").eq("game_id", game.id).order("round_number").order("position"),
     supabase.from("teams").select("id, name").eq("game_id", game.id).order("joined_at"),
-    supabase.from("answers").select("team_id, question_id, payload, auto_correct, override, is_close_match").eq("game_id", game.id),
+    supabase.from("answers").select("team_id, question_id, payload, auto_correct, auto_points, override, override_points, is_close_match").eq("game_id", game.id),
     supabase.from("disputes").select("id, team_id, question_id, note, status, reply").eq("game_id", game.id).order("created_at"),
   ]);
   const questionIds = (slots ?? []).map((slot) => slot.question_id);
@@ -85,6 +86,9 @@ export async function getRunningGame(): Promise<HostGame | null> {
     isCloseMatch: answer.is_close_match,
     autoCorrect: answer.auto_correct,
     override: answer.override,
+    autoPoints: answer.auto_points,
+    overridePoints: answer.override_points,
+    maxPoints: maxPointsOf(questions.get(answer.question_id)),
   }));
   const night = Array.isArray(game.nights) ? game.nights[0] : game.nights;
 

@@ -5,6 +5,21 @@ import { acceptTypedAnswer, id, loadGame, refresh, SIGNED_OUT, type ActionResult
 
 /** Sets a team's mark on a question by hand, overriding the automatic mark. */
 export async function setMark(gameId: string, teamId: string, questionId: string, isCorrect: boolean): Promise<ActionResult> {
+  return saveMark(gameId, teamId, questionId, { override: isCorrect, override_points: null });
+}
+
+/**
+ * Sets a team's points by hand on a question worth more than 1 (a music question naming the song
+ * and the artist: 0, 1 or 2). Full points also count as "right" wherever only right/wrong shows.
+ */
+export async function setPoints(gameId: string, teamId: string, questionId: string, points: number, maxPoints: number): Promise<ActionResult> {
+  if (!Number.isInteger(points) || !Number.isInteger(maxPoints) || maxPoints < 1 || maxPoints > 2 || points < 0 || points > maxPoints) {
+    return { error: "Those points aren’t possible for this question." };
+  }
+  return saveMark(gameId, teamId, questionId, { override: points === maxPoints, override_points: points });
+}
+
+async function saveMark(gameId: string, teamId: string, questionId: string, mark: { override: boolean; override_points: number | null }): Promise<ActionResult> {
   if (![gameId, teamId, questionId].every((value) => id.safeParse(value).success)) return { error: "That answer couldn’t be found." };
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };
@@ -13,7 +28,7 @@ export async function setMark(gameId: string, teamId: string, questionId: string
   const { data: team } = await host.supabase.from("teams").select("org_id").eq("id", teamId).eq("game_id", gameId).maybeSingle();
   if (!team) return { error: "That team couldn’t be found." };
 
-  const { data: updated, error: updateError } = await host.supabase.from("answers").update({ override: isCorrect }).eq("game_id", gameId).eq("team_id", teamId).eq("question_id", questionId).select("team_id");
+  const { data: updated, error: updateError } = await host.supabase.from("answers").update(mark).eq("game_id", gameId).eq("team_id", teamId).eq("question_id", questionId).select("team_id");
   if (updateError) return { error: "The mark couldn’t be changed. Try again." };
   if (!updated?.length) {
     // The team left it blank, so there's no answer row yet: record a blank answer with the host's mark.
@@ -23,7 +38,7 @@ export async function setMark(gameId: string, teamId: string, questionId: string
       game_id: gameId,
       org_id: team.org_id,
       payload: { value: "" },
-      override: isCorrect,
+      ...mark,
     });
     if (error) return { error: "The mark couldn’t be changed. Try again." };
   }

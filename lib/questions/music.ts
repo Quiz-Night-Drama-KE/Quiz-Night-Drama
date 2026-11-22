@@ -87,3 +87,8 @@ export function guessSongAndArtist(title: string, channel = ""): { song: string;
   const artist = channel.replace(/\s*-\s*Topic$/i, "").replace(/VEVO$/i, "").trim();
   return { song: cleaned, artist };
 }
+
+/** What any question is worth: 1, or 1 per part a music question asks for. Same rule as private.question_max_points. */
+export function maxPointsOf(question: { type: string; song?: unknown; artist?: unknown } | null | undefined): number {
+  return question?.type === "music" ? (question.song ? 1 : 0) + (question.artist ? 1 : 0) : 1;
+}

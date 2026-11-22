@@ -3,6 +3,7 @@ import { describeAnswer, fromQuestionColumns } from "@/lib/questions/storage";
 import { slideImageUrl } from "@/lib/storage/slideImages";
 import type { OpenQuestion } from "./answers";
 import { GAME_PHASES, type GamePhase } from "./state";
+import { maxPointsOf } from "@/lib/questions/music";
 
 const rawSchema = z.object({
   game: z.object({
@@ -33,7 +34,7 @@ const rawSchema = z.object({
       answer: z.unknown().nullable(),
     }),
   ),
-  answers: z.array(z.object({ questionId: z.string(), payload: z.unknown(), correct: z.boolean().nullable() })),
+  answers: z.array(z.object({ questionId: z.string(), payload: z.unknown(), correct: z.boolean().nullable(), points: z.number().nullable().optional() })),
   disputes: z.array(z.object({ questionId: z.string(), status: z.enum(["open", "awarded", "kept"]), reply: z.string() })),
 });
 
@@ -45,6 +46,9 @@ export type MarkedQuestion = {
   text: string;
   myAnswer: string;
   isCorrect: boolean;
+  /** Points earned and what the question was worth: a music question naming song and artist is worth 2. */
+  points: number;
+  maxPoints: number;
   correctAnswer: string;
   dispute: { status: "open" | "awarded" | "kept"; reply: string } | null;
 };
@@ -71,7 +75,8 @@ const valueOf = (payload: unknown): string | string[] | null => {
 function displayAnswer(value: string | string[] | null, isReorder: boolean): string {
   if (value === null || value === "" || (Array.isArray(value) && !value.length)) return "(blank)";
   if (!Array.isArray(value)) return value;
-  return value.join(isReorder ? " → " : ", ");
+  // Music answers are [song, artist]; leave out a part left blank or not asked.
+  return isReorder ? value.join(" → ") : value.filter(Boolean).join(", ") || "(blank)";
 }
 
 /** Builds a team's view from player_game_data, or null when the data isn't valid. */
@@ -123,12 +128,15 @@ export function buildPlayerView(raw: unknown): PlayerView | null {
             text: question.text,
             myAnswer: displayAnswer(valueOf(answer?.payload), question.type === "reorder"),
             isCorrect: answer?.correct === true,
+            // Older games have no points: a right answer is worth 1.
+            points: answer?.points ?? (answer?.correct === true ? 1 : 0),
+            maxPoints: maxPointsOf(stored),
             correctAnswer: stored ? describeAnswer(stored) : "",
             dispute: dispute ? { status: dispute.status, reply: dispute.reply } : null,
           },
         ];
       });
-      return { number: round.number, topic: round.topic, score: items.filter((item) => item.isCorrect).length, total: items.length, questions: items };
+      return { number: round.number, topic: round.topic, score: items.reduce((sum, item) => sum + item.points, 0), total: items.reduce((sum, item) => sum + item.maxPoints, 0), questions: items };
     })
     .reverse();
 

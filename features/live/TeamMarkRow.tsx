@@ -1,10 +1,11 @@
 "use client";
 
 import { Chip } from "@/components/ui/badge";
-import { isMarkedCorrect } from "@/lib/live/scoring";
-import { setMark } from "./actions";
+import { isMarkedCorrect, pointsFor } from "@/lib/live/scoring";
+import { setMark, setPoints } from "./actions";
 import { answerText, type RunAction } from "./hostHelpers";
 import { MarkToggle } from "./MarkToggle";
+import { PointsToggle } from "./PointsToggle";
 import type { GameAnswer } from "./queries";
 
 type TeamMarkRowProps = {
@@ -12,12 +13,14 @@ type TeamMarkRowProps = {
   team: { id: string; name: string };
   questionId: string;
   answer: GameAnswer | undefined;
+  /** What the question is worth: more than 1 shows a points choice instead of right/wrong. */
+  maxPoints?: number;
   isPending: boolean;
   run: RunAction;
 };
 
 /** One team's answer to a marked question, with its mark. */
-export function TeamMarkRow({ gameId, team, questionId, answer, isPending, run }: Readonly<TeamMarkRowProps>) {
+export function TeamMarkRow({ gameId, team, questionId, answer, maxPoints = 1, isPending, run }: Readonly<TeamMarkRowProps>) {
   const isRight = isMarkedCorrect(answer);
   const changeMark = (nextIsRight: boolean) => run(() => setMark(gameId, team.id, questionId, nextIsRight));
   return (
@@ -25,7 +28,17 @@ export function TeamMarkRow({ gameId, team, questionId, answer, isPending, run }
       <span>
         {team.name}: <i>{answerText(answer?.payload)}</i> {answer?.isCloseMatch && <Chip variant="warning">close match</Chip>}
       </span>
-      <MarkToggle teamName={team.name} isRight={isRight} disabled={isPending} onChange={changeMark} />
+      {maxPoints > 1 ? (
+        <PointsToggle
+          teamName={team.name}
+          points={answer ? pointsFor({ ...answer, maxPoints }) : 0}
+          maxPoints={maxPoints}
+          disabled={isPending}
+          onChange={(points) => run(() => setPoints(gameId, team.id, questionId, points, maxPoints))}
+        />
+      ) : (
+        <MarkToggle teamName={team.name} isRight={isRight} disabled={isPending} onChange={changeMark} />
+      )}
     </div>
   );
 }

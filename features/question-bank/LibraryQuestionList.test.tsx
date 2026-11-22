@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { LibraryItem } from "./types";
 
 const refresh = vi.fn();
+vi.mock("@/features/questions/musicActions", () => ({ lookUpYouTubeVideo: vi.fn(async () => null) }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }), usePathname: () => "/questions" }));
 const actions = {
   updateLibraryQuestion: vi.fn(),

@@ -92,3 +92,27 @@ describe("podium", () => {
     expect(podium([])).toEqual([]);
   });
 });
+
+describe("partial points", () => {
+  it("follows the host first, then the automatic points, falling back to 1 for a right answer", async () => {
+    const { pointsFor, isMarkedCorrect } = await import("./scoring");
+    expect(pointsFor({ autoCorrect: true, override: null })).toBe(1);
+    expect(pointsFor({ autoCorrect: false, override: null, autoPoints: 1, maxPoints: 2 })).toBe(1);
+    expect(pointsFor({ autoCorrect: false, override: true, autoPoints: 1, maxPoints: 2 })).toBe(2);
+    expect(pointsFor({ autoCorrect: true, override: null, autoPoints: 2, overridePoints: 1, maxPoints: 2 })).toBe(1);
+    expect(isMarkedCorrect({ autoCorrect: false, override: null, autoPoints: 1, maxPoints: 2 })).toBe(false);
+    expect(isMarkedCorrect({ autoCorrect: true, override: null, autoPoints: 2, maxPoints: 2 })).toBe(true);
+  });
+
+  it("adds points into standings and shows half-right answers in round results", async () => {
+    const { roundResults, standings } = await import("./scoring");
+    const teams = [{ id: "a", name: "Alpha" }, { id: "b", name: "Bravo" }];
+    const marks = [
+      { teamId: "a", questionId: "m", mark: { autoCorrect: false, override: null, autoPoints: 1, maxPoints: 2 } },
+      { teamId: "b", questionId: "m", mark: { autoCorrect: true, override: null, autoPoints: 2, maxPoints: 2 } },
+    ];
+    expect(standings(teams, marks, new Set(["m"])).map((entry) => [entry.name, entry.score])).toEqual([["Bravo", 2], ["Alpha", 1]]);
+    const [round] = roundResults(teams, [{ number: 0, topic: "Music", questions: [{ id: "m", isScored: true }] }], marks.map(({ teamId, questionId, mark }) => ({ teamId, questionId, ...mark })), 1);
+    expect(round.rows.map((row) => [row.name, row.results[0], row.roundScore])).toEqual([["Bravo", "correct", 2], ["Alpha", "partial", 1]]);
+  });
+});

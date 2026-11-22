@@ -51,11 +51,23 @@ describe("buildPlayerView", () => {
         score: 1,
         total: 2,
         questions: [
-          { id: "q1", number: 1, text: "Capital?", myAnswer: "Nairobi", isCorrect: true, correctAnswer: "Nairobi", dispute: null },
-          { id: "q2", number: 2, text: "Longest river?", myAnswer: "Nile", isCorrect: false, correctAnswer: "Tana", dispute: { status: "open", reply: "" } },
+          { id: "q1", number: 1, text: "Capital?", myAnswer: "Nairobi", isCorrect: true, points: 1, maxPoints: 1, correctAnswer: "Nairobi", dispute: null },
+          { id: "q2", number: 2, text: "Longest river?", myAnswer: "Nile", isCorrect: false, points: 0, maxPoints: 1, correctAnswer: "Tana", dispute: { status: "open", reply: "" } },
         ],
       },
     ]);
+  });
+
+  it("scores a music question naming song and artist out of 2, counting half-right answers", () => {
+    const music = { id: "m1", round: 0, position: 2, type: "music", text: "Name the song and the artist", body: null, options: null, items: null, unit: null, answer: { clip: { videoId: "dQw4w9WgXcQ", start: 0, duration: 8 }, song: { answer: "Unbwogable", alts: [] }, artist: { answer: "Gidi Gidi Maji Maji", alts: [] } } };
+    const view = buildPlayerView({
+      ...base,
+      questions: [...base.questions, music],
+      answers: [...base.answers, { questionId: "m1", payload: { value: ["Unbwogable", ""] }, correct: false, points: 1 }],
+    })!;
+    const round = view.marked.find((entry) => entry.topic === "Geography")!;
+    expect(round.questions.find((question) => question.id === "m1")).toMatchObject({ myAnswer: "Unbwogable", points: 1, maxPoints: 2, isCorrect: false });
+    expect(round).toMatchObject({ score: 2, total: 4 });
   });
 
   it("shows no open questions outside a round", () => {

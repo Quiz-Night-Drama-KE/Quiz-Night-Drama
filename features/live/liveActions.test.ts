@@ -10,7 +10,7 @@ vi.mock("@/lib/auth/host", () => ({ getHost: vi.fn() }));
 
 const { startGame, newPin, removeTeam } = await import("./startActions");
 const { advance, abandonGame, revealPlace } = await import("./gameActions");
-const { setMark, settleDispute } = await import("./markActions");
+const { setMark, setPoints, settleDispute } = await import("./markActions");
 const { closeGame } = await import("./closeActions");
 
 const ORG = "00000000-0000-4000-8000-000000000001";
@@ -170,7 +170,20 @@ describe("advance", () => {
     });
     expect(await advance(GAME, "endRound")).toEqual({});
     const mark = writes(queries, "answers", "update")[0];
-    expect(mark.payload).toEqual({ auto_correct: true, is_close_match: false, override: null });
+    expect(mark.payload).toEqual({ auto_correct: true, auto_points: null, is_close_match: false, override: null, override_points: null });
+    expect(hasEq(mark, "game_id", GAME)).toBe(true);
+    expect(writes(queries, "games", "update")[0].payload).toMatchObject({ phase: "marking", marked_rounds: 1 });
+  });
+  it("marks a music answer with its points, 1 per part", async () => {
+    const { queries } = signIn((query) => {
+      if (isGameLoad(query)) return { data: runningGame() };
+      if (query.table === "game_questions") return { data: [{ question_id: QUESTION, round_number: 0, position: 0 }] };
+      if (query.table === "questions") return { data: [{ id: QUESTION, type: "music", text: "Name the song and the artist", body: null, options: null, answer: { clip: { videoId: "dQw4w9WgXcQ", start: 0, duration: 8 }, song: { answer: "Unbwogable", alts: [] }, artist: { answer: "Gidi Gidi Maji Maji", alts: [] } } }] };
+      if (query.table === "answers" && query.action === "select") return { data: [{ team_id: TEAM, question_id: QUESTION, payload: { value: ["Unbwogable", "Sauti Sol"] } }] };
+    });
+    expect(await advance(GAME, "endRound")).toEqual({});
+    const mark = writes(queries, "answers", "update")[0];
+    expect(mark.payload).toEqual({ auto_correct: false, auto_points: 1, is_close_match: false, override: null, override_points: null });
     expect(hasEq(mark, "game_id", GAME)).toBe(true);
     expect(writes(queries, "games", "update")[0].payload).toMatchObject({ phase: "marking", marked_rounds: 1 });
   });
@@ -216,6 +229,25 @@ describe("abandonGame", () => {
   });
 });
 
+describe("setPoints", () => {
+  it("refuses points a question can't have", async () => {
+    expect(await setPoints(GAME, TEAM, QUESTION, 3, 2)).toEqual({ error: "Those points aren’t possible for this question." });
+    expect(await setPoints(GAME, TEAM, QUESTION, 1.5, 2)).toEqual({ error: "Those points aren’t possible for this question." });
+  });
+
+  it("saves the host's points, counting full points as right", async () => {
+    const { queries } = signIn((query) => {
+      if (isGameLoad(query)) return { data: runningGame() };
+      if (query.table === "teams") return { data: { org_id: ORG } };
+      if (query.table === "answers" && query.action === "update") return { data: [{ team_id: TEAM }] };
+    });
+    expect(await setPoints(GAME, TEAM, QUESTION, 1, 2)).toEqual({});
+    expect(writes(queries, "answers", "update")[0].payload).toEqual({ override: false, override_points: 1 });
+    expect(await setPoints(GAME, TEAM, QUESTION, 2, 2)).toEqual({});
+    expect(writes(queries, "answers", "update")[1].payload).toEqual({ override: true, override_points: 2 });
+  });
+});
+
 describe("setMark", () => {
   it("rejects malformed ids and a signed-out host", async () => {
     expect(await setMark(GAME, "nope", QUESTION, true)).toEqual({ error: "That answer couldn’t be found." });
@@ -235,7 +267,7 @@ describe("setMark", () => {
     });
     expect(await setMark(GAME, TEAM, QUESTION, false)).toEqual({});
     const update = writes(queries, "answers", "update")[0];
-    expect(update.payload).toEqual({ override: false });
+    expect(update.payload).toEqual({ override: false, override_points: null });
     expect(hasEq(update, "game_id", GAME) && hasEq(update, "team_id", TEAM) && hasEq(update, "question_id", QUESTION)).toBe(true);
     expect(writes(queries, "answers", "insert")).toHaveLength(0);
   });

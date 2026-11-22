@@ -33,8 +33,8 @@ const view: PlayerView = {
       score: 1,
       total: 2,
       questions: [
-        { id: "q1", number: 1, text: "Longest river?", myAnswer: "Nile", isCorrect: false, correctAnswer: "Tana", dispute: null },
-        { id: "q2", number: 2, text: "Capital?", myAnswer: "Nairobi", isCorrect: true, correctAnswer: "Nairobi", dispute: null },
+        { id: "q1", number: 1, text: "Longest river?", myAnswer: "Nile", isCorrect: false, points: 0, maxPoints: 1, correctAnswer: "Tana", dispute: null },
+        { id: "q2", number: 2, text: "Capital?", myAnswer: "Nairobi", isCorrect: true, points: 1, maxPoints: 1, correctAnswer: "Nairobi", dispute: null },
       ],
     },
   ],

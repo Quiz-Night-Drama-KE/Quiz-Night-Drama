@@ -98,10 +98,12 @@ export type Database = {
       answers: {
         Row: {
           auto_correct: boolean | null
+          auto_points: number | null
           game_id: string
           is_close_match: boolean
           org_id: string
           override: boolean | null
+          override_points: number | null
           payload: Json
           question_id: string
           submitted_at: string
@@ -109,10 +111,12 @@ export type Database = {
         }
         Insert: {
           auto_correct?: boolean | null
+          auto_points?: number | null
           game_id: string
           is_close_match?: boolean
           org_id: string
           override?: boolean | null
+          override_points?: number | null
           payload: Json
           question_id: string
           submitted_at?: string
@@ -120,10 +124,12 @@ export type Database = {
         }
         Update: {
           auto_correct?: boolean | null
+          auto_points?: number | null
           game_id?: string
           is_close_match?: boolean
           org_id?: string
           override?: boolean | null
+          override_points?: number | null
           payload?: Json
           question_id?: string
           submitted_at?: string

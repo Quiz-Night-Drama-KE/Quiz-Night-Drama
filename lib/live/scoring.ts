@@ -1,9 +1,28 @@
-export type Mark = { autoCorrect: boolean | null; override: boolean | null };
+export type Mark = {
+  autoCorrect: boolean | null;
+  override: boolean | null;
+  /** Questions worth more than 1 (music asking for song and artist): automatic and host points. */
+  autoPoints?: number | null;
+  overridePoints?: number | null;
+  /** What the question is worth; 1 unless said otherwise. */
+  maxPoints?: number;
+};
 
-/** The host's override wins; otherwise the automatic mark. Unmarked counts as wrong. */
+/**
+ * An answer's points, the same rule as private.answer_points in the database: the host's points,
+ * else the host's right/wrong (full or nothing), else the automatic points, else 1 if automatically right.
+ */
+export function pointsFor(mark: Mark | undefined): number {
+  if (!mark) return 0;
+  if (mark.overridePoints != null) return mark.overridePoints;
+  if (mark.override != null) return mark.override ? (mark.maxPoints ?? 1) : 0;
+  if (mark.autoPoints != null) return mark.autoPoints;
+  return mark.autoCorrect ? 1 : 0;
+}
+
+/** Fully right: every point the question is worth. Unmarked counts as wrong. */
 export function isMarkedCorrect(mark: Mark | undefined): boolean {
-  if (!mark) return false;
-  return mark.override ?? mark.autoCorrect ?? false;
+  return !!mark && pointsFor(mark) >= (mark.maxPoints ?? 1);
 }
 
 export type Standing = { teamId: string; name: string; score: number; rank: number };
@@ -16,8 +35,8 @@ export function standings(
 ): Standing[] {
   const scores = new Map(teams.map((team) => [team.id, 0]));
   for (const { teamId, questionId, mark } of marks) {
-    if (scoredQuestionIds.has(questionId) && isMarkedCorrect(mark) && scores.has(teamId)) {
-      scores.set(teamId, (scores.get(teamId) ?? 0) + 1);
+    if (scoredQuestionIds.has(questionId) && scores.has(teamId)) {
+      scores.set(teamId, (scores.get(teamId) ?? 0) + pointsFor(mark));
     }
   }
   return rankByScore(
@@ -32,8 +51,8 @@ export function rankByScore<T extends { name: string }>(entries: T[], scoreOf: (
   return sorted.map((entry) => ({ ...entry, rank: sorted.findIndex((other) => scoreOf(other) === scoreOf(entry)) + 1 }));
 }
 
-/** How a team did on one question: right, wrong, or no answer at all. */
-export type QuestionResult = "correct" | "wrong" | "none";
+/** How a team did on one question: right, partly right (some of its points), wrong, or no answer at all. */
+export type QuestionResult = "correct" | "partial" | "wrong" | "none";
 
 export type RoundResultRow = {
   teamId: string;
@@ -80,9 +99,10 @@ export function roundResults(
         const results: QuestionResult[] = scored.map((question) => {
           const answer = answerOf.get(`${team.id}:${question.id}`);
           if (!answer) return "none";
-          return isMarkedCorrect(answer) ? "correct" : "wrong";
+          if (isMarkedCorrect(answer)) return "correct";
+          return pointsFor(answer) > 0 ? "partial" : "wrong";
         });
-        const roundScore = results.filter((result) => result === "correct").length;
+        const roundScore = scored.reduce((sum, question) => sum + pointsFor(answerOf.get(`${team.id}:${question.id}`)), 0);
         const total = (totals.get(team.id) ?? 0) + roundScore;
         totals.set(team.id, total);
         return { teamId: team.id, name: team.name, results, roundScore, total: isFinalRound ? null : total };

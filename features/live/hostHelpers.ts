@@ -6,7 +6,8 @@ export const formatPin = (pin: string) => `${pin.slice(0, 3)} ${pin.slice(3)}`;
 /** A team's stored answer as text, or "(blank)". */
 export function answerText(payload: unknown): string {
   const value = (payload as { value?: unknown } | null)?.value;
-  if (Array.isArray(value)) return value.length ? value.join(", ") : "(blank)";
+  // Music answers are [song, artist] with "" for a part left blank or not asked.
+  if (Array.isArray(value)) return value.some(Boolean) ? value.filter(Boolean).join(", ") : "(blank)";
   return typeof value === "string" && value ? value : "(blank)";
 }
 

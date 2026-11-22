@@ -22,6 +22,14 @@ function ResultMark({ result, isScreen }: Readonly<{ result: QuestionResult; isS
       </span>
     );
   }
+  if (result === "partial") {
+    return (
+      <span className={cn("inline-grid place-items-center rounded-full bg-warning-bg font-display font-extrabold text-warning", size, isScreen ? "text-[clamp(0.8rem,1.2vw,1.1rem)]" : "text-[0.7rem]")}>
+        <span aria-hidden>½</span>
+        <span className="sr-only">partly right</span>
+      </span>
+    );
+  }
   const isCorrect = result === "correct";
   return (
     <span

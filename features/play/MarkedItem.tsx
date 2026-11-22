@@ -37,17 +37,25 @@ function FlagAction({ onFlag }: Readonly<{ onFlag: (note: string) => Promise<str
 
 /** One marked question: the team's answer, right or wrong, and a way to flag a wrong mark. */
 export function MarkedItem({ item, onFlag }: Readonly<{ item: MarkedQuestion; onFlag: (note: string) => Promise<string | undefined> }>) {
+  // A music question naming song and artist can earn 1 of its 2 points.
+  const isPartlyRight = !item.isCorrect && item.points > 0;
   return (
-    <li className={cn("grid gap-1.5 rounded-md border bg-white px-3.5 py-3", item.isCorrect ? "border-mint-400 bg-mint-50" : "border-danger/30")}>
+    <li className={cn("grid gap-1.5 rounded-md border bg-white px-3.5 py-3", item.isCorrect ? "border-mint-400 bg-mint-50" : isPartlyRight ? "border-warning/30" : "border-danger/30")}>
       <p className="font-bold">
         {item.number}. {item.text}
       </p>
       <div className="flex items-center justify-between gap-2 text-[0.92rem]">
         <span>{item.myAnswer}</span>
-        <Chip variant={item.isCorrect ? "success" : "destructive"}>
-          {item.isCorrect ? <CheckIcon aria-hidden /> : <XIcon aria-hidden />}
-          {item.isCorrect ? "Right" : "Wrong"}
-        </Chip>
+        {isPartlyRight ? (
+          <Chip variant="warning">
+            {item.points} of {item.maxPoints} points
+          </Chip>
+        ) : (
+          <Chip variant={item.isCorrect ? "success" : "destructive"}>
+            {item.isCorrect ? <CheckIcon aria-hidden /> : <XIcon aria-hidden />}
+            {item.isCorrect ? "Right" : "Wrong"}
+          </Chip>
+        )}
       </div>
       {!item.isCorrect && <p className="text-sm text-ink-600">Answer: {item.correctAnswer}</p>}
       {item.dispute && <DisputeStatus dispute={item.dispute} />}

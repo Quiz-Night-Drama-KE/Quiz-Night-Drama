@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getHost } from "@/lib/auth/host";
 import { markAnswer } from "@/lib/live/answers";
 import { fromQuestionColumns, toQuestionColumns } from "@/lib/questions/storage";
+import { maxPointsOf } from "@/lib/questions/music";
 
 export { id, SIGNED_OUT, UNIQUE_VIOLATION } from "@/lib/actions/common";
 export type { ActionResult } from "@/lib/actions/common";
@@ -37,13 +38,16 @@ export async function markRound(host: Host, gameId: string, round: number): Prom
   for (const answer of answers ?? []) {
     const question = questions.get(answer.question_id);
     if (!question || question.type === "info") continue;
-    const { correct, isCloseMatch } = markAnswer(answer.payload, question);
+    const { correct, isCloseMatch, points } = markAnswer(answer.payload, question);
     const { error } = await supabase
       .from("answers")
       .update({
         auto_correct: correct,
+        // Only questions worth more than 1 need points; for the rest, right means 1.
+        auto_points: maxPointsOf(question) > 1 ? points : null,
         is_close_match: isCloseMatch,
         override: null,
+        override_points: null,
       })
       .eq("game_id", gameId)
       .eq("team_id", answer.team_id)

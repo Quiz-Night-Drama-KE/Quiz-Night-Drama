@@ -3,6 +3,7 @@
 import { Chip } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { HostStep } from "@/lib/live/state";
+import { maxPointsOf } from "@/lib/questions/music";
 import { describeAnswer } from "@/lib/questions/storage";
 import type { AnswerOf, RunAction } from "./hostHelpers";
 import { RoundResultsTable } from "./RoundResultsTable";
@@ -43,7 +44,7 @@ export function MarkingPhase({ game, round, isPending, onStep, answerOf, run }: 
                 <b>{index + 1}.</b> {item.question.text} <span className="text-ink-600">→ {describeAnswer(item.question)}</span>
               </p>
               {game.teams.map((team) => (
-                <TeamMarkRow key={team.id} gameId={game.id} team={team} questionId={item.id} answer={answerOf(team.id, item.id)} isPending={isPending} run={run} />
+                <TeamMarkRow key={team.id} gameId={game.id} team={team} questionId={item.id} answer={answerOf(team.id, item.id)} maxPoints={maxPointsOf(item.question)} isPending={isPending} run={run} />
               ))}
             </li>
           ))}
