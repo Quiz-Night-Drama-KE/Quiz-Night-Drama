@@ -6,13 +6,14 @@ const rpc = vi.fn();
 const deleteCookie = vi.fn();
 const redirect = vi.fn();
 const teamToken = vi.fn<() => Promise<string | null>>();
+const loadPlayerView = vi.fn();
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ rpc: vi.fn() }) }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ rpc }) }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ delete: deleteCookie }), headers: async () => new Headers() }));
 vi.mock("next/navigation", () => ({ redirect: (path: string) => redirect(path) }));
-vi.mock("./session", () => ({ cookieOptions: {}, DEVICE_COOKIE: "d", TEAM_COOKIE: "t", loadPlayerView: vi.fn(), teamToken: () => teamToken() }));
+vi.mock("./session", () => ({ cookieOptions: {}, DEVICE_COOKIE: "d", TEAM_COOKIE: "t", loadPlayerView: () => loadPlayerView(), teamToken: () => teamToken() }));
 
-const { leaveGame } = await import("./actions");
+const { leaveGame, submitAnswer } = await import("./actions");
 
 describe("leaveGame", () => {
   beforeEach(() => {
@@ -42,5 +43,15 @@ describe("leaveGame", () => {
     await leaveGame();
     expect(rpc).not.toHaveBeenCalled();
     expect(redirect).toHaveBeenCalledWith("/join");
+  });
+});
+
+describe("submitAnswer", () => {
+  it("says the answer is already locked in when the team answers twice", async () => {
+    teamToken.mockResolvedValue("team-token");
+    const QUESTION = "6f1c2b8e-4a5d-4c3b-9e2f-1a2b3c4d5e6f";
+    loadPlayerView.mockResolvedValue({ current: [{ id: QUESTION, type: "button", options: ["Mombasa", "Nairobi"] }] });
+    rpc.mockResolvedValue({ error: { code: "TNP08" } });
+    expect(await submitAnswer("6f1c2b8e-4a5d-4c3b-9e2f-1a2b3c4d5e6f", "Nairobi")).toEqual({ error: "Your answer is already locked in." });
   });
 });

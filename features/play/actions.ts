@@ -54,7 +54,7 @@ export async function joinGame(_previous: JoinState, formData: FormData): Promis
 
 export type PlayResult = { error?: string };
 
-/** Saves the team's answer to an open question. Teams can change answers until the round ends. */
+/** Locks in the team's answer to the open question. The first answer is final (check-ins excepted). */
 export async function submitAnswer(questionId: string, value: unknown): Promise<PlayResult> {
   const token = await teamToken();
   const view = await loadPlayerView();
@@ -68,6 +68,7 @@ export async function submitAnswer(questionId: string, value: unknown): Promise<
   const { error } = await supabase.rpc("submit_answer", { team_token: token, answered_question_id: questionId, answer_payload: payload });
   if (error) {
     if (error.code === "TNP07") return { error: "Time’s up for this question." };
+    if (error.code === "TNP08") return { error: "Your answer is already locked in." };
     return { error: error.code === "TNP06" ? "Answers for this question are closed." : "Your answer couldn’t be saved. Try again." };
   }
   return {};

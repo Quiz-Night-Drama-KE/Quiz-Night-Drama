@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { CircleCheckIcon, CircleIcon, SquareCheckIcon, SquareIcon } from "@/components/icons";
 import { Toggle } from "@/components/ui/toggle";
 import { LETTERS, type AnswerProps } from "./answerTypes";
@@ -19,12 +21,12 @@ export function ButtonAnswer({ question, onSave }: Readonly<AnswerProps>) {
   );
 }
 
-/** Multi-choice (checkbox) question: each toggle adds or removes its option from the saved set. */
+/** Multi-choice (checkbox) question: tick every right option, then lock them in (final). */
 export function CheckboxAnswer({ question, onSave }: Readonly<AnswerProps>) {
-  const chosen = Array.isArray(question.myAnswer) ? question.myAnswer : [];
+  const [chosen, setChosen] = useState<string[]>([]);
   return (
     <div className="grid gap-2">
-      <p className="text-sm text-ink-600">Pick every answer that’s right.</p>
+      <p className="text-sm text-ink-600">Tick every answer that’s right, then lock it in. You can’t change it after.</p>
       {(question.options ?? []).map((option, index) => {
         const isChosen = chosen.includes(option);
         return (
@@ -32,7 +34,7 @@ export function CheckboxAnswer({ question, onSave }: Readonly<AnswerProps>) {
             key={option}
             variant="option"
             pressed={isChosen}
-            onPressedChange={() => onSave(isChosen ? chosen.filter((item) => item !== option) : [...chosen, option])}
+            onPressedChange={() => setChosen(isChosen ? chosen.filter((item) => item !== option) : [...chosen, option])}
             className="data-pressed:bg-type-checkbox-bg data-pressed:text-type-checkbox-fg"
           >
             {isChosen ? <SquareCheckIcon aria-hidden /> : <SquareIcon aria-hidden />}
@@ -40,6 +42,14 @@ export function CheckboxAnswer({ question, onSave }: Readonly<AnswerProps>) {
           </Toggle>
         );
       })}
+      <Button className="justify-self-start" disabled={!chosen.length} onClick={() => onSave(options(chosen, question.options))}>
+        Lock in answer
+      </Button>
     </div>
   );
+}
+
+/** The ticked options in the order they're listed. */
+function options(chosen: string[], listed: string[] | null): string[] {
+  return (listed ?? []).filter((option) => chosen.includes(option));
 }

@@ -10,23 +10,15 @@ function placeholderFor(question: CurrentQuestion): string {
   return `Your number${unit}`;
 }
 
-/** Typed answer or number-range question: a single input saved on submit. */
+/** Typed answer or number-range question: a single input, locked in (final) on submit. */
 export function TextAnswer({ question, onSave }: Readonly<AnswerProps>) {
-  const saved = typeof question.myAnswer === "string" ? question.myAnswer : "";
-  const [text, setText] = useState(saved);
-  const [lastSaved, setLastSaved] = useState(saved);
-  // A teammate or a retry changed the saved answer: show it, unless this phone has unsaved typing.
-  if (saved !== lastSaved) {
-    setLastSaved(saved);
-    if (text === lastSaved) setText(saved);
-  }
-  const isSaved = saved !== "" && text.trim() === saved;
+  const [text, setText] = useState("");
   return (
     <form
       className="flex gap-2"
       onSubmit={(event) => {
         event.preventDefault();
-        onSave(text);
+        if (text.trim()) onSave(text.trim());
       }}
     >
       <Input
@@ -38,8 +30,8 @@ export function TextAnswer({ question, onSave }: Readonly<AnswerProps>) {
         enterKeyHint="done"
         onChange={(event) => setText(event.target.value)}
       />
-      <Button type="submit" variant={isSaved ? "outline" : "default"}>
-        {isSaved ? "Saved" : "Save"}
+      <Button type="submit">
+        Lock in answer
       </Button>
     </form>
   );

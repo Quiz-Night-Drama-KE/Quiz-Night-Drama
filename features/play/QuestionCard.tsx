@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { LockIcon } from "@/components/icons";
 import { Chip } from "@/components/ui/badge";
 import { CountdownRing } from "@/features/live/CountdownRing";
@@ -18,15 +19,32 @@ type Props = {
   onSave: (value: string | string[]) => void;
 };
 
-function savedAnswer(answer: CurrentQuestion["myAnswer"]): string {
-  if (answer === null || answer.length === 0) return "No answer";
-  return Array.isArray(answer) ? answer.join(", ") : answer;
+type Answer = CurrentQuestion["myAnswer"];
+
+/** Whether there's an answer at all: a music answer is ["song", "artist"] with either part maybe "". */
+function hasAnswer(answer: Answer): answer is string | string[] {
+  if (answer === null) return false;
+  return Array.isArray(answer) ? answer.some((part) => part.trim() !== "") : answer.trim() !== "";
+}
+
+function describe(answer: Answer): string {
+  if (!hasAnswer(answer)) return "No answer";
+  return Array.isArray(answer) ? answer.filter((part) => part.trim() !== "").join(", ") : answer;
 }
 
 /** One open question on the phone, with its answer control and save feedback. */
 export function QuestionCard({ question, isNewest, isOpen, clock, status, onSave }: Readonly<Props>) {
   // Ticks on the phone, so the answer locks the moment the clock shows 0 (the server allows 2s of grace).
   const remaining = useCountdown(clock?.secondsLeft ?? null, question.id);
+  // The first answer is final: once sent it locks, even before the server confirms (unless saving fails).
+  const [sent, setSent] = useState<Answer>(null);
+  const isCheckin = question.type === "info";
+  const answer = hasAnswer(question.myAnswer) ? question.myAnswer : status?.state === "error" ? null : sent;
+  const isLockedIn = !isCheckin && hasAnswer(answer);
+  const send = (value: string | string[]) => {
+    setSent(value);
+    onSave(value);
+  };
   return (
     <section
       id={`question-${question.id}`}
@@ -47,18 +65,21 @@ export function QuestionCard({ question, isNewest, isOpen, clock, status, onSave
         {question.number ? `${question.number}. ` : ""}
         {question.text}
       </p>
-      {isOpen && remaining !== 0 ? (
+      {isOpen && remaining !== 0 && !isLockedIn ? (
         <>
-          <AnswerControl question={question} onSave={onSave} />
+          <AnswerControl question={question} onSave={send} />
           <SaveStatus status={status} />
         </>
       ) : (
-        <p className="flex items-center gap-2 text-sm text-ink-600">
-          <LockIcon aria-hidden className="size-4 shrink-0" />
-          <span>
-            {isOpen ? "Time’s up. " : "Locked. "}Your answer: <b className="text-ink-900">{savedAnswer(question.myAnswer)}</b>
-          </span>
-        </p>
+        <>
+          <p className="flex items-center gap-2 text-sm text-ink-600">
+            <LockIcon aria-hidden className="size-4 shrink-0" />
+            <span>
+              {isLockedIn ? "Locked in. " : isOpen ? "Time’s up. " : "Locked. "}Your answer: <b className="text-ink-900">{describe(isLockedIn ? answer : question.myAnswer)}</b>
+            </span>
+          </p>
+          {isLockedIn && <SaveStatus status={status} />}
+        </>
       )}
     </section>
   );

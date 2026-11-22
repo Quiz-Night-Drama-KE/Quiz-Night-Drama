@@ -29,7 +29,7 @@ export function ReorderAnswer({ question, onSave }: Readonly<AnswerProps>) {
         ))}
       </ol>
       <Button size="sm" className="justify-self-start" onClick={() => onSave(order)}>
-        {Array.isArray(saved) ? "Save this order again" : "Use this order"}
+        Lock in this order
       </Button>
     </div>
   );

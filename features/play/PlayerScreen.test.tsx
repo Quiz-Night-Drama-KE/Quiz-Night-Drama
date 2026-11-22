@@ -79,7 +79,7 @@ describe("PlayerScreen", () => {
     render(<PlayerScreen />);
     const earlier = await screen.findByRole("region", { name: "Question 1" });
     expect(within(earlier).queryByRole("button", { name: "A. Mombasa" })).not.toBeInTheDocument();
-    expect(earlier).toHaveTextContent("Locked. Your answer: Nairobi");
+    expect(earlier).toHaveTextContent("Locked in. Your answer: Nairobi");
 
     await userEvent.type(screen.getByLabelText("Answer to question 2"), "Gidi Gidi Maji Maji{Enter}");
     await waitFor(() => expect(submitAnswer).toHaveBeenCalledWith("q4", "Gidi Gidi Maji Maji"));
@@ -163,35 +163,42 @@ describe("PlayerScreen", () => {
     await waitFor(() => expect(screen.queryByText("You’re offline. Reconnecting…")).not.toBeInTheDocument());
   });
 
-  it("marks the chosen single-choice option with an icon, not just colour", async () => {
-    mockState({ ...view, current: [{ ...view.current[0], myAnswer: "Nairobi" }] });
+  it("locks the answer in on the first tap: no changing it, even with time left", async () => {
+    mockState({ ...view, current: [view.current[0]], secondsLeft: 20 });
     render(<PlayerScreen />);
-    const chosen = await screen.findByRole("button", { name: "B. Nairobi" });
-    expect(chosen).toHaveAttribute("aria-pressed", "true");
-    expect(chosen.querySelector("svg")).not.toBeNull();
+    await userEvent.click(await screen.findByRole("button", { name: "B. Nairobi" }));
+    const card = screen.getByRole("region", { name: "Question 1" });
+    expect(within(card).queryByRole("button", { name: "A. Mombasa" })).not.toBeInTheDocument();
+    expect(card).toHaveTextContent("Locked in. Your answer: Nairobi");
+    expect(submitAnswer).toHaveBeenCalledTimes(1);
   });
 
-  it("shows a teammate's newer typed answer unless this phone is mid-edit", async () => {
-    const typed = view.current[1];
-    let state = { ...view, current: [{ ...typed, myAnswer: "Sauti Sol" }] };
-    const fetchState = vi.fn().mockImplementation(async () => ({ ok: true, json: async () => stateFor(state) }));
-    vi.stubGlobal("fetch", fetchState);
+  it("shows a team's saved answer as locked in when the page loads", async () => {
+    mockState({ ...view, current: [{ ...view.current[1], myAnswer: "Sauti Sol" }] });
     render(<PlayerScreen />);
-    const input = await screen.findByLabelText("Answer to question 2");
-    await waitFor(() => expect(input).toHaveValue("Sauti Sol"));
-    expect(screen.getByRole("button", { name: "Saved" })).toBeInTheDocument();
+    const card = await screen.findByRole("region", { name: "Question 2" });
+    expect(within(card).queryByLabelText("Answer to question 2")).not.toBeInTheDocument();
+    expect(card).toHaveTextContent("Locked in. Your answer: Sauti Sol");
+  });
 
-    state = { ...view, current: [{ ...typed, myAnswer: "Gidi Gidi Maji Maji" }] };
-    window.dispatchEvent(new Event("online"));
-    await waitFor(() => expect(input).toHaveValue("Gidi Gidi Maji Maji"));
+  it("lets a team try again when locking in fails", async () => {
+    submitAnswer.mockResolvedValue({ error: "Your answer couldn’t be saved. Try again." });
+    mockState({ ...view, current: [view.current[0]] });
+    render(<PlayerScreen />);
+    await userEvent.click(await screen.findByRole("button", { name: "B. Nairobi" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Try again.");
+    expect(screen.getByRole("button", { name: "A. Mombasa" })).toBeInTheDocument();
+  });
 
-    await userEvent.clear(input);
-    await userEvent.type(input, "My own guess");
-    state = { ...view, current: [{ ...typed, myAnswer: "Someone else" }] };
-    window.dispatchEvent(new Event("online"));
-    await waitFor(() => expect(fetchState).toHaveBeenCalledTimes(3));
-    expect(input).toHaveValue("My own guess");
-    expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
+  it("ticks several options on a pick-all question, then locks them in together", async () => {
+    const checkbox = { ...view.current[0], type: "checkbox" as const, text: "Which are Kenyan cities?" };
+    mockState({ ...view, current: [checkbox] });
+    render(<PlayerScreen />);
+    await userEvent.click(await screen.findByRole("button", { name: "D. Nakuru" }));
+    await userEvent.click(screen.getByRole("button", { name: "B. Nairobi" }));
+    expect(submitAnswer).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Lock in answer" }));
+    await waitFor(() => expect(submitAnswer).toHaveBeenCalledWith("q3", ["Nairobi", "Nakuru"]));
   });
 
   it("offers no Leave game once questions have started", async () => {
