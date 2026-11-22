@@ -111,12 +111,3 @@ export async function getNightPlan(nightId: string): Promise<NightPlan | null> {
   };
 }
 
-/**
- * The topics of the questions already in this night (one entry per question; null when untagged),
- * so the round cards don't count a round's own questions as "your questions" to pick from.
- */
-export async function listNightQuestionTopics(nightId: string): Promise<(string | null)[]> {
-  const supabase = await createClient();
-  const { data } = await supabase.from("questions").select("topic").eq("night_id", nightId).neq("type", "info");
-  return (data ?? []).map((row) => row.topic);
-}

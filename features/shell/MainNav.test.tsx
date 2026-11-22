@@ -20,4 +20,9 @@ describe("Main navigation", () => {
     const nav = screen.getByRole("navigation", { name: "Main" });
     expect(within(nav).getByRole("link", { name: /Go live\s*\(game running\)/ })).toHaveAttribute("href", "/live/game");
   });
+
+  it("has no Questions page in the navigation: searching past questions lives in the night plan", () => {
+    render(<TopNavLinks pathname="/plan" />);
+    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(["Plan", "Go live", "Venues", "Past quizzes"]);
+  });
 });

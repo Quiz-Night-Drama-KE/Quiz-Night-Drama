@@ -8,7 +8,6 @@ import { Progress } from "@/components/ui/progress";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { BankDialog } from "@/features/question-bank/BankDialog";
 import { removeRound } from "./actions";
-import { bankShortfallHint } from "./bankCoverage";
 import type { PlannedQuestion, PlannedRound } from "./queries";
 import { RoundQuestions } from "./RoundQuestions";
 
@@ -20,8 +19,6 @@ type RoundCardProps = {
   roundHandle: React.ReactNode;
   roundNumber: number;
   fillingRoundId: string | null;
-  /** Questions in the database that suit this round's topic; undefined when unknown. */
-  bankCount?: number;
   aiMessage: AiFillMessage | null;
   onFillWithAi: () => void;
   onAddQuestion: () => void;
@@ -35,7 +32,6 @@ export function RoundCard({
   roundHandle,
   roundNumber,
   fillingRoundId,
-  bankCount,
   aiMessage,
   onFillWithAi,
   onAddQuestion,
@@ -43,7 +39,6 @@ export function RoundCard({
 }: Readonly<RoundCardProps>) {
   const have = round.questions.length;
   const left = Math.max(0, round.plannedCount - have);
-  const shortfall = bankCount === undefined ? null : bankShortfallHint(round.topic, bankCount, left);
   return (
     <div className="rounded-md border border-ink-200 bg-white">
       <div className="flex flex-wrap items-center gap-3 py-3 pr-4 pl-2">
@@ -74,8 +69,7 @@ export function RoundCard({
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {/* The picker only shows questions on this round's topic, so with none in the database it would open empty. */}
-          {left > 0 && bankCount !== 0 && <BankDialog nightId={nightId} roundId={round.id} topic={round.topic} room={left} disabled={fillingRoundId === round.id} />}
+          {left > 0 && <BankDialog nightId={nightId} roundId={round.id} topic={round.topic} room={left} disabled={fillingRoundId === round.id} />}
           {left > 0 &&
             (fillingRoundId === round.id ? (
               <span role="status" className="flex items-center gap-1.5 text-sm text-ink-600">
@@ -85,7 +79,7 @@ export function RoundCard({
             ) : (
               <Button variant="outline" size="sm" disabled={!!fillingRoundId} onClick={onFillWithAi}>
                 <SparklesIcon aria-hidden />
-                Fill the gaps with AI
+                Autofill with AI
               </Button>
             ))}
           {left > 0 && (
@@ -107,9 +101,6 @@ export function RoundCard({
           />
         </div>
       </div>
-      {shortfall && fillingRoundId !== round.id && (
-        <p className="px-4 pb-3 text-sm text-ink-600">{shortfall}</p>
-      )}
       {aiMessage?.roundId === round.id && (
         <div className="px-4 pb-3">
           {aiMessage.isError ? (

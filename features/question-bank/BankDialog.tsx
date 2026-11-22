@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { LibraryIcon, LoaderCircleIcon, ShuffleIcon } from "@/components/icons";
@@ -15,17 +16,14 @@ import {
 import { useUnsavedChanges } from "@/components/ui/unsaved-changes";
 import { FormMessage } from "@/features/auth/FormMessage";
 import type { BankFilters as Filters } from "@/lib/bank/filters";
-import { isMixedTopic } from "@/lib/bank/filters";
 import { pickQuestions } from "@/lib/bank/pick";
 import { addFromBank } from "./actions";
 import { BankFilters } from "./BankFilters";
 import { BankResults } from "./BankResults";
-import { BackgroundSortNotice } from "./BackgroundSortNotice";
 import { useBankSearch } from "./useBankSearch";
 
-function resultsLabel(count: number, topic: string | null): string {
-  const what = topic ? `${topic} question` : "past question";
-  return `${count} ${what}${count === 1 ? "" : "s"} not yet asked at this venue`;
+function resultsLabel(count: number): string {
+  return `${count} past question${count === 1 ? "" : "s"} not yet asked at this venue`;
 }
 
 function addLabel(count: number, isAdding: boolean): string {
@@ -37,6 +35,7 @@ function addLabel(count: number, isAdding: boolean): string {
 type BankDialogProps = {
   nightId: string;
   roundId: string;
+  /** The round's name; kept for the caller, but it no longer limits what can be picked. */
   topic: string;
   room: number;
 };
@@ -45,15 +44,13 @@ type BankDialogProps = {
 function BankPicker({
   nightId,
   roundId,
-  topic,
   room,
   onDone,
 }: Readonly<BankDialogProps & { onDone: () => void }>) {
-  // A "History" round only ever shows history questions; a general-knowledge round can mix any topic.
-  const isMixed = isMixedTopic(topic);
-  const [filters, setFilters] = useState<Filters>(isMixed ? {} : { topic });
-  const changeFilters = (next: Filters) =>
-    setFilters(isMixed ? next : { ...next, topic });
+  // Every past question, whatever its topic: topics aren't reliable enough to decide what a round can use.
+  // Search and the filters narrow it down.
+  const [filters, setFilters] = useState<Filters>({});
+  const changeFilters = (next: Filters) => setFilters(next);
   const { overview, results, error, isSearching } =
     useBankSearch(nightId, filters);
   const [selected, setSelected] = useState<string[]>([]);
@@ -91,18 +88,17 @@ function BankPicker({
 
   return (
     <>
-      <BackgroundSortNotice untagged={overview?.untagged ?? 0} unchecked={overview?.unchecked ?? 0} />
       <BankFilters
         filters={filters}
         overview={overview}
-        canChooseTopic={isMixed}
+        canChooseTopic={false}
         onChange={changeFilters}
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p role="status" className="text-sm text-ink-600">
           {isSearching
             ? "Searching…"
-            : resultsLabel(items.length, isMixed ? null : topic)}
+            : resultsLabel(items.length)}
         </p>
         <Button
           size="sm"
@@ -169,10 +165,10 @@ export function BankDialog(
         <DialogContent className="min-[860px]:w-[min(760px,calc(100vw-1.5rem))]">
           <DialogTitle>Pick from your questions</DialogTitle>
           <DialogDescription className="-mt-2 text-ink-600">
-            {isMixedTopic(props.topic)
-              ? "Any topic"
-              : `${props.topic} questions`}{" "}
-            not yet asked at this venue. Room for {props.room} more.
+            Your past questions not yet asked at this venue. Room for {props.room} more.{" "}
+            <Link href="/questions" className="font-bold text-link underline underline-offset-3">
+              Edit or archive questions
+            </Link>
           </DialogDescription>
           <BankPicker
             key={openCount}

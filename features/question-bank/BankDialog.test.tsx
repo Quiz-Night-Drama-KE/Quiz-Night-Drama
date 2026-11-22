@@ -60,7 +60,7 @@ describe("BankDialog", () => {
     actions.addFromBank.mockResolvedValue({ added: 2 });
   });
 
-  it("searches the round's topic, shuffles to fill the room left, and adds the picks", async () => {
+  it("searches all past questions whatever the round's topic, shuffles to fill the room left, and adds the picks", async () => {
     render(
       <BankDialog
         nightId="night-1"
@@ -78,12 +78,10 @@ describe("BankDialog", () => {
     await waitFor(() =>
       expect(actions.searchBank).toHaveBeenCalledWith(
         "night-1",
-        expect.objectContaining({ topic: "Geography" }),
+        expect.objectContaining({ topic: undefined }),
       ),
     );
-    expect(
-      await within(dialog).findByText(/sorting 12 questions into topics in the background/),
-    ).toBeInTheDocument();
+    expect(within(dialog).getByRole("link", { name: "Edit or archive questions" })).toHaveAttribute("href", "/questions");
 
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Shuffle 2" }),
@@ -150,7 +148,7 @@ describe("BankDialog search", () => {
     actions.searchBank.mockResolvedValue({ items, nightTexts: [] });
   });
 
-  it("keeps a specific round on its own topic, with no topic field, and groups results by night", async () => {
+  it("has no topic field, searches by words, and groups results by night", async () => {
     render(
       <BankDialog
         nightId="night-1"
@@ -177,36 +175,12 @@ describe("BankDialog search", () => {
     await waitFor(() =>
       expect(actions.searchBank).toHaveBeenLastCalledWith(
         "night-1",
-        expect.objectContaining({ topic: "Geography", keyword: "Nairobi" }),
+        expect.objectContaining({ topic: undefined, keyword: "Nairobi" }),
       ),
     );
     expect(
       await within(dialog).findByRole("region", { name: "Quiz a" }),
     ).toBeInTheDocument();
-  });
-
-  it("lets a general-knowledge round choose any topic", async () => {
-    render(
-      <BankDialog
-        nightId="night-1"
-        roundId="round-1"
-        topic="General Knowledge"
-        room={2}
-      />,
-    );
-    await userEvent.click(
-      screen.getByRole("button", { name: "Pick from your questions" }),
-    );
-    const dialog = await screen.findByRole("dialog", {
-      name: "Pick from your questions",
-    });
-    expect(within(dialog).getByLabelText("Topic")).toBeInTheDocument();
-    await waitFor(() =>
-      expect(actions.searchBank).toHaveBeenCalledWith(
-        "night-1",
-        expect.objectContaining({ topic: undefined }),
-      ),
-    );
   });
 });
 
@@ -234,7 +208,7 @@ describe("BankDialog out-of-date questions", () => {
     });
   });
 
-  it("flags out-of-date questions with the reason, and says AI is checking the rest by itself", async () => {
+  it("flags out-of-date questions with the reason, with nothing to click", async () => {
     render(
       <BankDialog
         nightId="night-1"
@@ -254,9 +228,6 @@ describe("BankDialog out-of-date questions", () => {
     ).toBeInTheDocument();
     expect(
       within(dialog).getByText(/Miss Universe changes every year\./),
-    ).toBeInTheDocument();
-    expect(
-      within(dialog).getByText(/checking 40 questions for out-of-date answers in the background/),
     ).toBeInTheDocument();
     // Nothing to click: AI does it on its own.
     expect(within(dialog).queryByRole("button", { name: /Check for out-of-date|Sort with AI/ })).not.toBeInTheDocument();
