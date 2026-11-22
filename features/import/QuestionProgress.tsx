@@ -1,4 +1,4 @@
-import { CheckCheckIcon, LoaderCircleIcon } from "@/components/icons";
+import { CheckCheckIcon, LoaderCircleIcon, SparklesIcon } from "@/components/icons";
 import { Chip } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -16,13 +16,15 @@ type QuestionProgressProps = {
   position: number;
   decisions: Review["decisions"];
   isFilling: boolean;
+  /** Some undecided questions lack answers, so approving all asks AI to fill them first. */
+  willFillWithAi: boolean;
   onApproveRemaining: () => void;
   onJump: (index: number) => void;
 };
 
 /** How many questions are decided, the status counts, and a button per question to jump to it. */
 export function QuestionProgress(props: Readonly<QuestionProgressProps>) {
-  const { attention, counts, decided, undecided, position, decisions, isFilling, onApproveRemaining, onJump } = props;
+  const { attention, counts, decided, undecided, position, decisions, isFilling, willFillWithAi, onApproveRemaining, onJump } = props;
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -39,8 +41,8 @@ export function QuestionProgress(props: Readonly<QuestionProgressProps>) {
         </div>
         {undecided > 0 && (
           <Button variant="outline" size="sm" disabled={isFilling} onClick={onApproveRemaining}>
-            {isFilling ? <LoaderCircleIcon aria-hidden className="animate-spin" /> : <CheckCheckIcon aria-hidden />}
-            {isFilling ? "Filling in answers…" : "Approve all remaining"}
+            {isFilling ? <LoaderCircleIcon aria-hidden className="animate-spin" /> : willFillWithAi ? <SparklesIcon aria-hidden /> : <CheckCheckIcon aria-hidden />}
+            {isFilling ? "AI is filling answers…" : willFillWithAi ? "AI-fill & approve all" : "Approve all remaining"}
           </Button>
         )}
       </div>

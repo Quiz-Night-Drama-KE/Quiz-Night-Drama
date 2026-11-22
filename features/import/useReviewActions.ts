@@ -33,9 +33,12 @@ export function useReviewActions({ review, setReview, attention, approved, onImp
   };
 
   /** Approves every undecided question, the one on screen included, filling missing answers with AI first. */
+  const toDecide = attention.filter((candidate) => !decisionFor(candidate, review.decisions));
+  const needsAnswer = toDecide.filter((candidate) => candidate.draft.text && candidate.draft.type !== "info" && findQuestionProblem(candidate.draft));
+  /** Whether "approve all" will ask AI for missing answers, so the button can say so. */
+  const willFillWithAi = needsAnswer.length > 0;
+
   const approveRemaining = async () => {
-    const toDecide = attention.filter((candidate) => !decisionFor(candidate, review.decisions));
-    const needsAnswer = toDecide.filter((candidate) => candidate.draft.text && candidate.draft.type !== "info" && findQuestionProblem(candidate.draft));
     let filled: Record<number, QuestionDraft> = {};
     setError("");
     if (needsAnswer.length) {
@@ -68,5 +71,5 @@ export function useReviewActions({ review, setReview, attention, approved, onImp
       else onImported();
     });
 
-  return { error, isFilling, isPending, decide, approveRemaining, runImport };
+  return { error, isFilling, isPending, willFillWithAi, decide, approveRemaining, runImport };
 }

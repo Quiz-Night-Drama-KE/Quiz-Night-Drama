@@ -35,7 +35,7 @@ export function ReviewStep({ review, setReview, onRestart, onImported }: Readonl
   const item = attention[position];
   const blocker = quizBlocker(review);
   const confirmDiscard = useConfirmDiscard();
-  const { error, isFilling, isPending, decide, approveRemaining, runImport } = useReviewActions({ review, setReview, attention, approved, onImported });
+  const { error, isFilling, isPending, willFillWithAi, decide, approveRemaining, runImport } = useReviewActions({ review, setReview, attention, approved, onImported });
 
   return (
     <>
@@ -57,6 +57,7 @@ export function ReviewStep({ review, setReview, onRestart, onImported }: Readonl
               position={position}
               decisions={review.decisions}
               isFilling={isFilling}
+              willFillWithAi={willFillWithAi}
               onApproveRemaining={() => void approveRemaining()}
               onJump={(index) => setReview((current) => ({ ...current, current: index }))}
             />

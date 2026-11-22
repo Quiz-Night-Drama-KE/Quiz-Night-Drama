@@ -163,7 +163,7 @@ describe("ImportDialog", () => {
     await uploadFile();
     expect(await screen.findByRole("article", { name: "Question 1 of 2" })).toHaveTextContent("Hottest place on earth?");
 
-    await userEvent.click(screen.getByRole("button", { name: "Approve all remaining" }));
+    await userEvent.click(screen.getByRole("button", { name: "AI-fill & approve all" }));
 
     await waitFor(() => expect(screen.getByText("2 of 2 decided")).toBeInTheDocument());
     expect(suggestMissingAnswers).toHaveBeenCalledWith([{ type: "button", text: "Hottest place on earth?", options: ["Lut Desert", "Death Valley", "Sahara", "Danakil"] }]);
