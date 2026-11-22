@@ -34,7 +34,7 @@ export function QuestionProgress(props: Readonly<QuestionProgressProps>) {
         {undecided > 0 && (
           <Button variant="outline" size="sm" disabled={isFilling} onClick={onApproveRemaining}>
             {isFilling ? <LoaderCircleIcon aria-hidden className="animate-spin" /> : willFillWithAi ? <SparklesIcon aria-hidden /> : <CheckCheckIcon aria-hidden />}
-            {isFilling ? "AI is filling answers…" : willFillWithAi ? "AI-fill & approve all" : "Approve all remaining"}
+            {isFilling ? "AI is filling answers…" : "AI-fill & approve all answers"}
           </Button>
         )}
       </div>

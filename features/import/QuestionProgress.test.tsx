@@ -19,14 +19,9 @@ function renderProgress(willFillWithAi: boolean, isFilling = false) {
 }
 
 describe("QuestionProgress approve-all button", () => {
-  it("says AI will fill answers when some are missing", () => {
+  it("offers to fill and approve all answers", () => {
     renderProgress(true);
-    expect(screen.getByRole("button", { name: "AI-fill & approve all" })).toBeInTheDocument();
-  });
-
-  it("just approves when every answer is there", () => {
-    renderProgress(false);
-    expect(screen.getByRole("button", { name: "Approve all remaining" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "AI-fill & approve all answers" })).toBeInTheDocument();
   });
 
   it("shows AI working while it fills", () => {
