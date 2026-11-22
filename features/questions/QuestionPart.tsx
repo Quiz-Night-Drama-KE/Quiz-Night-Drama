@@ -9,13 +9,13 @@ import type { AttentionField } from "@/lib/questions/convert";
 import { cn } from "@/lib/utils";
 import type { AttentionMap } from "./useConvertibleDraft";
 
-/** Colour-coded parts: indigo question, green correct answer, red wrong answers, cyan other accepted answers. */
-const TONES = {
-  question: "border-indigo-200 [&>header]:bg-indigo-50 [&>header]:text-indigo-700",
-  correct: "border-mint-400 [&>header]:bg-success-bg [&>header]:text-success",
-  wrong: "border-danger/30 [&>header]:bg-danger-bg [&>header]:text-danger",
-  accepted: "border-cyan-200 [&>header]:bg-cyan-50 [&>header]:text-cyan-700",
-  mixed: "border-ink-200 [&>header]:bg-ink-50 [&>header]:text-ink-900",
+/** Each part keeps its colour as a small dot by its label: indigo question, green correct, red wrong, cyan other accepted answers. */
+const DOTS = {
+  question: "bg-indigo-700",
+  correct: "bg-success",
+  wrong: "bg-danger",
+  accepted: "bg-cyan-700",
+  mixed: "bg-ink-400",
 } as const;
 
 export type AiHelp = { onGenerate: () => void; isBusy: boolean; isDisabled: boolean };
@@ -57,34 +57,40 @@ export function DraftInput({ onValueChange, ...props }: Readonly<DraftInputProps
   return <Input {...props} onChange={(event) => onValueChange(event.target.value)} />;
 }
 
-type PartProps = { tone: keyof typeof TONES; label: string; hint?: string; labelFor?: string; ai?: AiHelp; attention?: PartAttention; children: React.ReactNode };
+type PartProps = { tone: keyof typeof DOTS; label: string; hint?: string; labelFor?: string; ai?: AiHelp; attention?: PartAttention; children: React.ReactNode };
 
-/** One labelled, colour-coded part of the question, with an optional quiet "Suggest" (AI) button: the editor's one loud AI button is Autofill. */
+/** One labelled part of the question: a plain label with its colour dot and a small sparkle for AI help. */
 export function QuestionPart({ tone, label, hint, labelFor, ai, attention, children }: Readonly<PartProps>) {
   const Label = labelFor ? "label" : "span";
   return (
-    <section className={cn("overflow-hidden rounded-md border bg-white", TONES[tone])}>
-      <header className="flex flex-wrap items-center justify-between gap-x-3 px-3 py-1.5 text-[0.9rem] font-extrabold">
-        <span className="flex flex-wrap items-baseline gap-x-2">
+    <section className="grid gap-1.5">
+      <header className="flex min-h-8 flex-wrap items-center justify-between gap-x-3">
+        <span className="flex flex-wrap items-center gap-x-2 text-sm font-bold text-ink-900">
+          <span aria-hidden className={cn("size-2 rounded-full", DOTS[tone])} />
           <Label htmlFor={labelFor}>{label}</Label>
           {hint && <small className="text-[0.8rem] font-normal text-ink-600">{hint}</small>}
         </span>
         {ai && (
-          <Button variant="outline" size="sm" disabled={ai.isDisabled} onClick={ai.onGenerate} aria-label={`Generate ${label.toLowerCase()} with AI`}>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            disabled={ai.isDisabled}
+            onClick={ai.onGenerate}
+            aria-label={`Generate ${label.toLowerCase()} with AI`}
+            title={`Suggest with AI`}
+            className="text-magenta-700"
+          >
             {ai.isBusy ? <LoaderCircleIcon aria-hidden className="animate-spin" /> : <SparklesIcon aria-hidden />}
-            {ai.isBusy ? "Writing…" : "Suggest"}
           </Button>
         )}
       </header>
-      <div className="grid gap-2 px-3 pt-2.5 pb-3">
-        {attention && (
-          <p id={attention.id} className="flex items-start gap-1.5 text-sm font-bold text-ink-900">
-            <WarningIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" />
-            <span>Check this: {attention.message}</span>
-          </p>
-        )}
-        {children}
-      </div>
+      {attention && (
+        <p id={attention.id} className="flex items-start gap-1.5 text-sm font-bold text-ink-900">
+          <WarningIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" />
+          <span>Check this: {attention.message}</span>
+        </p>
+      )}
+      {children}
     </section>
   );
 }

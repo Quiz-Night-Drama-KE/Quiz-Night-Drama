@@ -66,12 +66,12 @@ type QuestionFieldsProps = {
   orgId?: string;
   onTypeChosen?: (type: QuestionType) => void;
   suggest?: SuggestOptions;
-  /** Shown under the answer fields of questions that have them. */
-  afterAnswers?: React.ReactNode;
+  /** Shown under the question, for questions that have answers: where AI can fill the rest in. */
+  afterQuestion?: React.ReactNode;
 };
 
 /** The parts every question editor shares: type, question, answers (or an info slide's fields), and what changed on a type switch. */
-export function QuestionFields({ ids, editor, aiFor, types = QUESTION_TYPES, orgId, onTypeChosen, suggest, afterAnswers }: Readonly<QuestionFieldsProps>) {
+export function QuestionFields({ ids, editor, aiFor, types = QUESTION_TYPES, orgId, onTypeChosen, suggest, afterQuestion }: Readonly<QuestionFieldsProps>) {
   const { draft, update, attention } = editor;
   const type = draft.type;
   const AnswerFields = type === "info" ? null : ANSWER_FIELDS[type];
@@ -91,12 +91,10 @@ export function QuestionFields({ ids, editor, aiFor, types = QUESTION_TYPES, org
       <QuestionPart tone="question" label={type === "info" ? "Title" : "Question"} labelFor={`${ids}-text`} ai={aiFor("question")}>
         <Textarea id={`${ids}-text`} rows={2} value={draft.text} placeholder="Type your question" onChange={(event) => update({ text: event.target.value })} />
       </QuestionPart>
+      {AnswerFields && afterQuestion}
 
       {AnswerFields ? (
-        <>
-          <AnswerFields ids={ids} draft={draft} update={update} aiFor={aiFor} attention={attention} />
-          {afterAnswers}
-        </>
+        <AnswerFields ids={ids} draft={draft} update={update} aiFor={aiFor} attention={attention} />
       ) : (
         orgId && <InfoSlideFields ids={ids} draft={draft} update={update} orgId={orgId} />
       )}

@@ -15,6 +15,7 @@ export function ButtonFields({ ids, draft, update, aiFor, attention }: Readonly<
         <DraftInput id={`${ids}-correct`} value={draft.correct} placeholder="The right answer" onValueChange={(correct) => update({ correct })} {...attentionInputProps(correctNote)} />
       </QuestionPart>
       <QuestionPart tone="wrong" label="Wrong answers" hint="Teams see all four in a random order" ai={aiFor("wrong")} attention={wrongNote}>
+        <div className="grid gap-2 min-[600px]:grid-cols-3">
         {draft.wrong.map((wrong, index) => (
           <DraftInput
             key={`${ids}-wrong-${index}`}
@@ -26,6 +27,7 @@ export function ButtonFields({ ids, draft, update, aiFor, attention }: Readonly<
             {...attentionInputProps(wrongNote, flaggedAt(draft.wrong, index))}
           />
         ))}
+        </div>
       </QuestionPart>
     </>
   );

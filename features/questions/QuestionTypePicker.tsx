@@ -1,7 +1,7 @@
 "use client";
 
 import { QUESTION_TYPE_TILE_ICONS } from "@/components/icons";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { QUESTION_TYPES, type QuestionType } from "@/lib/questions/types";
 import { cn } from "@/lib/utils";
 import { QUESTION_TYPE_INFO } from "./questionTypes";
@@ -15,37 +15,40 @@ const TILE_COLOURS = {
   "info-slide": "bg-type-info-bg text-type-info-fg",
 } as const;
 
+function TypeOption({ type }: Readonly<{ type: QuestionType }>) {
+  const { label, chip } = QUESTION_TYPE_INFO[type];
+  const Icon = QUESTION_TYPE_TILE_ICONS[type];
+  return (
+    <span className="flex items-center gap-2">
+      <span className={cn("grid size-6 shrink-0 place-items-center rounded-sm", TILE_COLOURS[chip])}>
+        <Icon aria-hidden className="size-4" />
+      </span>
+      {label}
+    </span>
+  );
+}
+
 type QuestionTypePickerProps = { labelId: string; value: QuestionType; onChange: (type: QuestionType) => void; types?: readonly QuestionType[] };
 
-/** Tiles for choosing the question type. */
+/** One compact dropdown for the question type: most questions stay "Button", so six tiles were mostly noise. */
 export function QuestionTypePicker({ labelId, value, onChange, types = QUESTION_TYPES }: Readonly<QuestionTypePickerProps>) {
   return (
-    <div className="grid gap-2">
-      <span id={labelId} className="text-sm font-bold">
+    <div className="flex items-center gap-3">
+      <label id={labelId} htmlFor={`${labelId}-trigger`} className="text-sm font-bold">
         Question type
-      </span>
-      <ToggleGroup
-        aria-labelledby={labelId}
-        value={[value]}
-        onValueChange={(values: string[]) => {
-          const type = values.at(-1) as QuestionType | undefined;
-          if (type) onChange(type);
-        }}
-        className="grid w-full grid-cols-2 gap-1.5 min-[521px]:grid-cols-3"
-      >
-        {types.map((type) => {
-          const { label, hint, chip } = QUESTION_TYPE_INFO[type];
-          const Icon = QUESTION_TYPE_TILE_ICONS[type];
-          return (
-            <ToggleGroupItem key={type} value={type} variant="tile" size="sm" title={hint} className="py-1.5 text-[0.9rem]">
-              <span className={cn("grid size-8 shrink-0 place-items-center rounded-sm", TILE_COLOURS[chip])}>
-                <Icon aria-hidden className="size-5" />
-              </span>
-              {label}
-            </ToggleGroupItem>
-          );
-        })}
-      </ToggleGroup>
+      </label>
+      <Select value={value} onValueChange={(type) => type && onChange(type as QuestionType)}>
+        <SelectTrigger id={`${labelId}-trigger`} aria-labelledby={labelId} className="w-auto min-w-48">
+          <SelectValue>{(type: QuestionType) => <TypeOption type={type} />}</SelectValue>
+        </SelectTrigger>
+        <SelectContent alignItemWithTrigger={false}>
+          {types.map((type) => (
+            <SelectItem key={type} value={type} title={QUESTION_TYPE_INFO[type].hint}>
+              <TypeOption type={type} />
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </div>
   );
 }

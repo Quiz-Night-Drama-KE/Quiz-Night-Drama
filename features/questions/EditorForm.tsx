@@ -40,10 +40,10 @@ export function EditorForm({ target, lastType, onTypeChosen, onDone }: Readonly<
         orgId={target.orgId}
         onTypeChosen={onTypeChosen}
         suggest={{ task: suggestTask, isBusy: aiTask === suggestTask, isDisabled: !!aiTask || isPending, onSuggest: () => question.askAi(suggestTask) }}
-        afterAnswers={
+        afterQuestion={
           <Button variant="accent" size="sm" className="justify-self-end" disabled={!!aiTask || isPending} onClick={() => question.askAi("all")}>
             {aiTask === "all" ? <LoaderCircleIcon aria-hidden className="animate-spin" /> : <SparklesIcon aria-hidden />}
-            {aiTask === "all" ? "Filling in…" : "Autofill with AI"}
+            {aiTask === "all" ? "Filling in…" : "Autofill the rest with AI"}
           </Button>
         }
       />

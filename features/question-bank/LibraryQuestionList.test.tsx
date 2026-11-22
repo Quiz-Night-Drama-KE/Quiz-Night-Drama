@@ -74,6 +74,21 @@ beforeEach(() => {
   actions.applyTimelessRewrite.mockResolvedValue({});
 });
 
+/** Opens the editor's type dropdown, waiting out the dialog's opening animation. */
+async function openTypeMenu(scope: { getByRole: typeof screen.getByRole } = screen) {
+  const trigger = scope.getByRole("combobox", { name: "Question type" });
+  await waitFor(async () => {
+    if (trigger.getAttribute("aria-expanded") !== "true") await userEvent.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+  });
+}
+
+/** Picks a question type from the editor's type dropdown. */
+async function chooseType(name: string, scope: { getByRole: typeof screen.getByRole } = screen) {
+  await openTypeMenu(scope);
+  await userEvent.click(await screen.findByRole("option", { name }));
+}
+
 describe("LibraryQuestionList rows", () => {
   it("shows topic, type, answer, how it has played, last use and the out-of-date reason", () => {
     render(<LibraryQuestionList items={[item(), flagged]} topics={topics} />);
@@ -167,9 +182,10 @@ describe("editing", () => {
     render(<LibraryQuestionList items={[item()]} topics={topics} />);
     await userEvent.click(screen.getByRole("button", { name: /^Edit “What is/ }));
     const dialog = await screen.findByRole("dialog", { name: "Edit question" });
-    expect(within(dialog).queryByRole("button", { name: "Info slide" })).not.toBeInTheDocument();
-
-    await userEvent.click(within(dialog).getByRole("button", { name: "Button" }));
+    // The library never offers info slides.
+    await openTypeMenu(within(dialog));
+    expect(screen.queryByRole("option", { name: "Info slide" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("option", { name: "Button" }));
 
     expect(within(dialog).getByLabelText("Correct answer")).toHaveValue("Nairobi");
     expect(within(dialog).getByRole("status")).toHaveTextContent("Changed from Type answer to Button");
@@ -196,7 +212,7 @@ describe("editing", () => {
     render(<LibraryQuestionList items={[item({ question: { type: "typeanswer", text: "Capital?", answer: "Nairobi", alts: ["Nai"] } })]} topics={topics} />);
     await userEvent.click(screen.getByRole("button", { name: /^Edit “What is/ }));
     const dialog = await screen.findByRole("dialog", { name: "Edit question" });
-    await userEvent.click(within(dialog).getByRole("button", { name: "Button" }));
+    await chooseType("Button", within(dialog));
     await userEvent.click(within(dialog).getByRole("button", { name: "Switch back to Type answer" }));
 
     expect(within(dialog).getByLabelText("Correct answer")).toHaveValue("Nairobi");
@@ -210,7 +226,7 @@ describe("editing", () => {
     render(<LibraryQuestionList items={[item()]} topics={topics} />);
     await userEvent.click(screen.getByRole("button", { name: /^Edit “What is/ }));
     const dialog = await screen.findByRole("dialog", { name: "Edit question" });
-    await userEvent.click(within(dialog).getByRole("button", { name: "Checkbox" }));
+    await chooseType("Checkbox", within(dialog));
     await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
     expect(await screen.findByText("Discard unsaved changes?")).toBeInTheDocument();
   });

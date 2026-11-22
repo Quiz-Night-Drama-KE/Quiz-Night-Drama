@@ -31,6 +31,12 @@ const NIGHT = "11111111-1111-4111-8111-111111111111";
 const ROUND = "22222222-2222-4222-8222-222222222222";
 const target: EditorTarget = { nightId: NIGHT, orgId: "00000000-0000-4000-8000-000000000001", roundId: ROUND, roundNumber: 2, topic: "Geography", plannedCount: 3, questionCount: 1 };
 
+/** Picks a question type from the editor's type dropdown. */
+async function chooseType(name: string, scope: { getByRole: typeof screen.getByRole } = screen) {
+  await userEvent.click(scope.getByRole("combobox", { name: "Question type" }));
+  await userEvent.click(await screen.findByRole("option", { name }));
+}
+
 describe("QuestionEditor", () => {
   beforeEach(() => {
     saveQuestion.mockReset().mockResolvedValue({});
@@ -79,8 +85,8 @@ describe("QuestionEditor", () => {
 
   it("switches type and saves a Range question", async () => {
     render(<QuestionEditor target={target} onClose={() => {}} />);
-    await userEvent.click(await screen.findByRole("button", { name: "Range" }));
-    expect(screen.getByRole("button", { name: "Range" })).toHaveAttribute("aria-pressed", "true");
+    await chooseType("Range");
+    expect(screen.getByRole("combobox", { name: "Question type" })).toHaveTextContent("Range");
 
     await userEvent.type(screen.getByLabelText("Question"), "How tall is Mt Kenya?");
     await userEvent.type(screen.getByLabelText("Correct number"), "5199");
@@ -96,7 +102,7 @@ describe("QuestionEditor", () => {
 
   it("marks Checkbox options correct or wrong", async () => {
     render(<QuestionEditor target={target} onClose={() => {}} />);
-    await userEvent.click(await screen.findByRole("button", { name: "Checkbox" }));
+    await chooseType("Checkbox");
     await userEvent.type(screen.getByLabelText("Question"), "Which are lakes?");
     for (const [index, option] of ["Victoria", "Tana", "Turkana", "Athi"].entries()) {
       await userEvent.type(screen.getByLabelText(`Option ${index + 1}`), option);
@@ -123,11 +129,11 @@ describe("QuestionEditor", () => {
 
   it("carries the answer over when the type changes, and flags what the host must fill in", async () => {
     render(<QuestionEditor target={target} onClose={() => {}} />);
-    await userEvent.click(await screen.findByRole("button", { name: "Type answer" }));
+    await chooseType("Type answer");
     await userEvent.type(screen.getByLabelText("Question"), "Capital of Kenya?");
     await userEvent.type(screen.getByLabelText("Correct answer"), "Nairobi");
 
-    await userEvent.click(screen.getByRole("button", { name: "Button" }));
+    await chooseType("Button");
 
     expect(screen.getByLabelText("Question")).toHaveValue("Capital of Kenya?");
     expect(screen.getByLabelText("Correct answer")).toHaveValue("Nairobi");
@@ -145,11 +151,11 @@ describe("QuestionEditor", () => {
 
   it("flags the range of a numeric answer moved to Range", async () => {
     render(<QuestionEditor target={target} onClose={() => {}} />);
-    await userEvent.click(await screen.findByRole("button", { name: "Type answer" }));
+    await chooseType("Type answer");
     await userEvent.type(screen.getByLabelText("Question"), "How tall is Mt Kenya?");
     await userEvent.type(screen.getByLabelText("Correct answer"), "5199");
 
-    await userEvent.click(screen.getByRole("button", { name: "Range" }));
+    await chooseType("Range");
 
     expect(screen.getByLabelText("Correct number")).toHaveValue("5199");
     expect(screen.getByLabelText("Correct number")).not.toHaveAttribute("aria-invalid");
@@ -163,7 +169,7 @@ describe("QuestionEditor", () => {
     await userEvent.type(screen.getByLabelText("Correct answer"), "Nairobi");
     await userEvent.type(screen.getByLabelText("Wrong answer 2"), "Kisumu");
 
-    await userEvent.click(screen.getByRole("button", { name: "Type answer" }));
+    await chooseType("Type answer");
     expect(screen.queryByLabelText("Wrong answer 2")).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Switch back to Button" }));
 
@@ -172,18 +178,18 @@ describe("QuestionEditor", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
 
     // Picking the old type again from the tiles restores it too.
-    await userEvent.click(screen.getByRole("button", { name: "Range" }));
-    await userEvent.click(screen.getByRole("button", { name: "Button" }));
+    await chooseType("Range");
+    await chooseType("Button");
     expect(screen.getByLabelText("Wrong answer 2")).toHaveValue("Kisumu");
   });
 
   it("offers AI wrong options after converting to Button, and merges them in", async () => {
     suggestForEditor.mockResolvedValue({ spec: spec({ answer: "Nairobi", options: ["Nairobi", "Mombasa", "Kisumu", "Nakuru"] }) });
     render(<QuestionEditor target={target} onClose={() => {}} />);
-    await userEvent.click(await screen.findByRole("button", { name: "Type answer" }));
+    await chooseType("Type answer");
     await userEvent.type(screen.getByLabelText("Question"), "Capital of Kenya?");
     await userEvent.type(screen.getByLabelText("Correct answer"), "Nairobi");
-    await userEvent.click(screen.getByRole("button", { name: "Button" }));
+    await chooseType("Button");
 
     await userEvent.click(screen.getByRole("button", { name: "Suggest wrong options with AI" }));
 
@@ -194,17 +200,17 @@ describe("QuestionEditor", () => {
 
   it("makes no fuss when a blank question changes type", async () => {
     render(<QuestionEditor target={target} onClose={() => {}} />);
-    await userEvent.click(await screen.findByRole("button", { name: "Checkbox" }));
+    await chooseType("Checkbox");
     expect(screen.getByRole("status")).toHaveTextContent("Changed from Button to Checkbox");
     expect(screen.getByLabelText("Option 1")).not.toHaveAttribute("aria-invalid");
   });
 
   it("saves a converted question and clears the switch notice for the next one", async () => {
     render(<QuestionEditor target={target} onClose={() => {}} />);
-    await userEvent.click(await screen.findByRole("button", { name: "Type answer" }));
+    await chooseType("Type answer");
     await userEvent.type(screen.getByLabelText("Question"), "Capital of Kenya?");
     await userEvent.type(screen.getByLabelText("Correct answer"), "Nairobi");
-    await userEvent.click(screen.getByRole("button", { name: "Button" }));
+    await chooseType("Button");
     for (const [index, option] of ["Mombasa", "Kisumu", "Nakuru"].entries()) {
       await userEvent.type(screen.getByLabelText(`Wrong answer ${index + 1}`), option);
     }
@@ -218,7 +224,7 @@ describe("QuestionEditor", () => {
   it("shows a server error and keeps the dialog open", async () => {
     saveQuestion.mockResolvedValue({ error: "The question couldn’t be saved. Try again." });
     render(<QuestionEditor target={target} onClose={() => {}} />);
-    await userEvent.click(await screen.findByRole("button", { name: "Type answer" }));
+    await chooseType("Type answer");
     await userEvent.type(screen.getByLabelText("Question"), "Duo?");
     await userEvent.type(screen.getByLabelText("Correct answer"), "Gidi Gidi Maji Maji");
 
@@ -235,7 +241,7 @@ describe("QuestionEditor", () => {
     render(<QuestionEditor target={target} onClose={() => {}} />);
     await userEvent.type(await screen.findByLabelText("Question"), "Capital of Kenya?");
 
-    await userEvent.click(screen.getByRole("button", { name: "Autofill with AI" }));
+    await userEvent.click(screen.getByRole("button", { name: "Autofill the rest with AI" }));
 
     await waitFor(() => expect(screen.getByLabelText("Correct answer")).toHaveValue("Nairobi"));
     expect(screen.getByLabelText("Question")).toHaveValue("Capital of Kenya?");
@@ -246,7 +252,7 @@ describe("QuestionEditor", () => {
   it("generates one part with AI", async () => {
     suggestForEditor.mockResolvedValue({ spec: spec({ type: "typeanswer", answer: "Nairobi", alternatives: ["Nai"] }) });
     render(<QuestionEditor target={target} onClose={() => {}} />);
-    await userEvent.click(await screen.findByRole("button", { name: "Type answer" }));
+    await chooseType("Type answer");
     await userEvent.type(screen.getByLabelText("Question"), "Capital of Kenya?");
     await userEvent.type(screen.getByLabelText("Correct answer"), "Nairobi");
 
@@ -266,26 +272,28 @@ describe("QuestionEditor", () => {
     expect(screen.getByLabelText("Question")).toBeEnabled();
   });
 
-  it("keeps the form calm: example placeholders and quiet per-part AI, with one prominent Autofill", async () => {
+  it("keeps the form calm: a type dropdown, example placeholders and quiet per-part AI, with one prominent Autofill", async () => {
     render(<QuestionEditor target={target} onClose={() => {}} />);
     expect(await screen.findByLabelText("Question")).toHaveAttribute("placeholder", "Type your question");
     expect(screen.queryByPlaceholderText("Required")).not.toBeInTheDocument();
+    // Per-part AI is a small sparkle icon with a spoken label, not a labelled button.
     const partAi = screen.getByRole("button", { name: "Generate question with AI" });
-    expect(partAi).toHaveTextContent("Suggest");
+    expect(partAi).toHaveTextContent("");
+    expect(screen.getByRole("combobox", { name: "Question type" })).toHaveTextContent("Button");
     const isAccent = (button: HTMLElement) => button.className.includes("--color-action-accent-bg");
     expect(isAccent(partAi)).toBe(false);
-    expect(screen.getAllByRole("button").filter(isAccent).map((button) => button.textContent)).toEqual(["Autofill with AI"]);
+    expect(screen.getAllByRole("button").filter(isAccent).map((button) => button.textContent)).toEqual(["Autofill the rest with AI"]);
   });
 
   it("offers no AI help on info slides", async () => {
     render(<QuestionEditor target={target} onClose={() => {}} />);
-    await userEvent.click(await screen.findByRole("button", { name: "Info slide" }));
+    await chooseType("Info slide");
     expect(screen.queryByRole("button", { name: /with AI/ })).not.toBeInTheDocument();
   });
 
   it("adds a check-in poll to an info slide", async () => {
     render(<QuestionEditor target={target} onClose={() => {}} />);
-    await userEvent.click(await screen.findByRole("button", { name: "Info slide" }));
+    await chooseType("Info slide");
     await userEvent.type(screen.getByLabelText("Title"), "How's it going?");
     await userEvent.click(screen.getByRole("checkbox", { name: "Ask teams a quick check-in on their phones" }));
     expect(screen.getByLabelText("Check-in choice 1")).toHaveValue("Loving it");
@@ -305,7 +313,7 @@ describe("QuestionEditor", () => {
   it("warns before repeating a question already asked at this venue, and can save anyway", async () => {
     saveQuestion.mockResolvedValueOnce({ venueRepeat: { text: "What is the capital of Kenya?", usedOn: "2026-09-04" } }).mockResolvedValueOnce({});
     render(<QuestionEditor target={target} onClose={() => {}} />);
-    await userEvent.click(await screen.findByRole("button", { name: "Type answer" }));
+    await chooseType("Type answer");
     await userEvent.type(screen.getByLabelText("Question"), "Capital of Kenya?");
     await userEvent.type(screen.getByLabelText("Correct answer"), "Nairobi");
     await userEvent.click(screen.getByRole("button", { name: "Save and next question" }));
