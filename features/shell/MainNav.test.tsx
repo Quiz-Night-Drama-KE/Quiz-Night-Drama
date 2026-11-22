@@ -21,3 +21,15 @@ describe("Main navigation", () => {
     expect(within(nav).getByRole("link", { name: /Live now\s*\(game running\)/ })).toHaveAttribute("href", "/live/game");
   });
 });
+
+describe("Live now dot", () => {
+  it("turns pink on the selected (indigo) tab so it stays visible, and is magenta otherwise", () => {
+    const { unmount } = render(<TopNavLinks pathname="/live/game" isLive />);
+    const selected = screen.getByRole("link", { name: /Live now/ }).querySelector("[data-slot=live-dot]");
+    expect(selected?.className).toContain("bg-pink-500");
+    unmount();
+    render(<TopNavLinks pathname="/plan" isLive />);
+    const unselected = screen.getByRole("link", { name: /Live now/ }).querySelector("[data-slot=live-dot]");
+    expect(unselected?.className).toContain("bg-magenta-700");
+  });
+});

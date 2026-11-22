@@ -8,11 +8,14 @@ import { isCurrentSection, LIVE_NOW_ITEM, navItems } from "./navigation";
 
 type NavLinksProps = Readonly<{ pathname: string; isLive?: boolean }>;
 
-/** A pulsing dot and hidden text, so a running game shows in the nav from every page. */
-function LiveMarker() {
+/**
+ * A pulsing dot and hidden text, so a running game shows in the nav from every page. On the selected
+ * (indigo) tab the dot turns pink, since magenta all but disappears against indigo.
+ */
+function LiveMarker({ isOnDark = false }: Readonly<{ isOnDark?: boolean }>) {
   return (
     <>
-      <span aria-hidden className="size-2 shrink-0 rounded-full bg-magenta-700 motion-safe:animate-pulse" />
+      <span aria-hidden data-slot="live-dot" className={cn("size-2 shrink-0 rounded-full motion-safe:animate-pulse", isOnDark ? "bg-pink-500" : "bg-magenta-700")} />
       <span className="sr-only"> (game running)</span>
     </>
   );
@@ -42,7 +45,7 @@ export function TopNavLinks({ pathname, isLive = false }: NavLinksProps) {
           >
             <Icon aria-hidden className="size-4.5" />
             {label}
-            {showsLive && <LiveMarker />}
+            {showsLive && <LiveMarker isOnDark={isCurrent} />}
           </Link>
         );
       })}
