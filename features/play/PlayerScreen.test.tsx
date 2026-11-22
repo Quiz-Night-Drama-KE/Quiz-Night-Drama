@@ -58,12 +58,14 @@ describe("PlayerScreen", () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it("shows the team, score and open questions", async () => {
+  it("shows the team, score and only the question being asked, with no tabs", async () => {
     mockState(view);
     render(<PlayerScreen />);
     expect(await screen.findByRole("heading", { name: "Brainiacs" })).toBeInTheDocument();
     expect(screen.getByText("1 pts")).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Question 1" })).toHaveTextContent("Capital of Kenya?");
+    expect(screen.getByRole("region", { name: "Question 2" })).toHaveTextContent("Who sang Unbwogable?");
+    expect(screen.queryByRole("region", { name: "Question 1" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
   });
 
   it("saves a tapped option on the question being asked", async () => {
@@ -72,17 +74,6 @@ describe("PlayerScreen", () => {
     await userEvent.click(await screen.findByRole("button", { name: "B. Nairobi" }));
     await waitFor(() => expect(submitAnswer).toHaveBeenCalledWith("q3", "Nairobi"));
     expect(await within(screen.getByRole("region", { name: "Question 1" })).findByText("Saved")).toBeInTheDocument();
-  });
-
-  it("locks earlier questions with their saved answer and only takes answers on the latest", async () => {
-    mockState({ ...view, current: [{ ...view.current[0], myAnswer: "Nairobi" }, view.current[1]] });
-    render(<PlayerScreen />);
-    const earlier = await screen.findByRole("region", { name: "Question 1" });
-    expect(within(earlier).queryByRole("button", { name: "A. Mombasa" })).not.toBeInTheDocument();
-    expect(earlier).toHaveTextContent("Locked in. Your answer: Nairobi");
-
-    await userEvent.type(screen.getByLabelText("Answer to question 2"), "Gidi Gidi Maji Maji{Enter}");
-    await waitFor(() => expect(submitAnswer).toHaveBeenCalledWith("q4", "Gidi Gidi Maji Maji"));
   });
 
   it("shows the clock on the latest question and locks it when time's up", async () => {
@@ -101,17 +92,6 @@ describe("PlayerScreen", () => {
     expect(await screen.findByRole("timer", { name: "12 seconds left" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "A. Mombasa" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Time's up for this question.");
-  });
-
-  it("lists marked rounds and flags a wrong mark", async () => {
-    mockState(view);
-    render(<PlayerScreen />);
-    await userEvent.click(await screen.findByRole("tab", { name: "Past rounds (1)" }));
-    expect(screen.getByText("Answer: Tana")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Flag this mark" }));
-    await userEvent.type(screen.getByLabelText("What’s wrong with the mark?"), "Tana is longest in Kenya");
-    await userEvent.click(screen.getByRole("button", { name: "Send flag" }));
-    await waitFor(() => expect(flagMark).toHaveBeenCalledWith("q1", "Tana is longest in Kenya"));
   });
 
   it("says when the game has ended", async () => {
@@ -155,7 +135,7 @@ describe("PlayerScreen", () => {
 
     window.dispatchEvent(new Event("offline"));
     expect(await screen.findByText("You’re offline. Reconnecting…")).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Question 1" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Question 2" })).toBeInTheDocument();
 
     const callsBefore = fetchState.mock.calls.length;
     window.dispatchEvent(new Event("online"));
@@ -204,7 +184,7 @@ describe("PlayerScreen", () => {
   it("offers no Leave game once questions have started", async () => {
     mockState(view);
     render(<PlayerScreen />);
-    await screen.findByRole("tab", { name: "This round" });
+    await screen.findByRole("region", { name: "Question 2" });
     expect(screen.queryByRole("button", { name: "Leave game" })).not.toBeInTheDocument();
   });
 

@@ -6,9 +6,7 @@ import { useEffect } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { leaveGame } from "./actions";
-import { PastRounds } from "./PastRounds";
 import { PlayerHeader } from "./PlayerHeader";
 import { ThisRound } from "./ThisRound";
 import { useNewQuestionCue } from "./useNewQuestionCue";
@@ -79,7 +77,7 @@ function LeaveGameButton() {
   );
 }
 
-/** A team captain's phone: answer the open round, look back at marked rounds, flag wrong marks. */
+/** A team captain's phone: just the question being asked now, like the screen. */
 export function PlayerScreen() {
   const { status, view, isReconnecting, refresh } = usePlayerView();
   const { newestId, isSoundOn, toggleSound } = useNewQuestionCue(view ? view.current.map((question) => question.id) : null);
@@ -105,18 +103,7 @@ export function PlayerScreen() {
         {newestId ? `New question: ${view.current.find((question) => question.id === newestId)?.text ?? ""}` : ""}
       </p>
       <PlayerHeader view={view} isSoundOn={isSoundOn} toggleSound={toggleSound} />
-      <Tabs defaultValue="now">
-        <TabsList className="w-full">
-          <TabsTrigger value="now">This round</TabsTrigger>
-          <TabsTrigger value="past">Past rounds ({view.marked.length})</TabsTrigger>
-        </TabsList>
-        <TabsContent value="now" className="pt-2">
-          <ThisRound view={view} newestId={newestId} refresh={refresh} />
-        </TabsContent>
-        <TabsContent value="past" className="grid gap-4 pt-2">
-          <PastRounds marked={view.marked} refresh={refresh} />
-        </TabsContent>
-      </Tabs>
+      <ThisRound view={view} newestId={newestId} refresh={refresh} />
       {/* Only in the lobby: once questions start there's no reason to leave, and a stray tap would cost the team. */}
       {view.phase === "lobby" && <LeaveGameButton />}
     </div>
