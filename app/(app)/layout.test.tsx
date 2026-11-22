@@ -1,0 +1,26 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/features/organizations/InvitationsBanner", () => ({ InvitationsBanner: () => null }));
+vi.mock("@/features/shell/CurrentCreateMenu", () => ({ CurrentCreateMenu: () => <button type="button">Create</button> }));
+vi.mock("@/features/shell/CurrentAccount", () => ({ CurrentAccount: () => <button type="button">Account</button> }));
+vi.mock("@/features/shell/SiteFooter", () => ({ SiteFooter: () => null }));
+vi.mock("@/features/shell/WhatsAppButton", () => ({ WhatsAppButton: () => null }));
+vi.mock("@/features/shell/LiveAwareNav", () => ({ LiveAwareTopNav: () => <nav aria-label="Main">tabs</nav>, LiveAwareTabBar: () => null }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/plan" }));
+
+const AppLayout = (await import("./layout")).default;
+
+describe("App header", () => {
+  it("centres the tabs on wide screens: logo left, tabs in the middle column, Create and the avatar right", async () => {
+    render(<AppLayout>page</AppLayout>);
+    const header = (await screen.findByRole("navigation", { name: "Main" })).closest("header") as HTMLElement;
+    expect(header.className).toContain("min-[860px]:grid-cols-[1fr_auto_1fr]");
+    const children = [...header.children];
+    expect(children[0]).toHaveAccessibleName("Quiz Night Drama, home");
+    expect(children[1]).toHaveAccessibleName("Main");
+    const right = children[2] as HTMLElement;
+    expect(right.className).toContain("min-[860px]:col-start-3");
+    expect(right).toHaveTextContent("CreateAccount");
+  });
+});

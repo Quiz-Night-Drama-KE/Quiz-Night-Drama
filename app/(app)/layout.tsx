@@ -16,21 +16,23 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
     // Asks before leaving any editor with unsaved changes (links, Back, closing the tab).
     <UnsavedChangesProvider>
     <div className="group flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-ink-200 bg-white px-4 py-2 min-[860px]:gap-4 min-[860px]:px-5 min-[860px]:py-2.5">
-        <Link href="/plan" aria-label="Quiz Night Drama, home" className="inline-flex min-h-11 items-center rounded-sm">
+      {/* From 860px: logo left, tabs in the true centre of the page, Create and the avatar right. Phones put the tabs at the bottom. */}
+      <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-ink-200 bg-white px-4 py-2 min-[860px]:grid min-[860px]:grid-cols-[1fr_auto_1fr] min-[860px]:gap-4 min-[860px]:px-5 min-[860px]:py-2.5">
+        <Link href="/plan" aria-label="Quiz Night Drama, home" className="inline-flex min-h-11 items-center justify-self-start rounded-sm">
           <Wordmark size="sm" />
         </Link>
         {/* Reading the URL needs a Suspense boundary on dynamic routes; the fallback is the same links. */}
         <Suspense fallback={<TopNavLinks pathname="" />}>
           <LiveAwareTopNav />
         </Suspense>
-        <span className="flex-1" />
-        <Suspense fallback={null}>
-          <CurrentCreateMenu variant="button" />
-        </Suspense>
-        <Suspense fallback={<span className="size-9 rounded-full bg-ink-100" />}>
-          <CurrentAccount />
-        </Suspense>
+        <div className="ml-auto flex items-center gap-3 justify-self-end min-[860px]:col-start-3 min-[860px]:ml-0 min-[860px]:gap-4">
+          <Suspense fallback={null}>
+            <CurrentCreateMenu variant="button" />
+          </Suspense>
+          <Suspense fallback={<span className="size-9 rounded-full bg-ink-100" />}>
+            <CurrentAccount />
+          </Suspense>
+        </div>
       </header>
       <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 pt-6 pb-12 min-[860px]:px-6 min-[860px]:pt-7">
         <Suspense fallback={null}>
