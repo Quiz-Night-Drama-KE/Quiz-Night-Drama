@@ -4,6 +4,8 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const supabaseSocket = supabaseUrl.replace(/^http/, "ws");
 const isDev = process.env.NODE_ENV !== "production";
 const HCAPTCHA = "https://hcaptcha.com https://*.hcaptcha.com";
+/** Music questions play their clip in YouTube's privacy-enhanced player, on the host's screen only. */
+const YOUTUBE_EMBED = "https://www.youtube-nocookie.com";
 
 /**
  * Scripts: only those carrying this request's nonce (Next stamps it on its own scripts), plus
@@ -21,7 +23,7 @@ export function contentSecurityPolicy(nonce: string): string {
     `img-src 'self' data: blob: ${supabaseUrl}`,
     "font-src 'self'",
     `connect-src 'self' ${supabaseUrl} ${supabaseSocket} ${HCAPTCHA}`,
-    `frame-src ${HCAPTCHA}`,
+    `frame-src ${HCAPTCHA} ${YOUTUBE_EMBED}`,
     "worker-src 'self'",
     "manifest-src 'self'",
     "object-src 'none'",

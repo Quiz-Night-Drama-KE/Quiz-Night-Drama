@@ -6,6 +6,8 @@ import { scrambledItems } from "@/lib/live/scramble";
 import { slideImageUrl } from "@/lib/storage/slideImages";
 import { type PodiumPlace, podium, type RoundResults } from "@/lib/live/scoring";
 import type { GamePhase } from "@/lib/live/state";
+import { musicAsk } from "@/lib/questions/music";
+import type { MusicAsk } from "@/lib/questions/types";
 import { getRunningGame, type HostGame } from "./queries";
 
 export type VenueQuestion = {
@@ -18,6 +20,8 @@ export type VenueQuestion = {
   unit: string | null;
   imageUrl: string | null;
   hasCheckin: boolean;
+  /** Music: what teams name. The clip plays from the host's device, so the screen never gets the video. */
+  musicAsk: MusicAsk | null;
 };
 
 /** What the venue screen shows. Never includes a correct answer. */
@@ -83,6 +87,7 @@ function currentQuestion(game: HostGame): VenueQuestion | null {
     unit: question.type === "range" ? (question.unit ?? null) : null,
     imageUrl: question.type === "info" ? slideImageUrl(question.image) : null,
     hasCheckin: question.type === "info" && !!question.checkin?.on,
+    musicAsk: question.type === "music" ? musicAsk(question) : null,
   };
 }
 

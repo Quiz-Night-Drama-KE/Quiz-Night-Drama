@@ -1,3 +1,4 @@
+import { MusicIcon } from "@/components/icons";
 import { SlideText } from "@/components/ui/slide-text";
 import { cn } from "@/lib/utils";
 import { Hint } from "./Hint";
@@ -59,6 +60,17 @@ export function QuestionScreen({
       {question.items && <Hint>Put these in the right order</Hint>}
       {question.type === "range" && (
         <Hint>Answer with a number{unitHint}. Close counts!</Hint>
+      )}
+      {question.musicAsk && (
+        <div className="flex items-center gap-4">
+          <span aria-hidden className="grid size-[clamp(3rem,5vw,4.5rem)] shrink-0 place-items-center rounded-full bg-pink-500 text-indigo-700">
+            <MusicIcon className="size-1/2 animate-pulse" />
+          </span>
+          <Hint>
+            Listen… then type {question.musicAsk === "both" ? "the song and the artist" : question.musicAsk === "song" ? "the song" : "the artist"} on your phone
+            {question.musicAsk === "both" ? " (1 point each)" : ""}
+          </Hint>
+        </div>
       )}
       {question.type === "typeanswer" && (
         <Hint>Type your answer on your phone</Hint>
