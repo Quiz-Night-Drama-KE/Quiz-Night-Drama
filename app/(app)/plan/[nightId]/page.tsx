@@ -5,7 +5,6 @@ import { z } from "zod";
 import { AiAllowance } from "@/features/ai/AiAllowance";
 import { AddRoundDialog } from "@/features/night-plan/AddRoundDialog";
 import { NightHeader } from "@/features/night-plan/NightHeader";
-import { ReadinessLine } from "@/features/night-plan/ReadinessLine";
 import { ReviewSection } from "@/features/night-plan/ReviewSection";
 import { RoundsSection } from "@/features/night-plan/RoundsSection";
 import { LiveNightView } from "@/features/night-plan/LiveNightView";
@@ -41,7 +40,6 @@ async function NightPlanPage({ params }: Readonly<{ params: Params }>) {
   return (
     <>
       <NightHeader plan={plan} venues={venues} />
-      <ReadinessLine readiness={plan.readiness} />
       <AiAllowance />
       {plan.unreadableCount > 0 && (
         <Notice tone="warning" role="alert" className="mt-3">

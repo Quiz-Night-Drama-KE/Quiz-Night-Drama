@@ -53,3 +53,23 @@ describe("StartNightButton", () => {
     expect(screen.getByLabelText("Most teams")).toHaveValue(12);
   });
 });
+
+describe("StartNightButton reason in a tooltip", () => {
+  it("explains on hover why the night can't go live, and tells screen readers too", async () => {
+    render(<StartNightButton nightId="n1" blocker="Review 7 questions before making it live." showReason="tooltip" />);
+    const button = screen.getByRole("button", { name: "Go live" });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAccessibleDescription("Review 7 questions before making it live.");
+    // No reason printed under the button: it's in the tooltip.
+    expect(screen.getAllByText("Review 7 questions before making it live.")).toHaveLength(1);
+    // Hovering the wrapper (a disabled button gets no hover) shows the reason in a tooltip.
+    await userEvent.hover(button.parentElement as HTMLElement);
+    await waitFor(() => expect(screen.getAllByText("Review 7 questions before making it live.")).toHaveLength(2));
+  });
+
+  it("goes live straight away from the night's page when it's ready", async () => {
+    render(<StartNightButton nightId="n1" blocker="" showReason="tooltip" size="default" />);
+    await userEvent.click(screen.getByRole("button", { name: "Go live" }));
+    expect(await screen.findByRole("dialog", { name: "Before you go live" })).toBeInTheDocument();
+  });
+});

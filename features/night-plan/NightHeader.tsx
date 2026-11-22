@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarIcon, ChevronLeftIcon, ListChecksIcon, MapPinIcon, PencilIcon, PlayIcon, Trash2Icon } from "@/components/icons";
+import { CalendarIcon, ChevronLeftIcon, ListChecksIcon, MapPinIcon, PencilIcon, Trash2Icon } from "@/components/icons";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { formatLongDate } from "@/lib/nights/dates";
 import type { VenueOption } from "@/lib/venues/options";
 import { deleteNight, updateNight } from "./actions";
 import type { NightPlan } from "./queries";
+import { StartNightButton } from "@/features/live/StartNightButton";
 
 type NightHeaderProps = { plan: NightPlan; venues: VenueOption[] };
 
@@ -69,11 +70,8 @@ export function NightHeader({ plan, venues }: Readonly<NightHeaderProps>) {
           confirmLabel="Delete quiz night"
           onConfirm={() => deleteNight(plan.id)}
         />
-        {/* Going live arrives with the live game; the button shows what's still needed. */}
-        <Button variant="accent" disabled title={readiness.blocker || "Live games are coming soon."}>
-          <PlayIcon aria-hidden />
-          Make live
-        </Button>
+        {/* Hover (or focus) the disabled button to see what's still needed. */}
+        <StartNightButton nightId={plan.id} blocker={readiness.blocker} showReason="tooltip" size="default" />
       </div>
       <Dialog open={isEditing} onOpenChange={setIsEditing}>
         <DialogContent>

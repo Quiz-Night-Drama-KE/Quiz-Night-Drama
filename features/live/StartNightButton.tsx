@@ -6,6 +6,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { TextField } from "@/components/ui/form-fields";
+import { Tooltip } from "@/components/ui/tooltip";
 import { UnsavedChanges } from "@/components/ui/unsaved-changes";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { MAX_PLAYERS_PER_TEAM, MAX_TEAMS } from "@/lib/live/teamLimits";
@@ -17,11 +18,14 @@ import { startGame } from "./actions";
  */
 type StartNightButtonProps = {
   nightId: string;
-  /** Why the night can't go live yet ("" or missing when it can): the button is disabled and this shows under it. */
+  /** Why the night can't go live yet ("" or missing when it can): the button is disabled and this explains why. */
   blocker?: string;
+  /** Where the reason shows: under the button (cards and rows), or in a tooltip on hover (the night's page). */
+  showReason?: "text" | "tooltip";
+  size?: "sm" | "default";
 };
 
-export function StartNightButton({ nightId, blocker = "" }: Readonly<StartNightButtonProps>) {
+export function StartNightButton({ nightId, blocker = "", showReason = "text", size = "sm" }: Readonly<StartNightButtonProps>) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [maxTeams, setMaxTeams] = useState("");
@@ -41,11 +45,23 @@ export function StartNightButton({ nightId, blocker = "" }: Readonly<StartNightB
 
   return (
     <>
-      <Button variant="accent" size="sm" disabled={!!blocker} aria-describedby={blocker ? `${nightId}-blocker` : undefined} onClick={() => setIsOpen(true)}>
-        <PlayIcon aria-hidden />
-        Go live
-      </Button>
-      {blocker && (
+      {blocker && showReason === "tooltip" ? (
+        <Tooltip content={blocker}>
+          <Button variant="accent" size={size} disabled aria-describedby={`${nightId}-blocker`}>
+            <PlayIcon aria-hidden />
+            Go live
+          </Button>
+          <span id={`${nightId}-blocker`} className="sr-only">
+            {blocker}
+          </span>
+        </Tooltip>
+      ) : (
+        <Button variant="accent" size={size} disabled={!!blocker} aria-describedby={blocker ? `${nightId}-blocker` : undefined} onClick={() => setIsOpen(true)}>
+          <PlayIcon aria-hidden />
+          Go live
+        </Button>
+      )}
+      {blocker && showReason === "text" && (
         <p id={`${nightId}-blocker`} className="text-sm text-ink-600">
           {blocker}
         </p>
