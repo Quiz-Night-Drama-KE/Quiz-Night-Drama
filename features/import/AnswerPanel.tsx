@@ -18,6 +18,9 @@ function hasAnswer(draft: QuestionDraft): boolean {
       return (draft.items?.length ?? 0) >= 2;
     case "info":
       return true;
+    // Imports never produce music questions (a spreadsheet has no clips).
+    case "music":
+      return false;
   }
 }
 
@@ -27,6 +30,7 @@ const ANSWER_INSTRUCTIONS: Record<QuestionDraft["type"], string> = {
   range: "Type the correct number and the range of answers you’ll accept, so near misses count.",
   typeanswer: "Type the correct answer.",
   reorder: "The items’ order in the file is the correct order.",
+  music: "",
   info: "",
 };
 

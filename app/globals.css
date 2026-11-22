@@ -81,6 +81,8 @@
   --color-type-range-fg: var(--color-type-range-fg);
   --color-type-typeanswer-bg: var(--color-type-typeanswer-bg);
   --color-type-typeanswer-fg: var(--color-type-typeanswer-fg);
+  --color-type-music-bg: var(--color-type-music-bg);
+  --color-type-music-fg: var(--color-type-music-fg);
   --color-type-info-bg: var(--color-type-info-bg);
   --color-type-info-fg: var(--color-type-info-fg);
   --shadow-raised: var(--shadow-raised);

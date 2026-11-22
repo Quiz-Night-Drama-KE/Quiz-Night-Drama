@@ -10,6 +10,8 @@ const saveQuestion = vi.fn<(input: SaveQuestionInput) => Promise<{ error?: strin
 vi.mock("@/features/night-plan/questionActions", () => ({ saveQuestion: (input: SaveQuestionInput) => saveQuestion(input) }));
 
 const suggestForEditor = vi.fn<(input: EditorHelpInput) => Promise<{ error?: string; spec?: QuestionSpec }>>();
+const lookUpYouTubeVideo = vi.fn<(videoId: string) => Promise<{ title: string; song: string; artist: string } | null>>();
+vi.mock("./musicActions", () => ({ lookUpYouTubeVideo: (videoId: string) => lookUpYouTubeVideo(videoId) }));
 vi.mock("@/features/ai/actions", () => ({ suggestForEditor: (input: EditorHelpInput) => suggestForEditor(input) }));
 
 const spec = (fields: Partial<QuestionSpec>): QuestionSpec => ({
@@ -362,5 +364,58 @@ describe("QuestionEditor", () => {
     await userEvent.keyboard("{Escape}");
     await userEvent.click(await screen.findByRole("button", { name: "Discard and leave" }));
     await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
+  });
+
+  describe("music questions", () => {
+    beforeEach(() => lookUpYouTubeVideo.mockReset().mockResolvedValue({ title: "Gidi Gidi Maji Maji – Unbwogable (Official Video)", song: "Unbwogable", artist: "Gidi Gidi Maji Maji" }));
+
+    it("fills the song from the pasted link, reads its start time, and saves the clip", async () => {
+      render(<QuestionEditor target={target} onClose={() => {}} />);
+      await chooseType("Music");
+      // Music gets no AI help, as the host asked.
+      expect(screen.queryByRole("button", { name: /Autofill/ })).not.toBeInTheDocument();
+      await userEvent.click(screen.getByLabelText("YouTube clip"));
+      await userEvent.paste("https://youtu.be/dQw4w9WgXcQ?t=83");
+
+      expect(await screen.findByText("Found “Gidi Gidi Maji Maji – Unbwogable (Official Video)”. Check the song and artist below.")).toBeInTheDocument();
+      expect(screen.getByLabelText("Song title")).toHaveValue("Unbwogable");
+      expect(screen.getByLabelText("Starts at")).toHaveValue("1:23");
+      expect(screen.getByRole("link", { name: /Check the clip on YouTube/ })).toHaveAttribute("href", "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=83s");
+
+      await userEvent.click(screen.getByRole("button", { name: "Save and next question" }));
+      await waitFor(() =>
+        expect(saveQuestion.mock.calls[0]?.[0].question).toEqual({
+          type: "music",
+          text: "Name the song",
+          videoId: "dQw4w9WgXcQ",
+          start: 83,
+          duration: 8,
+          song: { answer: "Unbwogable", alts: [] },
+        }),
+      );
+    });
+
+    it("asks for both and swaps in the matching prompt, keeping the artist it found", async () => {
+      render(<QuestionEditor target={target} onClose={() => {}} />);
+      await chooseType("Music");
+      await userEvent.click(screen.getByLabelText("YouTube clip"));
+      await userEvent.paste("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+      await screen.findByText(/Found/);
+      await userEvent.click(screen.getByRole("button", { name: "Both (1 point each)" }));
+
+      expect(screen.getByLabelText("Question")).toHaveValue("Name the song and the artist");
+      expect(screen.getByLabelText("Artist")).toHaveValue("Gidi Gidi Maji Maji");
+    });
+
+    it("explains a link that isn't YouTube", async () => {
+      render(<QuestionEditor target={target} onClose={() => {}} />);
+      await chooseType("Music");
+      await userEvent.click(screen.getByLabelText("YouTube clip"));
+      await userEvent.paste("https://vimeo.com/123");
+      await userEvent.type(screen.getByLabelText("Song title"), "Unbwogable");
+      await userEvent.click(screen.getByRole("button", { name: "Save and next question" }));
+      expect(await screen.findByRole("alert")).toHaveTextContent("That isn’t a YouTube video link.");
+      expect(lookUpYouTubeVideo).not.toHaveBeenCalled();
+    });
   });
 });

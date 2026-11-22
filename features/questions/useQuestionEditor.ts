@@ -66,7 +66,7 @@ export function useQuestionEditor(target: EditorTarget, lastType: QuestionType, 
     converting.replace((current) => (current.type === spec.type ? mergeSuggestion(current, spec, task) : current));
   };
   const aiFor = (task: FieldTask): AiHelp | undefined =>
-    draft.type === "info" ? undefined : { onGenerate: () => askAi(task), isBusy: aiTask === task, isDisabled: !!aiTask || isPending };
+    draft.type === "info" || draft.type === "music" ? undefined : { onGenerate: () => askAi(task), isBusy: aiTask === task, isDisabled: !!aiTask || isPending };
 
   const save = (allowVenueRepeat = false) => {
     const result = questionFromDraft(draft);

@@ -1,4 +1,5 @@
 import type { QuestionDraft } from "./draft";
+import { DEFAULT_CLIP_SECONDS, MUSIC_PROMPTS, parseClipTime, youTubeIdFrom } from "./music";
 import { parseNumber } from "./normalize";
 import type { Question } from "./types";
 
@@ -25,6 +26,19 @@ export function buildQuestion(draft: QuestionDraft, text: string): Question {
     }
     case "typeanswer":
       return { type: "typeanswer", text, answer: trim(draft.correct), alts: draft.alts.map(trim).filter(Boolean) };
+    case "music": {
+      const part = (answer: string, alts: string[]) => ({ answer: trim(answer), alts: alts.map(trim).filter(Boolean) });
+      return {
+        type: "music",
+        // Teams see the standard prompt when the host leaves the question blank.
+        text: text || MUSIC_PROMPTS[draft.musicAsk],
+        videoId: youTubeIdFrom(draft.musicLink) ?? "",
+        start: parseClipTime(draft.musicStart) ?? 0,
+        duration: draft.musicDuration || DEFAULT_CLIP_SECONDS,
+        ...(draft.musicAsk !== "artist" ? { song: part(draft.song, draft.songAlts) } : {}),
+        ...(draft.musicAsk !== "song" ? { artist: part(draft.artist, draft.artistAlts) } : {}),
+      };
+    }
     case "info":
       return {
         type: "info",

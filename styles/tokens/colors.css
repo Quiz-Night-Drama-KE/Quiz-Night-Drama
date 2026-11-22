@@ -94,6 +94,8 @@
   --color-type-range-fg: var(--butter-700);
   --color-type-typeanswer-bg: var(--mint-100);
   --color-type-typeanswer-fg: var(--mint-700);
+  --color-type-music-bg: var(--indigo-50);
+  --color-type-music-fg: var(--magenta-700);
   --color-type-info-bg: var(--pink-100);
   --color-type-info-fg: var(--magenta-700);
 

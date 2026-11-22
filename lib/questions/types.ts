@@ -1,4 +1,4 @@
-export const QUESTION_TYPES = ["button", "checkbox", "reorder", "range", "typeanswer", "info"] as const;
+export const QUESTION_TYPES = ["button", "checkbox", "reorder", "range", "typeanswer", "music", "info"] as const;
 
 export type QuestionType = (typeof QUESTION_TYPES)[number];
 
@@ -17,6 +17,29 @@ export type RangeQuestion = { type: "range"; text: string; value: number; min: n
 /** A typed answer, plus other answers that are also accepted. */
 export type TypeAnswerQuestion = { type: "typeanswer"; text: string; answer: string; alts: string[] };
 
+/** One thing teams name in a music question: the song or the artist, with other accepted spellings. */
+export type MusicPart = { answer: string; alts: string[] };
+
+/** Which parts a music question asks for. */
+export type MusicAsk = "song" | "artist" | "both";
+
+/**
+ * A YouTube clip the host plays from their own device (the venue screen never shows the video,
+ * which would give the answer away). Teams name the song, the artist, or both: 1 point per part.
+ */
+export type MusicQuestion = {
+  type: "music";
+  text: string;
+  /** The YouTube video id, e.g. "dQw4w9WgXcQ". */
+  videoId: string;
+  /** Where the clip starts, in seconds. */
+  start: number;
+  /** How long the clip plays, in seconds (5 to 10). */
+  duration: number;
+  song?: MusicPart;
+  artist?: MusicPart;
+};
+
 /** An announcement, ad or check-in. Not scored. */
 export type InfoSlide = {
   type: "info";
@@ -33,6 +56,7 @@ export type Question =
   | ReorderQuestion
   | RangeQuestion
   | TypeAnswerQuestion
+  | MusicQuestion
   | InfoSlide;
 
 /** A question while the host is still writing it: any field may be missing. */

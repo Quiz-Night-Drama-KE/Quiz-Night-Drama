@@ -46,6 +46,7 @@ import {
   MapPinIcon as MapPin,
   MonitorIcon as Monitor,
   MoonIcon as Moon,
+  MusicNotesIcon as MusicNotes,
   PencilSimpleIcon as PencilSimple,
   PlayIcon as Play,
   PlusIcon as Plus,
@@ -147,6 +148,7 @@ export const ArrowUpDownIcon = bold(ArrowsDownUp, "ArrowUpDownIcon");
 export const RulerIcon = bold(Ruler, "RulerIcon");
 export const TextCursorInputIcon = bold(Textbox, "TextCursorInputIcon");
 export const InfoIcon = bold(Info, "InfoIcon");
+export const MusicIcon = bold(MusicNotes, "MusicIcon");
 export const DragHandleIcon = bold(DotsSixVertical, "DragHandleIcon");
 export const BoldIcon = bold(TextB, "BoldIcon");
 export const ItalicIcon = bold(TextItalic, "ItalicIcon");
@@ -163,6 +165,7 @@ export const QUESTION_TYPE_TILE_ICONS = {
   reorder: duotone(ArrowsDownUp, "ReorderTileIcon"),
   range: duotone(Ruler, "RangeTileIcon"),
   typeanswer: duotone(Textbox, "TypeAnswerTileIcon"),
+  music: duotone(MusicNotes, "MusicTileIcon"),
   info: duotone(Info, "InfoTileIcon"),
 } as const;
 

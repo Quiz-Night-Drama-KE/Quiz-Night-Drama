@@ -102,6 +102,8 @@ function describeForCheck(question: Question, number: number): Record<string, un
       return { ...base, correct_number: question.value, accepted_from: question.min, accepted_to: question.max, unit: question.unit ?? "" };
     case "typeanswer":
       return { ...base, answer: question.answer, also_accepted: question.alts };
+    case "music":
+      return { ...base, song: question.song?.answer ?? "", artist: question.artist?.answer ?? "" };
     case "info":
       return base;
   }

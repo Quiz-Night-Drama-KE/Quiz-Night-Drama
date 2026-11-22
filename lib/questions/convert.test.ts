@@ -25,8 +25,9 @@ const singleCheckbox = withFields("checkbox", {
 const typeanswer = withFields("typeanswer", { correct: "Nairobi", alts: ["Nai"] });
 const range = withFields("range", { value: "5199", min: "5000", max: "5400", unit: "m" });
 const reorder = withFields("reorder", { items: ["First", "Second", "Third", ""] });
+const music = withFields("music", { musicLink: "https://youtu.be/dQw4w9WgXcQ", song: "Unbwogable", songAlts: ["Unbwogable!"] });
 const info = withFields("info", { body: "Happy hour till 9", checkinOn: true });
-const SOURCES: Record<QuestionType, QuestionDraft> = { button, checkbox, typeanswer, range, reorder, info };
+const SOURCES: Record<QuestionType, QuestionDraft> = { button, checkbox, typeanswer, range, reorder, music, info };
 
 const fields = (draft: QuestionDraft, from: QuestionDraft) => convertDraft(from, draft.type).attention.map((entry) => entry.field);
 

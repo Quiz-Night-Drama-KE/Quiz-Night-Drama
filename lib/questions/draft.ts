@@ -1,5 +1,6 @@
 import { buildQuestion } from "./buildQuestion";
-import type { Question, QuestionType } from "./types";
+import { DEFAULT_CLIP_SECONDS, formatClipTime, musicAsk, parseClipTime, youTubeIdFrom, youTubeWatchUrl } from "./music";
+import type { MusicAsk, Question, QuestionType } from "./types";
 import { findQuestionProblem } from "./validate";
 
 /**
@@ -24,6 +25,16 @@ export type QuestionDraft = {
   unit: string;
   /** Reorder: up to 4 items, in the correct order. */
   items: [string, string, string, string];
+  /** Music: the pasted YouTube link, the clip's start ("1:23") and length in seconds, and what teams name. */
+  musicLink: string;
+  musicStart: string;
+  musicDuration: number;
+  musicAsk: MusicAsk;
+  /** Music: the song title and artist, each with other accepted spellings. */
+  song: string;
+  songAlts: string[];
+  artist: string;
+  artistAlts: string[];
   /** Info slide text. */
   body: string;
   /** Info slide image's storage path, or "". */
@@ -53,6 +64,14 @@ export function emptyDraft(type: QuestionType = "button"): QuestionDraft {
     max: "",
     unit: "",
     items: ["", "", "", ""],
+    musicLink: "",
+    musicStart: "0:00",
+    musicDuration: DEFAULT_CLIP_SECONDS,
+    musicAsk: "song",
+    song: "",
+    songAlts: [""],
+    artist: "",
+    artistAlts: [""],
     body: "",
     image: "",
     checkinOn: false,
@@ -79,6 +98,18 @@ export function draftFromQuestion(question: Question): QuestionDraft {
       return { ...draft, value: String(question.value), min: String(question.min), max: String(question.max), unit: question.unit ?? "" };
     case "typeanswer":
       return { ...draft, correct: question.answer, alts: question.alts.length ? question.alts : [""] };
+    case "music":
+      return {
+        ...draft,
+        musicLink: youTubeWatchUrl(question.videoId, question.start),
+        musicStart: formatClipTime(question.start),
+        musicDuration: question.duration,
+        musicAsk: musicAsk(question),
+        song: question.song?.answer ?? "",
+        songAlts: question.song?.alts.length ? question.song.alts : [""],
+        artist: question.artist?.answer ?? "",
+        artistAlts: question.artist?.alts.length ? question.artist.alts : [""],
+      };
     case "info":
       return {
         ...draft,
@@ -103,6 +134,16 @@ function findButtonDraftProblem(draft: QuestionDraft, text: string): string {
   return "";
 }
 
+/** Music fields that didn't parse, explained in the host's terms. */
+function findMusicDraftProblem(draft: QuestionDraft): string {
+  if (draft.type !== "music") return "";
+  if (!youTubeIdFrom(draft.musicLink)) return trim(draft.musicLink) ? "That isn’t a YouTube video link. Copy the link from the video’s Share button." : "Paste the YouTube link for the song.";
+  if (parseClipTime(draft.musicStart) === null) return "Set where the clip starts, like 1:23.";
+  if (draft.musicAsk !== "artist" && !trim(draft.song)) return "Add the song title.";
+  if (draft.musicAsk !== "song" && !trim(draft.artist)) return "Add the artist.";
+  return "";
+}
+
 /** Range numbers that didn't parse, explained in the host's terms. */
 function findRangeNumberProblem(draft: QuestionDraft, question: Question): string {
   if (question.type !== "range") return "";
@@ -121,6 +162,8 @@ export function questionFromDraft(draft: QuestionDraft): { question: Question } 
   const text = trim(draft.text);
   const buttonProblem = findButtonDraftProblem(draft, text);
   if (buttonProblem) return { problem: buttonProblem };
+  const musicProblem = findMusicDraftProblem(draft);
+  if (musicProblem) return { problem: musicProblem };
   const question = buildQuestion(draft, text);
   const problem = findRangeNumberProblem(draft, question) || findQuestionProblem(question);
   return problem ? { problem } : { question };

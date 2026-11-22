@@ -1,11 +1,16 @@
 import { editDistance, normalizeAnswer, parseNumber } from "./normalize";
-import type { Question, SubmittedAnswer } from "./types";
+import type { MusicQuestion, Question, SubmittedAnswer } from "./types";
 
 /**
  * ok is null for info slides, which aren't scored. isCloseMatch marks a typed
  * answer accepted despite a typo, so the host can see it while marking.
  */
-export type GradeResult = { ok: boolean | null; isCloseMatch?: boolean };
+export type GradeResult = {
+  ok: boolean | null;
+  isCloseMatch?: boolean;
+  /** Questions worth more than 1 (music asking for song and artist): points earned, 1 per right part. */
+  points?: number;
+};
 
 export function gradeAnswer(submitted: SubmittedAnswer, question: Question): GradeResult {
   switch (question.type) {
@@ -33,7 +38,20 @@ export function gradeAnswer(submitted: SubmittedAnswer, question: Question): Gra
     }
     case "typeanswer":
       return gradeTypedAnswer(submitted, [question.answer, ...question.alts]);
+    case "music":
+      return gradeMusic(submitted, question);
   }
+}
+
+/** A music answer is [song, artist] as typed; each part asked earns 1 point. Right only when every part is. */
+function gradeMusic(submitted: SubmittedAnswer, question: MusicQuestion): GradeResult {
+  const [song, artist] = Array.isArray(submitted) ? submitted : [submitted, undefined];
+  const parts = [
+    question.song && gradeTypedAnswer(song, [question.song.answer, ...question.song.alts]),
+    question.artist && gradeTypedAnswer(artist, [question.artist.answer, ...question.artist.alts]),
+  ].filter((part): part is GradeResult => !!part);
+  const points = parts.filter((part) => part.ok).length;
+  return { ok: points === parts.length, points, isCloseMatch: parts.some((part) => part.ok && part.isCloseMatch) };
 }
 
 /**

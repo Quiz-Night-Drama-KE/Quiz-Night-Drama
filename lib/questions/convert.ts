@@ -29,6 +29,8 @@ function primaryAnswer(draft: QuestionDraft): string {
       return trim(draft.checkboxOptions.find((option) => option.isCorrect && trim(option.text))?.text ?? "");
     case "range":
       return trim(draft.value);
+    case "music":
+      return trim(draft.musicAsk === "artist" ? draft.artist : draft.song);
     default:
       return "";
   }
@@ -83,6 +85,9 @@ function carryOver(from: QuestionDraft, to: QuestionType): QuestionDraft {
       return { ...next, value: numericText(answer), unit: from.type === "range" ? from.unit : "" };
     case "reorder":
       return { ...next, items: four(from.type === "button" || from.type === "checkbox" ? options : [], "") };
+    case "music":
+      // A typed or chosen answer most likely names the song.
+      return { ...next, song: answer, songAlts: from.type === "typeanswer" && filled(from.alts) ? from.alts : [""] };
     default:
       return next;
   }
@@ -112,6 +117,8 @@ function missingParts(draft: QuestionDraft): Attention[] {
       ];
     case "reorder":
       return filled(draft.items) >= 2 ? [] : [{ field: "items", message: "Add 2 to 4 items in the correct order." }];
+    case "music":
+      return trim(draft.song) ? [] : [{ field: "correct", message: "Add the song title, then paste the YouTube link." }];
     case "info":
       return [];
   }

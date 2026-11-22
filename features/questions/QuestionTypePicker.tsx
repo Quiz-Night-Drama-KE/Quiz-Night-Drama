@@ -12,6 +12,7 @@ const TILE_COLOURS = {
   reorder: "bg-type-reorder-bg text-type-reorder-fg",
   range: "bg-type-range-bg text-type-range-fg",
   typeanswer: "bg-type-typeanswer-bg text-type-typeanswer-fg",
+  music: "bg-type-music-bg text-type-music-fg",
   "info-slide": "bg-type-info-bg text-type-info-fg",
 } as const;
 

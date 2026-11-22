@@ -29,6 +29,15 @@ export function toQuestionColumns(question: Question): QuestionColumns {
       };
     case "typeanswer":
       return { ...base, answer: { value: question.answer, alts: question.alts } };
+    case "music":
+      return {
+        ...base,
+        answer: {
+          clip: { videoId: question.videoId, start: question.start, duration: question.duration },
+          ...(question.song ? { song: question.song } : {}),
+          ...(question.artist ? { artist: question.artist } : {}),
+        },
+      };
     case "info":
       return {
         ...base,
@@ -60,6 +69,10 @@ export function fromQuestionColumns(columns: { type: string; text: string; body:
         return { type: "range", text: columns.text, value: stored.value, min: stored.min, max: stored.max, unit: stored.unit };
       case "typeanswer":
         return { type: "typeanswer", text: columns.text, answer: stored.value, alts: stored.alts ?? [] };
+      case "music": {
+        const clip = (stored.clip ?? {}) as Record<string, unknown>;
+        return { type: "music", text: columns.text, videoId: clip.videoId, start: clip.start, duration: clip.duration, song: stored.song, artist: stored.artist };
+      }
       case "info":
         return { type: "info", text: columns.text, body: columns.body ?? "", checkin: stored.checkin, image: stored.image };
       default:
@@ -84,6 +97,11 @@ export function describeAnswer(question: Question): string {
       return question.min === question.max ? value : `${value} (accepts ${question.min}–${question.max})`;
     case "typeanswer":
       return question.alts.length ? `${question.answer} (also ${question.alts.join(", ")})` : question.answer;
+    case "music": {
+      const part = (label: string, value?: { answer: string; alts: string[] }) =>
+        value ? `${label}: ${value.alts.length ? `${value.answer} (also ${value.alts.join(", ")})` : value.answer}` : "";
+      return [part("Song", question.song), part("Artist", question.artist)].filter(Boolean).join(" · ");
+    }
     case "info":
       return "Info slide";
   }

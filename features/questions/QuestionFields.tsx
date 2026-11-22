@@ -5,9 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { Textarea } from "@/components/ui/textarea";
 import type { FieldTask } from "@/lib/ai/prompts";
+import { MUSIC_PROMPTS } from "@/lib/questions/music";
 import { QUESTION_TYPES, type QuestionType } from "@/lib/questions/types";
 import { ButtonFields, CheckboxFields, TypeAnswerFields } from "./ChoiceAnswerFields";
 import { InfoSlideFields } from "./InfoSlideFields";
+import { MusicFields } from "./MusicFields";
 import { RangeFields, ReorderFields } from "./NumberAndOrderFields";
 import { type AiHelp, type DraftFieldsProps, QuestionPart } from "./QuestionPart";
 import { QuestionTypePicker } from "./QuestionTypePicker";
@@ -20,6 +22,7 @@ const ANSWER_FIELDS: Record<Exclude<QuestionType, "info">, (props: Readonly<Draf
   typeanswer: TypeAnswerFields,
   range: RangeFields,
   reorder: ReorderFields,
+  music: MusicFields,
 };
 
 type SuggestOptions = { task: Extract<FieldTask, "wrong" | "options">; isBusy: boolean; isDisabled: boolean; onSuggest: () => void };
@@ -89,9 +92,9 @@ export function QuestionFields({ ids, editor, aiFor, types = QUESTION_TYPES, org
       <SwitchNotice editor={editor} suggest={suggest} />
 
       <QuestionPart tone="question" label={type === "info" ? "Title" : "Question"} labelFor={`${ids}-text`} ai={aiFor("question")}>
-        <Textarea id={`${ids}-text`} rows={2} value={draft.text} placeholder="Type your question" onChange={(event) => update({ text: event.target.value })} />
+        <Textarea id={`${ids}-text`} rows={2} value={draft.text} placeholder={type === "music" ? MUSIC_PROMPTS[draft.musicAsk] : "Type your question"} onChange={(event) => update({ text: event.target.value })} />
       </QuestionPart>
-      {AnswerFields && afterQuestion}
+      {AnswerFields && type !== "music" && afterQuestion}
 
       {AnswerFields ? (
         <AnswerFields ids={ids} draft={draft} update={update} aiFor={aiFor} attention={attention} />
