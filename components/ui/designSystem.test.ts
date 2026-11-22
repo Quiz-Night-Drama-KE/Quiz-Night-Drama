@@ -39,6 +39,11 @@ const RULES: Rule[] = [
     message: 'No " · " separators: use separate, labelled sentence-case text or a comma.',
     pattern: / · /,
   },
+  {
+    name: "recoloured progress bar",
+    message: "Progress bars use the --color-progress token: don't override the indicator's colour.",
+    pattern: /data-\[slot=progress-indicator\]:bg-/,
+  },
 ]
 
 describe("design-system rules", () => {

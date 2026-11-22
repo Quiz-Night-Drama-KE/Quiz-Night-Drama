@@ -46,7 +46,7 @@ export function QuestionProgress(props: Readonly<QuestionProgressProps>) {
           </Button>
         )}
       </div>
-      <Progress aria-label="Questions decided" value={decided} max={attention.length} className="**:data-[slot=progress-indicator]:bg-mint-400" />
+      <Progress aria-label="Questions decided" value={decided} max={attention.length} />
       <nav aria-label="Jump to a question" className="flex flex-wrap gap-1.5">
         {attention.map((candidate, index) => {
           const decision = decisionFor(candidate, decisions);

@@ -69,7 +69,7 @@ export function RoundCard({
               aria-label={`Round ${roundNumber} questions`}
               value={round.questions.length}
               max={round.plannedCount}
-              className="mt-1.5 max-w-55 **:data-[slot=progress-indicator]:bg-mint-400 **:data-[slot=progress-track]:h-1.5"
+              className="mt-1.5 max-w-55 **:data-[slot=progress-track]:h-1.5"
             />
           )}
         </div>

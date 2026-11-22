@@ -30,14 +30,15 @@ export function FreshnessProgress({ questionCount }: Readonly<{ questionCount: n
   }, []);
 
   const percent = estimatedPercent(elapsedMs, expectedCheckMs(questionCount));
+  // Matches the "decided" progress just below it: same heading, bar colour and caption styles.
   return (
-    <div className="grid gap-1.5 rounded-md border border-ink-200 bg-ink-50 px-3 py-2.5">
-      <div className="flex items-baseline justify-between gap-3 text-sm">
-        <span className="font-bold text-ink-900">AI is checking {plural(questionCount, "question")} for out-of-date answers</span>
-        <span aria-hidden className="tabular-nums text-ink-600">{percent}%</span>
+    <div className="grid gap-1.5">
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 className="font-extrabold">AI is checking {plural(questionCount, "question")} for out-of-date answers</h3>
+        <span aria-hidden className="text-sm text-ink-600 tabular-nums">{percent}%</span>
       </div>
-      <Progress aria-label="Out-of-date check" value={percent} className="**:data-[slot=progress-indicator]:bg-cyan-500 **:data-[slot=progress-indicator]:transition-[width] **:data-[slot=progress-indicator]:duration-200" />
-      <span className="text-xs text-ink-600">Usually takes about {Math.round(expectedCheckMs(questionCount) / 1000)} seconds. Questions it flags move to review.</span>
+      <Progress aria-label="Out-of-date check" value={percent} />
+      <p className="text-sm text-ink-600">Usually takes about {Math.round(expectedCheckMs(questionCount) / 1000)} seconds. Questions it flags move to review.</p>
     </div>
   );
 }
