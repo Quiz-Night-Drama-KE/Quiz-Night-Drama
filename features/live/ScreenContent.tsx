@@ -1,5 +1,6 @@
 import { BreakScreen } from "./BreakScreen";
 import { Centered } from "./Centered";
+import { NoGameScreen } from "./NoGameScreen";
 import { QuestionScreen } from "./QuestionScreen";
 import type { VenueView } from "./venue";
 import { VenueLobby } from "./VenueLobby";
@@ -12,13 +13,7 @@ export function ScreenContent({
 }: Readonly<{ view: VenueView | null | undefined }>) {
   if (view === undefined)
     return <p className="text-center text-(--color-screen-muted)">Loading…</p>;
-  if (view === null)
-    return (
-      <Centered title="No game is running">
-        Start a night from Go live, and this screen shows the PIN for teams to
-        join.
-      </Centered>
-    );
+  if (view === null) return <NoGameScreen />;
   if (view.phase === "lobby") return <VenueLobby view={view} />;
   if (view.phase === "question" && view.question)
     return <QuestionScreen view={view} question={view.question} />;
