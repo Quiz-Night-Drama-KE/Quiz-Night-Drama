@@ -24,6 +24,10 @@ describe("QuizNightBrowser", () => {
     // No sections: one list, each night labelled with its status.
     expect(screen.queryByRole("heading", { name: /Drafts|Played/ })).not.toBeInTheDocument();
     expect(screen.getAllByText("Played")).toHaveLength(2);
+    // The List / Cards switch shares the filters' row, at its far end.
+    const filters = screen.getByRole("group", { name: "Show" });
+    expect(screen.getByRole("group", { name: "Show nights as" }).parentElement).toBe(filters.parentElement);
+    expect(screen.getAllByRole("group", { name: "Show nights as" })).toHaveLength(1);
   });
 
   it("narrows to drafts or played nights", async () => {

@@ -133,7 +133,7 @@ export function VenueList({ venues }: Readonly<{ venues: VenueRow[] }>) {
   const active = venues.filter((venue) => !venue.archivedAt);
   const archived = venues.filter((venue) => venue.archivedAt);
   return (
-    <div className="grid max-w-260 gap-6">
+    <div className="grid gap-6">
       {active.length ? (
         <section aria-labelledby="venues-heading" className="grid gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
