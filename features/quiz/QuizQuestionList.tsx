@@ -133,33 +133,59 @@ function QuestionItem({ nightId, item }: Readonly<{ nightId: string; item: QuizQ
 /** Most quiz nights run rounds of 10; imports keep the questions' order but not where rounds began. */
 export const ROUND_SIZE = 10;
 
-/** A round is named after a category when at least this share of its sorted questions are in it. */
-const MAIN_CATEGORY_SHARE = 0.6;
+export const GENERAL_KNOWLEDGE = "General Knowledge";
 
-/** A round's name from its questions' categories: the main one, "General Knowledge" for a mix, or none until they're sorted. */
-export function roundName(questions: QuizQuestion[]): string | null {
-  const categories = questions.flatMap((item) => {
-    const topic = item.topic?.trim();
-    return topic ? [categoryFor(topic) ?? topic] : [];
-  });
-  if (!categories.length) return null;
+/** What "General Knowledge" is worth to a round: a category must fit more questions than this to beat it. */
+const MIXED_ROUND_FIT = 3;
+
+/** How many of a round's questions are in each category (older narrow topics count towards theirs). */
+function categoryCounts(questions: QuizQuestion[]): Map<string, number> {
   const counts = new Map<string, number>();
-  for (const category of categories) counts.set(category, (counts.get(category) ?? 0) + 1);
-  const [main, count] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
-  return count / categories.length >= MAIN_CATEGORY_SHARE ? main : "General Knowledge";
+  for (const item of questions) {
+    const topic = item.topic?.trim();
+    if (!topic) continue;
+    const category = categoryFor(topic) ?? topic;
+    counts.set(category, (counts.get(category) ?? 0) + 1);
+  }
+  return counts;
 }
 
-/** The quiz's questions in rounds of ROUND_SIZE, in quiz order, each named by its content. */
+/**
+ * Names every round at once, each with a different name: a quiz never runs two rounds on the same
+ * topic. Picks the names that fit the most questions overall; "General Knowledge" (fitting none in
+ * particular) can go to one round. A round with nothing sorted yet gets no name.
+ */
+export function roundNames(rounds: QuizQuestion[][]): (string | null)[] {
+  const counts = rounds.map(categoryCounts);
+  // Each round's 4 best-fitting categories, plus General Knowledge: enough choice, few combinations.
+  const options = counts.map((round) => [...[...round.entries()].sort((x, y) => y[1] - x[1]).slice(0, 4).map(([name]) => name), GENERAL_KNOWLEDGE]);
+  let best: { score: number; names: (string | null)[] } = { score: -1, names: rounds.map(() => null) };
+  const choose = (index: number, used: Set<string>, names: (string | null)[], score: number) => {
+    if (index === rounds.length) {
+      if (score > best.score) best = { score, names: [...names] };
+      return;
+    }
+    if (!counts[index].size) return choose(index + 1, used, [...names, null], score);
+    const free = options[index].filter((name) => !used.has(name));
+    // Every option already taken: leave this round unnamed rather than repeat a name.
+    if (!free.length) return choose(index + 1, used, [...names, null], score);
+    for (const name of free) {
+      const fit = name === GENERAL_KNOWLEDGE ? MIXED_ROUND_FIT : (counts[index].get(name) ?? 0);
+      choose(index + 1, new Set([...used, name]), [...names, name], score + fit);
+    }
+  };
+  // At most 5 options a round, so even 8 rounds is a quick search; very long quizzes fall back to numbers.
+  if (rounds.length <= 8) choose(0, new Set(), [], 0);
+  return best.names;
+}
+
+/** The quiz's questions in rounds of ROUND_SIZE, in quiz order, each with its own name. */
 export function groupIntoRounds(questions: QuizQuestion[]): { title: string; questions: QuizQuestion[] }[] {
   const ordered = [...questions].sort((a, b) => a.number - b.number);
-  const rounds: { title: string; questions: QuizQuestion[] }[] = [];
-  for (let start = 0; start < ordered.length; start += ROUND_SIZE) {
-    const round = ordered.slice(start, start + ROUND_SIZE);
-    const name = roundName(round);
-    const number = rounds.length + 1;
-    rounds.push({ title: name ? `Round ${number}: ${name}` : `Round ${number}`, questions: round });
-  }
-  return rounds;
+  const rounds: QuizQuestion[][] = [];
+  for (let start = 0; start < ordered.length; start += ROUND_SIZE) rounds.push(ordered.slice(start, start + ROUND_SIZE));
+  const names = roundNames(rounds);
+  return rounds.map((round, index) => ({ title: names[index] ? `Round ${index + 1}: ${names[index]}` : `Round ${index + 1}`, questions: round }));
 }
 
 /** The quiz's questions in a collapsible section per round (the first one open), numbered in quiz order. */

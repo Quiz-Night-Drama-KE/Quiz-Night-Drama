@@ -56,6 +56,21 @@ describe("QuizQuestionList", () => {
     expect(round2).toHaveLength(10);
   });
 
+  it("never gives two rounds the same name, even when their questions lean the same way", async () => {
+    const { roundNames } = await import("./QuizQuestionList");
+    const round = (topics: (string | null)[]) => topics.map((topic, index) => ({ ...questions[0], id: `${topic}-${index}`, number: index, topic }));
+    const names = roundNames([
+      round(["Geography", "Geography", "Sports", "Entertainment", "Language", "Business", "Geography", "Sports", "Food & Drink", "History & Politics"]),
+      round(["Geography", "Geography", "Geography", "Geography", "Geography", "Geography", "Kenyan Geography", "Sports", "Sports", "Language"]),
+      round(["Entertainment", "Entertainment", "Sports", "Entertainment", "Language", "Business", "Geography", "Sports", "Food & Drink", "History & Politics"]),
+      round(["Sports", "Sports", "Sports", "Sports", "Geography", "Sports", "Sports", "Sports", "Sports", "Sports"]),
+      round(["History & Politics", "Entertainment", "Sports", "Language", "Business", "Geography", "Food & Drink", "Science & Tech", "Language", "Business"]),
+    ]);
+    // The strongly Geography round keeps it; the mixed first round takes General Knowledge.
+    expect(names).toEqual(["General Knowledge", "Geography", "Entertainment", "Sports", "Language"]);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
   it("only offers answer editing where it applies", () => {
     render(<QuizQuestionList nightId={NIGHT} questions={questions} />);
     expect(screen.getAllByRole("button", { name: /Edit answer/ })).toHaveLength(1);
