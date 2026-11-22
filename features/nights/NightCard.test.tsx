@@ -68,3 +68,18 @@ describe("NightGrid list view", () => {
   });
 });
 
+
+describe("NightGrid heading", () => {
+  it("shows each list's own heading with its count", async () => {
+    const { NightGrid } = await import("./NightGrid");
+    const played = { id: "p1", title: "Last Friday", venue: "", night_date: "2026-11-01", status: "played" as const, imported: false };
+    render(
+      <>
+        <NightGrid heading="Played" nights={[played]} viewKey="test-heading" />
+        <NightGrid heading="Past quizzes" nights={[{ ...played, id: "p2", imported: true }, { ...played, id: "p3", imported: true }]} viewKey="test-library" />
+      </>,
+    );
+    expect(screen.getByRole("heading", { name: "Played (1)" })).toHaveAttribute("id", "test-heading-played-heading");
+    expect(screen.getByRole("heading", { name: "Past quizzes (2)" })).toHaveAttribute("id", "test-library-past-quizzes-heading");
+  });
+});

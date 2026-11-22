@@ -48,7 +48,7 @@ export function PastQuizBrowser({ nights }: Readonly<{ nights: Night[] }>) {
         )}
       </p>
       {shown.length ? (
-        <NightGrid nights={shown} viewKey="library" showViewToggle />
+        <NightGrid heading="Past quizzes" nights={shown} viewKey="library" showViewToggle />
       ) : (
         <p className="rounded-lg border-[1.5px] border-dashed border-ink-200 bg-ink-50 px-4 py-8 text-center text-ink-600">No quizzes match. Try another title or dates.</p>
       )}

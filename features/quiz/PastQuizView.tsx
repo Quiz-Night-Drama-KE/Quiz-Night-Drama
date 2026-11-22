@@ -10,7 +10,7 @@ import type { PastQuiz } from "./queries";
  * nights created and run in the app stay in Plan. The back link returns to the right one.
  */
 export function PastQuizView({ quiz }: Readonly<{ quiz: PastQuiz }>) {
-  const back = quiz.imported ? { href: "/past-quizzes", label: "Library" } : { href: "/plan", label: "Plan" };
+  const back = quiz.imported ? { href: "/past-quizzes", label: "Library" } : { href: "/plan", label: "Quiz nights" };
   return (
     <>
       <Link href={back.href} className="-ml-2 mb-2 inline-flex min-h-11 w-fit items-center gap-1 rounded-pill px-2 text-sm font-bold hover:bg-ink-100">

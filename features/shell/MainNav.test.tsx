@@ -3,15 +3,15 @@ import { describe, expect, it } from "vitest";
 import { TabBarLinks, TopNavLinks } from "./MainNav";
 
 describe("Main navigation", () => {
-  it("has Plan, Venues and Library, with no Go live page: nights go live from their Plan card", () => {
+  it("has Quiz nights, Venues and Library, with no Go live page: nights go live from their card", () => {
     render(<TopNavLinks pathname="/plan" />);
-    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(["Plan", "Venues", "Library"]);
-    expect(screen.getByRole("link", { name: "Plan" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(["Quiz nights", "Venues", "Library"]);
+    expect(screen.getByRole("link", { name: "Quiz nights" })).toHaveAttribute("aria-current", "page");
   });
 
   it("adds Live now, leading back to the running game, only while one is live", () => {
     render(<TopNavLinks pathname="/plan" isLive />);
-    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(["Plan", "Live now (game running)", "Venues", "Library"]);
+    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(["Quiz nights", "Live now (game running)", "Venues", "Library"]);
     expect(screen.getByRole("link", { name: /Live now\s*\(game running\)/ })).toHaveAttribute("href", "/live/game");
   });
 

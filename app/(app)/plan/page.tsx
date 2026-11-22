@@ -14,7 +14,7 @@ import { manageableRoles } from "@/lib/account/members";
 import { getHost } from "@/lib/auth/host";
 import { EmptyState, ListSkeleton, PageHeader } from "@/features/shell/PageHeader";
 
-export const metadata: Metadata = { title: "Plan – Quiz Night Drama" };
+export const metadata: Metadata = { title: "Quiz nights – Quiz Night Drama" };
 
 async function Drafts() {
   const [nights, game] = await Promise.all([listDraftNights(), getRunningGame()]);
@@ -32,7 +32,7 @@ async function Drafts() {
   return (
     <>
       {notice}
-      <NightGrid nights={nights} liveGameTitle={game?.title ?? null} viewKey="plan" showViewToggle />
+      <NightGrid heading="Drafts" nights={nights} liveGameTitle={game?.title ?? null} viewKey="plan" showViewToggle />
     </>
   );
 }
@@ -42,18 +42,9 @@ async function Played() {
   const nights = await listPlayedNights({ imported: false });
   if (!nights.length) return null;
   return (
-    <section aria-labelledby="played-heading" className="mt-8">
+    <section aria-label="Played" className="mt-8">
       {/* Follows the same Cards / List choice as the drafts above; its own switch too, for when there are no drafts. */}
-      <NightGrid
-        nights={nights}
-        viewKey="plan"
-        showViewToggle
-        heading={
-          <h2 id="played-heading" className="font-display text-xl font-extrabold">
-            Played
-          </h2>
-        }
-      />
+      <NightGrid heading="Played" nights={nights} viewKey="plan" showViewToggle />
     </section>
   );
 }
@@ -73,7 +64,7 @@ export default function LibraryPage() {
   return (
     <>
       <PageHeader
-        title="Plan"
+        title="Quiz nights"
         description="Quiz nights you’re preparing, and the ones you’ve run. When one is ready, go live from its card."
         actions={
           <div className="flex flex-wrap items-center gap-2">

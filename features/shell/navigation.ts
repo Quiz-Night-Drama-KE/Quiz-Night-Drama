@@ -8,7 +8,7 @@ export type NavItem = { href: string; label: string; icon: AppIcon };
  * A bottom tab bar on phones, top pill navigation from 860px. (URLs keep their original names.)
  */
 export const NAV_ITEMS: NavItem[] = [
-  { href: "/plan", label: "Plan", icon: CalendarIcon },
+  { href: "/plan", label: "Quiz nights", icon: CalendarIcon },
   { href: "/venues", label: "Venues", icon: MapPinIcon },
   { href: "/past-quizzes", label: "Library", icon: LibraryIcon },
 ];
