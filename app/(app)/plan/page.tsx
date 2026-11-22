@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { ImportDialog } from "@/features/import/ImportDialog";
 import { NewNightDialog } from "@/features/nights/NewNightDialog";
 import { NightGrid } from "@/features/nights/NightGrid";
-import { listDraftNights, listVenues } from "@/features/nights/queries";
+import { listDraftNights, listPlayedNights, listVenues } from "@/features/nights/queries";
 import { SetupChecklist } from "@/features/onboarding/SetupChecklist";
 import { getSetupProgress } from "@/features/onboarding/queries";
 import { shouldShowChecklist } from "@/features/onboarding/setup";
@@ -27,6 +27,20 @@ async function Drafts() {
   return <NightGrid nights={nights} />;
 }
 
+/** Nights already run in the app, newest first, with their questions and results. */
+async function Played() {
+  const nights = await listPlayedNights({ imported: false });
+  if (!nights.length) return null;
+  return (
+    <section aria-labelledby="played-heading" className="mt-8 grid gap-3">
+      <h2 id="played-heading" className="font-display text-xl font-extrabold">
+        Played
+      </h2>
+      <NightGrid nights={nights} />
+    </section>
+  );
+}
+
 /** The setup checklist, until every step is done or the host hides it. */
 async function Setup() {
   const [progress, host] = await Promise.all([getSetupProgress(), getHost()]);
@@ -43,7 +57,7 @@ export default function LibraryPage() {
     <>
       <PageHeader
         title="Plan"
-        description="Quiz nights you’re preparing. Finish one, then go live."
+        description="Quiz nights you’re preparing, and the ones you’ve run. Finish one, then go live."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <ImportDialog variant="outline" />
@@ -58,6 +72,9 @@ export default function LibraryPage() {
       </Suspense>
       <Suspense fallback={<ListSkeleton />}>
         <Drafts />
+      </Suspense>
+      <Suspense>
+        <Played />
       </Suspense>
     </>
   );

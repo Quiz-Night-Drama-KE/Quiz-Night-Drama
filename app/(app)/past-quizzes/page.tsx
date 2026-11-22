@@ -9,12 +9,12 @@ import { EmptyState, ListSkeleton, PageHeader } from "@/features/shell/PageHeade
 export const metadata: Metadata = { title: "Past quizzes – Quiz Night Drama" };
 
 async function PastQuizzes() {
-  const nights = await listPlayedNights();
+  const nights = await listPlayedNights({ imported: true });
   if (!nights.length) {
     return (
       <EmptyState title="No past quizzes yet"
         icon={EmptyQuizzesIcon}>
-        Import a past quiz from a .csv, .xlsx or .xls file, or run one live: it lands here when you close the night.
+        Import a past quiz from MyQuiz or a .csv, .xlsx or .xls file. Its questions can then be reused when you plan.
       </EmptyState>
     );
   }
@@ -24,7 +24,7 @@ async function PastQuizzes() {
 export default function QuizzesPage() {
   return (
     <>
-      <PageHeader title="Past quizzes" description="Nights you’ve played or imported, newest first. Their questions can be reused when you plan." actions={<ImportDialog />} />
+      <PageHeader title="Past quizzes" description="Your library of imported quizzes, newest first. Their questions can be reused when you plan." actions={<ImportDialog />} />
       <Suspense fallback={<ListSkeleton />}>
         <PastQuizzes />
       </Suspense>

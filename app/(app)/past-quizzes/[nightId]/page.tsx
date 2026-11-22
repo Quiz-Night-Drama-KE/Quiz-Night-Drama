@@ -1,13 +1,10 @@
-import { ChevronLeftIcon, EmptyQuestionsIcon } from "@/components/icons";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
-import { PastQuizHeader } from "@/features/quiz/PastQuizHeader";
-import { QuizQuestionList } from "@/features/quiz/QuizQuestionList";
+import { PastQuizView } from "@/features/quiz/PastQuizView";
 import { getPastQuiz } from "@/features/quiz/queries";
-import { EmptyState, ListSkeleton } from "@/features/shell/PageHeader";
+import { ListSkeleton } from "@/features/shell/PageHeader";
 
 export const metadata: Metadata = { title: "Quiz – Quiz Night Drama" };
 
@@ -19,25 +16,9 @@ async function PastQuizPage({ params }: Readonly<{ params: Params }>) {
 
   const quiz = await getPastQuiz(nightId);
   if (!quiz) notFound();
-
-
-  return (
-    <>
-      <Link href="/past-quizzes" className="-ml-2 mb-2 inline-flex min-h-11 w-fit items-center gap-1 rounded-pill px-2 text-sm font-bold hover:bg-ink-100">
-        <ChevronLeftIcon aria-hidden className="size-4" />
-        Past quizzes
-      </Link>
-      <PastQuizHeader quiz={quiz} />
-
-      {quiz.questions.length ? (
-        <QuizQuestionList nightId={quiz.id} questions={quiz.questions} />
-      ) : (
-        <EmptyState title="No questions" icon={EmptyQuestionsIcon}>
-          This quiz has no questions saved.
-        </EmptyState>
-      )}
-    </>
-  );
+  // Past quizzes is the library of imported quizzes; nights run in the app belong to Plan.
+  if (!quiz.imported) redirect(`/plan/${quiz.id}`);
+  return <PastQuizView quiz={quiz} />;
 }
 
 export default function Page({ params }: Readonly<{ params: Params }>) {

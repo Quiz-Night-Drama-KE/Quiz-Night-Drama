@@ -6,13 +6,12 @@ vi.mock("next/navigation", () => ({
   notFound: vi.fn(() => {
     throw new Error("NEXT_NOT_FOUND");
   }),
-  redirect: vi.fn(() => {
-    throw new Error("NEXT_REDIRECT");
+  redirect: vi.fn((url: string) => {
+    throw new Error(`NEXT_REDIRECT:${url}`);
   }),
 }));
-vi.mock("@/features/night-plan/queries", () => ({ getNightPlan: vi.fn(), listNightQuestionTopics: vi.fn(async () => []) }));
+vi.mock("@/features/night-plan/queries", () => ({ getNightPlan: vi.fn() }));
 vi.mock("@/features/nights/queries", () => ({ listVenues: vi.fn(async () => []), listTopics: vi.fn(async () => []) }));
-vi.mock("@/features/question-bank/actions", () => ({ getBankOverview: vi.fn(async () => ({ topics: [], untagged: 0, unchecked: 0, venues: [], hasNoVenue: false, years: [] })) }));
 vi.mock("@/features/quiz/queries", () => ({ getPastQuiz: vi.fn() }));
 
 const { getNightPlan } = await import("@/features/night-plan/queries");
@@ -54,3 +53,23 @@ describe("past-quizzes/[nightId]", () => {
     await expect(renderInner(PastQuizPage({ params: Promise.resolve({ nightId: VALID_ID }) }))).rejects.toThrow("NEXT_NOT_FOUND");
   });
 });
+
+describe("where a played night lives", () => {
+  const quiz = (imported: boolean) => ({ id: VALID_ID, imported, title: "Quiz", venue: null, nightDate: "2026-11-01", questionCount: 0, questions: [], summary: { percentCorrect: null, difficulty: { easy: 0, medium: 0, hard: 0 }, players: 0 } });
+
+  it("sends a night run in the app from Past quizzes to Plan", async () => {
+    vi.mocked(getPastQuiz).mockResolvedValue(quiz(false) as never);
+    await expect(renderInner(PastQuizPage({ params: Promise.resolve({ nightId: VALID_ID }) }))).rejects.toThrow(`NEXT_REDIRECT:/plan/${VALID_ID}`);
+  });
+
+  it("shows a played app night in Plan, and sends an imported one to Past quizzes", async () => {
+    vi.mocked(getNightPlan).mockResolvedValue({ status: "played" } as never);
+    vi.mocked(getPastQuiz).mockResolvedValue(quiz(false) as never);
+    const view = (await renderInner(PlanPage({ params: Promise.resolve({ nightId: VALID_ID }) }))) as ReactElement<{ quiz: { imported: boolean } }>;
+    expect(view.props.quiz.imported).toBe(false);
+
+    vi.mocked(getPastQuiz).mockResolvedValue(quiz(true) as never);
+    await expect(renderInner(PlanPage({ params: Promise.resolve({ nightId: VALID_ID }) }))).rejects.toThrow(`NEXT_REDIRECT:/past-quizzes/${VALID_ID}`);
+  });
+});
+

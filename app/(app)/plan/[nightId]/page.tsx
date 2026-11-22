@@ -9,6 +9,8 @@ import { ReadinessLine } from "@/features/night-plan/ReadinessLine";
 import { ReviewSection } from "@/features/night-plan/ReviewSection";
 import { RoundsSection } from "@/features/night-plan/RoundsSection";
 import { getNightPlan } from "@/features/night-plan/queries";
+import { PastQuizView } from "@/features/quiz/PastQuizView";
+import { getPastQuiz } from "@/features/quiz/queries";
 import { listTopics, listVenues } from "@/features/nights/queries";
 import { ListSkeleton } from "@/features/shell/PageHeader";
 import { PRESET_TOPICS } from "@/lib/nights/topics";
@@ -24,7 +26,13 @@ async function NightPlanPage({ params }: Readonly<{ params: Params }>) {
 
   const [plan, venues, usedTopics] = await Promise.all([getNightPlan(nightId), listVenues(), listTopics()]);
   if (!plan) notFound();
-  if (plan.status === "played") redirect("/past-quizzes");
+  if (plan.status === "played") {
+    // A night run in the app stays in Plan, showing its questions and results; imported ones live in Past quizzes.
+    const quiz = await getPastQuiz(nightId);
+    if (!quiz) notFound();
+    if (quiz.imported) redirect(`/past-quizzes/${nightId}`);
+    return <PastQuizView quiz={quiz} />;
+  }
 
   const topics = [...new Set([...PRESET_TOPICS, ...usedTopics])].sort((a, b) => a.localeCompare(b));
 
