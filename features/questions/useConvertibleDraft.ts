@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { valuesDiffer } from "@/lib/forms/dirtiness";
 import { type AttentionField, convertDraft } from "@/lib/questions/convert";
-import type { QuestionDraft } from "@/lib/questions/draft";
+import { emptyDraft, type QuestionDraft } from "@/lib/questions/draft";
 import type { QuestionType } from "@/lib/questions/types";
 
 /** The editor parts that need a look after a type change, each with what to look at. */
@@ -52,6 +52,12 @@ export function useConvertibleDraft(initial: QuestionDraft) {
     setState((previous) => ({ ...previous, draft: { ...previous.draft, ...change }, attention: withoutSettled(previous.attention, Object.keys(change) as (keyof QuestionDraft)[]) }));
 
   const switchTo = (previous: State, to: QuestionType, isUndo = false): State => {
+    // Switching away from a type with no answers loses nothing, so there's nothing to report or undo.
+    // Answers the host wrote earlier for the type they're returning to still come back.
+    if (!isUndo && previous.draft.type !== to && !hasAnswerWork(previous.draft)) {
+      const draft = { ...(previous.left[to] ?? emptyDraft(to)), text: previous.draft.text };
+      return { ...previous, draft, attention: {}, switchedFrom: null, justSwitched: null };
+    }
     const from = previous.draft.type;
     if (from === to) return previous;
     const left = { ...previous.left, [from]: previous.draft };
@@ -101,3 +107,8 @@ export function useConvertibleDraft(initial: QuestionDraft) {
 }
 
 export type ConvertibleDraft = ReturnType<typeof useConvertibleDraft>;
+
+/** Whether the host has written anything beyond the question itself (answers, options, a range…), which a type switch could change. */
+export function hasAnswerWork(draft: QuestionDraft): boolean {
+  return valuesDiffer({ ...draft, text: "" }, { ...emptyDraft(draft.type), text: "" });
+}

@@ -198,11 +198,21 @@ describe("QuestionEditor", () => {
     expect(screen.getByLabelText("Wrong answer 1")).not.toHaveAttribute("aria-invalid");
   });
 
-  it("makes no fuss when a blank question changes type", async () => {
+  it("makes no fuss when a question with no answers yet changes type", async () => {
     render(<QuestionEditor target={target} onClose={() => {}} />);
+    // Only the question is written: switching loses nothing, so there's no "Changed from…" note.
+    await userEvent.type(await screen.findByLabelText("Question"), "Capital of Kenya?");
     await chooseType("Checkbox");
-    expect(screen.getByRole("status")).toHaveTextContent("Changed from Button to Checkbox");
+    expect(screen.queryByText(/Changed from/)).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Question")).toHaveValue("Capital of Kenya?");
     expect(screen.getByLabelText("Option 1")).not.toHaveAttribute("aria-invalid");
+  });
+
+  it("shows the note once the host has written answers, then switches type", async () => {
+    render(<QuestionEditor target={target} onClose={() => {}} />);
+    await userEvent.type(await screen.findByLabelText("Correct answer"), "Nairobi");
+    await chooseType("Type answer");
+    expect(screen.getByRole("status")).toHaveTextContent("Changed from Button to Type answer");
   });
 
   it("saves a converted question and clears the switch notice for the next one", async () => {
