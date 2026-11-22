@@ -2,11 +2,12 @@ import type * as React from "react"
 import { CircleAlertIcon, CircleCheckIcon, InfoIcon, WarningIcon, type AppIcon } from "@/components/icons"
 import { cn } from "@/lib/utils"
 
+// Banners use their tone's background at half strength: a whole paragraph on the full chip colour is too heavy.
 const TONES: Record<"info" | "warning" | "success" | "danger", { icon: AppIcon; box: string; icon_: string }> = {
   info: { icon: InfoIcon, box: "border-cyan-200 bg-cyan-50", icon_: "text-cyan-700" },
-  warning: { icon: WarningIcon, box: "border-warning/30 bg-warning-bg", icon_: "text-warning" },
-  success: { icon: CircleCheckIcon, box: "border-success/30 bg-success-bg", icon_: "text-success" },
-  danger: { icon: CircleAlertIcon, box: "border-danger/30 bg-danger-bg", icon_: "text-danger" },
+  warning: { icon: WarningIcon, box: "border-warning/30 bg-warning-bg/50", icon_: "text-warning" },
+  success: { icon: CircleCheckIcon, box: "border-success/30 bg-success-bg/50", icon_: "text-success" },
+  danger: { icon: CircleAlertIcon, box: "border-danger/30 bg-danger-bg/50", icon_: "text-danger" },
 }
 
 type NoticeProps = {

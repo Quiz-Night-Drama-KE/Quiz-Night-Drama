@@ -44,6 +44,11 @@ const RULES: Rule[] = [
     message: "Progress bars use the --color-progress token: don't override the indicator's colour.",
     pattern: /data-\[slot=progress-indicator\]:bg-/,
   },
+  {
+    name: "colour with a missing opacity",
+    message: "A colour class ends in “/” with no opacity (e.g. border-warning/): add the number, like /30.",
+    pattern: /\b(?:bg|border|text|ring|outline|fill|stroke|from|to)-[a-z0-9-]+\/(?=["'`\s])/,
+  },
 ]
 
 describe("design-system rules", () => {
