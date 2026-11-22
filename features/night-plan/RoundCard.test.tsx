@@ -39,13 +39,17 @@ describe("RoundCard", () => {
     expect(onFillWithAi).toHaveBeenCalled();
   });
 
-  it("says when the database has nothing for the topic and suggests AI", () => {
+  it("hides the picker when the database has nothing for the topic, and suggests AI or writing your own", () => {
     renderCard({ bankCount: 0 });
-    expect(screen.getByText("Your database has no Sport questions yet. Fill the gaps with AI instead.")).toBeInTheDocument();
+    expect(screen.getByText("Your database has no Sport questions yet, so fill the gaps with AI or add your own.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Pick from your questions" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Fill the gaps with AI" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add question" })).toBeInTheDocument();
   });
 
-  it("says when the database has too few for what's left", () => {
+  it("says when the database has too few for what's left, keeping the picker for those few", () => {
     renderCard({ bankCount: 4 });
+    expect(screen.getByRole("button", { name: "Pick from your questions" })).toBeInTheDocument();
     expect(screen.getByText(/only 4 Sport questions, fewer than the 10/)).toBeInTheDocument();
   });
 

@@ -12,6 +12,6 @@ export function bankCountFor(topic: string, overview: Pick<BankOverview, "topics
 export function bankShortfallHint(topic: string, bankCount: number, left: number): string | null {
   if (left <= 0 || bankCount >= left) return null;
   const what = isMixedTopic(topic) ? "questions" : `${topic} questions`;
-  if (bankCount === 0) return `Your database has no ${what} yet. Fill the gaps with AI instead.`;
+  if (bankCount === 0) return `Your database has no ${what} yet, so fill the gaps with AI or add your own.`;
   return `Your database has only ${bankCount} ${what}, fewer than the ${left} this round still needs. Pick those, then fill the gaps with AI.`;
 }

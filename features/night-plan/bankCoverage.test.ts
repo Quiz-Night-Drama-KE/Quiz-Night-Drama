@@ -21,8 +21,8 @@ describe("bankShortfallHint", () => {
   });
 
   it("suggests AI when the database has none or too few", () => {
-    expect(bankShortfallHint("Sport", 0, 10)).toBe("Your database has no Sport questions yet. Fill the gaps with AI instead.");
+    expect(bankShortfallHint("Sport", 0, 10)).toBe("Your database has no Sport questions yet, so fill the gaps with AI or add your own.");
     expect(bankShortfallHint("Music", 3, 10)).toBe("Your database has only 3 Music questions, fewer than the 10 this round still needs. Pick those, then fill the gaps with AI.");
-    expect(bankShortfallHint("General Knowledge", 0, 5)).toBe("Your database has no questions yet. Fill the gaps with AI instead.");
+    expect(bankShortfallHint("General Knowledge", 0, 5)).toBe("Your database has no questions yet, so fill the gaps with AI or add your own.");
   });
 });

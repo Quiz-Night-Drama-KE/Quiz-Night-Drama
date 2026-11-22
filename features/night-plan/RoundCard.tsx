@@ -74,7 +74,8 @@ export function RoundCard({
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {left > 0 && <BankDialog nightId={nightId} roundId={round.id} topic={round.topic} room={left} disabled={fillingRoundId === round.id} />}
+          {/* The picker only shows questions on this round's topic, so with none in the database it would open empty. */}
+          {left > 0 && bankCount !== 0 && <BankDialog nightId={nightId} roundId={round.id} topic={round.topic} room={left} disabled={fillingRoundId === round.id} />}
           {left > 0 &&
             (fillingRoundId === round.id ? (
               <span role="status" className="flex items-center gap-1.5 text-sm text-ink-600">
