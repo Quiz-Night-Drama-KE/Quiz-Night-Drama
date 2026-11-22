@@ -29,12 +29,14 @@ export type Review = {
   date: string;
   decisions: Record<number, Decision>;
   edits: Record<number, QuestionDraft>;
-  /** Items whose answer AI filled in, so the host knows to check them. */
-  aiFilled: Record<number, true>;
+  /** Items AI changed, so the host knows to check them: it filled the answer, or reworded an out-of-date question. */
+  aiFilled: Record<number, AiChange>;
   /** AI's out-of-date check, by question text: a reason, or null when it looks timeless. */
   freshness: Record<string, string | null>;
   current: number;
 };
+
+export type AiChange = "answer" | "rewrite";
 
 export type SetReview = (update: (review: Review) => Review) => void;
 
@@ -70,6 +72,11 @@ export function effectiveItems(review: Review): ImportItem[] {
 }
 
 export const OUT_OF_DATE_PREFIX = "May be out of date:";
+
+/** Whether AI's out-of-date check flagged this question. */
+export function isOutOfDate(item: ImportItem): boolean {
+  return item.reason.includes(OUT_OF_DATE_PREFIX);
+}
 
 /** A ready or to-review question AI flagged as out of date goes to review, with AI's reason. */
 function withFreshness(item: ImportItem, freshness: Review["freshness"]): ImportItem {

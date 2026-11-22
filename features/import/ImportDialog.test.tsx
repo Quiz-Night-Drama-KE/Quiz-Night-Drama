@@ -18,7 +18,10 @@ vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
   const result = await checkImportFreshness(JSON.parse(String(init.body)) as FreshnessInput);
   return new Response(JSON.stringify(result));
 });
+type RewriteInput = { text: string; answer: string; options: string[]; year?: string | null };
+const suggestTimelessRewrite = vi.fn<(question: RewriteInput) => Promise<{ error: string } | { rewrite: { question: string; answer: string } | null }>>();
 vi.mock("./actions", () => ({
+  suggestTimelessRewrite: (question: RewriteInput) => suggestTimelessRewrite(question),
   importQuiz: (input: ImportInput) => importQuiz(input),
   listLibraryQuestionTexts: () => listLibraryQuestionTexts(),
   suggestMissingAnswers: (questions: MissingAnswer[]) => suggestMissingAnswers(questions),
@@ -326,6 +329,54 @@ describe("ImportDialog", () => {
       } finally {
         vi.useRealTimers();
       }
+    });
+  });
+
+  describe("one-click AI fix on a question", () => {
+    const answerless = { type: "button", question: "Hottest place on earth?", options: [], answer: "Death Valley", answers: [], items: [], value: null, min: null, max: null, unit: "", alternatives: [] };
+
+    it("fills a missing answer and approves the question in one click", async () => {
+      parseFile.mockResolvedValue([{ name: "Sheet1", rows: [["Question", "Answer", "Options", "Date"], ["Hottest place on earth?", "", "Lut Desert|Death Valley|Sahara|Danakil", "2020-04-18"]] }]);
+      listLibraryQuestionTexts.mockResolvedValue([]);
+      suggestMissingAnswers.mockResolvedValue({ answers: [answerless as QuestionSpec] });
+      await uploadFile();
+
+      const card = await screen.findByRole("article", { name: "Question 1 of 1" });
+      await userEvent.click(within(card).getByRole("button", { name: "AI-fill & approve" }));
+
+      expect(await within(card).findByRole("button", { name: "Approved" })).toHaveAttribute("aria-pressed", "true");
+      expect(card).toHaveTextContent("Answer filled in by AI");
+      expect(within(card).queryByRole("button", { name: "AI-fill & approve" })).not.toBeInTheDocument();
+    });
+
+    it("rewords an out-of-date question and approves it in one click", async () => {
+      parseFile.mockResolvedValue([{ name: "Sheet1", rows: [["Question", "Answer", "Options", "Date"], ["Who is the reigning Miss Universe?", "Zozibini Tunzi", "", "2020-04-18"]] }]);
+      listLibraryQuestionTexts.mockResolvedValue([]);
+      checkImportFreshness.mockImplementation(async (questions) => ({ reasons: questions.map(() => "Miss Universe changes every year.") }));
+      suggestTimelessRewrite.mockResolvedValue({ rewrite: { question: "Who won Miss Universe 2019?", answer: "" } });
+      await uploadFile();
+
+      const card = await screen.findByRole("article", { name: "Question 1 of 1" });
+      await userEvent.click(await within(card).findByRole("button", { name: "AI-reword & approve" }));
+
+      expect(await within(card).findByText("Who won Miss Universe 2019?")).toBeInTheDocument();
+      expect(within(card).getByRole("button", { name: "Approved" })).toHaveAttribute("aria-pressed", "true");
+      expect(card).toHaveTextContent("Reworded by AI so it won’t go out of date");
+      expect(suggestTimelessRewrite).toHaveBeenCalledWith(expect.objectContaining({ text: "Who is the reigning Miss Universe?", answer: "Zozibini Tunzi", year: "2020" }));
+    });
+
+    it("leaves the question undecided when AI can't reword it", async () => {
+      parseFile.mockResolvedValue([{ name: "Sheet1", rows: [["Question", "Answer", "Options", "Date"], ["Who is the reigning Miss Universe?", "Zozibini Tunzi", "", "2020-04-18"]] }]);
+      listLibraryQuestionTexts.mockResolvedValue([]);
+      checkImportFreshness.mockImplementation(async (questions) => ({ reasons: questions.map(() => "Miss Universe changes every year.") }));
+      suggestTimelessRewrite.mockResolvedValue({ rewrite: null });
+      await uploadFile();
+
+      const card = await screen.findByRole("article", { name: "Question 1 of 1" });
+      await userEvent.click(await within(card).findByRole("button", { name: "AI-reword & approve" }));
+
+      expect(await screen.findByText(/AI couldn’t find a wording/)).toBeInTheDocument();
+      expect(within(card).getByRole("button", { name: "Approve" })).toHaveAttribute("aria-pressed", "false");
     });
   });
 });

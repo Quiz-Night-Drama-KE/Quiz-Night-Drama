@@ -1,4 +1,4 @@
-import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, XIcon } from "@/components/icons";
+import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, LoaderCircleIcon, SparklesIcon, XIcon } from "@/components/icons";
 import { useId } from "react";
 import { Chip } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import type { ImportItem } from "@/lib/import/items";
 import type { QuestionDraft } from "@/lib/questions/types";
 import { cn } from "@/lib/utils";
 import { AnswerPanel } from "./AnswerPanel";
-import type { Decision } from "./review";
+import type { AiChange, Decision } from "./review";
 
 const STATUS_CHIP = {
   review: { label: "To review", variant: "warning" },
@@ -24,11 +24,23 @@ type ImportCardProps = {
   onMove: (step: number) => void;
   onEdit: (draft: QuestionDraft) => void;
   onDecide: (decision: Decision) => void;
-  isAiFilled?: boolean;
+  /** What AI changed on this question, if anything. */
+  aiChange?: AiChange;
+  /** The one-click AI fix this question can have: fill its answer, or reword it so it won't go stale. */
+  aiFix?: AiChange | null;
+  isAiFixing?: boolean;
+  onAiFixAndApprove?: () => void;
+};
+
+const AI_FIX_LABEL: Record<AiChange, string> = { answer: "AI-fill & approve", rewrite: "AI-reword & approve" };
+
+const AI_CHANGE_NOTICE: Record<AiChange, { title: string; body: string }> = {
+  answer: { title: "Answer filled in by AI", body: "Check it’s right before you import. Change it below if it isn’t." },
+  rewrite: { title: "Reworded by AI so it won’t go out of date", body: "Check the wording and answer before you import. Change the answer below if it isn’t right." },
 };
 
 /** One question that needs a look: its answer, any warnings, and approve or reject. */
-export function ImportCard({ item, position, total, decision, onMove, onEdit, onDecide, isAiFilled }: Readonly<ImportCardProps>) {
+export function ImportCard({ item, position, total, decision, onMove, onEdit, onDecide, aiChange, aiFix, isAiFixing = false, onAiFixAndApprove }: Readonly<ImportCardProps>) {
   const answerId = useId();
   const chip = item.status === "ready" ? null : STATUS_CHIP[item.status];
   const { draft } = item;
@@ -65,9 +77,9 @@ export function ImportCard({ item, position, total, decision, onMove, onEdit, on
           {item.reason}
         </Notice>
       )}
-      {isAiFilled && (
-        <Notice tone="info" title="Answer filled in by AI">
-          Check it’s right before you import. Change it below if it isn’t.
+      {aiChange && (
+        <Notice tone="info" title={AI_CHANGE_NOTICE[aiChange].title}>
+          {AI_CHANGE_NOTICE[aiChange].body}
         </Notice>
       )}
       {hasAnswerPanel && <AnswerPanel id={answerId} draft={draft} onChange={onEdit} />}
@@ -83,7 +95,13 @@ export function ImportCard({ item, position, total, decision, onMove, onEdit, on
             <XIcon aria-hidden />
             {decision === "reject" ? "Rejected" : "Reject"}
           </Button>
-          <Button size="sm" aria-pressed={decision === "approve"} onClick={() => onDecide("approve")}>
+          {aiFix && decision !== "approve" && onAiFixAndApprove && (
+            <Button variant="outline" size="sm" disabled={isAiFixing} onClick={onAiFixAndApprove}>
+              {isAiFixing ? <LoaderCircleIcon aria-hidden className="animate-spin" /> : <SparklesIcon aria-hidden />}
+              {isAiFixing ? "AI is working…" : AI_FIX_LABEL[aiFix]}
+            </Button>
+          )}
+          <Button size="sm" aria-pressed={decision === "approve"} disabled={isAiFixing} onClick={() => onDecide("approve")}>
             <CheckIcon aria-hidden />
             {decision === "approve" ? "Approved" : "Approve"}
           </Button>

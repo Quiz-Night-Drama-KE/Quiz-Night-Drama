@@ -38,7 +38,7 @@ export function ReviewStep({ review, setReview, onRestart, onImported }: Readonl
   const blocker = quizBlocker(review);
   const confirmDiscard = useConfirmDiscard();
   const freshnessCheck = useFreshnessCheck(review, setReview);
-  const { error, isFilling, isPending, willFillWithAi, decide, approveRemaining, runImport } = useReviewActions({ review, setReview, attention, approved, onImported });
+  const { error, isFilling, isPending, willFillWithAi, fixingIndex, aiFixFor, decide, aiFixAndApprove, approveRemaining, runImport } = useReviewActions({ review, setReview, attention, approved, onImported });
 
   return (
     <>
@@ -80,7 +80,10 @@ export function ReviewStep({ review, setReview, onRestart, onImported }: Readonl
               total={attention.length}
               decision={decisionFor(item, review.decisions)}
               onMove={(step) => setReview((current) => ({ ...current, current: position + step }))}
-              isAiFilled={!!review.aiFilled[item.index]}
+              aiChange={review.aiFilled[item.index]}
+              aiFix={aiFixFor(item)}
+              isAiFixing={fixingIndex === item.index}
+              onAiFixAndApprove={() => void aiFixAndApprove(item)}
               onEdit={(draft) =>
                 setReview((current) => {
                   // The host changed the answer, so it's theirs now, not AI's.
