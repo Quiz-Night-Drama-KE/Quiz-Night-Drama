@@ -1,0 +1,51 @@
+"use client";
+
+import { useState } from "react";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { NightGrid } from "./NightGrid";
+import type { Night } from "./queries";
+
+type Filter = "all" | "draft" | "played";
+
+const FILTERS: { value: Filter; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "draft", label: "Drafts" },
+  { value: "played", label: "Played" },
+];
+
+const PILL =
+  "min-h-8 rounded-pill border-[1.5px] border-ink-200 bg-white px-3 text-ink-900 hover:bg-white hover:text-ink-900 data-pressed:border-indigo-700 data-pressed:bg-indigo-50 data-pressed:text-indigo-700";
+
+/** Every quiz night made in the app in one list, newest first, narrowed to drafts or played nights by a filter. */
+export function QuizNightBrowser({ nights, liveGameTitle }: Readonly<{ nights: Night[]; liveGameTitle: string | null }>) {
+  const [filter, setFilter] = useState<Filter>("all");
+  const sorted = [...nights].sort((a, b) => b.night_date.localeCompare(a.night_date));
+  const countOf = (value: Filter) => (value === "all" ? nights.length : nights.filter((night) => night.status === value).length);
+  const shown = filter === "all" ? sorted : sorted.filter((night) => night.status === filter);
+  return (
+    <div className="grid gap-4">
+      <ToggleGroup
+        aria-label="Show"
+        value={[filter]}
+        onValueChange={(values: string[]) => {
+          const next = values.at(-1) as Filter | undefined;
+          if (next) setFilter(next);
+        }}
+        className="flex-wrap gap-1.5"
+      >
+        {FILTERS.map(({ value, label }) => (
+          <ToggleGroupItem key={value} value={value} size="sm" className={PILL}>
+            {label} ({countOf(value)})
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+      {shown.length ? (
+        <NightGrid nights={shown} liveGameTitle={liveGameTitle} viewKey="plan" showViewToggle />
+      ) : (
+        <p className="rounded-lg border-[1.5px] border-dashed border-ink-200 bg-ink-50 px-4 py-8 text-center text-ink-600">
+          {filter === "draft" ? "No drafts. Start a new quiz night to plan one." : "No played nights yet. They show here once you’ve run one and closed it."}
+        </p>
+      )}
+    </div>
+  );
+}

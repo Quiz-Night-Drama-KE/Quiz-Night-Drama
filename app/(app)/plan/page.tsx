@@ -3,7 +3,7 @@ import { EmptyLibraryIcon } from "@/components/icons";
 import { Suspense } from "react";
 import { ImportDialog } from "@/features/import/ImportDialog";
 import { NewNightDialog } from "@/features/nights/NewNightDialog";
-import { NightGrid } from "@/features/nights/NightGrid";
+import { QuizNightBrowser } from "@/features/nights/QuizNightBrowser";
 import { getRunningGame } from "@/features/live/queries";
 import { RunningGameNotice } from "@/features/live/RunningGameNotice";
 import { listDraftNights, listPlayedNights, listVenues } from "@/features/nights/queries";
@@ -16,14 +16,16 @@ import { EmptyState, ListSkeleton, PageHeader } from "@/features/shell/PageHeade
 
 export const metadata: Metadata = { title: "Quiz nights – Quiz Night Drama" };
 
-async function Drafts() {
-  const [nights, game] = await Promise.all([listDraftNights(), getRunningGame()]);
+/** Every quiz night made in the app (drafts and played) in one list, with a filter. */
+async function Nights() {
+  const [drafts, played, game] = await Promise.all([listDraftNights(), listPlayedNights({ imported: false }), getRunningGame()]);
   const notice = game && <RunningGameNotice gameId={game.id} title={game.title} />;
+  const nights = [...drafts, ...played];
   if (!nights.length) {
     return (
       <>
         {notice}
-        <EmptyState title="No drafts yet" icon={EmptyLibraryIcon}>
+        <EmptyState title="No quiz nights yet" icon={EmptyLibraryIcon}>
           Start a new quiz night: add its details, build rounds from your past questions (or with AI), review them, then go live from its card.
         </EmptyState>
       </>
@@ -32,20 +34,8 @@ async function Drafts() {
   return (
     <>
       {notice}
-      <NightGrid heading="Drafts" nights={nights} liveGameTitle={game?.title ?? null} viewKey="plan" showViewToggle />
+      <QuizNightBrowser nights={nights} liveGameTitle={game?.title ?? null} />
     </>
-  );
-}
-
-/** Nights already run in the app, newest first, with their questions and results. */
-async function Played() {
-  const nights = await listPlayedNights({ imported: false });
-  if (!nights.length) return null;
-  return (
-    <section aria-label="Played" className="mt-8">
-      {/* Follows the same Cards / List choice as the drafts above; its own switch too, for when there are no drafts. */}
-      <NightGrid heading="Played" nights={nights} viewKey="plan" showViewToggle />
-    </section>
   );
 }
 
@@ -79,10 +69,7 @@ export default function LibraryPage() {
         <Setup />
       </Suspense>
       <Suspense fallback={<ListSkeleton />}>
-        <Drafts />
-      </Suspense>
-      <Suspense>
-        <Played />
+        <Nights />
       </Suspense>
     </>
   );
