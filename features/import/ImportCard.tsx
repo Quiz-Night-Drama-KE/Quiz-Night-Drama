@@ -1,4 +1,4 @@
-import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, LoaderCircleIcon, SparklesIcon, WarningIcon, XIcon } from "@/components/icons";
+import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, LoaderCircleIcon, SparklesIcon, XIcon } from "@/components/icons";
 import { useId } from "react";
 import { Chip } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -73,13 +73,9 @@ export function ImportCard({ item, position, total, decision, onMove, onEdit, on
       </div>
       <p className={cn("text-lg font-bold", decision === "reject" && "opacity-60")}>{draft.text || "(no question text)"}</p>
       {item.reason && decision !== "approve" && (
-        <p className="flex gap-2 text-sm text-ink-700">
-          <WarningIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" />
-          <span>
-            <span className="sr-only">Needs a look: </span>
-            {item.reason}
-          </span>
-        </p>
+        <Notice tone="warning" title="Needs a look">
+          {item.reason}
+        </Notice>
       )}
       {aiChange && (
         <Notice tone="info" title={AI_CHANGE_NOTICE[aiChange].title}>
