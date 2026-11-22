@@ -1,4 +1,4 @@
-import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, LoaderCircleIcon, SparklesIcon, XIcon } from "@/components/icons";
+import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, LoaderCircleIcon, SparklesIcon, WarningIcon, XIcon } from "@/components/icons";
 import { useId } from "react";
 import { Chip } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import type { ImportItem } from "@/lib/import/items";
 import type { QuestionDraft } from "@/lib/questions/types";
 import { cn } from "@/lib/utils";
 import { AnswerPanel } from "./AnswerPanel";
-import type { AiChange, Decision } from "./review";
+import { type AiChange, type Decision, isOutOfDate } from "./review";
 
 const STATUS_CHIP = {
   review: { label: "To review", variant: "warning" },
@@ -73,16 +73,20 @@ export function ImportCard({ item, position, total, decision, onMove, onEdit, on
       </div>
       <p className={cn("text-lg font-bold", decision === "reject" && "opacity-60")}>{draft.text || "(no question text)"}</p>
       {item.reason && decision !== "approve" && (
-        <Notice tone="warning" title="Needs a look">
-          {item.reason}
-        </Notice>
+        <p className="flex gap-2 text-sm text-ink-700">
+          <WarningIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" />
+          <span>
+            <span className="sr-only">Needs a look: </span>
+            {item.reason}
+          </span>
+        </p>
       )}
       {aiChange && (
         <Notice tone="info" title={AI_CHANGE_NOTICE[aiChange].title}>
           {AI_CHANGE_NOTICE[aiChange].body}
         </Notice>
       )}
-      {hasAnswerPanel && <AnswerPanel id={answerId} draft={draft} onChange={onEdit} />}
+      {hasAnswerPanel && <AnswerPanel id={answerId} draft={draft} onChange={onEdit} canTypeNewAnswer={isOutOfDate(item)} />}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink-200 pt-3">
         <p className="text-sm font-bold text-ink-600">
           <span aria-hidden className="mr-1.5 inline-grid size-5 place-items-center rounded-full bg-ink-100 text-xs text-ink-900">

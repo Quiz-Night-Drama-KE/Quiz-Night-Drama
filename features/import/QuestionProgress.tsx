@@ -1,16 +1,14 @@
 import { CheckCheckIcon, LoaderCircleIcon, SparklesIcon } from "@/components/icons";
-import { Chip } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import type { ImportItem, ImportStatus } from "@/lib/import/items";
+import type { ImportItem } from "@/lib/import/items";
 import { cn } from "@/lib/utils";
-import { type Decision, decisionFor, plural, type Review } from "./review";
+import { type Decision, decisionFor, type Review } from "./review";
 
 const DECISION_LABEL: Record<Decision | "none", string> = { approve: "approved", reject: "rejected", none: "to decide" };
 
 type QuestionProgressProps = {
   attention: ImportItem[];
-  counts: Record<ImportStatus, number>;
   decided: number;
   undecided: number;
   position: number;
@@ -22,9 +20,9 @@ type QuestionProgressProps = {
   onJump: (index: number) => void;
 };
 
-/** How many questions are decided, the status counts, and a button per question to jump to it. */
+/** How many questions are decided, and a button per question to jump to it. */
 export function QuestionProgress(props: Readonly<QuestionProgressProps>) {
-  const { attention, counts, decided, undecided, position, decisions, isFilling, willFillWithAi, onApproveRemaining, onJump } = props;
+  const { attention, decided, undecided, position, decisions, isFilling, willFillWithAi, onApproveRemaining, onJump } = props;
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -32,12 +30,6 @@ export function QuestionProgress(props: Readonly<QuestionProgressProps>) {
           <h3 className="font-extrabold">
             {decided} of {attention.length} decided
           </h3>
-          <div className="flex flex-wrap gap-1.5">
-            {counts.ready > 0 && <Chip variant="success">{counts.ready} ready</Chip>}
-            {counts.review > 0 && <Chip variant="warning">{counts.review} to review</Chip>}
-            {counts.duplicate > 0 && <Chip variant="warning">{plural(counts.duplicate, "likely duplicate")}</Chip>}
-            {counts.missing > 0 && <Chip variant="destructive">{counts.missing} missing</Chip>}
-          </div>
         </div>
         {undecided > 0 && (
           <Button variant="outline" size="sm" disabled={isFilling} onClick={onApproveRemaining}>

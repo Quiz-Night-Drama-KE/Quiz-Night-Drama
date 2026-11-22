@@ -5,7 +5,7 @@ export function FreshnessProgress({
   checked,
   total,
 }: Readonly<{ checked: number; total: number }>) {
-  // Matches the "decided" progress just below it: same heading, bar and caption styles.
+  // Same heading, bar and caption styles as the "decided" progress on the review screen.
   return (
     <div className="grid gap-1.5">
       <div className="flex items-baseline justify-between gap-3">

@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { CheckIcon, XIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { Notice } from "@/components/ui/notice";
@@ -25,8 +26,14 @@ function quizBlocker(review: Review): string {
   return "";
 }
 
-/** Step 2: set the quiz details and decide on every question that needs a look. */
+type Stage = "details" | "review" | "import";
+
+/**
+ * Steps 2–4, one job per screen: confirm the quiz details while AI checks the questions,
+ * decide on the questions that need a look, then import.
+ */
 export function ReviewStep({ review, setReview, onRestart, onImported }: Readonly<ReviewStepProps>) {
+  const [stage, setStage] = useState<Stage>("details");
   const items = useMemo(() => effectiveItems(review), [review]);
   const counts: Record<ImportStatus, number> = { ready: 0, review: 0, duplicate: 0, missing: 0 };
   items.forEach((item) => counts[item.status]++);
@@ -40,79 +47,144 @@ export function ReviewStep({ review, setReview, onRestart, onImported }: Readonl
   const freshnessCheck = useFreshnessCheck(review, setReview);
   const { error, isFilling, isPending, willFillWithAi, fixingIndex, aiFixFor, decide, aiFixAndApprove, approveRemaining, runImport } = useReviewActions({ review, setReview, attention, approved, onImported });
 
+  const chooseAnotherFile = (
+    <Button variant="outline" onClick={async () => (await confirmDiscard()) && onRestart()}>
+      Choose another file
+    </Button>
+  );
+
+  if (stage === "details") {
+    return (
+      <>
+        <StageHeading title="Quiz details" step={2} />
+        <QuizDetails review={review} setReview={setReview} questionCount={items.length} />
+        {freshnessCheck.isChecking && <FreshnessProgress checked={freshnessCheck.checked} total={freshnessCheck.total} />}
+        <FreshnessFailure failedCount={freshnessCheck.failedCount} total={freshnessCheck.total} />
+        {!items.length && <Notice tone="warning">No questions were found in this sheet. Check the column matches above.</Notice>}
+        <DialogFooter>
+          {chooseAnotherFile}
+          <Button
+            onClick={() => setStage(attention.length ? "review" : "import")}
+            disabled={!items.length || !!blocker || freshnessCheck.isChecking}
+            title={blocker || undefined}
+          >
+            {freshnessCheck.isChecking ? "Checking questions…" : "Continue"}
+          </Button>
+        </DialogFooter>
+      </>
+    );
+  }
+
+  if (stage === "review" && item) {
+    return (
+      <>
+        <StageHeading title={`Review ${plural(attention.length, "question")}`} step={3} />
+        <section aria-label="Questions" className="grid gap-3">
+          <QuestionProgress
+            attention={attention}
+            decided={attention.length - undecided}
+            undecided={undecided}
+            position={position}
+            decisions={review.decisions}
+            isFilling={isFilling}
+            willFillWithAi={willFillWithAi}
+            onApproveRemaining={() => void approveRemaining()}
+            onJump={(index) => setReview((current) => ({ ...current, current: index }))}
+          />
+          <ImportCard
+            key={item.index}
+            item={item}
+            position={position}
+            total={attention.length}
+            decision={decisionFor(item, review.decisions)}
+            onMove={(step) => setReview((current) => ({ ...current, current: position + step }))}
+            aiChange={review.aiFilled[item.index]}
+            aiFix={aiFixFor(item)}
+            isAiFixing={fixingIndex === item.index}
+            onAiFixAndApprove={() => void aiFixAndApprove(item)}
+            onEdit={(draft) =>
+              setReview((current) => {
+                // The host changed the answer, so it's theirs now, not AI's.
+                const aiFilled = { ...current.aiFilled };
+                delete aiFilled[item.index];
+                return { ...current, edits: { ...current.edits, [item.index]: draft }, aiFilled };
+              })
+            }
+            onDecide={(decision) => decide(item, decision)}
+          />
+        </section>
+        <FormMessage>{error}</FormMessage>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setStage("details")}>
+            Back
+          </Button>
+          <Button onClick={() => setStage("import")} disabled={undecided > 0}>
+            {undecided > 0 ? `${undecided} to decide` : "Continue"}
+          </Button>
+        </DialogFooter>
+      </>
+    );
+  }
+
+  const rejected = items.length - approved.length;
+  const reviewedApproved = approved.filter((candidate) => candidate.status !== "ready").length;
   return (
     <>
-      <div className="grid gap-2.5">
-        <DialogTitle>Approve questions</DialogTitle>
-        <Steps step={2} />
-      </div>
-
-      <QuizDetails review={review} setReview={setReview} questionCount={items.length} />
-
-      <section aria-label="Questions" className="grid gap-3 border-t border-ink-200 pt-4">
-        {freshnessCheck.isChecking && <FreshnessProgress checked={freshnessCheck.checked} total={freshnessCheck.total} />}
-        {freshnessCheck.failedCount > 0 && (
-          <Notice tone="warning">
-            {freshnessCheck.failedCount === freshnessCheck.total
-              ? "AI couldn’t check for out-of-date answers."
-              : `AI couldn’t check ${plural(freshnessCheck.failedCount, "question")} of ${freshnessCheck.total} for out-of-date answers.`}{" "}
-            You can still import; your library will flag them afterwards.
-          </Notice>
-        )}
-        {attention.length && item ? (
-          <>
-            <QuestionProgress
-              attention={attention}
-              counts={counts}
-              decided={attention.length - undecided}
-              undecided={undecided}
-              position={position}
-              decisions={review.decisions}
-              isFilling={isFilling}
-              willFillWithAi={willFillWithAi}
-              onApproveRemaining={() => void approveRemaining()}
-              onJump={(index) => setReview((current) => ({ ...current, current: index }))}
-            />
-            <ImportCard
-              key={item.index}
-              item={item}
-              position={position}
-              total={attention.length}
-              decision={decisionFor(item, review.decisions)}
-              onMove={(step) => setReview((current) => ({ ...current, current: position + step }))}
-              aiChange={review.aiFilled[item.index]}
-              aiFix={aiFixFor(item)}
-              isAiFixing={fixingIndex === item.index}
-              onAiFixAndApprove={() => void aiFixAndApprove(item)}
-              onEdit={(draft) =>
-                setReview((current) => {
-                  // The host changed the answer, so it's theirs now, not AI's.
-                  const aiFilled = { ...current.aiFilled };
-                  delete aiFilled[item.index];
-                  return { ...current, edits: { ...current.edits, [item.index]: draft }, aiFilled };
-                })
-              }
-              onDecide={(decision) => decide(item, decision)}
-            />
-          </>
-        ) : (
-          <Notice tone={items.length ? "success" : "warning"}>
-            {items.length ? `All ${counts.ready} questions are ready to import.` : "No questions were found in this sheet. Check the column matches above."}
-          </Notice>
-        )}
+      <StageHeading title="Import" step={4} />
+      <section aria-label="Summary" className="grid gap-3 rounded-lg border border-ink-200 bg-ink-50 p-4">
+        <p className="font-display text-lg leading-tight font-extrabold">
+          {plural(approved.length, "question")} will be added to “{review.title}”
+        </p>
+        <ul className="grid gap-1.5 text-ink-700">
+          <li className="flex items-center gap-2">
+            <CheckIcon aria-hidden className="size-4 text-success" />
+            {counts.ready} ready as they were
+          </li>
+          {reviewedApproved > 0 && (
+            <li className="flex items-center gap-2">
+              <CheckIcon aria-hidden className="size-4 text-success" />
+              {reviewedApproved} approved after review
+            </li>
+          )}
+          {rejected > 0 && (
+            <li className="flex items-center gap-2">
+              <XIcon aria-hidden className="size-4 text-ink-600" />
+              {rejected} left out
+            </li>
+          )}
+        </ul>
       </section>
-
+      <FreshnessFailure failedCount={freshnessCheck.failedCount} total={freshnessCheck.total} />
       <FormMessage>{error}</FormMessage>
-
-      {undecided > 0 && <p className="text-right text-sm text-ink-600">{undecided} to decide</p>}
       <DialogFooter>
-        <Button variant="outline" onClick={async () => (await confirmDiscard()) && onRestart()}>
-          Choose another file
+        <Button variant="outline" onClick={() => setStage(attention.length ? "review" : "details")}>
+          Back
         </Button>
-        <Button onClick={runImport} disabled={!approved.length || undecided > 0 || !!blocker || isPending || freshnessCheck.isChecking} title={blocker || undefined}>
-          {isPending ? "Importing…" : freshnessCheck.isChecking ? "Checking questions…" : `Import ${plural(approved.length, "question")}`}
+        <Button onClick={runImport} disabled={!approved.length || undecided > 0 || !!blocker || isPending}>
+          {isPending ? "Importing…" : `Import ${plural(approved.length, "question")}`}
         </Button>
       </DialogFooter>
     </>
+  );
+}
+
+function StageHeading({ title, step }: Readonly<{ title: string; step: 2 | 3 | 4 }>) {
+  return (
+    <div className="grid gap-2.5">
+      <DialogTitle>{title}</DialogTitle>
+      <Steps step={step} />
+    </div>
+  );
+}
+
+function FreshnessFailure({ failedCount, total }: Readonly<{ failedCount: number; total: number }>) {
+  if (!failedCount) return null;
+  return (
+    <Notice tone="warning">
+      {failedCount === total
+        ? "AI couldn’t check for out-of-date answers."
+        : `AI couldn’t check ${plural(failedCount, "question")} of ${total} for out-of-date answers.`}{" "}
+      You can still import; your library will flag them afterwards.
+    </Notice>
   );
 }

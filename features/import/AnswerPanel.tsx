@@ -30,10 +30,10 @@ const ANSWER_INSTRUCTIONS: Record<QuestionDraft["type"], string> = {
   info: "",
 };
 
-type AnswerPanelProps = { id: string; draft: QuestionDraft; onChange: (draft: QuestionDraft) => void };
+type AnswerPanelProps = { id: string; draft: QuestionDraft; onChange: (draft: QuestionDraft) => void; canTypeNewAnswer?: boolean };
 
 /** The answer in its own panel, with one clear instruction until it's set. */
-export function AnswerPanel({ id, draft, onChange }: Readonly<AnswerPanelProps>) {
+export function AnswerPanel({ id, draft, onChange, canTypeNewAnswer = false }: Readonly<AnswerPanelProps>) {
   const isSet = hasAnswer(draft);
   return (
     <div className={cn("grid gap-2.5 rounded-md border-2 p-3", isSet ? "border-mint-400 bg-mint-50" : "border-indigo-200 bg-indigo-50")}>
@@ -56,7 +56,7 @@ export function AnswerPanel({ id, draft, onChange }: Readonly<AnswerPanelProps>)
         )}
       </div>
       <p className="text-sm text-ink-600">{ANSWER_INSTRUCTIONS[draft.type]}</p>
-      <AnswerEditor id={id} draft={draft} onChange={onChange} />
+      <AnswerEditor id={id} draft={draft} onChange={onChange} canTypeNewAnswer={canTypeNewAnswer} />
     </div>
   );
 }

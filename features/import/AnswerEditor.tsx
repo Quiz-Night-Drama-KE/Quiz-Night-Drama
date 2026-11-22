@@ -9,10 +9,16 @@ import { optionToReplace, withNewAnswer } from "@/lib/import/items";
 import { parseNumber } from "@/lib/questions/normalize";
 import type { QuestionDraft } from "@/lib/questions/types";
 
-type AnswerEditorProps = { draft: QuestionDraft; onChange: (draft: QuestionDraft) => void; id: string };
+type AnswerEditorProps = {
+  draft: QuestionDraft;
+  onChange: (draft: QuestionDraft) => void;
+  id: string;
+  /** Out-of-date questions only: today's answer may not be one of the options, so the host can type it. */
+  canTypeNewAnswer?: boolean;
+};
 
 /** Edits only the answer of an imported question, in the way that fits its type. */
-export function AnswerEditor({ draft, onChange, id }: Readonly<AnswerEditorProps>) {
+export function AnswerEditor({ draft, onChange, id, canTypeNewAnswer = false }: Readonly<AnswerEditorProps>) {
   const options = draft.options ?? [];
 
   switch (draft.type) {
@@ -32,7 +38,7 @@ export function AnswerEditor({ draft, onChange, id }: Readonly<AnswerEditorProps
             ))}
           </SelectContent>
         </Select>
-        <NewAnswerField draft={draft} onChange={onChange} />
+        {canTypeNewAnswer && <NewAnswerField draft={draft} onChange={onChange} />}
         </div>
       );
     case "checkbox": {

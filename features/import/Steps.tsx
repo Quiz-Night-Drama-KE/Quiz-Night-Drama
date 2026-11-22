@@ -1,12 +1,12 @@
 import { CheckIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
-const STEP_LABELS = ["Upload", "Approve questions"];
+const STEP_LABELS = ["Upload", "Details", "Review", "Import"];
 
-/** Where the host is in the two-step import. */
-export function Steps({ step }: Readonly<{ step: 1 | 2 }>) {
+/** Where the host is in the import: upload, quiz details, review, import. */
+export function Steps({ step }: Readonly<{ step: 1 | 2 | 3 | 4 }>) {
   return (
-    <ol aria-label="Import progress" className="flex items-center gap-2 text-[0.85rem] font-bold text-ink-600">
+    <ol aria-label="Import progress" className="flex flex-wrap items-center gap-2 text-[0.85rem] font-bold text-ink-600">
       {STEP_LABELS.map((label, index) => {
         const number = index + 1;
         const isCurrent = number === step;
