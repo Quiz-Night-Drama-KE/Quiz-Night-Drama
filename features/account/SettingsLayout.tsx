@@ -35,7 +35,8 @@ export function SettingsSection({ id, icon: Icon, title, description, children }
         </h3>
         <p className="max-w-[40ch] text-[0.92rem] text-ink-600">{description}</p>
       </div>
-      {children}
+      {/* One right-hand column, so a note above a card (e.g. an email change in progress) stacks with it instead of taking a grid cell. */}
+      <div className="grid min-w-0 content-start gap-3">{children}</div>
     </section>
   );
 }

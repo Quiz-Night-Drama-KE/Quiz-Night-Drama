@@ -102,6 +102,11 @@ describe("AccountForms", () => {
       render(<AccountForms {...props} email="new@example.com" emailChangeStep="done" />);
       expect(section("Email address")).toHaveTextContent("Email changed");
       expect(section("Email address")).toHaveTextContent("You now sign in with new@example.com.");
+      // The note and the form share the right-hand column, note first.
+      const note = screen.getByText("Email changed").closest("[data-slot=notice]")!;
+      const form = within(section("Email address")).getByLabelText("New email").closest("form")!;
+      expect(note.parentElement).toBe(form.parentElement);
+      expect(note.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
   });
 
