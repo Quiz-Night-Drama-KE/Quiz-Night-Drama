@@ -27,11 +27,15 @@ describe("questionFromSpec", () => {
     });
   });
 
+  it("keeps an exact number as an exact answer (a year or a count), with no range", () => {
+    expect(questionFromSpec({ ...blank, type: "range", question: "Released?", value: 2020 })).toMatchObject({ type: "range", value: 2020, min: 2020, max: 2020 });
+  });
+
   it("rejects questions that break a rule", () => {
     expect(questionFromSpec({ ...blank, type: "button", question: "?", options: ["A", "B", "C"], answer: "A" })).toBeNull();
     expect(questionFromSpec({ ...blank, type: "button", question: "?", options: ["A", "B", "C", "D"], answer: "E" })).toBeNull();
     expect(questionFromSpec({ ...blank, type: "range", question: "?", value: 10, min: 20, max: 30 })).toBeNull();
-    expect(questionFromSpec({ ...blank, type: "range", question: "?", value: 47 })).toBeNull();
+
     expect(questionFromSpec({ ...blank, question: "", answer: "x" })).toBeNull();
   });
 

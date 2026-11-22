@@ -40,7 +40,8 @@ describe("reading a question table", () => {
       ["ready", ""],
       ["ready", ""],
       ["ready", ""],
-      ["review", "Give a range from one number to a higher one, so near misses count. Fix it before approving."],
+      // A number with no range given: only the exact number counts, which is fine.
+      ["ready", ""],
       ["review", "Time-sensitive wording. Check the answer is still true."],
       ["duplicate", "Looks like a question already in your library: “Capital of Kenya?”"],
       ["missing", "The answer is missing. Add it to import this question."],

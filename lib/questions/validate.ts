@@ -33,7 +33,6 @@ function findRangeProblem(question: QuestionDraft): string {
   const { value, min, max } = question;
   if (value == null || min == null || max == null) return "Set the correct number and the accepted range.";
   if (min > max) return "The range starts above where it ends.";
-  if (min === max) return "Give a range from one number to a higher one, so near misses count.";
   if (value < min || value > max) return "The correct number must sit inside the accepted range.";
   return "";
 }

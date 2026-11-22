@@ -1,11 +1,18 @@
 import type { BankOverview } from "@/features/question-bank/types";
 import { isMixedTopic } from "@/lib/bank/filters";
 
-/** How many questions in the organization's database could go in a round on this topic (any topic for a mixed round). */
-export function bankCountFor(topic: string, overview: Pick<BankOverview, "topics" | "untagged">): number {
-  if (isMixedTopic(topic)) return overview.topics.reduce((total, entry) => total + entry.count, overview.untagged);
+/**
+ * How many questions in the organization's database could go in a round on this topic (any topic for
+ * a mixed round), leaving out the questions already in this night: they're not there to be picked.
+ */
+export function bankCountFor(topic: string, overview: Pick<BankOverview, "topics" | "untagged">, nightTopics: (string | null)[] = []): number {
   const key = topic.trim().toLowerCase();
-  return overview.topics.find((entry) => entry.name.trim().toLowerCase() === key)?.count ?? 0;
+  const isMixed = isMixedTopic(topic);
+  const total = isMixed
+    ? overview.topics.reduce((sum, entry) => sum + entry.count, overview.untagged)
+    : (overview.topics.find((entry) => entry.name.trim().toLowerCase() === key)?.count ?? 0);
+  const inThisNight = isMixed ? nightTopics.length : nightTopics.filter((entry) => entry?.trim().toLowerCase() === key).length;
+  return Math.max(0, total - inThisNight);
 }
 
 /** A nudge towards AI when the database can't fill what's left of a round; null when it has enough. */

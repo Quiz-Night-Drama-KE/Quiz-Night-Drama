@@ -149,7 +149,7 @@ function findRangeNumberProblem(draft: QuestionDraft, question: Question): strin
   if (question.type !== "range") return "";
   if (Number.isNaN(question.value)) return trim(draft.value) ? "Use numbers for the answer and the range." : "Add the correct number.";
   if (Number.isNaN(question.min) || Number.isNaN(question.max)) {
-    return trim(draft.min) && trim(draft.max) ? "Use numbers for the answer and the range." : "Set the range: the lowest and highest answers you’ll accept.";
+    return trim(draft.min) && trim(draft.max) ? "Use numbers for the answer and the range." : "Give both ends of the range, or leave both blank to accept only the exact number.";
   }
   return "";
 }

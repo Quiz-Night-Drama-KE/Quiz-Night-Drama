@@ -19,8 +19,10 @@ export function buildQuestion(draft: QuestionDraft, text: string): Question {
       return { type: "reorder", text, items: draft.items.map(trim).filter(Boolean) };
     case "range": {
       const value = parseNumber(draft.value) ?? Number.NaN;
-      const min = parseNumber(draft.min) ?? Number.NaN;
-      const max = parseNumber(draft.max) ?? Number.NaN;
+      // No range given: only the exact number counts (a year, a count, a record).
+      const isExact = !trim(draft.min) && !trim(draft.max);
+      const min = isExact ? value : (parseNumber(draft.min) ?? Number.NaN);
+      const max = isExact ? value : (parseNumber(draft.max) ?? Number.NaN);
       const unit = trim(draft.unit);
       return { type: "range", text, value, min, max, ...(unit ? { unit } : {}) };
     }

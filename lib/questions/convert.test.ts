@@ -102,20 +102,20 @@ describe("convertDraft", () => {
     expect(attention.map((entry) => entry.field)).toEqual(["options"]);
   });
 
-  it("a numeric answer becomes a range's value, with the range left empty and flagged", () => {
+  it("a numeric answer becomes a range's value, with the range left empty (exact) and nothing to flag", () => {
     for (const source of [button, withFields("typeanswer", { correct: "1,200" })]) {
       const { draft, attention } = convertDraft(source, "range");
       expect(draft).toMatchObject({ type: "range", value: source.correct, min: "", max: "" });
-      expect(attention.map((entry) => entry.field)).toEqual(["range"]);
+      expect(attention.map((entry) => entry.field)).toEqual([]);
     }
     expect(convertDraft(withFields("checkbox", { checkboxOptions: [{ text: "42", isCorrect: true }, ...checkbox.checkboxOptions.slice(1)] }), "range").draft.value).toBe("42");
   });
 
-  it("a non-numeric answer leaves the range's value empty and flagged too", () => {
+  it("a non-numeric answer leaves the range's value empty and flagged", () => {
     for (const source of [typeanswer, withFields("typeanswer", { correct: "12 Angry Men" })]) {
       const { draft, attention } = convertDraft(source, "range");
       expect(draft.value).toBe("");
-      expect(attention.map((entry) => entry.field)).toEqual(["value", "range"]);
+      expect(attention.map((entry) => entry.field)).toEqual(["value"]);
     }
   });
 

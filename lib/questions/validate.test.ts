@@ -41,7 +41,8 @@ describe("findQuestionProblem", () => {
     expect(findQuestionProblem({ type: "range", text: "?", value: 5, min: null, max: 10 })).toBe("Set the correct number and the accepted range.");
     expect(findQuestionProblem({ type: "range", text: "?", value: 5, min: 10, max: 1 })).toBe("The range starts above where it ends.");
     expect(findQuestionProblem({ type: "range", text: "?", value: 11, min: 1, max: 10 })).toBe("The correct number must sit inside the accepted range.");
-    expect(findQuestionProblem({ type: "range", text: "?", value: 0, min: 0, max: 0 })).toBe("Give a range from one number to a higher one, so near misses count.");
+    // An exact answer (a year, a count) is fine: lowest and highest are the number itself.
+    expect(findQuestionProblem({ type: "range", text: "?", value: 1963, min: 1963, max: 1963 })).toBe("");
     expect(findQuestionProblem({ type: "range", text: "?", value: 0, min: -1, max: 1 })).toBe("");
   });
 

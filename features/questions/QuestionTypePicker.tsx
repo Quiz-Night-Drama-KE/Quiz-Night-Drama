@@ -44,7 +44,7 @@ export function QuestionTypePicker({ labelId, value, onChange, types = QUESTION_
         </SelectTrigger>
         <SelectContent alignItemWithTrigger={false}>
           {types.map((type) => (
-            <SelectItem key={type} value={type} title={QUESTION_TYPE_INFO[type].hint}>
+            <SelectItem key={type} value={type}>
               <TypeOption type={type} />
             </SelectItem>
           ))}

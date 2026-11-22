@@ -151,7 +151,7 @@ describe("QuestionEditor", () => {
     expect(screen.getByLabelText("Wrong answer 1")).not.toHaveAttribute("aria-invalid");
   });
 
-  it("flags the range of a numeric answer moved to Range", async () => {
+  it("moves a numeric answer to Range as an exact answer, leaving the optional range unflagged", async () => {
     render(<QuestionEditor target={target} onClose={() => {}} />);
     await chooseType("Type answer");
     await userEvent.type(screen.getByLabelText("Question"), "How tall is Mt Kenya?");
@@ -161,8 +161,8 @@ describe("QuestionEditor", () => {
 
     expect(screen.getByLabelText("Correct number")).toHaveValue("5199");
     expect(screen.getByLabelText("Correct number")).not.toHaveAttribute("aria-invalid");
-    expect(screen.getByLabelText("Accept from")).toHaveAttribute("aria-invalid", "true");
-    expect(screen.getByLabelText("Accept up to")).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText("Accept from")).not.toHaveAttribute("aria-invalid");
+    expect(screen.getByLabelText("Accept up to")).not.toHaveAttribute("aria-invalid");
   });
 
   it("switching back restores the draft as it was, until it's saved", async () => {

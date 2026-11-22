@@ -39,12 +39,12 @@ describe("questionFromDraft", () => {
     expect(questionFromDraft(draft)).toEqual({ question: { type: "reorder", text: "Oldest first", items: ["Kenyatta", "Moi"] } });
   });
 
-  it("needs a real Range, from a lower to a higher number", () => {
+  it("accepts only the exact number when no range is given, and needs both ends of a range", () => {
     expect(questionFromDraft({ ...emptyDraft("range"), text: "Independence?", value: "1963" })).toEqual({
-      problem: "Set the range: the lowest and highest answers you’ll accept.",
+      question: { type: "range", text: "Independence?", value: 1963, min: 1963, max: 1963 },
     });
-    expect(questionFromDraft({ ...emptyDraft("range"), text: "Independence?", value: "1963", min: "1963", max: "1963" })).toEqual({
-      problem: "Give a range from one number to a higher one, so near misses count.",
+    expect(questionFromDraft({ ...emptyDraft("range"), text: "Independence?", value: "1963", min: "1960" })).toEqual({
+      problem: "Give both ends of the range, or leave both blank to accept only the exact number.",
     });
     expect(questionFromDraft({ ...emptyDraft("range"), text: "Height?", value: "5,199", min: "5000", max: "5400", unit: "m" })).toEqual({
       question: { type: "range", text: "Height?", value: 5199, min: 5000, max: 5400, unit: "m" },

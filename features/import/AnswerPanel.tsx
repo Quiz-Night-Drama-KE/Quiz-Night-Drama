@@ -13,7 +13,7 @@ function hasAnswer(draft: QuestionDraft): boolean {
     case "checkbox":
       return !!draft.answers?.length;
     case "range":
-      return draft.value != null && draft.min != null && draft.max != null && draft.min < draft.max;
+      return draft.value != null && draft.min != null && draft.max != null && draft.min <= draft.max;
     case "reorder":
       return (draft.items?.length ?? 0) >= 2;
     case "info":

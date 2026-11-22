@@ -26,3 +26,15 @@ describe("bankShortfallHint", () => {
     expect(bankShortfallHint("General Knowledge", 0, 5)).toBe("Your database has no questions yet, so fill the gaps with AI or add your own.");
   });
 });
+
+describe("bankCountFor leaves out this night's own questions", () => {
+  it("doesn't count questions already in the night as ones to pick", async () => {
+    const { bankCountFor } = await import("./bankCoverage");
+    const overview = { topics: [{ name: "Kenyan Music", count: 3 }, { name: "Sport", count: 5 }], untagged: 2 };
+    // The 3 Kenyan Music questions are the ones just written into this round.
+    expect(bankCountFor("Kenyan Music", overview, ["Kenyan Music", "kenyan music ", "Kenyan Music"])).toBe(0);
+    expect(bankCountFor("Sport", overview, ["Kenyan Music"])).toBe(5);
+    // A mixed round draws from everything, so every question in the night comes off.
+    expect(bankCountFor("General Knowledge", overview, ["Kenyan Music", null])).toBe(8);
+  });
+});

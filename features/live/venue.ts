@@ -22,6 +22,8 @@ export type VenueQuestion = {
   hasCheckin: boolean;
   /** Music: what teams name. The clip plays from the host's device, so the screen never gets the video. */
   musicAsk: MusicAsk | null;
+  /** Range questions: whether near misses count, or only the exact number (a year, a count). */
+  acceptsRange: boolean;
 };
 
 /** What the venue screen shows. Never includes a correct answer. */
@@ -88,6 +90,7 @@ function currentQuestion(game: HostGame): VenueQuestion | null {
     imageUrl: question.type === "info" ? slideImageUrl(question.image) : null,
     hasCheckin: question.type === "info" && !!question.checkin?.on,
     musicAsk: question.type === "music" ? musicAsk(question) : null,
+    acceptsRange: question.type === "range" && question.min < question.max,
   };
 }
 

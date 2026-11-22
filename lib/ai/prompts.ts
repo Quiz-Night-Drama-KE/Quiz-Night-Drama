@@ -11,7 +11,7 @@ const TYPE_RULES = `Question types and the fields each one uses (leave the other
 - button: 4 distinct options in "options", exactly one correct, copied exactly into "answer".
 - checkbox: 4 distinct options in "options"; "answers" lists every correct option (1 to 3), copied exactly.
 - reorder: 2 to 4 items in "items", in the correct order; the question says what the order is (oldest first, north to south, and so on).
-- range: the numeric answer in "value", with a fair accepted range from "min" to "max", where min is lower than value and max is higher (e.g. 1963 accepts 1961 to 1965; wider for large numbers), and "unit" if it helps. Never make min and max equal.
+- range: the numeric answer in "value", and "unit" if it helps. For exact facts (a year or date something happened or was released, a count, a score, a record number) set min and max equal to value: only the exact answer counts. Only for estimates nobody knows exactly (heights, distances, populations, prices) give a fair accepted range from "min" to "max" around value (wider for large numbers).
 - typeanswer: a short answer (1 to 4 words) in "answer", with other accepted spellings or forms in "alternatives".`;
 
 const formatToday = (today: Date) => today.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
@@ -126,7 +126,7 @@ ${JSON.stringify(questions.map((question, index) => describeForCheck(question, i
 export function fillAnswersPrompt(questions: Record<string, unknown>[], today: Date): string {
   return `Today is ${formatToday(today)}. These pub quiz questions were imported without a known correct answer. Give the correct answer to each, in the question's own type.
 ${TYPE_RULES}
-For button and checkbox, choose only from the given options and copy them exactly. For range, give the number with a fair accepted range around it.
+For button and checkbox, choose only from the given options and copy them exactly. For range, give the number; keep min and max equal to it for exact facts like years, and give a fair range only for estimates.
 If a question has no clear correct answer, still give your best answer and set "confidence" to "low".
 Return one result per question, with "n" matching the question's number.
 

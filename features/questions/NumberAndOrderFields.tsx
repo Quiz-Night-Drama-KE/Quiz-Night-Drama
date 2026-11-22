@@ -22,12 +22,12 @@ export function RangeFields({ ids, draft, update, aiFor, attention }: Readonly<D
           <DraftInput id={`${ids}-unit`} value={draft.unit} placeholder="Unit, optional: km, years, %" aria-label="Unit" onValueChange={(unit) => update({ unit })} />
         </div>
       </QuestionPart>
-      <QuestionPart tone="accepted" label="Accepted range" hint="Anything from the lowest to the highest counts as right" attention={rangeNote}>
+      <QuestionPart tone="accepted" label="Accepted range" hint="Optional. Leave blank for exact answers like a year" attention={rangeNote}>
         <div className="grid gap-2 min-[521px]:grid-cols-2">
           <DraftInput
             id={`${ids}-min`}
             value={draft.min}
-            placeholder="Lowest accepted"
+            placeholder="Lowest (optional)"
             inputMode="decimal"
             aria-label="Accept from"
             onValueChange={(min) => update({ min })}
@@ -36,7 +36,7 @@ export function RangeFields({ ids, draft, update, aiFor, attention }: Readonly<D
           <DraftInput
             id={`${ids}-max`}
             value={draft.max}
-            placeholder="Highest accepted"
+            placeholder="Highest (optional)"
             inputMode="decimal"
             aria-label="Accept up to"
             onValueChange={(max) => update({ max })}

@@ -113,7 +113,6 @@ function missingParts(draft: QuestionDraft): Attention[] {
     case "range":
       return [
         ...(trim(draft.value) ? [] : [{ field: "value" as const, message: "Add the correct number. The old answer wasn’t a plain number." }]),
-        ...(trim(draft.min) && trim(draft.max) ? [] : [{ field: "range" as const, message: "Set the lowest and highest answers you’ll accept." }]),
       ];
     case "reorder":
       return filled(draft.items) >= 2 ? [] : [{ field: "items", message: "Add 2 to 4 items in the correct order." }];

@@ -59,7 +59,7 @@ export function QuestionScreen({
       )}
       {question.items && <Hint>Put these in the right order</Hint>}
       {question.type === "range" && (
-        <Hint>Answer with a number{unitHint}. Close counts!</Hint>
+        <Hint>Answer with a number{unitHint}.{question.acceptsRange ? " Close counts!" : ""}</Hint>
       )}
       {question.musicAsk && (
         <div className="flex items-center gap-4">

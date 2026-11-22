@@ -36,3 +36,12 @@ describe("prompts", () => {
     expect(prompt).toContain("Prefer \"unsure\" to guessing");
   });
 });
+
+describe("range rules for AI", () => {
+  it("keeps exact facts like years exact, and only gives estimates a range", async () => {
+    const { generatePrompt } = await import("./prompts");
+    const prompt = generatePrompt({ topic: "Kenyan Music", count: 1, existing: [], type: "range", today: new Date("2026-11-22") } as never);
+    expect(prompt).toMatch(/year or date something happened or was released.*set min and max equal to value/);
+    expect(prompt).not.toMatch(/1963 accepts 1961 to 1965/);
+  });
+});
