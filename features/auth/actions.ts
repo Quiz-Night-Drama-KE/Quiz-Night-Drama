@@ -114,6 +114,9 @@ export async function updatePassword(_previous: AuthFormState, formData: FormDat
     return { errors: { form: "Your reset link has expired. Ask for a new one." } };
   }
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (error?.code === "same_password") {
+    return { errors: { password: "That’s your current password. Choose a different one." } };
+  }
   if (error) {
     return { errors: { form: "Your password couldn’t be changed. Try again, or ask for a new link." } };
   }
