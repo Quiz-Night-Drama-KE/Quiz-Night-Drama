@@ -87,7 +87,9 @@ function ConfirmDialog({ trigger, title, description, confirmLabel, onConfirm, t
             <div className="grid gap-1.5">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <label htmlFor={confirmFieldId} className="text-sm font-bold">
-                  Type <span className="font-extrabold">{typeToConfirm}</span> to confirm
+                  Type{" "}
+                  <span className="rounded-sm border border-ink-200 bg-ink-100 px-1.5 py-0.5 font-mono text-[0.95em] font-bold text-ink-900 select-all">{typeToConfirm}</span>{" "}
+                  to confirm
                 </label>
                 <CopyButton text={typeToConfirm} />
               </div>
