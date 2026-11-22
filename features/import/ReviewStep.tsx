@@ -50,7 +50,7 @@ export function ReviewStep({ review, setReview, onRestart, onImported }: Readonl
       <QuizDetails review={review} setReview={setReview} questionCount={items.length} />
 
       <section aria-label="Questions" className="grid gap-3 border-t border-ink-200 pt-4">
-        {freshnessCheck.isChecking && <FreshnessProgress questionCount={freshnessCheck.checkingCount} />}
+        {freshnessCheck.isChecking && <FreshnessProgress checked={freshnessCheck.checked} total={freshnessCheck.total} />}
         {freshnessCheck.hasFailed && (
           <Notice tone="warning">AI couldn’t check for out-of-date answers. You can still import; your library will flag them afterwards.</Notice>
         )}

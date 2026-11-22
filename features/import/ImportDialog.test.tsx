@@ -12,8 +12,12 @@ const parseFile = vi.fn<(file: File) => Promise<{ name: string; rows: string[][]
 const suggestMissingAnswers = vi.fn<(questions: MissingAnswer[]) => Promise<{ error?: string; answers?: (QuestionSpec | null)[] }>>();
 type FreshnessInput = { text: string; answer: string; year: string | null }[];
 const checkImportFreshness = vi.fn<(questions: FreshnessInput) => Promise<{ error?: string; reasons?: (string | null)[] }>>();
+vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+  if (url !== "/api/import/freshness") throw new Error(`Unexpected fetch: ${url}`);
+  const result = await checkImportFreshness(JSON.parse(String(init.body)) as FreshnessInput);
+  return new Response(JSON.stringify(result));
+});
 vi.mock("./actions", () => ({
-  checkImportFreshness: (questions: FreshnessInput) => checkImportFreshness(questions),
   importQuiz: (input: ImportInput) => importQuiz(input),
   listLibraryQuestionTexts: () => listLibraryQuestionTexts(),
   suggestMissingAnswers: (questions: MissingAnswer[]) => suggestMissingAnswers(questions),

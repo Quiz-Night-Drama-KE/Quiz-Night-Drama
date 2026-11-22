@@ -8,7 +8,6 @@ import {
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { askForJson } from "@/lib/ai/client";
-import { FRESHNESS_BATCH, freshnessByIndex, freshnessPrompt, freshnessSchema } from "@/lib/ai/freshness";
 import { fillAnswersPrompt } from "@/lib/ai/prompts";
 import { type QuestionSpec, questionSpecSchema } from "@/lib/ai/questionSpec";
 import { withAiAllowance } from "@/lib/ai/usage";
@@ -174,32 +173,3 @@ export async function suggestMissingAnswers(
   };
 }
 
-const freshnessCheckSchema = z
-  .array(
-    z.object({
-      text: z.string().min(1).max(500),
-      answer: z.string().max(300),
-      year: z.string().regex(/^\d{4}$/).nullable(),
-    }),
-  )
-  .min(1)
-  .max(FRESHNESS_BATCH);
-
-/**
- * Flags questions being imported whose answer has probably changed (current office holders,
- * records, "latest"…), so the review step can ask the host to check them before importing.
- * Returns a reason per question, or null when it looks timeless.
- */
-export async function checkImportFreshness(
-  questions: { text: string; answer: string; year: string | null }[],
-): Promise<{ error?: string; reasons?: (string | null)[] }> {
-  const parsed = freshnessCheckSchema.safeParse(questions);
-  if (!parsed.success) return { error: "These questions couldn’t be checked." };
-  const host = await getHost();
-  if (!host) return { error: "You’ve been signed out. Log in again to import." };
-  const result = await withAiAllowance(host, host.orgId, "check_answers", () =>
-    askForJson(freshnessSchema, freshnessPrompt(parsed.data, new Date()), "fast"),
-  );
-  if ("error" in result) return { error: result.error };
-  return { reasons: freshnessByIndex(parsed.data.length, result.data.dated).map((entry) => entry.reason) };
-}

@@ -113,3 +113,31 @@ export function freshnessColumns(freshness: Freshness, checkedAt: string) {
     timeless_rewrite: freshness.rewrite,
   };
 }
+
+/** The review step only needs a reason per flagged question; rewrites wait for the library's own check. */
+export const staleReasonsSchema = z.object({ dated: z.array(z.object({ n: z.number().int(), reason: z.string() })) });
+
+/**
+ * A quick out-of-date check for the import review: reasons only, no rewrites,
+ * so the answer is short and comes back fast.
+ */
+export function staleCheckPrompt(questions: QuestionForAi[], today: Date): string {
+  return `These are past pub quiz questions a host is about to import (today is ${today.toISOString().slice(0, 10)}).
+
+List in "dated" only questions whose correct answer has probably changed since they were asked, or is likely to change within a year: current title holders, records, "latest", "current", charts, office holders, ages, populations, "how many so far" counts.
+Do not list questions about fixed facts or past events ("Who won Miss Universe 2019?", "Capital of Kenya?"). Leave questions you can't judge out.
+reason: one short plain-English sentence for the host, at most 120 characters, e.g. "Miss Universe changes every year, so this winner may be out of date."
+
+Questions:
+${numberedQuestions(questions)}
+
+n = the question's number. Return an empty "dated" list if none are out of date.`;
+}
+
+/** Splits questions into groups AI can check at the same time: at least `minSize` each, at most `maxGroups` groups. */
+export function freshnessGroups<T>(items: T[], minSize = 8, maxGroups = 8): T[][] {
+  const size = Math.max(minSize, Math.ceil(items.length / maxGroups));
+  const groups: T[][] = [];
+  for (let start = 0; start < items.length; start += size) groups.push(items.slice(start, start + size));
+  return groups;
+}
