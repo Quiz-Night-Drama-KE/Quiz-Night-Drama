@@ -20,55 +20,15 @@ const questions = [
 describe("QuizQuestionList", () => {
   beforeEach(() => updateAnswer.mockReset().mockResolvedValue({}));
 
-  it("keeps quiz numbering and shows each answer", () => {
+  it("lists every question in order with its quiz number and answer, with no guessed rounds or topics", () => {
     render(<QuizQuestionList nightId={NIGHT} questions={questions} />);
-    // Fewer than 10, none sorted yet: one round, open as the first.
-    const items = within(screen.getByRole("list", { name: "Round 1 questions" })).getAllByRole("listitem");
+    expect(screen.queryByRole("button", { expanded: false })).not.toBeInTheDocument();
+    const items = within(screen.getByRole("list", { name: "Questions" })).getAllByRole("listitem");
     expect(items[0]).toHaveTextContent("Question 11: Capital of Kenya?");
     expect(items[0]).toHaveTextContent("Answer: Mombasa");
     expect(items[1]).toHaveTextContent("Answer: Kenyatta → Moi");
     expect(items[2]).toHaveTextContent("Info slide, not scored");
     expect(items[3]).toHaveTextContent("This question couldn’t be read.");
-  });
-
-  it("groups questions into rounds of 10 in quiz order, named by their main category, first round open", async () => {
-    const make = (number: number, topic: string | null) => ({ ...questions[0], id: `q${number}`, number, topic });
-    const quiz = [
-      // Round 1: a mix, so General Knowledge.
-      ...Array.from({ length: 10 }, (_, index) => make(index + 1, ["Geography", "Sports", "Entertainment", "Language", "Business"][index % 5])),
-      // Round 2: mostly Geography, including an older narrow topic that belongs to it.
-      ...Array.from({ length: 10 }, (_, index) => make(index + 11, index < 7 ? "Geography" : index === 7 ? "Kenyan Geography" : "Sports")),
-      // Round 3: not sorted yet, and short.
-      ...Array.from({ length: 3 }, (_, index) => make(index + 21, null)),
-    ];
-    render(<QuizQuestionList nightId={NIGHT} questions={quiz} />);
-    const sections = screen.getAllByRole("button").filter((button) => button.hasAttribute("aria-expanded"));
-    expect(sections.map((button) => button.textContent)).toEqual([
-      "Round 1: General Knowledge10 questions",
-      "Round 2: Geography10 questions",
-      "Round 33 questions",
-    ]);
-    expect(sections.map((button) => button.getAttribute("aria-expanded"))).toEqual(["true", "false", "false"]);
-
-    await userEvent.click(sections[1]);
-    const round2 = within(screen.getByRole("list", { name: "Round 2: Geography questions" })).getAllByRole("listitem");
-    expect(round2[0]).toHaveTextContent("Question 11:");
-    expect(round2).toHaveLength(10);
-  });
-
-  it("never gives two rounds the same name, even when their questions lean the same way", async () => {
-    const { roundNames } = await import("./QuizQuestionList");
-    const round = (topics: (string | null)[]) => topics.map((topic, index) => ({ ...questions[0], id: `${topic}-${index}`, number: index, topic }));
-    const names = roundNames([
-      round(["Geography", "Geography", "Sports", "Entertainment", "Language", "Business", "Geography", "Sports", "Food & Drink", "History & Politics"]),
-      round(["Geography", "Geography", "Geography", "Geography", "Geography", "Geography", "Kenyan Geography", "Sports", "Sports", "Language"]),
-      round(["Entertainment", "Entertainment", "Sports", "Entertainment", "Language", "Business", "Geography", "Sports", "Food & Drink", "History & Politics"]),
-      round(["Sports", "Sports", "Sports", "Sports", "Geography", "Sports", "Sports", "Sports", "Sports", "Sports"]),
-      round(["History & Politics", "Entertainment", "Sports", "Language", "Business", "Geography", "Food & Drink", "Science & Tech", "Language", "Business"]),
-    ]);
-    // The strongly Geography round keeps it; the mixed first round takes General Knowledge.
-    expect(names).toEqual(["General Knowledge", "Geography", "Entertainment", "Sports", "Language"]);
-    expect(new Set(names).size).toBe(names.length);
   });
 
   it("only offers answer editing where it applies", () => {

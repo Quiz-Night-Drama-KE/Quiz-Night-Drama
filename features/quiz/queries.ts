@@ -16,8 +16,8 @@ export type PastQuiz = {
   nightDate: string;
   imported: boolean;
   questionCount: number;
-  /** Every question, numbered in quiz order, with the topic it was sorted into (null until it's tagged). */
-  questions: { id: string; number: number; topic: string | null; question: Question | null; difficulty: ReturnType<typeof measuredDifficulty> }[];
+  /** Every question, numbered in quiz order. */
+  questions: { id: string; number: number; question: Question | null; difficulty: ReturnType<typeof measuredDifficulty> }[];
   /** The whole quiz, from recorded results (MyQuiz exports and closed nights). */
   summary: {
     /** Share of answers that were right, or null when there are no results. */
@@ -44,7 +44,7 @@ export async function getPastQuiz(nightId: string): Promise<PastQuiz | null> {
 
   const { data: rows, error: questionsError } = await supabase
     .from("questions")
-    .select("id, type, text, body, options, answer, topic, times_played, times_correct")
+    .select("id, type, text, body, options, answer, times_played, times_correct")
     .eq("night_id", nightId)
     .order("position")
     .order("created_at")
@@ -70,7 +70,6 @@ export async function getPastQuiz(nightId: string): Promise<PastQuiz | null> {
     questions: rows.map((row, index) => ({
       id: row.id,
       number: index + 1,
-      topic: row.topic,
       question: fromQuestionColumns(row),
       difficulty: row.type === "info" ? null : measuredDifficulty(row.times_played, row.times_correct),
     })),

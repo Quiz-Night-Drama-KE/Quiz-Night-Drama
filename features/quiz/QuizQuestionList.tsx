@@ -1,8 +1,7 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import { CheckIcon, ChevronDownIcon, PencilIcon } from "@/components/icons";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { CheckIcon, PencilIcon } from "@/components/icons";
 import { Chip } from "@/components/ui/badge";
 import { QuestionTypeChip } from "@/features/questions/questionTypes";
 import type { Difficulty } from "@/lib/questions/difficulty";
@@ -11,11 +10,10 @@ import { FormMessage } from "@/features/auth/FormMessage";
 import { AnswerEditor } from "@/features/import/AnswerEditor";
 import { describeAnswer } from "@/lib/questions/storage";
 import type { Question, QuestionDraft } from "@/lib/questions/types";
-import { categoryFor } from "@/lib/bank/categories";
 import { completeQuestion } from "@/lib/import/items";
 import { updateAnswer } from "./actions";
 
-type QuizQuestion = { id: string; number: number; topic?: string | null; question: Question | null; difficulty?: { level: Difficulty; percentCorrect: number } | null };
+type QuizQuestion = { id: string; number: number; question: Question | null; difficulty?: { level: Difficulty; percentCorrect: number } | null };
 
 const DIFFICULTY_LABEL: Record<Difficulty, string> = { easy: "Easy", medium: "Medium", hard: "Hard" };
 const DIFFICULTY_CHIP = { easy: "success", medium: "warning", hard: "destructive" } as const;
@@ -130,89 +128,13 @@ function QuestionItem({ nightId, item }: Readonly<{ nightId: string; item: QuizQ
   );
 }
 
-/** Most quiz nights run rounds of 10; imports keep the questions' order but not where rounds began. */
-export const ROUND_SIZE = 10;
-
-export const GENERAL_KNOWLEDGE = "General Knowledge";
-
-/** What "General Knowledge" is worth to a round: a category must fit more questions than this to beat it. */
-const MIXED_ROUND_FIT = 3;
-
-/** How many of a round's questions are in each category (older narrow topics count towards theirs). */
-function categoryCounts(questions: QuizQuestion[]): Map<string, number> {
-  const counts = new Map<string, number>();
-  for (const item of questions) {
-    const topic = item.topic?.trim();
-    if (!topic) continue;
-    const category = categoryFor(topic) ?? topic;
-    counts.set(category, (counts.get(category) ?? 0) + 1);
-  }
-  return counts;
-}
-
-/**
- * Names every round at once, each with a different name: a quiz never runs two rounds on the same
- * topic. Picks the names that fit the most questions overall; "General Knowledge" (fitting none in
- * particular) can go to one round. A round with nothing sorted yet gets no name.
- */
-export function roundNames(rounds: QuizQuestion[][]): (string | null)[] {
-  const counts = rounds.map(categoryCounts);
-  // Each round's 4 best-fitting categories, plus General Knowledge: enough choice, few combinations.
-  const options = counts.map((round) => [...[...round.entries()].sort((x, y) => y[1] - x[1]).slice(0, 4).map(([name]) => name), GENERAL_KNOWLEDGE]);
-  let best: { score: number; names: (string | null)[] } = { score: -1, names: rounds.map(() => null) };
-  const choose = (index: number, used: Set<string>, names: (string | null)[], score: number) => {
-    if (index === rounds.length) {
-      if (score > best.score) best = { score, names: [...names] };
-      return;
-    }
-    if (!counts[index].size) return choose(index + 1, used, [...names, null], score);
-    const free = options[index].filter((name) => !used.has(name));
-    // Every option already taken: leave this round unnamed rather than repeat a name.
-    if (!free.length) return choose(index + 1, used, [...names, null], score);
-    for (const name of free) {
-      const fit = name === GENERAL_KNOWLEDGE ? MIXED_ROUND_FIT : (counts[index].get(name) ?? 0);
-      choose(index + 1, new Set([...used, name]), [...names, name], score + fit);
-    }
-  };
-  // At most 5 options a round, so even 8 rounds is a quick search; very long quizzes fall back to numbers.
-  if (rounds.length <= 8) choose(0, new Set(), [], 0);
-  return best.names;
-}
-
-/** The quiz's questions in rounds of ROUND_SIZE, in quiz order, each with its own name. */
-export function groupIntoRounds(questions: QuizQuestion[]): { title: string; questions: QuizQuestion[] }[] {
-  const ordered = [...questions].sort((a, b) => a.number - b.number);
-  const rounds: QuizQuestion[][] = [];
-  for (let start = 0; start < ordered.length; start += ROUND_SIZE) rounds.push(ordered.slice(start, start + ROUND_SIZE));
-  const names = roundNames(rounds);
-  return rounds.map((round, index) => ({ title: names[index] ? `Round ${index + 1}: ${names[index]}` : `Round ${index + 1}`, questions: round }));
-}
-
-/** The quiz's questions in a collapsible section per round (the first one open), numbered in quiz order. */
+/** Every question of the quiz in order. Imports don't record the original rounds, so none are guessed. */
 export function QuizQuestionList({ nightId, questions }: Readonly<{ nightId: string; questions: QuizQuestion[] }>) {
-  const groups = groupIntoRounds(questions);
   return (
-    <div aria-label="Questions by round" role="group" className="grid gap-3">
-      {groups.map((group, index) => (
-        <Collapsible key={group.title} defaultOpen={index === 0} className="group overflow-hidden rounded-lg border border-ink-200 bg-white">
-          <CollapsibleTrigger className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-left outline-none hover:bg-ink-50 focus-visible:outline-2 focus-visible:outline-(--color-focus-ring) min-[860px]:px-5">
-            <span className="flex flex-wrap items-center gap-2">
-              <span className="font-display text-lg font-extrabold">{group.title}</span>
-              <Chip>
-                {group.questions.length} question{group.questions.length === 1 ? "" : "s"}
-              </Chip>
-            </span>
-            <ChevronDownIcon aria-hidden className="size-4 shrink-0 transition-transform group-data-open:rotate-180" />
-          </CollapsibleTrigger>
-          <CollapsibleContent>
-            <ol aria-label={`${group.title} questions`} className="border-t border-ink-200">
-              {group.questions.map((item) => (
-                <QuestionItem key={item.id} nightId={nightId} item={item} />
-              ))}
-            </ol>
-          </CollapsibleContent>
-        </Collapsible>
+    <ol aria-label="Questions" className="overflow-hidden rounded-lg border border-ink-200 bg-white">
+      {questions.map((item) => (
+        <QuestionItem key={item.id} nightId={nightId} item={item} />
       ))}
-    </div>
+    </ol>
   );
 }
