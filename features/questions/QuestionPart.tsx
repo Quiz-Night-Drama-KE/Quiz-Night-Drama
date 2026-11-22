@@ -10,6 +10,15 @@ import { cn } from "@/lib/utils";
 import type { AttentionMap } from "./useConvertibleDraft";
 
 /** Each part keeps its colour as a small dot by its label: indigo question, green correct, red wrong, cyan other accepted answers. */
+/** The coloured boundary each part had originally, kept as a thin outline around the plain-label layout. */
+const BORDERS = {
+  question: "border-indigo-200",
+  correct: "border-mint-400",
+  wrong: "border-danger/30",
+  accepted: "border-cyan-200",
+  mixed: "border-ink-200",
+} as const;
+
 const DOTS = {
   question: "bg-indigo-700",
   correct: "bg-success",
@@ -63,7 +72,7 @@ type PartProps = { tone: keyof typeof DOTS; label: string; hint?: string; labelF
 export function QuestionPart({ tone, label, hint, labelFor, ai, attention, children }: Readonly<PartProps>) {
   const Label = labelFor ? "label" : "span";
   return (
-    <section className="grid gap-1.5">
+    <section className={cn("grid gap-1.5 rounded-md border bg-white px-3 pt-2 pb-3", BORDERS[tone])}>
       <header className="flex min-h-8 flex-wrap items-center justify-between gap-x-3">
         <span className="flex flex-wrap items-center gap-x-2 text-sm font-bold text-ink-900">
           <span aria-hidden className={cn("size-2 rounded-full", DOTS[tone])} />

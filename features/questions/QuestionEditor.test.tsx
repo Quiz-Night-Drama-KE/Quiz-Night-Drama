@@ -280,6 +280,9 @@ describe("QuestionEditor", () => {
     const partAi = screen.getByRole("button", { name: "Generate question with AI" });
     expect(partAi).toHaveTextContent("");
     expect(screen.getByRole("combobox", { name: "Question type" })).toHaveTextContent("Button");
+    // Each part keeps its coloured boundary: green for the correct answer, red for wrong ones.
+    expect(screen.getByLabelText("Correct answer").closest("section")).toHaveClass("border", "border-mint-400");
+    expect(screen.getByLabelText("Wrong answer 1").closest("section")).toHaveClass("border", "border-danger/30");
     const isAccent = (button: HTMLElement) => button.className.includes("--color-action-accent-bg");
     expect(isAccent(partAi)).toBe(false);
     expect(screen.getAllByRole("button").filter(isAccent).map((button) => button.textContent)).toEqual(["Autofill the rest with AI"]);
