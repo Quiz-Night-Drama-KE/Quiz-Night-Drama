@@ -42,4 +42,16 @@ describe("LiveStagePreview", () => {
     act(() => vi.advanceTimersByTime(20000));
     expect(screen.getByText(PREVIEW_QUESTIONS[0].text)).toBeInTheDocument();
   });
+
+  it("stays paused while hovered after a button inside loses focus", () => {
+    render(<LiveStagePreview />);
+    const region = screen.getByRole("region", { name: "Live night preview" });
+    fireEvent.mouseEnter(region);
+    const next = screen.getByRole("button", { name: /Next question/ });
+    fireEvent.focus(next);
+    fireEvent.click(next);
+    fireEvent.blur(next);
+    act(() => vi.advanceTimersByTime(20000));
+    expect(screen.getByText(PREVIEW_QUESTIONS[1].text)).toBeInTheDocument();
+  });
 });

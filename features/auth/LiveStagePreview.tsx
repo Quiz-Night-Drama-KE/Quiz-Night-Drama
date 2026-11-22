@@ -32,7 +32,10 @@ export function LiveStagePreview() {
   const [index, setIndex] = useState(0);
   const [answered, setAnswered] = useState(Math.max(PREVIEW_QUESTIONS[0].answered - 4, 1));
   const [isRevealed, setIsRevealed] = useState(false);
-  const [isPaused, setIsPaused] = useState(false);
+  // Hover and focus pause separately: losing focus (say, clicking the card's text) mustn't resume while still hovered.
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const isPaused = isHovered || isFocused;
   const question = PREVIEW_QUESTIONS[index];
 
   const goTo = (next: number) => {
@@ -60,10 +63,12 @@ export function LiveStagePreview() {
     <section
       aria-label="Live night preview"
       className="grid max-w-110 gap-3"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onFocus={() => setIsPaused(true)}
-      onBlur={() => setIsPaused(false)}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onFocus={() => setIsFocused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setIsFocused(false);
+      }}
     >
       <div className="flex items-center justify-between">
         <p className="text-sm font-bold text-ink-700">Live stage preview</p>
