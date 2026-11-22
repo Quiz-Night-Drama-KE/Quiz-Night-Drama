@@ -19,7 +19,7 @@ vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
   return new Response(JSON.stringify(result));
 });
 type CurrentInput = { text: string; answer: string; options: string[]; playedOn: string };
-const suggestCurrentAnswer = vi.fn<(question: CurrentInput) => Promise<{ error: string } | { answer: string | null }>>();
+const suggestCurrentAnswer = vi.fn<(question: CurrentInput) => Promise<{ error: string } | { answer: string | null; source?: { title: string; url: string } }>>();
 vi.mock("./actions", () => ({
   suggestCurrentAnswer: (question: CurrentInput) => suggestCurrentAnswer(question),
   importQuiz: (input: ImportInput) => importQuiz(input),
@@ -207,7 +207,7 @@ describe("ImportDialog", () => {
     await uploadAndReview();
     expect(await screen.findByRole("article", { name: "Question 1 of 2" })).toHaveTextContent("Hottest place on earth?");
 
-    await userEvent.click(screen.getByRole("button", { name: "AI-fill & approve all" }));
+    await userEvent.click(screen.getByRole("button", { name: "AI-fill & approve all answers" }));
 
     await waitFor(() => expect(screen.getByText("2 of 2 decided")).toBeInTheDocument());
     expect(suggestMissingAnswers).toHaveBeenCalledWith([{ type: "button", text: "Hottest place on earth?", options: ["Lut Desert", "Death Valley", "Sahara", "Danakil"] }]);
@@ -404,12 +404,13 @@ describe("ImportDialog", () => {
     }
 
     it("updates an out-of-date answer to today's, swaps it into the options, and approves in one click", async () => {
-      suggestCurrentAnswer.mockResolvedValue({ answer: "Victoria Kjær Theilvig" });
+      suggestCurrentAnswer.mockResolvedValue({ answer: "Victoria Kjær Theilvig", source: { title: "Miss Universe 2024", url: "https://example.org/miss-universe" } });
       const card = await openOutOfDate();
       await userEvent.click(await within(card).findByRole("button", { name: "AI-update & approve" }));
 
       expect(await within(card).findByRole("button", { name: "Approved" })).toHaveAttribute("aria-pressed", "true");
       expect(card).toHaveTextContent("Answer updated by AI to today’s");
+      expect(within(card).getByRole("link", { name: "Miss Universe 2024" })).toHaveAttribute("href", "https://example.org/miss-universe");
       expect(within(card).getByRole("combobox")).toHaveTextContent("Victoria Kjær Theilvig");
       expect(suggestCurrentAnswer).toHaveBeenCalledWith(expect.objectContaining({ text: "Who is the reigning Miss Universe?", answer: "Zozibini Tunzi", playedOn: "2020-04-18" }));
       await toImport();
@@ -423,12 +424,14 @@ describe("ImportDialog", () => {
       );
     });
 
-    it("leaves the question undecided when AI isn't sure of today's answer", async () => {
+    it("leaves the question undecided when AI can't confirm today's answer online", async () => {
       suggestCurrentAnswer.mockResolvedValue({ answer: null });
       const card = await openOutOfDate();
       await userEvent.click(await within(card).findByRole("button", { name: "AI-update & approve" }));
 
-      expect(await screen.findByText(/AI isn’t sure of today’s answer/)).toBeInTheDocument();
+      // A warning, not an error: nothing broke, it's the host's call.
+      const notice = await screen.findByText(/AI couldn’t confirm today’s answer online/);
+      expect(notice.closest("[data-slot=notice]")).toHaveAttribute("data-tone", "warning");
       expect(within(card).getByRole("button", { name: "Approve" })).toHaveAttribute("aria-pressed", "false");
     });
 

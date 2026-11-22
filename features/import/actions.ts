@@ -7,7 +7,7 @@ import {
 } from "@/features/question-bank/topicTagging";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { askForJson } from "@/lib/ai/client";
+import { type AiSource, askForJson } from "@/lib/ai/client";
 import { fillAnswersPrompt } from "@/lib/ai/prompts";
 import { type QuestionSpec, questionSpecSchema } from "@/lib/ai/questionSpec";
 import { withAiAllowance } from "@/lib/ai/usage";
@@ -181,7 +181,7 @@ const currentAnswerInputSchema = z.object({
   playedOn: z.string().max(10),
 });
 
-const currentAnswerSchema = z.object({ answer: z.string(), is_confident: z.boolean() });
+const currentAnswerSchema = z.object({ answer: z.string(), is_confident: z.boolean(), source_url: z.string() });
 
 /**
  * For a question whose answer has changed since it was played ("Who is the reigning Miss Universe?"):
@@ -192,7 +192,7 @@ export async function suggestCurrentAnswer(question: {
   answer: string;
   options: string[];
   playedOn: string;
-}): Promise<{ error: string } | { answer: string | null }> {
+}): Promise<{ error: string } | { answer: string | null; source?: AiSource }> {
   const parsed = currentAnswerInputSchema.safeParse(question);
   if (!parsed.success) return { error: "This question couldn’t be sent to AI." };
   const host = await getHost();
@@ -204,10 +204,15 @@ Today is ${new Date().toISOString().slice(0, 10)}.
 Question: ${text}
 Answer when it was asked: ${answer || "(unknown)"}${options.length ? `\nOptions it had: ${options.join(" | ")}` : ""}
 
-Give the correct answer as of today, in the same style as the old answer (e.g. just the name). If it's still the same, repeat it.
-Set is_confident to false, with answer "", if you don't know today's answer for certain. Never guess.`;
-  const result = await withAiAllowance(host, host.orgId, "tag_topics", () => askForJson(currentAnswerSchema, prompt, "fast"));
+Search the web for the correct answer as of today, and give it in the same style as the old answer (e.g. just the name). If it's still the same, repeat it.
+source_url: the page that confirms it (prefer an official or encyclopedic source).
+Set is_confident to false, with answer "", if the search doesn't confirm today's answer. Never guess.`;
+  const result = await withAiAllowance(host, host.orgId, "check_answers", () => askForJson(currentAnswerSchema, prompt, "fast", { webSearch: true }));
   if ("error" in result) return { error: result.error };
   const current = result.data.answer.replaceAll(/\s+/g, " ").trim().slice(0, 200);
-  return { answer: result.data.is_confident && current ? current : null };
+  if (!result.data.is_confident || !current) return { answer: null };
+  // Prefer a page the search actually cited; fall back to the one AI named.
+  const named = result.data.source_url.trim();
+  const source = result.sources?.find((cited) => cited.url === named) ?? result.sources?.[0] ?? (/^https?:\/\//.test(named) ? { title: new URL(named).hostname, url: named } : undefined);
+  return { answer: current, ...(source ? { source } : {}) };
 }

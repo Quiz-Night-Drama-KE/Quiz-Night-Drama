@@ -31,6 +31,8 @@ export type Review = {
   edits: Record<number, QuestionDraft>;
   /** Items AI changed, so the host knows to check them: it filled a missing answer, or updated an out-of-date one. */
   aiFilled: Record<number, AiChange>;
+  /** The web page AI found today's answer on, per item, so the host can check it. */
+  aiSources: Record<number, { title: string; url: string }>;
   /** AI's out-of-date check, by question text: a reason, or null when it looks timeless. */
   freshness: Record<string, string | null>;
   current: number;
@@ -52,7 +54,7 @@ export function startReview(fileName: string, sheets: Sheet[], sheetIndex: numbe
   const sheet = readSheet(sheets[sheetIndex]);
   const map = sheet.kind === "table" ? guessColumnMap(sheet.headers) : guessColumnMap([]);
   const date = sheet.kind === "myquiz" ? sheet.myQuiz.date : mostCommonDate(sheet.rows, map);
-  return { fileName, sheets, sheetIndex, library, map, title: defaultQuizTitle(date), isTitleTouched: false, date, decisions: {}, edits: {}, aiFilled: {}, freshness: {}, current: 0 };
+  return { fileName, sheets, sheetIndex, library, map, title: defaultQuizTitle(date), isTitleTouched: false, date, decisions: {}, edits: {}, aiFilled: {}, aiSources: {}, freshness: {}, current: 0 };
 }
 
 /** Items with the host's answer edits applied. A missing answer that's been added moves to review. */

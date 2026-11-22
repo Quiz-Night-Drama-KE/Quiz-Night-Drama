@@ -26,6 +26,8 @@ type ImportCardProps = {
   onDecide: (decision: Decision) => void;
   /** What AI changed on this question, if anything. */
   aiChange?: AiChange;
+  /** Where AI found today's answer, for an updated out-of-date question. */
+  aiSource?: { title: string; url: string };
   /** The one-click AI fix this question can have: fill its answer, or update an out-of-date one to today's. */
   aiFix?: AiChange | null;
   isAiFixing?: boolean;
@@ -36,11 +38,11 @@ const AI_FIX_LABEL: Record<AiChange, string> = { answer: "AI-fill & approve", up
 
 const AI_CHANGE_NOTICE: Record<AiChange, { title: string; body: string }> = {
   answer: { title: "Answer filled in by AI", body: "Check it’s right before you import. Change it below if it isn’t." },
-  update: { title: "Answer updated by AI to today’s", body: "Check it’s right before you import. If it wasn’t one of the options, it replaced a wrong one." },
+  update: { title: "Answer updated by AI to today’s", body: "AI looked it up online. Check it’s right before you import; if it wasn’t one of the options, it replaced a wrong one." },
 };
 
 /** One question that needs a look: its answer, any warnings, and approve or reject. */
-export function ImportCard({ item, position, total, decision, onMove, onEdit, onDecide, aiChange, aiFix, isAiFixing = false, onAiFixAndApprove }: Readonly<ImportCardProps>) {
+export function ImportCard({ item, position, total, decision, onMove, onEdit, onDecide, aiChange, aiSource, aiFix, isAiFixing = false, onAiFixAndApprove }: Readonly<ImportCardProps>) {
   const answerId = useId();
   const chip = item.status === "ready" ? null : STATUS_CHIP[item.status];
   const { draft } = item;
@@ -80,6 +82,15 @@ export function ImportCard({ item, position, total, decision, onMove, onEdit, on
       {aiChange && (
         <Notice tone="info" title={AI_CHANGE_NOTICE[aiChange].title}>
           {AI_CHANGE_NOTICE[aiChange].body}
+          {aiSource && (
+            <>
+              {" "}
+              Source:{" "}
+              <a href={aiSource.url} target="_blank" rel="noopener noreferrer" className="font-bold text-link underline underline-offset-2">
+                {aiSource.title}
+              </a>
+            </>
+          )}
         </Notice>
       )}
       {hasAnswerPanel && <AnswerPanel id={answerId} draft={draft} onChange={onEdit} canTypeNewAnswer={isOutOfDate(item)} />}

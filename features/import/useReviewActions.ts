@@ -15,6 +15,8 @@ export function useReviewActions({ review, setReview, attention, approved, onImp
   const [error, setError] = useState("");
   const [isFilling, setIsFilling] = useState(false);
   const [fixingIndex, setFixingIndex] = useState<number | null>(null);
+  /** Not an error: AI couldn't confirm today's answer, so it's the host's call. */
+  const [notice, setNotice] = useState("");
   const [isPending, startTransition] = useTransition();
 
   const decide = (target: ImportItem, decision: Decision) => {
@@ -73,15 +75,19 @@ export function useReviewActions({ review, setReview, attention, approved, onImp
     const fix = aiFixFor(target);
     if (!fix) return;
     setError("");
+    setNotice("");
     setFixingIndex(target.index);
-    const draft = fix === "answer" ? await filledDraft(target) : await updatedDraft(target, review.date);
+    const draft: UpdateResult = fix === "answer" ? await filledDraft(target) : await updatedDraft(target, review.date);
     setFixingIndex(null);
+    if ("unsure" in draft) return setNotice(draft.unsure);
     if ("error" in draft) return setError(draft.error);
     if (findQuestionProblem(draft.draft)) return setError("AI’s suggestion wasn’t usable. Fix this question by hand.");
+    const { source } = draft;
     setReview((current) => ({
       ...current,
       edits: { ...current.edits, [target.index]: draft.draft },
       aiFilled: { ...current.aiFilled, [target.index]: fix },
+      aiSources: source ? { ...current.aiSources, [target.index]: source } : current.aiSources,
     }));
     decide({ ...target, draft: draft.draft }, "approve");
   };
@@ -97,7 +103,7 @@ export function useReviewActions({ review, setReview, attention, approved, onImp
       else onImported();
     });
 
-  return { error, isFilling, isPending, willFillWithAi, fixingIndex, aiFixFor, decide, aiFixAndApprove, approveRemaining, runImport };
+  return { error, notice, isFilling, isPending, willFillWithAi, fixingIndex, aiFixFor, decide, aiFixAndApprove, approveRemaining, runImport };
 }
 
 async function filledDraft(target: ImportItem): Promise<{ draft: QuestionDraft } | { error: string }> {
@@ -106,13 +112,15 @@ async function filledDraft(target: ImportItem): Promise<{ draft: QuestionDraft }
   return draft ? { draft } : { error: result.error ?? "AI couldn’t find the answer. Choose it by hand." };
 }
 
-/** Today's answer from AI, swapped into the options if the quiz never offered it. */
-async function updatedDraft(target: ImportItem, playedOn: string): Promise<{ draft: QuestionDraft } | { error: string }> {
+type UpdateResult = { draft: QuestionDraft; source?: { title: string; url: string } } | { error: string } | { unsure: string };
+
+/** Today's answer, which AI looks up on the web, swapped into the options if the quiz never offered it. */
+async function updatedDraft(target: ImportItem, playedOn: string): Promise<UpdateResult> {
   const { draft } = target;
   const result = await suggestCurrentAnswer({ text: draft.text ?? "", answer: currentAnswer(draft), options: draft.options ?? [], playedOn });
   if ("error" in result) return { error: result.error };
-  if (!result.answer) return { error: "AI isn’t sure of today’s answer. Type it under “Answer not in the list?”, or approve it as it is." };
-  return { draft: withNewAnswer(draft, result.answer) };
+  if (!result.answer) return { unsure: "AI couldn’t confirm today’s answer online. Type it under “Answer not in the list?”, or approve it as it is." };
+  return { draft: withNewAnswer(draft, result.answer), ...(result.source ? { source: result.source } : {}) };
 }
 
 function currentAnswer(draft: QuestionDraft): string {

@@ -30,13 +30,41 @@ function getClient(): OpenAI {
 /** What a request used, for the usage log. */
 export type AiUsage = { model: string; inputTokens: number; outputTokens: number };
 
-export type AiResult<T> = ({ data: T } | { error: string }) & { usage?: AiUsage };
+/** A web page AI cited after searching. */
+export type AiSource = { title: string; url: string };
+
+export type AiResult<T> = ({ data: T } | { error: string }) & { usage?: AiUsage; sources?: AiSource[] };
+
+export type AskOptions = {
+  /** Let the model search the web first, for facts newer than its training (today's title holders, records). Slower, and each search costs extra. */
+  webSearch?: boolean;
+};
+
+/** The pages a web-searching answer cited, without duplicates. */
+function citedSources(output: OpenAI.Responses.ResponseOutputItem[]): AiSource[] {
+  const sources = new Map<string, AiSource>();
+  for (const item of output) {
+    if (item.type !== "message") continue;
+    for (const part of item.content) {
+      if (part.type !== "output_text") continue;
+      for (const note of part.annotations) {
+        if (note.type === "url_citation" && /^https?:\/\//.test(note.url)) sources.set(note.url, { title: note.title || note.url, url: note.url });
+      }
+    }
+  }
+  return [...sources.values()];
+}
 
 /**
  * Asks the model for JSON matching the schema (structured outputs), validated before
  * it's returned. Failures come back as a message the host can act on, never as a thrown error.
  */
-export async function askForJson<Schema extends z.ZodType>(schema: Schema, prompt: string, tier: AiTier = "standard"): Promise<AiResult<z.infer<Schema>>> {
+export async function askForJson<Schema extends z.ZodType>(
+  schema: Schema,
+  prompt: string,
+  tier: AiTier = "standard",
+  options: AskOptions = {},
+): Promise<AiResult<z.infer<Schema>>> {
   const { model, effort } = TIERS[tier];
   try {
     const response = await getClient().responses.parse({
@@ -45,6 +73,7 @@ export async function askForJson<Schema extends z.ZodType>(schema: Schema, promp
       input: prompt,
       reasoning: { effort },
       text: { format: zodTextFormat(schema, "result") },
+      ...(options.webSearch ? { tools: [{ type: "web_search" as const }] } : {}),
     });
 
     const usage: AiUsage = {
@@ -61,7 +90,8 @@ export async function askForJson<Schema extends z.ZodType>(schema: Schema, promp
     if (response.status === "incomplete" || !response.output_parsed) {
       return { error: "AI didn’t return a usable answer. Try again.", usage };
     }
-    return { data: response.output_parsed as z.infer<Schema>, usage };
+    const sources = options.webSearch ? citedSources(response.output) : [];
+    return { data: response.output_parsed as z.infer<Schema>, usage, ...(sources.length ? { sources } : {}) };
   } catch (error) {
     if (error instanceof OpenAI.RateLimitError) {
       // 429 also covers an exhausted quota or billing limit.

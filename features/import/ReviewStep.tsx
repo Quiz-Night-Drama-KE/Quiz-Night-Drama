@@ -45,7 +45,7 @@ export function ReviewStep({ review, setReview, onRestart, onImported }: Readonl
   const blocker = quizBlocker(review);
   const confirmDiscard = useConfirmDiscard();
   const freshnessCheck = useFreshnessCheck(review, setReview);
-  const { error, isFilling, isPending, willFillWithAi, fixingIndex, aiFixFor, decide, aiFixAndApprove, approveRemaining, runImport } = useReviewActions({ review, setReview, attention, approved, onImported });
+  const { error, notice, isFilling, isPending, willFillWithAi, fixingIndex, aiFixFor, decide, aiFixAndApprove, approveRemaining, runImport } = useReviewActions({ review, setReview, attention, approved, onImported });
 
   const chooseAnotherFile = (
     <Button variant="outline" onClick={async () => (await confirmDiscard()) && onRestart()}>
@@ -99,6 +99,7 @@ export function ReviewStep({ review, setReview, onRestart, onImported }: Readonl
             decision={decisionFor(item, review.decisions)}
             onMove={(step) => setReview((current) => ({ ...current, current: position + step }))}
             aiChange={review.aiFilled[item.index]}
+            aiSource={review.aiSources[item.index]}
             aiFix={aiFixFor(item)}
             isAiFixing={fixingIndex === item.index}
             onAiFixAndApprove={() => void aiFixAndApprove(item)}
@@ -107,12 +108,15 @@ export function ReviewStep({ review, setReview, onRestart, onImported }: Readonl
                 // The host changed the answer, so it's theirs now, not AI's.
                 const aiFilled = { ...current.aiFilled };
                 delete aiFilled[item.index];
-                return { ...current, edits: { ...current.edits, [item.index]: draft }, aiFilled };
+                const aiSources = { ...current.aiSources };
+                delete aiSources[item.index];
+                return { ...current, edits: { ...current.edits, [item.index]: draft }, aiFilled, aiSources };
               })
             }
             onDecide={(decision) => decide(item, decision)}
           />
         </section>
+        {notice && <Notice tone="warning">{notice}</Notice>}
         <FormMessage>{error}</FormMessage>
         <DialogFooter>
           <Button variant="outline" onClick={() => setStage("details")}>
