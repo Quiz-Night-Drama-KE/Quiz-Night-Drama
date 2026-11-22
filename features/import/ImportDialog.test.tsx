@@ -1,5 +1,6 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { StrictMode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { QuestionSpec } from "@/lib/ai/questionSpec";
 import type { ImportInput, MissingAnswer } from "./actions";
@@ -285,6 +286,20 @@ describe("ImportDialog", () => {
       expect(card).toHaveTextContent("Who holds the marathon world record?");
       expect(card).toHaveTextContent("May be out of date: Records get broken, so this may have changed.");
       expect(checkImportFreshness).toHaveBeenCalledWith(expect.arrayContaining([{ text: "Capital of Kenya?", answer: expect.any(String), year: "2020" }]));
+    });
+
+    it("sends and counts each question once, even when React runs effects twice", async () => {
+      let finish: (value: { reasons: null[] }) => void = () => {};
+      checkImportFreshness.mockImplementation(() => new Promise((resolve) => (finish = resolve)));
+      render(<StrictMode><ImportDialog /></StrictMode>);
+      await userEvent.click(screen.getByRole("button", { name: "Import past quizzes" }));
+      const dialog = await screen.findByRole("dialog");
+      await userEvent.upload(dialog.querySelector<HTMLInputElement>("input[type=file]")!, new File(["x"], "quiz.csv", { type: "text/csv" }), { applyAccept: false });
+
+      const bar = await screen.findByRole("progressbar", { name: "Out-of-date check" }, { timeout: 3000 });
+      expect(bar).toHaveAttribute("aria-valuemax", "2");
+      expect(checkImportFreshness).toHaveBeenCalledTimes(1);
+      await act(async () => finish({ reasons: [null, null] }));
     });
 
     it("retries a failed check, then still lets the host import if it keeps failing", async () => {

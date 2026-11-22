@@ -54,13 +54,17 @@ export function useFreshnessCheck(review: Review, setReview: SetReview) {
     };
   }, []);
 
+  /** Texts already sent, read synchronously so a repeated effect (React runs effects twice in development) can't send or count them again. */
+  const sentTexts = useRef(new Set<string>());
+
   useEffect(() => {
-    if (!pending.length) return;
+    const fresh = pending.filter((question) => !sentTexts.current.has(question.text));
+    if (!fresh.length) return;
+    fresh.forEach((question) => sentTexts.current.add(question.text));
     // Sending the questions is the point of this effect: it follows the questions on screen.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSent((current) => ({ ...current, ...Object.fromEntries(pending.map((question) => [question.text, true as const])) }));
-    setProgress((current) => (current.checked >= current.total ? { total: pending.length, checked: 0, failed: 0 } : { ...current, total: current.total + pending.length }));
-    for (const group of freshnessGroups(pending)) {
+    setSent((current) => ({ ...current, ...Object.fromEntries(fresh.map((question) => [question.text, true as const])) }));
+    setProgress((current) => (current.checked >= current.total ? { total: fresh.length, checked: 0, failed: 0 } : { ...current, total: current.total + fresh.length }));
+    for (const group of freshnessGroups(fresh)) {
       void checkGroup(group).then((reasons) => {
         if (!isMounted.current) return;
         setProgress((current) => ({ ...current, checked: current.checked + group.length, failed: current.failed + (reasons ? 0 : group.length) }));
