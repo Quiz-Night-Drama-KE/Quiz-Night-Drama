@@ -45,6 +45,7 @@ import {
   MagnifyingGlassIcon as MagnifyingGlass,
   MapPinIcon as MapPin,
   MonitorIcon as Monitor,
+  LockSimpleIcon as LockSimple,
   MoonIcon as Moon,
   MusicNotesIcon as MusicNotes,
   PencilSimpleIcon as PencilSimple,
@@ -149,6 +150,7 @@ export const RulerIcon = bold(Ruler, "RulerIcon");
 export const TextCursorInputIcon = bold(Textbox, "TextCursorInputIcon");
 export const InfoIcon = bold(Info, "InfoIcon");
 export const MusicIcon = bold(MusicNotes, "MusicIcon");
+export const LockIcon = bold(LockSimple, "LockIcon");
 export const DragHandleIcon = bold(DotsSixVertical, "DragHandleIcon");
 export const BoldIcon = bold(TextB, "BoldIcon");
 export const ItalicIcon = bold(TextItalic, "ItalicIcon");

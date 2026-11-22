@@ -8,6 +8,7 @@ import { NightHeader } from "@/features/night-plan/NightHeader";
 import { ReadinessLine } from "@/features/night-plan/ReadinessLine";
 import { ReviewSection } from "@/features/night-plan/ReviewSection";
 import { RoundsSection } from "@/features/night-plan/RoundsSection";
+import { LiveNightView } from "@/features/night-plan/LiveNightView";
 import { getNightPlan } from "@/features/night-plan/queries";
 import { PastQuizView } from "@/features/quiz/PastQuizView";
 import { getPastQuiz } from "@/features/quiz/queries";
@@ -26,6 +27,7 @@ async function NightPlanPage({ params }: Readonly<{ params: Params }>) {
 
   const [plan, venues, usedTopics] = await Promise.all([getNightPlan(nightId), listVenues(), listTopics()]);
   if (!plan) notFound();
+  if (plan.status === "live") return <LiveNightView plan={plan} />;
   if (plan.status === "played") {
     // A night run in the app stays in Plan, showing its questions and results; imported ones live in Past quizzes.
     const quiz = await getPastQuiz(nightId);

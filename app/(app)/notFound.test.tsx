@@ -71,5 +71,10 @@ describe("where a played night lives", () => {
     vi.mocked(getPastQuiz).mockResolvedValue(quiz(true) as never);
     await expect(renderInner(PlanPage({ params: Promise.resolve({ nightId: VALID_ID }) }))).rejects.toThrow(`NEXT_REDIRECT:/past-quizzes/${VALID_ID}`);
   });
-});
 
+  it("opens a live night read-only instead of its editable plan", async () => {
+    vi.mocked(getNightPlan).mockResolvedValue({ status: "live" } as never);
+    const view = (await renderInner(PlanPage({ params: Promise.resolve({ nightId: VALID_ID }) }))) as ReactElement;
+    expect((view.type as { name: string }).name).toBe("LiveNightView");
+  });
+});
