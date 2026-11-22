@@ -137,15 +137,21 @@ export async function getRunningGame(): Promise<HostGame | null> {
 }
 
 
-/** Whether the host's organization has a game running now. Cached per request: the header asks twice. */
-export const hasRunningGame = cache(async (): Promise<boolean> => {
+/**
+ * The title of the night the host's organization is running now, or null when nothing is live.
+ * Only one game runs at a time. Cached per request: the header asks from more than one place.
+ */
+export const runningGameTitle = cache(async (): Promise<string | null> => {
   await connection();
   const host = await getHost();
-  if (!host) return false;
-  const { count } = await host.supabase
+  if (!host) return null;
+  const { data } = await host.supabase
     .from("games")
-    .select("id", { count: "exact", head: true })
+    .select("nights!games_night_id_org_id_fkey(title)")
     .eq("org_id", host.orgId)
-    .neq("phase", "closed");
-  return (count ?? 0) > 0;
+    .neq("phase", "closed")
+    .limit(1)
+    .maybeSingle();
+  if (!data) return null;
+  return data.nights?.title || "Quiz night";
 });

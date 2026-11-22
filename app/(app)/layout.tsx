@@ -7,8 +7,8 @@ import { CurrentCreateMenu } from "@/features/shell/CurrentCreateMenu";
 import { CurrentAccount } from "@/features/shell/CurrentAccount";
 import { SiteFooter } from "@/features/shell/SiteFooter";
 import { WhatsAppButton } from "@/features/shell/WhatsAppButton";
-import { LiveAwareTabBar, LiveAwareTopNav } from "@/features/shell/LiveAwareNav";
-import { TabBarLinks, TopNavLinks } from "@/features/shell/MainNav";
+import { LiveGameStatus } from "@/features/shell/LiveGameStatus";
+import { TabBar, TabBarLinks, TopNav, TopNavLinks } from "@/features/shell/MainNav";
 
 /** The signed-in app. The proxy sends signed-out visitors to /login before they get here. */
 export default function AppLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -17,15 +17,18 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
     <UnsavedChangesProvider>
     <div className="group flex min-h-dvh flex-col">
       {/* From 860px: logo left, tabs in the true centre of the page, Create and the avatar right. Phones put the tabs at the bottom. */}
-      <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-ink-200 bg-white px-4 py-2 min-[860px]:grid min-[860px]:grid-cols-[1fr_auto_1fr] min-[860px]:gap-4 min-[860px]:px-5 min-[860px]:py-2.5">
+      <header className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b border-ink-200 bg-white px-4 py-2 min-[860px]:grid min-[860px]:grid-cols-[1fr_auto_1fr] min-[860px]:gap-4 min-[860px]:px-5 min-[860px]:py-2.5">
         <Link href="/plan" aria-label="Quiz Night Drama, home" className="inline-flex min-h-11 items-center justify-self-start rounded-sm">
           <Wordmark size="sm" />
         </Link>
         {/* Reading the URL needs a Suspense boundary on dynamic routes; the fallback is the same links. */}
         <Suspense fallback={<TopNavLinks pathname="" />}>
-          <LiveAwareTopNav />
+          <TopNav />
         </Suspense>
         <div className="ml-auto flex items-center gap-3 justify-self-end min-[860px]:col-start-3 min-[860px]:ml-0 min-[860px]:gap-4">
+          <Suspense fallback={null}>
+            <LiveGameStatus layout="header" />
+          </Suspense>
           <Suspense fallback={null}>
             <CurrentCreateMenu variant="button" />
           </Suspense>
@@ -33,6 +36,10 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
             <CurrentAccount />
           </Suspense>
         </div>
+        {/* Phones: the running game gets its own row under the header. */}
+        <Suspense fallback={null}>
+          <LiveGameStatus layout="strip" />
+        </Suspense>
       </header>
       <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 pt-6 pb-12 min-[860px]:px-6 min-[860px]:pt-7">
         <Suspense fallback={null}>
@@ -47,7 +54,7 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
       </Suspense>
       <WhatsAppButton className="max-[859px]:bottom-[calc(5.4rem+env(safe-area-inset-bottom))] max-[859px]:group-has-[[data-slot=primary-fab]]:bottom-[calc(9.4rem+env(safe-area-inset-bottom))]" />
       <Suspense fallback={<TabBarLinks pathname="" />}>
-        <LiveAwareTabBar />
+        <TabBar />
       </Suspense>
     </div>
     </UnsavedChangesProvider>

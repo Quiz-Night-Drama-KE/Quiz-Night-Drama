@@ -6,7 +6,7 @@ vi.mock("@/features/shell/CurrentCreateMenu", () => ({ CurrentCreateMenu: () => 
 vi.mock("@/features/shell/CurrentAccount", () => ({ CurrentAccount: () => <button type="button">Account</button> }));
 vi.mock("@/features/shell/SiteFooter", () => ({ SiteFooter: () => null }));
 vi.mock("@/features/shell/WhatsAppButton", () => ({ WhatsAppButton: () => null }));
-vi.mock("@/features/shell/LiveAwareNav", () => ({ LiveAwareTopNav: () => <nav aria-label="Main">tabs</nav>, LiveAwareTabBar: () => null }));
+vi.mock("@/features/shell/LiveGameStatus", () => ({ LiveGameStatus: () => null }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/plan" }));
 
 const AppLayout = (await import("./layout")).default;
@@ -14,7 +14,9 @@ const AppLayout = (await import("./layout")).default;
 describe("App header", () => {
   it("centres the tabs on wide screens: logo left, tabs in the middle column, Create and the avatar right", async () => {
     render(<AppLayout>page</AppLayout>);
-    const header = (await screen.findByRole("navigation", { name: "Main" })).closest("header") as HTMLElement;
+    // The top tabs sit in the header; the phone tab bar is outside it.
+    const navs = await screen.findAllByRole("navigation", { name: "Main" });
+    const header = navs.map((nav) => nav.closest("header")).find(Boolean) as HTMLElement;
     expect(header.className).toContain("min-[860px]:grid-cols-[1fr_auto_1fr]");
     const children = [...header.children];
     expect(children[0]).toHaveAccessibleName("Quiz Night Drama, home");
