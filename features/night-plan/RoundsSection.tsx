@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { fillRoundWithAi } from "@/features/ai/actions";
+import { requestReview } from "./reviewRequest";
 import {
   type EditorTarget,
   QuestionEditor,
@@ -33,14 +34,15 @@ export function RoundsSection({
     setAiMessage(null);
     const result = await fillRoundWithAi(nightId, round.id);
     setFillingRoundId(null);
-    // Show the new questions (and the To review list) straight away.
+    // Show the new questions straight away, and open the review on them.
     router.refresh();
+    if (!result.error) requestReview();
     if (result.error) {
       setAiMessage({ roundId: round.id, text: result.error, isError: true });
     } else {
       setAiMessage({
         roundId: round.id,
-        text: `AI added ${result.added} question${result.added === 1 ? "" : "s"} to this round. Open the list below to check them: each needs your approval (marked “To review”) before the night can go live.`,
+        text: `AI added ${result.added} question${result.added === 1 ? "" : "s"} to this round. Check them in the review window: each needs your approval before the night can go live.`,
         isError: false,
       });
     }
