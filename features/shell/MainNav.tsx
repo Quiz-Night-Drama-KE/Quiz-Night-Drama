@@ -3,11 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { isCurrentSection, NAV_ITEMS } from "./navigation";
+import { isCurrentSection, LIVE_NOW_ITEM, navItems } from "./navigation";
 
-const GO_LIVE = "/live";
-/** Where Go live leads while a game is running: straight back to it. */
-const RUNNING_GAME = "/live/game";
 
 type NavLinksProps = Readonly<{ pathname: string; isLive?: boolean }>;
 
@@ -30,13 +27,13 @@ export function TopNav({ isLive = false }: Readonly<{ isLive?: boolean }>) {
 export function TopNavLinks({ pathname, isLive = false }: NavLinksProps) {
   return (
     <nav aria-label="Main" className="hidden gap-0.5 rounded-pill bg-ink-100 p-1 min-[860px]:flex">
-      {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+      {navItems(isLive).map(({ href, label, icon: Icon }) => {
         const isCurrent = isCurrentSection(pathname, href);
-        const showsLive = isLive && href === GO_LIVE;
+        const showsLive = href === LIVE_NOW_ITEM.href;
         return (
           <Link
             key={href}
-            href={showsLive ? RUNNING_GAME : href}
+            href={href}
             aria-current={isCurrent ? "page" : undefined}
             className={cn(
               "flex min-h-9 items-center gap-1.5 rounded-pill px-4 py-1.5 font-bold text-ink-600 transition-colors hover:text-ink-900",
@@ -64,13 +61,13 @@ export function TabBarLinks({ pathname, isLive = false }: NavLinksProps) {
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-20 grid auto-cols-fr grid-flow-col gap-1 border-t border-ink-200 bg-white px-2 pt-1.5 pb-[calc(0.4rem+env(safe-area-inset-bottom))] min-[860px]:hidden"
     >
-      {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+      {navItems(isLive).map(({ href, label, icon: Icon }) => {
         const isCurrent = isCurrentSection(pathname, href);
-        const showsLive = isLive && href === GO_LIVE;
+        const showsLive = href === LIVE_NOW_ITEM.href;
         return (
           <Link
             key={href}
-            href={showsLive ? RUNNING_GAME : href}
+            href={href}
             aria-current={isCurrent ? "page" : undefined}
             className={cn(
               "relative grid min-h-[54px] content-center justify-items-center gap-1 rounded-md text-[0.78rem] leading-tight font-bold text-ink-600",

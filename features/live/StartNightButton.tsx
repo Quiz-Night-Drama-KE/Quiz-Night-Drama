@@ -17,9 +17,11 @@ import { startGame } from "./actions";
  */
 type StartNightButtonProps = {
   nightId: string;
+  /** Why the night can't go live yet ("" or missing when it can): the button is disabled and this shows under it. */
+  blocker?: string;
 };
 
-export function StartNightButton({ nightId }: Readonly<StartNightButtonProps>) {
+export function StartNightButton({ nightId, blocker = "" }: Readonly<StartNightButtonProps>) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [maxTeams, setMaxTeams] = useState("");
@@ -39,10 +41,15 @@ export function StartNightButton({ nightId }: Readonly<StartNightButtonProps>) {
 
   return (
     <>
-      <Button variant="accent" onClick={() => setIsOpen(true)}>
+      <Button variant="accent" size="sm" disabled={!!blocker} aria-describedby={blocker ? `${nightId}-blocker` : undefined} onClick={() => setIsOpen(true)}>
         <PlayIcon aria-hidden />
-        Start this night
+        Go live
       </Button>
+      {blocker && (
+        <p id={`${nightId}-blocker`} className="text-sm text-ink-600">
+          {blocker}
+        </p>
+      )}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent>
           <UnsavedChanges isDirty={maxTeams !== "" || playersPerTeam !== ""} />

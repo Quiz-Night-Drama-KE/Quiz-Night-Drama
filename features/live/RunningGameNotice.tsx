@@ -7,7 +7,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
 import { abandonGame } from "./actions";
 
-/** At the top of Go live while a game is running: get back to it, or end it. */
+/** At the top of Plan while a game is running: get back to it, or end it. */
 export function RunningGameNotice({ gameId, title }: Readonly<{ gameId: string; title: string }>) {
   const router = useRouter();
   return (

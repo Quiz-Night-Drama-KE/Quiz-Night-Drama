@@ -16,7 +16,7 @@ describe("StartNightButton", () => {
 
   it("asks for optional team limits before going live", async () => {
     render(<StartNightButton nightId="n1" />);
-    await userEvent.click(screen.getByRole("button", { name: "Start this night" }));
+    await userEvent.click(screen.getByRole("button", { name: "Go live" }));
     expect(screen.getByRole("dialog", { name: "Before you go live" })).toBeInTheDocument();
     expect(startGame).not.toHaveBeenCalled();
 
@@ -28,7 +28,7 @@ describe("StartNightButton", () => {
 
   it("starts with no limits when both are left blank", async () => {
     render(<StartNightButton nightId="n1" />);
-    await userEvent.click(screen.getByRole("button", { name: "Start this night" }));
+    await userEvent.click(screen.getByRole("button", { name: "Go live" }));
     await userEvent.click(screen.getByRole("button", { name: "Start the night" }));
     await waitFor(() => expect(startGame).toHaveBeenCalledWith("n1", { maxTeams: "", playersPerTeam: "" }));
     await waitFor(() => expect(push).toHaveBeenCalledWith("/live/game"));
@@ -37,7 +37,7 @@ describe("StartNightButton", () => {
   it("keeps the dialog open and shows the error when starting fails", async () => {
     startGame.mockResolvedValue({ error: "Another game is already running. End it first." });
     render(<StartNightButton nightId="n1" />);
-    await userEvent.click(screen.getByRole("button", { name: "Start this night" }));
+    await userEvent.click(screen.getByRole("button", { name: "Go live" }));
     await userEvent.click(screen.getByRole("button", { name: "Start the night" }));
     expect(await screen.findByText("Another game is already running. End it first.")).toBeInTheDocument();
     expect(screen.getByRole("dialog")).toBeInTheDocument();
@@ -46,7 +46,7 @@ describe("StartNightButton", () => {
 
   it("asks before Cancel throws away team limits", async () => {
     render(<StartNightButton nightId="n1" />);
-    await userEvent.click(screen.getByRole("button", { name: "Start this night" }));
+    await userEvent.click(screen.getByRole("button", { name: "Go live" }));
     await userEvent.type(screen.getByLabelText("Most teams"), "12");
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
     await userEvent.click(await screen.findByRole("button", { name: "Keep editing" }));

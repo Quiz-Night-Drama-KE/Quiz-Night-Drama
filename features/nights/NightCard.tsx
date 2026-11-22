@@ -1,7 +1,9 @@
 import { MapPinIcon } from "@/components/icons";
 import Link from "next/link";
 import { Chip } from "@/components/ui/badge";
+import { StartNightButton } from "@/features/live/StartNightButton";
 import { formatLongDate } from "@/lib/nights/dates";
+import { cn } from "@/lib/utils";
 import type { Night } from "./queries";
 
 export function DateTile({ dateIso }: Readonly<{ dateIso: string }>) {
@@ -15,7 +17,7 @@ export function DateTile({ dateIso }: Readonly<{ dateIso: string }>) {
   );
 }
 
-/** Drafts open in the library, played nights in past quizzes; live nights aren't links. */
+/** Drafts and nights run in the app open in Plan, imports in the Library; live nights aren't links. */
 function nightHref(night: Night): string | null {
   if (night.status === "draft") return `/plan/${night.id}`;
   if (night.status === "played") return night.imported ? `/past-quizzes/${night.id}` : `/plan/${night.id}`;
@@ -24,14 +26,39 @@ function nightHref(night: Night): string | null {
 
 const CHIP_TONE = { neutral: "default", warning: "warning", success: "success" } as const;
 
-export function NightCard({ night }: Readonly<{ night: Night }>) {
+type NightCardProps = {
+  night: Night;
+  /** Set on Plan: draft cards get a Go live button. "" means no game is running. */
+  liveGameTitle?: string | null;
+};
+
+/** Why a draft can't go live right now, or "" when it can. */
+export function goLiveBlocker(night: Night, liveGameTitle: string | null | undefined): string {
+  if (liveGameTitle) return `${liveGameTitle} is live right now. End it before starting another.`;
+  return night.readiness?.blocker ?? "Open the plan to add rounds and questions.";
+}
+
+export function NightCard({ night, liveGameTitle }: Readonly<NightCardProps>) {
+  const canGoLive = night.status === "draft" && liveGameTitle !== undefined;
+  const titleId = `night-${night.id}-title`;
+  const href = nightHref(night);
+  const label = `${night.title}, ${formatLongDate(night.night_date)}`;
   const content = (
     <>
       <div className="flex items-start gap-3.5">
         <DateTile dateIso={night.night_date} />
         {/* Mobile first: the status sits under the title, so long venue names never push the card wider than the screen. */}
         <div className="grid min-w-0 flex-1 justify-items-start gap-1.5">
-          <h3 className="font-display text-lg leading-tight font-extrabold break-words">{night.title}</h3>
+          <h3 id={titleId} className="font-display text-lg leading-tight font-extrabold break-words">
+            {href ? (
+              // Covers the whole card, so the card opens on a click anywhere except its buttons.
+              <Link href={href} aria-label={label} className="outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-(--color-focus-ring)">
+                {night.title}
+              </Link>
+            ) : (
+              night.title
+            )}
+          </h3>
           {night.venue && (
             <p className="flex min-w-0 items-center gap-1 text-[0.9rem] text-ink-600">
               <MapPinIcon aria-hidden className="size-4 shrink-0" />
@@ -54,25 +81,22 @@ export function NightCard({ night }: Readonly<{ night: Night }>) {
           </span>
         </div>
       )}
+      {canGoLive && (
+        // Above the card's link, so the button gets the click.
+        <div className="relative z-10 grid justify-items-start gap-1.5 border-t border-ink-100 pt-3">
+          <StartNightButton nightId={night.id} blocker={goLiveBlocker(night, liveGameTitle)} />
+        </div>
+      )}
     </>
   );
-  const cardClass = "grid min-w-0 gap-3.5 rounded-lg border border-ink-200 bg-white p-4.5";
-  const label = `${night.title}, ${formatLongDate(night.night_date)}`;
-
-  const href = nightHref(night);
-  if (href) {
-    return (
-      <Link
-        href={href}
-        aria-label={label}
-        className={`${cardClass} transition-[border-color,box-shadow,translate] duration-(--duration-fast) hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring)`}
-      >
-        {content}
-      </Link>
-    );
-  }
   return (
-    <article aria-label={label} className={cardClass}>
+    <article
+      aria-labelledby={titleId}
+      className={cn(
+        "relative grid min-w-0 gap-3.5 rounded-lg border border-ink-200 bg-white p-4.5",
+        href && "transition-[border-color,box-shadow,translate] duration-(--duration-fast) hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-raised",
+      )}
+    >
       {content}
     </article>
   );

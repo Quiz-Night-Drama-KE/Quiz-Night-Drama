@@ -69,7 +69,7 @@ describe("startGame", () => {
     expect(writes(queries, "games", "insert")[0].payload).toMatchObject({ org_id: ORG, night_id: NIGHT, pin: expect.stringMatching(/^\d{6}$/) });
     expect(writes(queries, "game_questions", "insert")[0].payload).toEqual([{ game_id: GAME, question_id: QUESTION, org_id: ORG, round_number: 0, round_topic: "Kenya", position: 0 }]);
     expect(writes(queries, "nights", "update")[0].payload).toEqual({ status: "live" });
-    expect(revalidatePath).toHaveBeenCalledWith("/live");
+    expect(revalidatePath).toHaveBeenCalledWith("/plan");
   });
 
   it("saves the host's team limits on the new game, with blanks as no limit", async () => {

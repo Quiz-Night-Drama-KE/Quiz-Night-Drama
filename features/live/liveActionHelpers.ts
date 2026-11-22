@@ -11,7 +11,7 @@ export { id, SIGNED_OUT, UNIQUE_VIOLATION } from "@/lib/actions/common";
 export type { ActionResult } from "@/lib/actions/common";
 
 export function refresh() {
-  revalidatePath("/live");
+  revalidatePath("/plan");
   revalidatePath("/live/game");
   revalidatePath("/plan");
   revalidatePath("/past-quizzes");

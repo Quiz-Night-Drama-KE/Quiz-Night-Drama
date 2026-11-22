@@ -5,7 +5,6 @@ import { connection } from "next/server";
 import { getHost } from "@/lib/auth/host";
 import { type Mark, type RoundResults, roundResults, type Standing, standings } from "@/lib/live/scoring";
 import type { GamePhase, RevealStep } from "@/lib/live/state";
-import { type NightReadiness, nightReadiness } from "@/lib/nights/readiness";
 import { fromQuestionColumns } from "@/lib/questions/storage";
 import type { Question } from "@/lib/questions/types";
 import { maxPointsOf } from "@/lib/questions/music";
@@ -126,57 +125,6 @@ export async function getRunningGame(): Promise<HostGame | null> {
   };
 }
 
-export type ReadyNight = {
-  id: string;
-  title: string;
-  venue: string;
-  nightDate: string;
-  questionCount: number;
-  roundCount: number;
-  readiness: NightReadiness;
-  /** Questions still to review, by round. */
-  toReview: { roundId: string | null; topic: string; questionIds: string[] }[];
-  /** Rounds with fewer questions than planned. */
-  shortRounds: { roundId: string; topic: string; missing: number }[];
-};
-
-/** Every draft night, with what (if anything) stands between it and going live. */
-export async function listNightsToStart(): Promise<ReadyNight[]> {
-  await connection();
-  const host = await getHost();
-  if (!host) return [];
-  const { data } = await host.supabase
-      .from("nights")
-      .select("id, title, venue, night_date, rounds!rounds_night_id_fkey(id, topic, position, planned_count), questions!questions_night_id_fkey(id, round_id, status)")
-      .eq("org_id", host.orgId)
-      .eq("status", "draft")
-      .order("night_date");
-  return (data ?? []).map((night) => {
-    const rounds = [...night.rounds].sort((a, b) => a.position - b.position);
-    const countIn = (roundId: string) => night.questions.filter((question) => question.round_id === roundId).length;
-    const progress = rounds.map((round) => ({ plannedCount: round.planned_count, questionCount: countIn(round.id) }));
-    const pending = night.questions.filter((question) => question.status === "pending");
-    const toReview = [...rounds.map((round) => ({ id: round.id as string | null, topic: round.topic })), { id: null, topic: "" }].flatMap((round) => {
-      const questionIds = pending.filter((question) => question.round_id === round.id).map((question) => question.id);
-      return questionIds.length ? [{ roundId: round.id, topic: round.topic, questionIds }] : [];
-    });
-    const readiness = nightReadiness(progress, pending.length);
-    return {
-      id: night.id,
-      title: night.title,
-      venue: night.venue ?? "",
-      nightDate: night.night_date,
-      questionCount: readiness.questionCount,
-      roundCount: rounds.length,
-      readiness,
-      toReview,
-      shortRounds: rounds.flatMap((round) => {
-        const missing = round.planned_count - countIn(round.id);
-        return missing > 0 ? [{ roundId: round.id, topic: round.topic, missing }] : [];
-      }),
-    };
-  });
-}
 
 /** Whether the host's organization has a game running now. Cached per request: the header asks twice. */
 export const hasRunningGame = cache(async (): Promise<boolean> => {

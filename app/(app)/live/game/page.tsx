@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Live game – Quiz Night Drama" };
 async function RunningGame() {
   const game = await getRunningGame();
   // Ended or closed (here or on another device): back to Go live.
-  if (!game) redirect("/live");
+  if (!game) redirect("/plan");
   return <HostControls game={game} joinUrl={await joinUrlFor(game.pin)} />;
 }
 

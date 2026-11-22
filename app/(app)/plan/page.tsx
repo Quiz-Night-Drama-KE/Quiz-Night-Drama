@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import { ImportDialog } from "@/features/import/ImportDialog";
 import { NewNightDialog } from "@/features/nights/NewNightDialog";
 import { NightGrid } from "@/features/nights/NightGrid";
+import { getRunningGame } from "@/features/live/queries";
+import { RunningGameNotice } from "@/features/live/RunningGameNotice";
 import { listDraftNights, listPlayedNights, listVenues } from "@/features/nights/queries";
 import { SetupChecklist } from "@/features/onboarding/SetupChecklist";
 import { getSetupProgress } from "@/features/onboarding/queries";
@@ -15,16 +17,24 @@ import { EmptyState, ListSkeleton, PageHeader } from "@/features/shell/PageHeade
 export const metadata: Metadata = { title: "Plan – Quiz Night Drama" };
 
 async function Drafts() {
-  const nights = await listDraftNights();
+  const [nights, game] = await Promise.all([listDraftNights(), getRunningGame()]);
+  const notice = game && <RunningGameNotice gameId={game.id} title={game.title} />;
   if (!nights.length) {
     return (
-      <EmptyState title="No drafts yet"
-        icon={EmptyLibraryIcon}>
-        Start a new quiz night: add its details, build rounds from your past questions (or with AI), review them, then make it live.
-      </EmptyState>
+      <>
+        {notice}
+        <EmptyState title="No drafts yet" icon={EmptyLibraryIcon}>
+          Start a new quiz night: add its details, build rounds from your past questions (or with AI), review them, then go live from its card.
+        </EmptyState>
+      </>
     );
   }
-  return <NightGrid nights={nights} />;
+  return (
+    <>
+      {notice}
+      <NightGrid nights={nights} liveGameTitle={game?.title ?? null} />
+    </>
+  );
 }
 
 /** Nights already run in the app, newest first, with their questions and results. */
@@ -57,7 +67,7 @@ export default function LibraryPage() {
     <>
       <PageHeader
         title="Plan"
-        description="Quiz nights you’re preparing, and the ones you’ve run. Finish one, then go live."
+        description="Quiz nights you’re preparing, and the ones you’ve run. When one is ready, go live from its card."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <ImportDialog variant="outline" />

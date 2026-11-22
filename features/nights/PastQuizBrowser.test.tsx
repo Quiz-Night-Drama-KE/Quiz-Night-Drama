@@ -1,7 +1,11 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
-import { PastQuizBrowser } from "./PastQuizBrowser";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/features/live/actions", () => ({ startGame: vi.fn(async () => ({})) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+
+const { PastQuizBrowser } = await import("./PastQuizBrowser");
 import type { Night } from "./queries";
 
 const nights: Night[] = [
