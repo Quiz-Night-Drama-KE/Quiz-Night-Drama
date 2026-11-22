@@ -15,11 +15,6 @@ vi.mock("./actions", () => ({
   searchBank: (...args: unknown[]) => actions.searchBank(...args),
   addFromBank: (...args: unknown[]) => actions.addFromBank(...args),
 }));
-const checkOutOfDateQuestions = vi.fn();
-vi.mock("./tagActions", () => ({
-  tagQuestionTopics: vi.fn(),
-  checkOutOfDateQuestions: () => checkOutOfDateQuestions(),
-}));
 
 import { BankDialog } from "./BankDialog";
 
@@ -87,7 +82,7 @@ describe("BankDialog", () => {
       ),
     );
     expect(
-      await within(dialog).findByText("12 past questions have no topic yet"),
+      await within(dialog).findByText(/sorting 12 questions into topics in the background/),
     ).toBeInTheDocument();
 
     await userEvent.click(
@@ -237,10 +232,9 @@ describe("BankDialog out-of-date questions", () => {
       ],
       nightTexts: [],
     });
-    checkOutOfDateQuestions.mockResolvedValue({ checked: 40, flagged: 3 });
   });
 
-  it("flags out-of-date questions with the reason, and checks unchecked ones with AI", async () => {
+  it("flags out-of-date questions with the reason, and says AI is checking the rest by itself", async () => {
     render(
       <BankDialog
         nightId="night-1"
@@ -262,21 +256,9 @@ describe("BankDialog out-of-date questions", () => {
       within(dialog).getByText(/Miss Universe changes every year\./),
     ).toBeInTheDocument();
     expect(
-      within(dialog).getByText(
-        "40 past questions haven’t been checked for out-of-date answers",
-      ),
+      within(dialog).getByText(/checking 40 questions for out-of-date answers in the background/),
     ).toBeInTheDocument();
-
-    await userEvent.click(
-      within(dialog).getByRole("button", {
-        name: "Check for out-of-date questions",
-      }),
-    );
-    expect(
-      await within(dialog).findByText(
-        "Checked 40 questions. 3 may be out of date and will wait for your review when used.",
-      ),
-    ).toBeInTheDocument();
-    expect(actions.getBankOverview).toHaveBeenCalledTimes(2);
+    // Nothing to click: AI does it on its own.
+    expect(within(dialog).queryByRole("button", { name: /Check for out-of-date|Sort with AI/ })).not.toBeInTheDocument();
   });
 });

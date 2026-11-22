@@ -2,8 +2,7 @@
 
 import { after } from "next/server";
 import {
-  checkFreshness,
-  tagAllUntagged,
+  catchUpQuestions,
 } from "@/features/question-bank/topicTagging";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -94,18 +93,8 @@ export async function importQuiz(
   if (error) return { error: "The quiz couldn’t be imported. Try again." };
   // Sort the new questions into topics after responding, so the question bank can find them.
   // The same request flags out-of-date ones; then one backfill batch checks older questions.
-  after(async () => {
-    // Tags this import and any older untagged questions, so topic counts are right when planning.
-    const tagging = await tagAllUntagged(host);
-    if (tagging.error)
-      return console.error("Couldn't tag imported questions", tagging.error);
-    const checking = await checkFreshness(host);
-    if ("error" in checking)
-      console.error(
-        "Couldn't check older questions for staleness",
-        checking.error,
-      );
-  });
+  // Sorts this import and any older leftovers into topics, then checks them for out-of-date answers.
+  after(() => catchUpQuestions(host));
 
   revalidatePath("/past-quizzes");
   revalidatePath("/plan");

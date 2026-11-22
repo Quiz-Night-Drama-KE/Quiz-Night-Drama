@@ -8,7 +8,6 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), replac
 vi.mock("@/features/question-bank/queries", () => ({ LIBRARY_PAGE_SIZE: 20, listLibraryQuestions: vi.fn() }));
 vi.mock("@/features/question-bank/actions", () => ({ getBankOverview: vi.fn() }));
 vi.mock("@/features/question-bank/libraryActions", () => ({ updateLibraryQuestion: vi.fn(), keepLibraryQuestion: vi.fn(), deleteLibraryQuestion: vi.fn() }));
-vi.mock("@/features/question-bank/tagActions", () => ({ tagQuestionTopics: vi.fn(), checkOutOfDateQuestions: vi.fn() }));
 vi.mock("@/features/night-plan/questionActions", () => ({ applyTimelessRewrite: vi.fn() }));
 vi.mock("@/features/import/ImportDialog", () => ({ ImportDialog: () => <button type="button">Import past quizzes</button> }));
 
@@ -101,12 +100,13 @@ describe("Questions page", () => {
     expect(screen.getAllByRole("link", { name: "Clear filters" })[0]).toHaveAttribute("href", "/questions");
   });
 
-  it("shows the AI chores at the top when there are untagged or unchecked questions", async () => {
+  it("says AI is sorting and checking older questions in the background, with nothing to click", async () => {
     vi.mocked(getBankOverview).mockResolvedValue({ ...overview, untagged: 7, unchecked: 12 });
     vi.mocked(listLibraryQuestions).mockResolvedValue(page({ items: [item("a")], total: 1 }));
     await renderPage();
-    expect(screen.getByText("7 past questions have no topic yet")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Check for out-of-date questions" })).toBeInTheDocument();
+    expect(screen.getByText("AI is tidying up your older questions")).toBeInTheDocument();
+    expect(screen.getByText(/sorting 7 questions into topics and checking 12 questions for out-of-date answers in the background/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Sort with AI|Check for out-of-date/ })).not.toBeInTheDocument();
   });
 
   it("shows the same retry state when the overview can't load", async () => {

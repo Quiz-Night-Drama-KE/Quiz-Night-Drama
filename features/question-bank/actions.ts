@@ -1,5 +1,6 @@
 "use server";
 
+import { after } from "next/server";
 import { z } from "zod";
 import { refresh } from "@/features/night-plan/actionHelpers";
 import { id, SIGNED_OUT } from "@/lib/actions/common";
@@ -8,7 +9,7 @@ import { bankFiltersSchema, type BankFilters } from "@/lib/bank/filters";
 import { readTimelessRewrite } from "@/lib/ai/freshness";
 import type { Json } from "@/lib/database.types";
 import { searchBankQuestions } from "./bankData";
-import { countUnchecked } from "./topicTagging";
+import { catchUpQuestions, countUnchecked } from "./topicTagging";
 import type { BankItem, BankOverview } from "./types";
 
 /** The organization's topics (with how many past questions each) and how many still have no topic. */
@@ -62,6 +63,8 @@ export async function getBankOverview(): Promise<
     entry.count++;
     counts.set(key, entry);
   }
+  // Leftovers (questions from before sorting worked, or past a batch limit) are sorted in the background.
+  if ((untagged ?? 0) > 0 || unchecked > 0) after(() => catchUpQuestions(host));
   return {
     topics: [...counts.values()].sort((a, b) => a.name.localeCompare(b.name)),
     untagged: untagged ?? 0,

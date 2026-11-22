@@ -20,8 +20,7 @@ import { pickQuestions } from "@/lib/bank/pick";
 import { addFromBank } from "./actions";
 import { BankFilters } from "./BankFilters";
 import { BankResults } from "./BankResults";
-import { FreshnessCheckNotice } from "./FreshnessCheckNotice";
-import { TopicTagNotice } from "./TopicTagNotice";
+import { BackgroundSortNotice } from "./BackgroundSortNotice";
 import { useBankSearch } from "./useBankSearch";
 
 function resultsLabel(count: number, topic: string | null): string {
@@ -55,7 +54,7 @@ function BankPicker({
   const [filters, setFilters] = useState<Filters>(isMixed ? {} : { topic });
   const changeFilters = (next: Filters) =>
     setFilters(isMixed ? next : { ...next, topic });
-  const { overview, results, error, isSearching, reloadOverview } =
+  const { overview, results, error, isSearching } =
     useBankSearch(nightId, filters);
   const [selected, setSelected] = useState<string[]>([]);
   useUnsavedChanges(selected.length > 0);
@@ -92,14 +91,7 @@ function BankPicker({
 
   return (
     <>
-      <TopicTagNotice
-        untagged={overview?.untagged ?? 0}
-        onTagged={reloadOverview}
-      />
-      <FreshnessCheckNotice
-        unchecked={overview?.unchecked ?? 0}
-        onChecked={reloadOverview}
-      />
+      <BackgroundSortNotice untagged={overview?.untagged ?? 0} unchecked={overview?.unchecked ?? 0} />
       <BankFilters
         filters={filters}
         overview={overview}

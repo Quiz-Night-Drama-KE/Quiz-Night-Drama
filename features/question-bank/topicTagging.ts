@@ -216,3 +216,29 @@ export async function checkFreshness(
   );
   return { checked: rows.length, flagged };
 }
+
+/** Organizations with a catch-up already running on this server, so page loads don't start a second one. */
+const catchingUp = new Set<string>();
+
+/** How many out-of-date check batches one catch-up runs (each is 1 AI request of up to FRESHNESS_BATCH). */
+const MAX_FRESHNESS_BATCHES = 4;
+
+/**
+ * Sorts untagged questions into topics and checks unchecked ones for out-of-date answers, in the
+ * background, so the host never has to start it. Runs after imports and whenever leftovers are seen.
+ */
+export async function catchUpQuestions(host: Host): Promise<void> {
+  if (catchingUp.has(host.orgId)) return;
+  catchingUp.add(host.orgId);
+  try {
+    const tagging = await tagAllUntagged(host);
+    if (tagging.error) return console.error("Couldn't sort questions into topics", tagging.error);
+    for (let batch = 0; batch < MAX_FRESHNESS_BATCHES; batch++) {
+      const checking = await checkFreshness(host);
+      if ("error" in checking) return console.error("Couldn't check questions for out-of-date answers", checking.error);
+      if (checking.checked < FRESHNESS_BATCH) break;
+    }
+  } finally {
+    catchingUp.delete(host.orgId);
+  }
+}
