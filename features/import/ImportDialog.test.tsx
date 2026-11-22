@@ -10,7 +10,10 @@ const listLibraryQuestionTexts = vi.fn<() => Promise<string[]>>();
 const parseFile = vi.fn<(file: File) => Promise<{ name: string; rows: string[][] }[]>>();
 
 const suggestMissingAnswers = vi.fn<(questions: MissingAnswer[]) => Promise<{ error?: string; answers?: (QuestionSpec | null)[] }>>();
+type FreshnessInput = { text: string; answer: string; year: string | null }[];
+const checkImportFreshness = vi.fn<(questions: FreshnessInput) => Promise<{ error?: string; reasons?: (string | null)[] }>>();
 vi.mock("./actions", () => ({
+  checkImportFreshness: (questions: FreshnessInput) => checkImportFreshness(questions),
   importQuiz: (input: ImportInput) => importQuiz(input),
   listLibraryQuestionTexts: () => listLibraryQuestionTexts(),
   suggestMissingAnswers: (questions: MissingAnswer[]) => suggestMissingAnswers(questions),
@@ -42,6 +45,7 @@ describe("ImportDialog", () => {
     importQuiz.mockReset().mockResolvedValue({});
     listLibraryQuestionTexts.mockReset().mockResolvedValue(["Who sang “Unbwogable”?"]);
     parseFile.mockReset().mockResolvedValue([sheet]);
+    checkImportFreshness.mockReset().mockImplementation(async (questions) => ({ reasons: questions.map(() => null) }));
   });
 
   it("rejects files that aren't spreadsheets without reading them", async () => {
@@ -261,6 +265,28 @@ describe("ImportDialog", () => {
       await userEvent.click(screen.getByRole("button", { name: "Import 2 questions" }));
       await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
       expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    });
+  });
+
+  describe("out-of-date check", () => {
+    it("moves a question AI flags as out of date into review, with its reason", async () => {
+      const capital = { ...sheet, rows: [sheet.rows[0], sheet.rows[1], ["Who holds the marathon world record?", "Kelvin Kiptum", "", "2020-04-18"]] };
+      parseFile.mockResolvedValue([capital]);
+      checkImportFreshness.mockImplementation(async (questions) => ({
+        reasons: questions.map((question) => (question.text.includes("marathon") ? "Records get broken, so this may have changed." : null)),
+      }));
+      await uploadFile();
+
+      const card = await screen.findByRole("article", { name: "Question 1 of 1" });
+      expect(card).toHaveTextContent("Who holds the marathon world record?");
+      expect(card).toHaveTextContent("May be out of date: Records get broken, so this may have changed.");
+      expect(checkImportFreshness).toHaveBeenCalledWith(expect.arrayContaining([{ text: "Capital of Kenya?", answer: expect.any(String), year: "2020" }]));
+    });
+
+    it("still lets the host import when the check fails", async () => {
+      checkImportFreshness.mockResolvedValue({ error: "AI is busy." });
+      await uploadFile();
+      expect(await screen.findByText(/AI couldn’t check for out-of-date answers/)).toBeInTheDocument();
     });
   });
 });

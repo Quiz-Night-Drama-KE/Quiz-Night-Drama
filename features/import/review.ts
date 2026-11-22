@@ -10,6 +10,7 @@ import {
 import { parseMyQuizExport } from "@/lib/import/my-quiz";
 import type { Sheet } from "@/lib/import/spreadsheet";
 import { type ColumnMap, findHeaderRow, guessColumnMap } from "@/lib/import/table";
+import { describeAnswer } from "@/lib/questions/storage";
 import type { QuestionDraft } from "@/lib/questions/types";
 
 export type Decision = "approve" | "reject";
@@ -30,6 +31,8 @@ export type Review = {
   edits: Record<number, QuestionDraft>;
   /** Items whose answer AI filled in, so the host knows to check them. */
   aiFilled: Record<number, true>;
+  /** AI's out-of-date check, by question text: a reason, or null when it looks timeless. */
+  freshness: Record<string, string | null>;
   current: number;
 };
 
@@ -47,14 +50,15 @@ export function startReview(fileName: string, sheets: Sheet[], sheetIndex: numbe
   const sheet = readSheet(sheets[sheetIndex]);
   const map = sheet.kind === "table" ? guessColumnMap(sheet.headers) : guessColumnMap([]);
   const date = sheet.kind === "myquiz" ? sheet.myQuiz.date : mostCommonDate(sheet.rows, map);
-  return { fileName, sheets, sheetIndex, library, map, title: defaultQuizTitle(date), isTitleTouched: false, date, decisions: {}, edits: {}, aiFilled: {}, current: 0 };
+  return { fileName, sheets, sheetIndex, library, map, title: defaultQuizTitle(date), isTitleTouched: false, date, decisions: {}, edits: {}, aiFilled: {}, freshness: {}, current: 0 };
 }
 
 /** Items with the host's answer edits applied. A missing answer that's been added moves to review. */
 export function effectiveItems(review: Review): ImportItem[] {
   const sheet = readSheet(review.sheets[review.sheetIndex]);
   const candidates = sheet.kind === "myquiz" ? candidatesFromMyQuiz(sheet.myQuiz) : candidatesFromTable(sheet.rows, review.map);
-  return classifyCandidates(candidates, review.library).map((item) => {
+  return classifyCandidates(candidates, review.library).map((classified) => {
+    const item = withFreshness(classified, review.freshness);
     const edit = review.edits[item.index];
     if (!edit) return item;
     const isNowComplete = !!completeQuestion(edit);
@@ -62,6 +66,30 @@ export function effectiveItems(review: Review): ImportItem[] {
       return { ...item, draft: edit, status: "review", reason: "You added the answer." };
     }
     return { ...item, draft: edit };
+  });
+}
+
+export const OUT_OF_DATE_PREFIX = "May be out of date:";
+
+/** A ready or to-review question AI flagged as out of date goes to review, with AI's reason. */
+function withFreshness(item: ImportItem, freshness: Review["freshness"]): ImportItem {
+  const reason = freshness[item.draft.text ?? ""];
+  if (!reason || (item.status !== "ready" && item.status !== "review")) return item;
+  const flag = `${OUT_OF_DATE_PREFIX} ${reason}`;
+  return { ...item, status: "review", reason: item.reason ? `${item.reason} ${flag}` : `${flag} Check the answer is still true.` };
+}
+
+/** Questions worth an out-of-date check that haven't had one: ready or to review, with an answer. */
+export function questionsToCheckFreshness(review: Review): { text: string; answer: string; year: string | null }[] {
+  const year = /^\d{4}/.test(review.date) ? review.date.slice(0, 4) : null;
+  const seen = new Set<string>();
+  return effectiveItems(review).flatMap((item) => {
+    const text = item.draft.text ?? "";
+    if (!text || text in review.freshness || seen.has(text) || (item.status !== "ready" && item.status !== "review")) return [];
+    const question = completeQuestion(item.draft);
+    if (!question || question.type === "info") return [];
+    seen.add(text);
+    return [{ text, answer: describeAnswer(question).slice(0, 300), year }];
   });
 }
 

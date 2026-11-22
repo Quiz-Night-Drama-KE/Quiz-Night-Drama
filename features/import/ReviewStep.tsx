@@ -1,4 +1,5 @@
 "use client";
+import { LoaderCircleIcon } from "@/components/icons";
 
 import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ import { QuestionProgress } from "./QuestionProgress";
 import { QuizDetails } from "./QuizDetails";
 import { decisionFor, effectiveItems, plural, type Review, type SetReview } from "./review";
 import { Steps } from "./Steps";
+import { useFreshnessCheck } from "./useFreshnessCheck";
 import { useReviewActions } from "./useReviewActions";
 
 type ReviewStepProps = { review: Review; setReview: SetReview; onRestart: () => void; onImported: () => void };
@@ -35,6 +37,7 @@ export function ReviewStep({ review, setReview, onRestart, onImported }: Readonl
   const item = attention[position];
   const blocker = quizBlocker(review);
   const confirmDiscard = useConfirmDiscard();
+  const freshnessCheck = useFreshnessCheck(review, setReview);
   const { error, isFilling, isPending, willFillWithAi, decide, approveRemaining, runImport } = useReviewActions({ review, setReview, attention, approved, onImported });
 
   return (
@@ -47,6 +50,15 @@ export function ReviewStep({ review, setReview, onRestart, onImported }: Readonl
       <QuizDetails review={review} setReview={setReview} questionCount={items.length} />
 
       <section aria-label="Questions" className="grid gap-3 border-t border-ink-200 pt-4">
+        {freshnessCheck.isChecking && (
+          <p role="status" className="flex items-center gap-2 text-sm text-ink-600">
+            <LoaderCircleIcon aria-hidden className="size-4 animate-spin" />
+            AI is checking for out-of-date answers…
+          </p>
+        )}
+        {freshnessCheck.hasFailed && (
+          <Notice tone="warning">AI couldn’t check for out-of-date answers. You can still import; your library will flag them afterwards.</Notice>
+        )}
         {attention.length && item ? (
           <>
             <QuestionProgress
@@ -94,8 +106,8 @@ export function ReviewStep({ review, setReview, onRestart, onImported }: Readonl
         <Button variant="outline" onClick={async () => (await confirmDiscard()) && onRestart()}>
           Choose another file
         </Button>
-        <Button onClick={runImport} disabled={!approved.length || undecided > 0 || !!blocker || isPending} title={blocker || undefined}>
-          {isPending ? "Importing…" : `Import ${plural(approved.length, "question")}`}
+        <Button onClick={runImport} disabled={!approved.length || undecided > 0 || !!blocker || isPending || freshnessCheck.isChecking} title={blocker || undefined}>
+          {isPending ? "Importing…" : freshnessCheck.isChecking ? "Checking questions…" : `Import ${plural(approved.length, "question")}`}
         </Button>
       </DialogFooter>
     </>
