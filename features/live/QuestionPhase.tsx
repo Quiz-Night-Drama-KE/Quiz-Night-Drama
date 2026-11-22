@@ -6,6 +6,7 @@ import { QuestionTypeChip } from "@/features/questions/questionTypes";
 import type { HostStep } from "@/lib/live/state";
 import { describeAnswer } from "@/lib/questions/storage";
 import { CheckinTally } from "./CheckinTally";
+import { QuestionClock } from "./CountdownRing";
 import { MusicClipPlayer } from "./MusicClipPlayer";
 import type { AnswerOf } from "./hostHelpers";
 import type { HostGame } from "./queries";
@@ -38,7 +39,10 @@ export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf }:
       </div>
       {latest && (
         <>
-          <h2 className="font-display text-xl font-extrabold">{latest.question.type === "info" ? "Info slide" : `Question ${latestNumber} of ${scoredCount}`}</h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-display text-xl font-extrabold">{latest.question.type === "info" ? "Info slide" : `Question ${latestNumber} of ${scoredCount}`}</h2>
+            {latest.question.type !== "info" && <QuestionClock secondsLeft={game.secondsLeft} questionId={latest.id} total={game.questionSeconds} size="sm" />}
+          </div>
           <p className="text-lg">{latest.question.text}</p>
           {latest.question.type === "music" && (
             <MusicClipPlayer key={latest.id} videoId={latest.question.videoId} start={latest.question.start} duration={latest.question.duration} />

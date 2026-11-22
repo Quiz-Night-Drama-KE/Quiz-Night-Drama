@@ -1,6 +1,7 @@
 import { MusicIcon } from "@/components/icons";
 import { SlideText } from "@/components/ui/slide-text";
 import { cn } from "@/lib/utils";
+import { QuestionClock } from "./CountdownRing";
 import { Hint } from "./Hint";
 import type { VenueView } from "./venue";
 import { big, eyebrow, roundLabel } from "./venueStyles";
@@ -31,6 +32,9 @@ export function QuestionScreen({
           </span>
         )}
         <p className={eyebrow}>{roundLabel(view.round)}</p>
+        {question.type !== "info" && (
+          <QuestionClock secondsLeft={view.secondsLeft} questionId={`${question.number}:${question.text}`} total={view.questionSeconds} size="lg" className="ms-auto" />
+        )}
       </div>
       <h1 className={cn(big, "max-w-[30ch] text-[clamp(1.9rem,4vw,3.8rem)]")}>
         {question.text}

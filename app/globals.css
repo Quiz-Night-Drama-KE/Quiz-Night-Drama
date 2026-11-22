@@ -199,3 +199,10 @@
     transition: none !important;
   }
 }
+
+/* The question clock's last seconds: a small, quick side-to-side shake (off with reduced motion). */
+@keyframes countdown-shake {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  25% { transform: translateX(-3px) rotate(-3deg); }
+  75% { transform: translateX(3px) rotate(3deg); }
+}

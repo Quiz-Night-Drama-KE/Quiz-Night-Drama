@@ -46,6 +46,8 @@ export async function advance(gameId: string, step: HostStep): Promise<ActionRes
       current_round: state.currentRound,
       shown: state.shown,
       marked_rounds: state.markedRounds,
+      // A new question on screen starts its clock.
+      ...(state.phase === "question" && (state.shown !== game.shown || state.currentRound !== game.current_round) ? { revealed_at: new Date().toISOString() } : {}),
     })
     .eq("id", gameId)
     // Only move on from the state this step was checked against, so double-clicks can't skip ahead.

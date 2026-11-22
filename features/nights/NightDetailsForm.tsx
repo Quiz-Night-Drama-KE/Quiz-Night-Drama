@@ -11,7 +11,7 @@ import { FormMessage } from "@/features/auth/FormMessage";
 import { nextQuizDate } from "@/lib/nights/dates";
 import { defaultNightTitle } from "@/lib/nights/title";
 import type { VenueOption } from "@/lib/venues/options";
-import type { NewNightField, NewNightState } from "./schema";
+import { DEFAULT_QUESTION_SECONDS, type NewNightField, type NewNightState } from "./schema";
 
 export type NightDetails = Record<NewNightField, string>;
 
@@ -19,7 +19,7 @@ type NightDetailsAction = (previous: NewNightState, formData: FormData) => Promi
 
 function blankValues(): NightDetails {
   const date = nextQuizDate();
-  return { venue: "", night_date: date, title: defaultNightTitle("", date) };
+  return { venue: "", night_date: date, title: defaultNightTitle("", date), question_seconds: String(DEFAULT_QUESTION_SECONDS) };
 }
 
 type NightDetailsFormProps = {
@@ -98,6 +98,21 @@ export function NightDetailsForm({ action, venues, initialValues, submitLabel, p
           error={errorFor("title")}
           value={values.title}
           onChange={(event) => update("title", event.target.value)}
+          fieldClassName="min-[600px]:col-span-2"
+        />
+        <TextField
+          id="night-question-seconds"
+          name="question_seconds"
+          label="Seconds per question"
+          hint="How long teams get to answer each question tonight. The clock shows on the venue screen and phones."
+          type="number"
+          inputMode="numeric"
+          min={5}
+          max={300}
+          required
+          error={errorFor("question_seconds")}
+          value={values.question_seconds}
+          onChange={(event) => update("question_seconds", event.target.value)}
           fieldClassName="min-[600px]:col-span-2"
         />
       </div>

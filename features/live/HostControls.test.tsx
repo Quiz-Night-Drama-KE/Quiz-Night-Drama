@@ -38,6 +38,8 @@ const base: HostGame = {
   shown: 0,
   markedRounds: 0,
   revealStep: null,
+  questionSeconds: 30,
+  secondsLeft: null,
   title: "Friday trivia",
   maxTeams: null,
   playersPerTeam: null,

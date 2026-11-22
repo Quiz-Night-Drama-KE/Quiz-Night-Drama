@@ -43,6 +43,9 @@ export type VenueView = {
   playersPerTeam: number | null;
   round: { number: number; topic: string } | null;
   question: VenueQuestion | null;
+  /** The newest question's clock: seconds left (null outside a question) out of the night's seconds per question. */
+  secondsLeft: number | null;
+  questionSeconds: number;
   /** The round just marked: per team and question, only right or wrong, never the answers. */
   roundResults: RoundResults | null;
   /** During the break: the podium place the host has revealed, or null for the break screen. */
@@ -154,6 +157,8 @@ export async function getVenueView(): Promise<VenueView | null> {
     playersPerTeam: game.playersPerTeam,
     round: game.phase === "lobby" || !round ? null : { number: round.number, topic: round.topic },
     question: currentQuestion(game),
+    secondsLeft: game.secondsLeft,
+    questionSeconds: game.questionSeconds,
     roundResults: game.phase === "marking" ? (game.roundResults.find((entry) => entry.roundNumber === game.currentRound) ?? null) : null,
     reveal: revealedPlace(game, openDisputes),
     openDisputes,

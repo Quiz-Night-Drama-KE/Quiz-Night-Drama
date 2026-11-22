@@ -13,6 +13,12 @@ export type GameQuestion = { id: string; round: number; position: number; questi
 export type GameAnswer = { teamId: string; questionId: string; payload: unknown; isCloseMatch: boolean } & Mark;
 export type GameDispute = { id: string; teamId: string; questionId: string; note: string; status: "open" | "awarded" | "kept"; reply: string };
 
+/** Whole seconds left on the newest question: the same rule as private.seconds_left in the database. */
+export function secondsLeft(phase: string, revealedAt: string | null, questionSeconds: number, now = Date.now()): number | null {
+  if (phase !== "question" || !revealedAt) return null;
+  return Math.max(0, Math.ceil((new Date(revealedAt).getTime() + questionSeconds * 1000 - now) / 1000));
+}
+
 export type HostGame = {
   id: string;
   nightId: string;
@@ -23,6 +29,9 @@ export type HostGame = {
   markedRounds: number;
   /** During the break: the podium place on the venue screen, or null for none yet. */
   revealStep: RevealStep;
+  /** How long teams get per question, and seconds left on the newest one (null outside a question). */
+  questionSeconds: number;
+  secondsLeft: number | null;
   title: string;
   venue: string;
   /** The host's limits for this game, or null for none. */
@@ -46,7 +55,7 @@ export async function getRunningGame(): Promise<HostGame | null> {
 
   const { data: game } = await supabase
     .from("games")
-    .select("id, night_id, pin, phase, current_round, shown, marked_rounds, reveal_step, max_teams, players_per_team, nights!games_night_id_org_id_fkey(title, venue)")
+    .select("id, night_id, pin, phase, current_round, shown, marked_rounds, reveal_step, max_teams, players_per_team, question_seconds, revealed_at, nights!games_night_id_org_id_fkey(title, venue)")
     .eq("org_id", host.orgId)
     .neq("phase", "closed")
     .maybeSingle();
@@ -100,6 +109,8 @@ export async function getRunningGame(): Promise<HostGame | null> {
     shown: game.shown,
     markedRounds: game.marked_rounds,
     revealStep: (game.reveal_step ?? null) as RevealStep,
+    questionSeconds: game.question_seconds,
+    secondsLeft: secondsLeft(game.phase, game.revealed_at, game.question_seconds),
     title: night?.title ?? "Quiz night",
     venue: night?.venue ?? "",
     maxTeams: game.max_teams,

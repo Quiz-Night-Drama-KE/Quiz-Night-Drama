@@ -66,7 +66,10 @@ export async function submitAnswer(questionId: string, value: unknown): Promise<
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("submit_answer", { team_token: token, answered_question_id: questionId, answer_payload: payload });
-  if (error) return { error: error.code === "TNP06" ? "Answers for this question are closed." : "Your answer couldn’t be saved. Try again." };
+  if (error) {
+    if (error.code === "TNP07") return { error: "Time’s up for this question." };
+    return { error: error.code === "TNP06" ? "Answers for this question are closed." : "Your answer couldn’t be saved. Try again." };
+  }
   return {};
 }
 

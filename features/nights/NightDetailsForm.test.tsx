@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -48,9 +48,24 @@ describe("NightDetailsForm venue picking", () => {
   });
 
   it("still shows an old night's venue that isn't in the saved list", () => {
-    renderForm({ initialValues: { venue: "Old Pub", night_date: "2026-01-02", title: "Old quiz" } });
+    renderForm({ initialValues: { venue: "Old Pub", night_date: "2026-01-02", title: "Old quiz", question_seconds: "30" } });
 
     expect(screen.getByRole("combobox", { name: /Venue/ })).toHaveValue("Old Pub");
     expect(document.querySelector<HTMLInputElement>('input[name="venue"]')?.value).toBe("Old Pub");
+  });
+});
+
+describe("NightDetailsForm seconds per question", () => {
+  it("starts at 30 seconds for a new night and sends what the host sets", async () => {
+    const action = vi.fn(async () => ({ savedCount: 1 }));
+    renderForm({ action });
+    const seconds = screen.getByLabelText(/Seconds per question/);
+    expect(seconds).toHaveValue(30);
+    await userEvent.clear(seconds);
+    await userEvent.type(seconds, "45");
+    await userEvent.click(screen.getByRole("button", { name: /Create|Save/ }));
+    await waitFor(() => expect(action).toHaveBeenCalled());
+    expect((action.mock.calls[0] as unknown[])[1]).toBeInstanceOf(FormData);
+    expect(((action.mock.calls[0] as unknown[])[1] as FormData).get("question_seconds")).toBe("45");
   });
 });

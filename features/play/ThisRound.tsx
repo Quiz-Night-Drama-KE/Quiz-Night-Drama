@@ -18,10 +18,16 @@ function OpenQuestions({ view, newestId, refresh }: Readonly<Props>) {
   return (
     <div className="grid gap-3">
       <p className="text-sm text-ink-600">
-        Round {(view.round?.number ?? 0) + 1}: {view.round?.topic}. You can change answers until the host ends the round.
+        Round {(view.round?.number ?? 0) + 1}: {view.round?.topic}. Answer each question before its clock runs out: then it locks.
       </p>
-      {view.current.map((question) => (
-        <QuestionCard key={question.id} question={question} isNewest={question.id === newestId} status={statuses[question.id]} onSave={(value) => void save(question, value)} />
+      {view.current.map((question, index) => (
+        <QuestionCard
+          key={question.id}
+          question={question}
+          isNewest={question.id === newestId}
+          isOpen={index === view.current.length - 1}
+          clock={index === view.current.length - 1 ? { secondsLeft: view.secondsLeft, total: view.questionSeconds } : undefined}
+          status={statuses[question.id]} onSave={(value) => void save(question, value)} />
       ))}
     </div>
   );

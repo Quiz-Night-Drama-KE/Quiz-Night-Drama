@@ -12,6 +12,8 @@ const rawSchema = z.object({
     currentRound: z.number(),
     shown: z.number(),
     markedRounds: z.number(),
+    secondsLeft: z.number().nullable().optional(),
+    questionSeconds: z.number().optional(),
     title: z.string().nullable(),
     venue: z.string().nullable(),
   }),
@@ -61,8 +63,11 @@ export type PlayerView = {
   team: { id: string; name: string };
   score: number;
   round: { number: number; topic: string } | null;
-  /** The open round's revealed questions, while answers are being taken. */
+  /** The open round's revealed questions, while answers are being taken. Only the last (newest) takes answers. */
   current: CurrentQuestion[];
+  /** Seconds left to answer the newest question (null when no clock runs), out of the night's seconds per question. */
+  secondsLeft: number | null;
+  questionSeconds: number;
   /** Marked rounds, newest first. */
   marked: { number: number; topic: string; score: number; total: number; questions: MarkedQuestion[] }[];
 };
@@ -149,6 +154,8 @@ export function buildPlayerView(raw: unknown): PlayerView | null {
     score: marked.reduce((sum, round) => sum + round.score, 0),
     round: game.phase === "lobby" ? null : { number: game.currentRound, topic: topicOf(game.currentRound) },
     current,
+    secondsLeft: game.secondsLeft ?? null,
+    questionSeconds: game.questionSeconds ?? 30,
     marked,
   };
 }

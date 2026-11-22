@@ -80,7 +80,7 @@ export function NightHeader({ plan, venues }: Readonly<NightHeaderProps>) {
             key={formKey}
             action={updateNight.bind(null, plan.id)}
             venues={venues}
-            initialValues={{ venue: plan.venue, night_date: plan.nightDate, title: plan.title }}
+            initialValues={{ venue: plan.venue, night_date: plan.nightDate, title: plan.title, question_seconds: String(plan.questionSeconds) }}
             submitLabel="Save details"
             pendingLabel="Saving…"
             onSaved={() => setIsEditing(false)}

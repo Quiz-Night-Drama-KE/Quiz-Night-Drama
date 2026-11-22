@@ -26,6 +26,7 @@ export async function updateNight(nightId: string, previous: NewNightState, form
     venue: formData.get("venue") ?? "",
     night_date: formData.get("night_date") ?? "",
     title: formData.get("title") ?? "",
+    question_seconds: formData.get("question_seconds") ?? "",
   });
   if (!parsed.success) return { errors: fieldErrors<NewNightField>(parsed.error.issues), savedCount: previous.savedCount };
   const host = await signedInHost();

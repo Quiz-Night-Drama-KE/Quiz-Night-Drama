@@ -161,6 +161,28 @@ describe("advance", () => {
     expect(hasEq(update, "shown", 1) && hasEq(update, "phase", "question")).toBe(true);
   });
 
+  it("starts the question clock when a question is revealed", async () => {
+    const { queries } = signIn((query) => {
+      if (isGameLoad(query)) return { data: runningGame() };
+      if (query.table === "game_questions") return { data: [0, 1, 2].map((position) => ({ question_id: QUESTION, round_number: 0, position })) };
+    });
+    const before = Date.now();
+    await advance(GAME, "revealNext");
+    const { revealed_at } = writes(queries, "games", "update")[0].payload as { revealed_at: string };
+    expect(new Date(revealed_at).getTime()).toBeGreaterThanOrEqual(before);
+  });
+
+  it("leaves the clock alone when the round ends", async () => {
+    const { queries } = signIn((query) => {
+      if (isGameLoad(query)) return { data: runningGame() };
+      if (query.table === "game_questions") return { data: [{ question_id: QUESTION, round_number: 0, position: 0 }] };
+      if (query.table === "questions") return { data: [] };
+      if (query.table === "answers" && query.action === "select") return { data: [] };
+    });
+    await advance(GAME, "endRound");
+    expect(writes(queries, "games", "update")[0].payload).not.toHaveProperty("revealed_at");
+  });
+
   it("marks the round automatically when it ends", async () => {
     const { queries } = signIn((query) => {
       if (isGameLoad(query)) return { data: runningGame() };

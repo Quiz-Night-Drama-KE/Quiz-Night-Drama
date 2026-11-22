@@ -250,6 +250,8 @@ export type Database = {
       }
       games: {
         Row: {
+          question_seconds: number
+          revealed_at: string | null
           closed_at: string | null
           created_at: string
           created_by: string | null
@@ -267,6 +269,8 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          question_seconds?: number
+          revealed_at?: string | null
           closed_at?: string | null
           created_at?: string
           created_by?: string | null
@@ -284,6 +288,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          question_seconds?: number
+          revealed_at?: string | null
           closed_at?: string | null
           created_at?: string
           created_by?: string | null
@@ -319,6 +325,7 @@ export type Database = {
       }
       nights: {
         Row: {
+          question_seconds: number
           created_at: string
           id: string
           imported: boolean
@@ -332,6 +339,7 @@ export type Database = {
           venue_key: string | null
         }
         Insert: {
+          question_seconds?: number
           created_at?: string
           id?: string
           imported?: boolean
@@ -345,6 +353,7 @@ export type Database = {
           venue_key?: string | null
         }
         Update: {
+          question_seconds?: number
           created_at?: string
           id?: string
           imported?: boolean

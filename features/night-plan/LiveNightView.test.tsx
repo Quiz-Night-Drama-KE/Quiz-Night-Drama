@@ -9,6 +9,7 @@ const plan = {
   title: "Friday quiz",
   venue: "Kilimani",
   nightDate: "2026-12-04",
+  questionSeconds: 30,
   status: "live",
   rounds: [
     {

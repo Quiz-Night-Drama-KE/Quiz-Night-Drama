@@ -18,6 +18,8 @@ const view: VenueView = {
   playersPerTeam: null,
   round: { number: 2, topic: "Music" },
   question: null,
+  secondsLeft: null,
+  questionSeconds: 30,
   roundResults: null,
   reveal: null,
   openDisputes: 0,
