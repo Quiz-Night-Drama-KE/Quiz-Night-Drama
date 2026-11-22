@@ -53,7 +53,7 @@ function NightAction({ night, liveGameTitle }: Readonly<NightCardProps>) {
       </Link>
     );
   }
-  return <StartNightButton nightId={night.id} blocker={goLiveBlocker(night, liveGameTitle)} showReason={liveGameTitle ? "tooltip" : "text"} />;
+  return <StartNightButton nightId={night.id} blocker={goLiveBlocker(night, liveGameTitle)} showReason="tooltip" />;
 }
 
 export function NightCard({ night, liveGameTitle }: Readonly<NightCardProps>) {

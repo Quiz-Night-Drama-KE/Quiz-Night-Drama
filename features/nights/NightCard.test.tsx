@@ -37,6 +37,9 @@ describe("NightCard Go live", () => {
     const goLive = screen.getByRole("button", { name: "Go live" });
     expect(goLive).toBeDisabled();
     expect(goLive).toHaveAccessibleDescription("Add a round to get started.");
+    // The reason is in a tooltip, not printed on the card (the one copy is for screen readers).
+    expect(screen.getAllByText("Add a round to get started.")).toHaveLength(1);
+    expect(screen.getByText("Add a round to get started.")).toHaveClass("sr-only");
   });
 
   it("disables Go live while another night is live", () => {
