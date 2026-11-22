@@ -235,7 +235,7 @@ describe("QuestionEditor", () => {
     render(<QuestionEditor target={target} onClose={() => {}} />);
     await userEvent.type(await screen.findByLabelText("Question"), "Capital of Kenya?");
 
-    await userEvent.click(screen.getByRole("button", { name: "Autocomplete with AI" }));
+    await userEvent.click(screen.getByRole("button", { name: "Autofill with AI" }));
 
     await waitFor(() => expect(screen.getByLabelText("Correct answer")).toHaveValue("Nairobi"));
     expect(screen.getByLabelText("Question")).toHaveValue("Capital of Kenya?");
@@ -264,6 +264,17 @@ describe("QuestionEditor", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("AI isn’t available right now.");
     expect(screen.getByLabelText("Question")).toBeEnabled();
+  });
+
+  it("keeps the form calm: example placeholders and quiet per-part AI, with one prominent Autofill", async () => {
+    render(<QuestionEditor target={target} onClose={() => {}} />);
+    expect(await screen.findByLabelText("Question")).toHaveAttribute("placeholder", "Type your question");
+    expect(screen.queryByPlaceholderText("Required")).not.toBeInTheDocument();
+    const partAi = screen.getByRole("button", { name: "Generate question with AI" });
+    expect(partAi).toHaveTextContent("Suggest");
+    const isAccent = (button: HTMLElement) => button.className.includes("--color-action-accent-bg");
+    expect(isAccent(partAi)).toBe(false);
+    expect(screen.getAllByRole("button").filter(isAccent).map((button) => button.textContent)).toEqual(["Autofill with AI"]);
   });
 
   it("offers no AI help on info slides", async () => {

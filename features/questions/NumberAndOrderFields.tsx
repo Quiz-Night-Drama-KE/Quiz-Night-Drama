@@ -13,7 +13,7 @@ export function RangeFields({ ids, draft, update, aiFor, attention }: Readonly<D
           <DraftInput
             id={`${ids}-value`}
             value={draft.value}
-            placeholder="Required"
+            placeholder="The correct number"
             inputMode="decimal"
             aria-label="Correct number"
             onValueChange={(value) => update({ value })}
@@ -61,7 +61,7 @@ export function ReorderFields({ ids, draft, update, aiFor, attention }: Readonly
           <DraftInput
             id={`${ids}-item-${index}`}
             value={item}
-            placeholder={index < 2 ? "Required" : "Optional"}
+            placeholder={index < 2 ? `Item ${index + 1}` : `Item ${index + 1} (optional)`}
             aria-label={`Item ${index + 1}`}
             onValueChange={(value) => update({ items: replaceAt(draft.items, index, value) })}
             {...attentionInputProps(note)}

@@ -89,7 +89,7 @@ export function QuestionFields({ ids, editor, aiFor, types = QUESTION_TYPES, org
       <SwitchNotice editor={editor} suggest={suggest} />
 
       <QuestionPart tone="question" label={type === "info" ? "Title" : "Question"} labelFor={`${ids}-text`} ai={aiFor("question")}>
-        <Textarea id={`${ids}-text`} rows={2} value={draft.text} placeholder="Required" onChange={(event) => update({ text: event.target.value })} />
+        <Textarea id={`${ids}-text`} rows={2} value={draft.text} placeholder="Type your question" onChange={(event) => update({ text: event.target.value })} />
       </QuestionPart>
 
       {AnswerFields ? (

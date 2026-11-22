@@ -37,7 +37,7 @@ export function InfoSlideFields({ ids, draft, update, orgId }: Readonly<InfoSlid
                 key={`${ids}-checkin-${index}`}
                 id={`${ids}-checkin-${index}`}
                 value={option}
-                placeholder={index < 2 ? "Required" : "Optional"}
+                placeholder={index < 2 ? `Choice ${index + 1}` : `Choice ${index + 1} (optional)`}
                 aria-label={`Check-in choice ${index + 1}`}
                 onValueChange={(value) => update({ checkinOptions: replaceAt(draft.checkinOptions, index, value) })}
               />

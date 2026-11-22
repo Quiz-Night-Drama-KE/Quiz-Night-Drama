@@ -59,20 +59,20 @@ export function DraftInput({ onValueChange, ...props }: Readonly<DraftInputProps
 
 type PartProps = { tone: keyof typeof TONES; label: string; hint?: string; labelFor?: string; ai?: AiHelp; attention?: PartAttention; children: React.ReactNode };
 
-/** One labelled, colour-coded part of the question, with an optional "Generate with AI" button. */
+/** One labelled, colour-coded part of the question, with an optional quiet "Suggest" (AI) button: the editor's one loud AI button is Autofill. */
 export function QuestionPart({ tone, label, hint, labelFor, ai, attention, children }: Readonly<PartProps>) {
   const Label = labelFor ? "label" : "span";
   return (
-    <section className={cn("overflow-hidden rounded-md border-2 bg-white", TONES[tone])}>
+    <section className={cn("overflow-hidden rounded-md border bg-white", TONES[tone])}>
       <header className="flex flex-wrap items-center justify-between gap-x-3 px-3 py-1.5 text-[0.9rem] font-extrabold">
         <span className="flex flex-wrap items-baseline gap-x-2">
           <Label htmlFor={labelFor}>{label}</Label>
           {hint && <small className="text-[0.8rem] font-normal text-ink-600">{hint}</small>}
         </span>
         {ai && (
-          <Button variant="accent" size="sm" disabled={ai.isDisabled} onClick={ai.onGenerate} aria-label={`Generate ${label.toLowerCase()} with AI`}>
+          <Button variant="outline" size="sm" disabled={ai.isDisabled} onClick={ai.onGenerate} aria-label={`Generate ${label.toLowerCase()} with AI`}>
             {ai.isBusy ? <LoaderCircleIcon aria-hidden className="animate-spin" /> : <SparklesIcon aria-hidden />}
-            {ai.isBusy ? "Writing…" : "Generate with AI"}
+            {ai.isBusy ? "Writing…" : "Suggest"}
           </Button>
         )}
       </header>
