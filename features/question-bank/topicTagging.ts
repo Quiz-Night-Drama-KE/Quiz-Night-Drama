@@ -94,27 +94,14 @@ export async function tagUntagged(
     .neq("type", "info")
     .is("topic", null);
   if (nightId) untaggedQuery = untaggedQuery.eq("night_id", nightId);
-  const [{ data }, { data: tagged }] = await Promise.all([
-    untaggedQuery.order("created_at", { ascending: false }).limit(TOPIC_BATCH),
-    host.supabase
-      .from("questions")
-      .select("topic")
-      .eq("org_id", host.orgId)
-      .not("topic", "is", null)
-      .limit(5000),
-  ]);
+  const { data } = await untaggedQuery.order("created_at", { ascending: false }).limit(TOPIC_BATCH);
   const untagged = (data ?? []) as unknown as Row[];
   if (!untagged.length) return { tagged: 0, flagged: 0 };
-  const existing = [
-    ...new Set(
-      (tagged ?? []).flatMap((row) => (row.topic ? [row.topic.trim()] : [])),
-    ),
-  ].slice(0, 80);
 
   const result = await withAiAllowance(host, host.orgId, "tag_topics", () =>
     askForJson(
       topicTagsSchema,
-      topicPrompt(untagged.map(forAi), existing),
+      topicPrompt(untagged.map(forAi)),
       "fast",
     ),
   );

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { QUESTION_CATEGORIES } from "@/lib/bank/categories";
 import {
   datedSchema,
   freshnessRules,
@@ -10,40 +11,33 @@ import {
 export const TOPIC_BATCH = 150;
 
 export const topicTagsSchema = z.object({
-  results: z.array(z.object({ n: z.number().int(), topic: z.string() })),
+  results: z.array(z.object({ n: z.number().int(), topic: z.enum(QUESTION_CATEGORIES) })),
   /** Questions whose answer has probably changed; the rest are timeless. Same request, so no extra AI cost. */
   dated: z.array(datedSchema),
 });
 
 /**
- * Asks for a short pub-quiz topic per question, reusing the organization's existing
- * topic names where they fit so the list doesn't fill with near-duplicates. The same request
- * flags questions that may be out of date, so the check costs no extra AI requests.
+ * Sorts each question into one of a fixed set of broad categories, so the list can't fill with
+ * near-duplicates. The same request flags questions that may be out of date, at no extra AI cost.
  */
 export function topicPrompt(
   questions: QuestionForAi[],
-  existingTopics: string[],
   today: Date = new Date(),
 ): string {
-  const known = existingTopics.length
-    ? existingTopics.map((topic) => `- ${topic}`).join("\n")
-    : "(none yet)";
-  return `Sort these past pub quiz questions into round topics, so a host can find them by topic later.
+  return `Sort these past pub quiz questions into broad categories, so a host can find them later.
 
 Rules:
-- One topic per question, 1 to 3 words, Title Case, like a quiz round name ("Kenyan Music", "Geography", "Football", "Science", "Film & TV").
-- Reuse one of the existing topics below whenever it fits. Only make a new topic when none fits.
-- Prefer broad, reusable topics over narrow ones ("Kenyan Music", not "Sauti Sol Songs").
-
-Existing topics:
-${known}
+- Give every question exactly one category from this list, spelled exactly as written:
+${QUESTION_CATEGORIES.map((category) => `  - ${category}`).join("\n")}
+- Kenyan and world questions share a category: Kenyan history and Kenyan politics are both "History & Politics"; Kenyan and world music, film, TV and celebrities are all "Entertainment".
+- Pick the category the question is really about: "Which county is Lake Turkana in?" is Geography; "Who sang Unbwogable?" is Entertainment.
 
 ${freshnessRules(today)}
 
 Questions:
 ${numberedQuestions(questions)}
 
-Return a topic result for every question, with n = its number.`;
+Return a category result for every question, with n = its number.`;
 }
 
 /** Cleans a topic name from the model: trimmed, single spaces, at most 40 characters. */

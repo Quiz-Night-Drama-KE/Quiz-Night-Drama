@@ -4,9 +4,9 @@ import type { Host } from "@/lib/auth/host";
 import type { Json } from "@/lib/database.types";
 import {
   type BankFilters,
-  likePattern,
   matchesDifficulty,
   matchesNight,
+  topicFilter,
   wordsFilter,
 } from "@/lib/bank/filters";
 import { findDuplicate } from "@/lib/import/similarity";
@@ -59,9 +59,8 @@ async function matchingRows(
     .eq("status", "approved")
     // Archived questions are never offered for new nights.
     .is("archived_at", null);
-  // "History" also finds "Kenyan History" and "World History".
-  if (filters.topic)
-    query = query.ilike("topic", `%${likePattern(filters.topic)}%`);
+  // "History" also finds "Kenyan History"; "Kenyan Music" also finds its category, Entertainment.
+  if (filters.topic) query = query.or(topicFilter(filters.topic));
   if (filters.keyword) query = query.or(wordsFilter(filters.keyword));
   if (filters.type) query = query.eq("type", filters.type);
   const { data } = await query

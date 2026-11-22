@@ -1,4 +1,5 @@
 import type { BankOverview } from "@/features/question-bank/types";
+import { categoryFor } from "@/lib/bank/categories";
 import { isMixedTopic } from "@/lib/bank/filters";
 
 /**
@@ -8,10 +9,16 @@ import { isMixedTopic } from "@/lib/bank/filters";
 export function bankCountFor(topic: string, overview: Pick<BankOverview, "topics" | "untagged">, nightTopics: (string | null)[] = []): number {
   const key = topic.trim().toLowerCase();
   const isMixed = isMixedTopic(topic);
+  // A round counts its own topic and its broad category: "Kenyan Music" draws on Entertainment.
+  const category = categoryFor(topic)?.toLowerCase();
+  const matches = (name: string | null | undefined) => {
+    const value = name?.trim().toLowerCase();
+    return !!value && (value === key || value === category);
+  };
   const total = isMixed
     ? overview.topics.reduce((sum, entry) => sum + entry.count, overview.untagged)
-    : (overview.topics.find((entry) => entry.name.trim().toLowerCase() === key)?.count ?? 0);
-  const inThisNight = isMixed ? nightTopics.length : nightTopics.filter((entry) => entry?.trim().toLowerCase() === key).length;
+    : overview.topics.filter((entry) => matches(entry.name)).reduce((sum, entry) => sum + entry.count, 0);
+  const inThisNight = isMixed ? nightTopics.length : nightTopics.filter(matches).length;
   return Math.max(0, total - inThisNight);
 }
 

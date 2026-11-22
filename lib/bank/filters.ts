@@ -1,3 +1,4 @@
+import { categoryFor } from "./categories";
 import { z } from "zod";
 import { type Difficulty, measuredDifficulty } from "@/lib/questions/difficulty";
 import { QUESTION_TYPES } from "@/lib/questions/types";
@@ -60,4 +61,16 @@ const ANSWER_FIELDS = ["answer->>value", "answer->>answers", "answer->>items", "
 export function wordsFilter(keyword: string): string {
   const pattern = `%${likePattern(keyword)}%`.replaceAll(/["\\]/g, String.raw`\$&`);
   return ["text", ...ANSWER_FIELDS].map((field) => `${field}.ilike."${pattern}"`).join(",");
+}
+
+/**
+ * A PostgREST `or` filter for a round's topic: questions whose topic contains it ("History" finds
+ * "Kenyan History"), plus its broad category, so a "Kenyan Music" round finds Entertainment questions.
+ */
+export function topicFilter(topic: string): string {
+  const quote = (text: string) => `"${text.replaceAll(/["\\]/g, String.raw`\$&`)}"`;
+  const parts = [`topic.ilike.${quote(`%${likePattern(topic)}%`)}`];
+  const category = categoryFor(topic);
+  if (category && category.toLowerCase() !== topic.trim().toLowerCase()) parts.push(`topic.eq.${quote(category)}`);
+  return parts.join(",");
 }

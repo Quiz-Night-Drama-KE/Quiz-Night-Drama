@@ -38,3 +38,12 @@ describe("bankCountFor leaves out this night's own questions", () => {
     expect(bankCountFor("General Knowledge", overview, ["Kenyan Music", null])).toBe(8);
   });
 });
+
+describe("bankCountFor with broad categories", () => {
+  it("counts a round's category too, so a Kenyan Music round draws on Entertainment", async () => {
+    const { bankCountFor } = await import("./bankCoverage");
+    const overview = { topics: [{ name: "Entertainment", count: 30 }, { name: "Kenyan Music", count: 2 }], untagged: 0 };
+    expect(bankCountFor("Kenyan Music", overview)).toBe(32);
+    expect(bankCountFor("Kenyan Music", overview, ["Kenyan Music", "Kenyan Music"])).toBe(30);
+  });
+});
