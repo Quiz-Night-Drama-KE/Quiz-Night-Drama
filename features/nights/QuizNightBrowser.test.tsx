@@ -19,11 +19,11 @@ const titles = () => within(screen.getByRole("list", { name: "Quiz nights" })).g
 describe("QuizNightBrowser", () => {
   it("shows every night in one list, newest first, with filters that count each kind", () => {
     render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
-    expect(screen.getAllByRole("button", { name: /^(All|Drafts|Played) \(/ }).map((button) => button.textContent)).toEqual(["All (3)", "Drafts (1)", "Played (2)"]);
+    expect(screen.getAllByRole("button", { name: /^(All|Drafts|Past quizzes) \(/ }).map((button) => button.textContent)).toEqual(["All (3)", "Drafts (1)", "Past quizzes (2)"]);
     expect(titles()).toEqual(["Next Friday", "Last Friday", "Two weeks ago"]);
     // No sections: one list, each night labelled with its status.
-    expect(screen.queryByRole("heading", { name: /Drafts|Played/ })).not.toBeInTheDocument();
-    expect(screen.getAllByText("Played")).toHaveLength(2);
+    expect(screen.queryByRole("heading", { name: /Drafts|Past quizzes/ })).not.toBeInTheDocument();
+    expect(screen.getAllByText("Past quiz")).toHaveLength(2);
     // The List / Cards switch shares the filters' row, at its far end.
     const filters = screen.getByRole("group", { name: "Show" });
     expect(screen.getByRole("group", { name: "Show nights as" }).parentElement).toBe(filters.parentElement);
@@ -35,13 +35,13 @@ describe("QuizNightBrowser", () => {
     await userEvent.click(screen.getByRole("button", { name: "Drafts (1)" }));
     expect(titles()).toEqual(["Next Friday"]);
     expect(screen.getByRole("button", { name: "Go live" })).toBeEnabled();
-    await userEvent.click(screen.getByRole("button", { name: "Played (2)" }));
+    await userEvent.click(screen.getByRole("button", { name: "Past quizzes (2)" }));
     expect(titles()).toEqual(["Last Friday", "Two weeks ago"]);
   });
 
   it("explains an empty filter", async () => {
     render(<QuizNightBrowser nights={[nights[0]]} liveGameTitle={null} />);
-    await userEvent.click(screen.getByRole("button", { name: "Played (0)" }));
-    expect(screen.getByText(/No played nights yet/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Past quizzes (0)" }));
+    expect(screen.getByText(/No past quizzes yet/)).toBeInTheDocument();
   });
 });

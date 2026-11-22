@@ -11,7 +11,7 @@ type Filter = "all" | "draft" | "played";
 const FILTERS: { value: Filter; label: string }[] = [
   { value: "all", label: "All" },
   { value: "draft", label: "Drafts" },
-  { value: "played", label: "Played" },
+  { value: "played", label: "Past quizzes" },
 ];
 
 const PILL =
@@ -71,7 +71,7 @@ export function QuizNightBrowser({
         <p className="rounded-lg border-[1.5px] border-dashed border-ink-200 bg-ink-50 px-4 py-8 text-center text-ink-600">
           {filter === "draft"
             ? "No drafts. Start a new quiz night to plan one."
-            : "No played nights yet. They show here once you’ve run one and closed it."}
+            : "No past quizzes yet. A quiz night shows here once you’ve run it and closed it."}
         </p>
       )}
     </div>
