@@ -1,8 +1,12 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { fillRoundWithAi } from "@/features/ai/actions";
-import { type EditorTarget, QuestionEditor } from "@/features/questions/QuestionEditor";
+import {
+  type EditorTarget,
+  QuestionEditor,
+} from "@/features/questions/QuestionEditor";
 import { reorderRounds } from "./actions";
 import type { PlannedRound } from "./queries";
 import { type AiFillMessage, RoundCard } from "./RoundCard";
@@ -14,9 +18,14 @@ type RoundsSectionProps = {
   rounds: PlannedRound[];
 };
 
-export function RoundsSection({ nightId, orgId, rounds }: Readonly<RoundsSectionProps>) {
+export function RoundsSection({
+  nightId,
+  orgId,
+  rounds,
+}: Readonly<RoundsSectionProps>) {
   const [editorTarget, setEditorTarget] = useState<EditorTarget | null>(null);
   const [fillingRoundId, setFillingRoundId] = useState<string | null>(null);
+  const router = useRouter();
   const [aiMessage, setAiMessage] = useState<AiFillMessage | null>(null);
 
   const fillWithAi = async (round: PlannedRound) => {
@@ -24,17 +33,22 @@ export function RoundsSection({ nightId, orgId, rounds }: Readonly<RoundsSection
     setAiMessage(null);
     const result = await fillRoundWithAi(nightId, round.id);
     setFillingRoundId(null);
+    // Show the new questions (and the To review list) straight away.
+    router.refresh();
     if (result.error) {
       setAiMessage({ roundId: round.id, text: result.error, isError: true });
     } else {
       setAiMessage({
         roundId: round.id,
-        text: `${result.added} question${result.added === 1 ? "" : "s"} added. Review them in “To review” above.`,
+        text: `AI added ${result.added} question${result.added === 1 ? "" : "s"} to this round. Open the list below to check them: each needs your approval (marked “To review”) before the night can go live.`,
         isError: false,
       });
     }
   };
-  const targetFor = (round: PlannedRound, existing?: EditorTarget["existing"]): EditorTarget => ({
+  const targetFor = (
+    round: PlannedRound,
+    existing?: EditorTarget["existing"],
+  ): EditorTarget => ({
     nightId,
     orgId,
     roundId: round.id,
@@ -63,14 +77,21 @@ export function RoundsSection({ nightId, orgId, rounds }: Readonly<RoundsSection
               aiMessage={aiMessage}
               onFillWithAi={() => fillWithAi(round)}
               onAddQuestion={() => setEditorTarget(targetFor(round))}
-              onEditQuestion={({ id, question }) => setEditorTarget(targetFor(round, { id, question }))}
+              onEditQuestion={({ id, question }) =>
+                setEditorTarget(targetFor(round, { id, question }))
+              }
             />
           )}
         />
       ) : (
-        <p className="text-ink-600">No rounds yet. Use Add round to plan your first one.</p>
+        <p className="text-ink-600">
+          No rounds yet. Use Add round to plan your first one.
+        </p>
       )}
-      <QuestionEditor target={editorTarget} onClose={() => setEditorTarget(null)} />
+      <QuestionEditor
+        target={editorTarget}
+        onClose={() => setEditorTarget(null)}
+      />
     </>
   );
 }

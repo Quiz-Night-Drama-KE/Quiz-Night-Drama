@@ -1,6 +1,11 @@
 "use client";
 
-import { LoaderCircleIcon, PlusIcon, SparklesIcon, Trash2Icon } from "@/components/icons";
+import {
+  LoaderCircleIcon,
+  PlusIcon,
+  SparklesIcon,
+  Trash2Icon,
+} from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
@@ -39,6 +44,7 @@ export function RoundCard({
 }: Readonly<RoundCardProps>) {
   const have = round.questions.length;
   const left = Math.max(0, round.plannedCount - have);
+  const justFilled = aiMessage?.roundId === round.id && !aiMessage.isError;
   return (
     <div className="rounded-md border border-ink-200 bg-white">
       <div className="flex flex-wrap items-center gap-3 py-3 pr-4 pl-2">
@@ -69,28 +75,52 @@ export function RoundCard({
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {left > 0 && <BankDialog nightId={nightId} roundId={round.id} topic={round.topic} room={left} disabled={fillingRoundId === round.id} />}
-          {left > 0 &&
-            (fillingRoundId === round.id ? (
-              <span role="status" className="flex items-center gap-1.5 text-sm text-ink-600">
-                <LoaderCircleIcon aria-hidden className="size-4 animate-spin" />
-                Writing questions…
-              </span>
-            ) : (
-              <Button variant="outline" size="sm" disabled={!!fillingRoundId} onClick={onFillWithAi}>
-                <SparklesIcon aria-hidden />
-                Autofill with AI
-              </Button>
-            ))}
           {left > 0 && (
-            <Button size="sm" disabled={fillingRoundId === round.id} onClick={onAddQuestion}>
+            <BankDialog
+              nightId={nightId}
+              roundId={round.id}
+              topic={round.topic}
+              room={left}
+              disabled={fillingRoundId === round.id}
+            />
+          )}
+          {left > 0 && (
+            // Stays an outline button while AI writes, with a spinner and the progress in its label.
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={!!fillingRoundId}
+              aria-busy={fillingRoundId === round.id}
+              onClick={onFillWithAi}
+            >
+              {fillingRoundId === round.id ? (
+                <LoaderCircleIcon aria-hidden className="animate-spin" />
+              ) : (
+                <SparklesIcon aria-hidden />
+              )}
+              {fillingRoundId === round.id
+                ? "Writing questions…"
+                : "Autofill with AI"}
+            </Button>
+          )}
+          {left > 0 && (
+            <Button
+              size="sm"
+              disabled={fillingRoundId === round.id}
+              onClick={onAddQuestion}
+            >
               <PlusIcon aria-hidden />
               Add question
             </Button>
           )}
           <ConfirmDialog
             trigger={
-              <Button variant="ghost" size="icon-sm" aria-label={`Remove round ${roundNumber}`} title="Remove round">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={`Remove round ${roundNumber}`}
+                title="Remove round"
+              >
                 <Trash2Icon aria-hidden />
               </Button>
             }
@@ -112,7 +142,16 @@ export function RoundCard({
           )}
         </div>
       )}
-      {have > 0 && <RoundQuestions nightId={nightId} round={round} onEdit={onEditQuestion} />}
+      {have > 0 && (
+        // Opens itself once AI has added questions, so they're right there to check.
+        <RoundQuestions
+          key={justFilled ? "filled" : "list"}
+          nightId={nightId}
+          round={round}
+          onEdit={onEditQuestion}
+          defaultOpen={justFilled}
+        />
+      )}
     </div>
   );
 }
