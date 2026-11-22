@@ -58,6 +58,18 @@ describe("VenueList", () => {
     expect(screen.getByRole("heading", { name: "Westlands Pub" }).closest("li")).toHaveTextContent("No nights played here yet");
   });
 
+  it("shows venues as rows by default, or as cards, keeping the choice", async () => {
+    localStorage.clear();
+    render(<VenueList venues={[venue({}), venue({ id: "v2", name: "Westlands Pub" })]} />);
+    const list = () => screen.getByRole("heading", { name: "Kilimani Taproom" }).closest("ul") as HTMLElement;
+    expect(screen.getByRole("button", { name: "List" })).toHaveAttribute("aria-pressed", "true");
+    expect(list().className).not.toMatch(/grid-cols/);
+    await userEvent.click(screen.getByRole("button", { name: "Cards" }));
+    expect(list().className).toMatch(/grid-cols/);
+    expect(localStorage.getItem("view:venues")).toBe("cards");
+    localStorage.clear();
+  });
+
   it("offers Delete only for venues with no nights", () => {
     render(<><AddVenueButton /><VenueList venues={[venue({}), venue({ id: "v2", name: "Westlands Pub", nightCount: 2, playedCount: 2, lastPlayedOn: "2026-01-01" })]} /></>);
     expect(screen.getByRole("button", { name: "Delete Kilimani Taproom" })).toBeInTheDocument();

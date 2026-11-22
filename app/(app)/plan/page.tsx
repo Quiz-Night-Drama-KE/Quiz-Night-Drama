@@ -32,7 +32,7 @@ async function Drafts() {
   return (
     <>
       {notice}
-      <NightGrid nights={nights} liveGameTitle={game?.title ?? null} />
+      <NightGrid nights={nights} liveGameTitle={game?.title ?? null} viewKey="plan" showViewToggle />
     </>
   );
 }
@@ -42,11 +42,18 @@ async function Played() {
   const nights = await listPlayedNights({ imported: false });
   if (!nights.length) return null;
   return (
-    <section aria-labelledby="played-heading" className="mt-8 grid gap-3">
-      <h2 id="played-heading" className="font-display text-xl font-extrabold">
-        Played
-      </h2>
-      <NightGrid nights={nights} />
+    <section aria-labelledby="played-heading" className="mt-8">
+      {/* Follows the same Cards / List choice as the drafts above; its own switch too, for when there are no drafts. */}
+      <NightGrid
+        nights={nights}
+        viewKey="plan"
+        showViewToggle
+        heading={
+          <h2 id="played-heading" className="font-display text-xl font-extrabold">
+            Played
+          </h2>
+        }
+      />
     </section>
   );
 }

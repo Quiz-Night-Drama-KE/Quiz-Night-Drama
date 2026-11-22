@@ -50,3 +50,21 @@ describe("NightCard Go live", () => {
     expect(screen.queryByRole("button", { name: "Go live" })).not.toBeInTheDocument();
   });
 });
+
+describe("NightGrid list view", () => {
+  it("shows nights as compact rows, still linking to each night and offering Go live on Plan", async () => {
+    const { NightGrid } = await import("./NightGrid");
+    const userEvent = (await import("@testing-library/user-event")).default;
+    localStorage.clear();
+    const ready = { id: "d1", title: "Friday quiz", venue: "Kilimani", night_date: "2026-12-04", status: "draft" as const, readiness: { plannedCount: 10, questionCount: 10, pendingCount: 0, shortRoundCount: 0, blocker: "", label: "Ready to go live", labelTone: "success" as const } };
+    render(<NightGrid nights={[ready]} liveGameTitle={null} viewKey="test-plan" showViewToggle />);
+    await userEvent.click(screen.getByRole("button", { name: "List" }));
+    const row = screen.getByRole("list", { name: "Quiz nights" });
+    expect(row).toHaveTextContent("4 Dec 2026");
+    expect(row).toHaveTextContent("Ready to go live");
+    expect(screen.getByRole("link", { name: /Friday quiz/ })).toHaveAttribute("href", "/plan/d1");
+    expect(screen.getByRole("button", { name: "Go live" })).toBeEnabled();
+    localStorage.clear();
+  });
+});
+

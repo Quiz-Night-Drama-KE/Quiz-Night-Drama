@@ -12,6 +12,7 @@ import { formatLongDate } from "@/lib/nights/dates";
 import { archiveVenue, deleteVenue, restoreVenue } from "./actions";
 import type { VenueRow } from "./queries";
 import { VenueDialog } from "./VenueDialog";
+import { useViewMode, ViewToggle } from "@/components/ui/view-toggle";
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
@@ -119,16 +120,22 @@ function ArchivedVenue({ venue }: Readonly<{ venue: VenueRow }>) {
 
 /** The organization's saved venues: add, edit, archive and restore. Archived ones wait in a collapsed section. */
 export function VenueList({ venues }: Readonly<{ venues: VenueRow[] }>) {
+  // Venues have always been rows; Cards puts the same venues in a grid.
+  const [view, setView] = useViewMode("venues", "list");
+  const listClass = view === "cards" ? "grid gap-3 min-[700px]:grid-cols-[repeat(auto-fill,minmax(300px,1fr))]" : "grid gap-3";
   const active = venues.filter((venue) => !venue.archivedAt);
   const archived = venues.filter((venue) => venue.archivedAt);
   return (
     <div className="grid max-w-260 gap-6">
       {active.length ? (
         <section aria-labelledby="venues-heading" className="grid gap-3">
-          <h2 id="venues-heading" className="font-display text-lg font-extrabold">
-            Venues ({active.length})
-          </h2>
-          <ul className="grid gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="venues-heading" className="font-display text-lg font-extrabold">
+              Venues ({active.length})
+            </h2>
+            <ViewToggle value={view} onChange={setView} label="Show venues as" />
+          </div>
+          <ul className={listClass}>
             {active.map((venue) => (
               <ActiveVenue key={venue.id} venue={venue} />
             ))}
@@ -146,7 +153,7 @@ export function VenueList({ venues }: Readonly<{ venues: VenueRow[] }>) {
             <ChevronDownIcon aria-hidden className="size-4 transition-transform group-data-panel-open:rotate-180" />
           </CollapsibleTrigger>
           <CollapsibleContent>
-            <ul className="grid gap-3">
+            <ul className={listClass}>
               {archived.map((venue) => (
                 <ArchivedVenue key={venue.id} venue={venue} />
               ))}
