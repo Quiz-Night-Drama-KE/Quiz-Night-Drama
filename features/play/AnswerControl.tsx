@@ -3,6 +3,7 @@ import type { CurrentQuestion } from "@/lib/live/playerView";
 import { type AnswerProps } from "./answerTypes";
 import { ButtonAnswer, CheckboxAnswer } from "./ChoiceAnswer";
 import { InfoSlideAnswer } from "./InfoSlideAnswer";
+import { MusicAnswer } from "./MusicAnswer";
 import { ReorderAnswer } from "./ReorderAnswer";
 import { TextAnswer } from "./TextAnswer";
 
@@ -12,6 +13,7 @@ const ANSWER_COMPONENTS: Partial<Record<CurrentQuestion["type"], ComponentType<A
   reorder: ReorderAnswer,
   range: TextAnswer,
   typeanswer: TextAnswer,
+  music: MusicAnswer,
 };
 
 /** Picks the answer control for the question type; anything else is an info slide. */

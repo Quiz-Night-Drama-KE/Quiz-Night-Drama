@@ -23,6 +23,14 @@ const base = {
 };
 
 describe("buildPlayerView", () => {
+  it("tells the phone what a music question asks for, without any clip", () => {
+    const music = { id: "m1", round: 1, position: 2, type: "music", text: "Name the song", body: null, options: null, items: null, unit: null, musicAsk: "both", answer: null };
+    const view = buildPlayerView({ ...base, game: { ...base.game, shown: 3 }, questions: [...base.questions, music] })!;
+    const current = view.current.find((question) => question.id === "m1")!;
+    expect(current).toMatchObject({ type: "music", musicAsk: "both", number: 2 });
+    expect(JSON.stringify(current)).not.toMatch(/videoId|youtube/i);
+  });
+
   it("shows the open round's questions with the team's saved answers", () => {
     const view = buildPlayerView(base)!;
     expect(view.round).toEqual({ number: 1, topic: "Music" });
