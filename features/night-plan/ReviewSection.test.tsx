@@ -62,7 +62,7 @@ describe("ReviewSection", () => {
     expect(card).toHaveTextContent("Political capital of Burundi?");
     expect(card).toHaveTextContent("AI thinks this answer is wrong");
     expect(card).toHaveTextContent("Gitega became the political capital in 2019.");
-    expect(within(dialog).getByText("0 of 2 decided")).toBeInTheDocument();
+    expect(within(dialog).getByText("0 of 2 approved")).toBeInTheDocument();
 
     await userEvent.click(within(dialog).getByRole("button", { name: "Next question" }));
     expect(within(dialog).getByRole("article", { name: "Question 2 of 2" })).toHaveTextContent("AI flagged this while writing it");
@@ -76,7 +76,16 @@ describe("ReviewSection", () => {
 
     // The page refreshes without the approved question.
     rerender(<ReviewSection nightId={NIGHT} pending={[pending[1]]} rounds={rounds} />);
-    expect(within(dialog).getByText("1 of 2 decided")).toBeInTheDocument();
+    expect(within(dialog).getByText("1 of 2 approved")).toBeInTheDocument();
+    expect(within(dialog).getByRole("article", { name: "Question 1 of 1" })).toHaveTextContent("Kenya's counties?");
+  });
+
+  it("doesn't count a rejected question as approved, but still moves on", async () => {
+    const { rerender } = render(<ReviewSection nightId={NIGHT} pending={pending} rounds={rounds} />);
+    const dialog = await openReview();
+    // The question was rejected elsewhere (the Reject window) and the page refreshed without it.
+    rerender(<ReviewSection nightId={NIGHT} pending={[pending[1]]} rounds={rounds} />);
+    expect(within(dialog).getByText("0 of 2 approved")).toBeInTheDocument();
     expect(within(dialog).getByRole("article", { name: "Question 1 of 1" })).toHaveTextContent("Kenya's counties?");
   });
 

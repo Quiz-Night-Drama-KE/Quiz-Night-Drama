@@ -6,7 +6,6 @@ function renderProgress(willFillWithAi: boolean, isFilling = false) {
   render(
     <QuestionProgress
       attention={[]}
-      decided={0}
       undecided={1}
       position={0}
       decisions={{}}

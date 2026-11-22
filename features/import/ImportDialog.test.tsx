@@ -108,13 +108,13 @@ describe("ImportDialog", () => {
     expect(screen.getByRole("heading", { name: "Review 3 questions" })).toBeInTheDocument();
     const card = await screen.findByRole("article", { name: "Question 1 of 3" });
     expect(card).toHaveTextContent("Who is the current Kenyan president?");
-    // The likely duplicate and the missing answer start out rejected; the time-sensitive one needs a decision.
-    expect(screen.getByText("2 of 3 decided")).toBeInTheDocument();
+    // The likely duplicate and the missing answer start out rejected (not counted as approved); the time-sensitive one needs a decision.
+    expect(screen.getByText("0 of 3 approved")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "1 to decide" })).toBeDisabled();
 
     await userEvent.click(within(card).getByRole("button", { name: "Approve" }));
 
-    expect(screen.getByText("3 of 3 decided")).toBeInTheDocument();
+    expect(screen.getByText("1 of 3 approved")).toBeInTheDocument();
     await toImport();
     const summary = screen.getByRole("region", { name: "Summary" });
     expect(summary).toHaveTextContent("2 questions will be added to “Quiz on 18 Apr 2020”");
@@ -209,7 +209,7 @@ describe("ImportDialog", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "AI-fill & approve all answers" }));
 
-    await waitFor(() => expect(screen.getByText("2 of 2 decided")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("2 of 2 approved")).toBeInTheDocument());
     expect(suggestMissingAnswers).toHaveBeenCalledWith([{ type: "button", text: "Hottest place on earth?", options: ["Lut Desert", "Death Valley", "Sahara", "Danakil"] }]);
     expect(screen.getByText("Answer filled in by AI")).toBeInTheDocument();
     await toImport();
@@ -222,7 +222,7 @@ describe("ImportDialog", () => {
       await toReview();
       const card = await screen.findByRole("article", { name: "Question 1 of 3" });
       await userEvent.click(within(card).getByRole("button", { name: "Approve" }));
-      expect(screen.getByText("3 of 3 decided")).toBeInTheDocument();
+      expect(screen.getByText("1 of 3 approved")).toBeInTheDocument();
       await userEvent.click(screen.getByRole("button", { name: "Back" }));
     }
 
@@ -243,7 +243,7 @@ describe("ImportDialog", () => {
 
       await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
       await toReview();
-      expect(screen.getByText("3 of 3 decided")).toBeInTheDocument();
+      expect(screen.getByText("1 of 3 approved")).toBeInTheDocument();
     });
 
     it("re-reads the file once the host confirms the column change", async () => {
@@ -277,7 +277,7 @@ describe("ImportDialog", () => {
       await userEvent.click(within(confirm).getByRole("button", { name: "Keep my review" }));
       await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
       await toReview();
-      expect(screen.getByText("3 of 3 decided")).toBeInTheDocument();
+      expect(screen.getByText("1 of 3 approved")).toBeInTheDocument();
     });
   });
 

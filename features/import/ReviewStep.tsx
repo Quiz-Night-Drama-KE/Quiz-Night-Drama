@@ -82,7 +82,6 @@ export function ReviewStep({ review, setReview, onRestart, onImported }: Readonl
         <section aria-label="Questions" className="grid gap-3">
           <QuestionProgress
             attention={attention}
-            decided={attention.length - undecided}
             undecided={undecided}
             position={position}
             decisions={review.decisions}
