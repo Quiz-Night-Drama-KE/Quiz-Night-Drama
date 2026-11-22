@@ -14,8 +14,8 @@ export function WelcomeForm({ invitationId, organizationName }: Readonly<{ invit
     <form ref={formRef} action={formAction} noValidate className="grid gap-4">
       <FormMessage>{state.errors?.form}</FormMessage>
       <input type="hidden" name="invitation" value={invitationId} />
-      <TextField name="name" label="Your name" autoComplete="name" maxLength={80} error={errorFor("name")} onChange={clearError("name")} />
-      <PasswordField label="Choose a password" autoComplete="new-password" error={errorFor("password")} onChange={clearError("password")} rules={PASSWORD_RULES} />
+      <TextField name="name" label="Your name" placeholder="e.g. Alex Kimani" autoComplete="name" maxLength={80} error={errorFor("name")} onChange={clearError("name")} />
+      <PasswordField label="Choose a password" placeholder="Enter your password" autoComplete="new-password" error={errorFor("password")} onChange={clearError("password")} rules={PASSWORD_RULES} />
       <SubmitButton isPending={isPending} pendingLabel="Joining…">
         Join {organizationName}
       </SubmitButton>
