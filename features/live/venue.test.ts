@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({ headers: vi.fn() }));
 
-import { isLocalHost } from "./venue";
+import type { HostGame } from "./queries";
+import { currentQuestion, isLocalHost } from "./venue";
 
 describe("isLocalHost", () => {
   it("treats this computer and private network addresses as local (served over http)", () => {
@@ -16,5 +17,25 @@ describe("isLocalHost", () => {
     for (const host of ["quiznightdrama.co.ke", "172.32.0.1", "192.169.0.1", "app.vercel.app"]) {
       expect(isLocalHost(host)).toBe(false);
     }
+  });
+});
+
+describe("currentQuestion", () => {
+  const game = (secondsLeft: number | null) =>
+    ({
+      phase: "question",
+      currentRound: 0,
+      shown: 1,
+      secondsLeft,
+      rounds: [{ number: 0, topic: "Geography", questions: [{ id: "gq1", position: 0, question: { type: "button", text: "Capital of Kenya?", options: ["Mombasa", "Nairobi"], answer: "Nairobi" } }] }],
+    }) as unknown as HostGame;
+
+  it("keeps the answer off the screen while teams can still answer", () => {
+    expect(currentQuestion(game(12))?.answer).toBeNull();
+    expect(currentQuestion(game(null))?.answer).toBeNull();
+  });
+
+  it("includes the answer once time is up", () => {
+    expect(currentQuestion(game(0))?.answer).toBe("Nairobi");
   });
 });

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { describeAnswer } from "@/lib/questions/storage";
 import { headers } from "next/headers";
 import { networkInterfaces } from "node:os";
 import QRCode from "qrcode";
@@ -25,9 +26,11 @@ export type VenueQuestion = {
   musicAsk: MusicAsk | null;
   /** Range questions: whether near misses count, or only the exact number (a year, a count). */
   acceptsRange: boolean;
+  /** The correct answer, only once the question's time is up (null while teams can still answer). */
+  answer: string | null;
 };
 
-/** What the venue screen shows. Never includes a correct answer. */
+/** What the venue screen shows. Never includes a correct answer while teams can still answer. */
 export type VenueView = {
   gameId: string;
   phase: GamePhase;
@@ -101,7 +104,7 @@ export async function joinUrlFor(pin: string): Promise<string> {
   return `${protocol}://${host}/join?pin=${pin}`;
 }
 
-function currentQuestion(game: HostGame): VenueQuestion | null {
+export function currentQuestion(game: HostGame): VenueQuestion | null {
   if (game.phase !== "question") return null;
   const round = game.rounds.find((entry) => entry.number === game.currentRound);
   const revealed = round?.questions.filter((item) => item.position < game.shown) ?? [];
@@ -121,6 +124,7 @@ function currentQuestion(game: HostGame): VenueQuestion | null {
     hasCheckin: question.type === "info" && !!question.checkin?.on,
     musicAsk: question.type === "music" ? musicAsk(question) : null,
     acceptsRange: question.type === "range" && question.min < question.max,
+    answer: question.type !== "info" && game.secondsLeft === 0 ? describeAnswer(question) : null,
   };
 }
 

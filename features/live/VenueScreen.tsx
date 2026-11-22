@@ -32,6 +32,14 @@ export function VenueScreen() {
     }
   }, [load]);
   useGameEvents(view?.gameId ?? null, load, 3000);
+  // Time running out changes nothing in the database, so fetch again just after it does: that brings the answer.
+  const secondsLeft = view?.secondsLeft ?? null;
+  const hasAnswer = !!view?.question?.answer;
+  useEffect(() => {
+    if (secondsLeft === null || hasAnswer) return;
+    const timer = setTimeout(() => void load(), secondsLeft * 1000 + 300);
+    return () => clearTimeout(timer);
+  }, [secondsLeft, hasAnswer, load]);
 
   const toggleLights = () => {
     const next = !isLightsDown;
