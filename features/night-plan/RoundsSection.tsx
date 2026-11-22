@@ -36,7 +36,7 @@ export function RoundsSection({
     setFillingRoundId(null);
     // Show the new questions straight away, and open the review on them.
     router.refresh();
-    if (!result.error) requestReview();
+    if (!result.error) requestReview(round.id);
     if (result.error) {
       setAiMessage({ roundId: round.id, text: result.error, isError: true });
     } else {

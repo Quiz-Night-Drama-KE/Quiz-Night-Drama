@@ -38,9 +38,10 @@ const pending: PlannedQuestion[] = [
 ];
 const rounds = [{ id: "r1", number: 1, topic: "Geography", plannedCount: 10, aiNotes: "", questions: pending }];
 
-/** Opens the review window from the one-line note. */
-async function openReview() {
-  await userEvent.click(screen.getByRole("button", { name: "Review" }));
+/** Opens the review window the way a round's Review button does. */
+async function openReview(roundId: string | null = "r1") {
+  const { requestReview } = await import("./reviewRequest");
+  act(() => requestReview(roundId));
   return screen.findByRole("dialog", { name: "Review questions" });
 }
 
@@ -51,9 +52,9 @@ describe("ReviewSection", () => {
     approveQuestions.mockReset().mockResolvedValue({});
   });
 
-  it("is one line on the page, opening a window that reviews one question at a time", async () => {
+  it("shows nothing on the page itself (each round has its own count), and reviews one question at a time", async () => {
     render(<ReviewSection nightId={NIGHT} pending={pending} rounds={rounds} />);
-    expect(screen.getByText("2 questions to review")).toBeInTheDocument();
+    expect(screen.queryByText(/to review/)).not.toBeInTheDocument();
     expect(screen.queryByText("Political capital of Burundi?")).not.toBeInTheDocument();
 
     const dialog = await openReview();
@@ -112,13 +113,22 @@ describe("ReviewSection", () => {
     expect(await within(dialog).findByRole("alert")).toHaveTextContent("AI is busy right now.");
   });
 
-  it("opens by itself when a round asks for review (right after AI fills it)", async () => {
-    const { requestReview } = await import("./reviewRequest");
-    render(<ReviewSection nightId={NIGHT} pending={pending} rounds={rounds} />);
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    act(() => requestReview());
+  it("opens on just the round that asked, so another round's questions wait their turn", async () => {
+    const other = { ...pending[1], id: "q9", roundId: "r2", question: { ...pending[1].question, text: "Longest river?" } } as PlannedQuestion;
+    const twoRounds = [...rounds, { id: "r2", number: 2, topic: "Rivers", plannedCount: 10, aiNotes: "", questions: [other] }];
+    render(<ReviewSection nightId={NIGHT} pending={[...pending, other]} rounds={twoRounds} />);
+    const dialog = await openReview("r2");
+    expect(within(dialog).getByRole("article", { name: "Question 1 of 1" })).toHaveTextContent("Longest river?");
+  });
+
+  it("keeps a line for waiting questions that aren't in any round", async () => {
+    const loose = { ...pending[0], id: "q8", roundId: null } as PlannedQuestion;
+    render(<ReviewSection nightId={NIGHT} pending={[loose]} rounds={rounds} />);
+    expect(screen.getByText("1 question to review")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Review" }));
     expect(await screen.findByRole("dialog", { name: "Review questions" })).toBeInTheDocument();
   });
+
 });
 
 describe("ReviewSection rejecting", () => {

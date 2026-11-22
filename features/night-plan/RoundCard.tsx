@@ -14,6 +14,7 @@ import { FormMessage } from "@/features/auth/FormMessage";
 import { BankDialog } from "@/features/question-bank/BankDialog";
 import { removeRound } from "./actions";
 import type { PlannedQuestion, PlannedRound } from "./queries";
+import { requestReview } from "./reviewRequest";
 import { RoundQuestions } from "./RoundQuestions";
 
 export type AiFillMessage = { roundId: string; text: string; isError: boolean };
@@ -45,6 +46,7 @@ export function RoundCard({
   const have = round.questions.length;
   const left = Math.max(0, round.plannedCount - have);
   const justFilled = aiMessage?.roundId === round.id && !aiMessage.isError;
+  const toReview = round.questions.filter((item) => item.status === "pending").length;
   return (
     <div className="rounded-md border border-ink-200 bg-white">
       <div className="flex flex-wrap items-center gap-3 py-3 pr-4 pl-2">
@@ -131,15 +133,26 @@ export function RoundCard({
           />
         </div>
       </div>
-      {aiMessage?.roundId === round.id && (
+      {toReview > 0 && (
+        // Only this round's waiting questions: each round shows its own count.
         <div className="px-4 pb-3">
-          {aiMessage.isError ? (
-            <FormMessage>{aiMessage.text}</FormMessage>
-          ) : (
-            <Notice tone="success" role="status">
-              {aiMessage.text}
-            </Notice>
-          )}
+          <Notice
+            tone="warning"
+            title={`${toReview} question${toReview === 1 ? "" : "s"} to review`}
+            action={
+              <Button size="sm" variant="outline" onClick={() => requestReview(round.id)}>
+                Review
+              </Button>
+            }
+          >
+            Approve them before the night can go live.
+          </Notice>
+        </div>
+      )}
+      {/* Success needs no message: the review window opens on the new questions and the count above shows them. */}
+      {aiMessage?.roundId === round.id && aiMessage.isError && (
+        <div className="px-4 pb-3">
+          <FormMessage>{aiMessage.text}</FormMessage>
         </div>
       )}
       {have > 0 && (

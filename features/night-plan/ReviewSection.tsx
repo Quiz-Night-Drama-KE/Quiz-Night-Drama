@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { approveQuestions } from "./questionActions";
 import { RejectDialog } from "./RejectDialog";
 import type { PlannedQuestion, PlannedRound } from "./queries";
-import { useReviewRequests } from "./reviewRequest";
+import { useReviewRequest } from "./reviewRequest";
 
 function checkLabel(isChecking: boolean, wasChecked: boolean): string {
   if (isChecking) return "Checking…";
@@ -25,40 +25,51 @@ function checkLabel(isChecking: boolean, wasChecked: boolean): string {
 type ReviewSectionProps = { nightId: string; pending: PlannedQuestion[]; rounds: PlannedRound[] };
 
 /**
- * AI-written and imported questions wait for the host's approval. On the page it's one line; the
- * review itself happens in a window, one question at a time, like approving an import. It opens by
- * itself right after AI fills a round.
+ * AI-written and imported questions wait for the host's approval. Each round shows how many of its
+ * questions are waiting, with a Review button; the review happens in this window, one question at a
+ * time, like approving an import. It opens by itself on a round right after AI fills it.
  */
 export function ReviewSection({ nightId, pending, rounds }: Readonly<ReviewSectionProps>) {
   const [isOpen, setIsOpen] = useState(false);
-  const requests = useReviewRequests();
-  const [seenRequests, setSeenRequests] = useState(requests);
-  // A round just asked for review (AI added questions): open on them.
-  if (requests !== seenRequests) {
-    setSeenRequests(requests);
+  // Which round's questions the window is on; null for every question waiting.
+  const [scope, setScope] = useState<string | null>(null);
+  const request = useReviewRequest();
+  const [seenRequest, setSeenRequest] = useState(request.id);
+  // A round asked for review (its Review button, or AI just filled it): open on that round.
+  if (request.id !== seenRequest) {
+    setSeenRequest(request.id);
+    setScope(request.roundId);
     setIsOpen(true);
   }
-  if (!pending.length && !isOpen) return null;
+  const shown = scope ? pending.filter((item) => item.roundId === scope) : pending;
+  // Questions in no round (rare) have no round to show their count, so they keep a line here.
+  const outsideRounds = pending.filter((item) => !item.roundId || !rounds.some((round) => round.id === item.roundId));
 
   return (
     <>
-      {pending.length > 0 && (
+      {outsideRounds.length > 0 && (
         <Notice
           tone="warning"
           className="mt-6"
-          title={`${pending.length} question${pending.length === 1 ? "" : "s"} to review`}
+          title={`${outsideRounds.length} question${outsideRounds.length === 1 ? "" : "s"} to review`}
           action={
-            <Button size="sm" onClick={() => setIsOpen(true)}>
+            <Button
+              size="sm"
+              onClick={() => {
+                setScope(null);
+                setIsOpen(true);
+              }}
+            >
               Review
             </Button>
           }
         >
-          AI-written and imported questions need your approval before the night can go live.
+          These aren’t in a round yet. Approve them before the night can go live.
         </Notice>
       )}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent className="min-[860px]:w-[min(680px,calc(100vw-1.5rem))]">
-          <ReviewSteps nightId={nightId} pending={pending} rounds={rounds} onDone={() => setIsOpen(false)} />
+          <ReviewSteps nightId={nightId} pending={shown} rounds={rounds} onDone={() => setIsOpen(false)} />
         </DialogContent>
       </Dialog>
     </>

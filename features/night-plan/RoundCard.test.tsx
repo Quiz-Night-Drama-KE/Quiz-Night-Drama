@@ -54,10 +54,41 @@ describe("RoundCard", () => {
     expect(button.className).toContain("bg-white");
   });
 
-  it("says where AI's questions went and opens the round's list on them", () => {
-    const withQuestions = { ...round, questions: [{ id: "q1" }, { id: "q2" }] } as unknown as PlannedRound;
-    renderCard({ round: withQuestions, aiMessage: { roundId: "r1", text: "AI added 7 questions to this round.", isError: false } });
-    expect(screen.getByRole("status")).toHaveTextContent("AI added 7 questions to this round.");
+  it("opens the round's list after AI fills it, without an extra message", () => {
+    const withQuestions = { ...round, questions: [{ id: "q1", status: "pending" }, { id: "q2", status: "pending" }] } as unknown as PlannedRound;
+    renderCard({ round: withQuestions, aiMessage: { roundId: "r1", text: "AI added 2 questions to this round.", isError: false } });
+    expect(screen.queryByText("AI added 2 questions to this round.")).not.toBeInTheDocument();
     expect(screen.getByText("Question list open")).toBeInTheDocument();
+  });
+
+  it("shows how many of this round's questions are waiting, with Review opening the window on this round", async () => {
+    const { useReviewRequest } = await import("./reviewRequest");
+    const withQuestions = {
+      ...round,
+      questions: [
+        { id: "q1", status: "pending" },
+        { id: "q2", status: "approved" },
+        { id: "q3", status: "pending" },
+      ],
+    } as unknown as PlannedRound;
+    function Watcher() {
+      const request = useReviewRequest();
+      return <p>Asked for {request.roundId ?? "none"}</p>;
+    }
+    render(<Watcher />);
+    renderCard({ round: withQuestions });
+    expect(screen.getByText("2 questions to review")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Review" }));
+    expect(screen.getByText("Asked for r1")).toBeInTheDocument();
+  });
+
+  it("shows no review line when nothing in the round is waiting", () => {
+    renderCard({ round: { ...round, questions: [{ id: "q1", status: "approved" }] } as unknown as PlannedRound });
+    expect(screen.queryByText(/to review/)).not.toBeInTheDocument();
+  });
+
+  it("still shows when AI couldn't fill the round", () => {
+    renderCard({ aiMessage: { roundId: "r1", text: "AI is busy right now.", isError: true } });
+    expect(screen.getByRole("alert")).toHaveTextContent("AI is busy right now.");
   });
 });
