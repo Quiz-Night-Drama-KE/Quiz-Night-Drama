@@ -15,7 +15,7 @@ export type JoinState = { error?: string; field?: "pin" | "name"; pin?: string; 
 const JOIN_ERRORS: Record<string, { field?: JoinState["field"]; message: string }> = {
   TNP01: { message: "Too many attempts. Wait a few minutes, then try again." },
   TNP02: { field: "pin", message: "No game is running with that PIN. Check the venue screen." },
-  TNP03: { field: "name", message: "Another team already has that name. Try another." },
+  TNP03: { field: "name", message: "Another team already has that name, or one that looks the same. Try another." },
   TNP04: { field: "pin", message: "This game has finished, so teams can’t join any more." },
   TNP05: { field: "pin", message: "This game is full. Ask the host if they can make room." },
 };
@@ -26,6 +26,8 @@ export async function joinGame(_previous: JoinState, formData: FormData): Promis
   if (pin.length !== 6) return { error: "Enter all 6 digits of the game PIN.", field: "pin", pin, name };
   if (!name) return { error: "Enter a team name.", field: "name", pin, name };
   if (name.length > 30) return { error: "Keep the team name to 30 characters.", field: "name", pin, name };
+  // Names are compared on their letters and numbers only, so a name needs some.
+  if (!/[\p{L}\p{N}]/u.test(name)) return { error: "Use some letters or numbers in your team name.", field: "name", pin, name };
 
   const cookieStore = await cookies();
   let deviceKey = cookieStore.get(DEVICE_COOKIE)?.value;
