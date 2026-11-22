@@ -15,7 +15,7 @@ describe("isCurrentSection", () => {
 
 describe("NAV_ITEMS", () => {
   it("lists the four destinations in the order hosts use them (no Questions page: that lives in the night plan)", () => {
-    expect(NAV_ITEMS.map((item) => item.label)).toEqual(["Plan", "Go live", "Venues", "Past quizzes"]);
+    expect(NAV_ITEMS.map((item) => item.label)).toEqual(["Plan", "Go live", "Venues", "Library"]);
     expect(NAV_ITEMS.find((item) => item.label === "Venues")?.href).toBe("/venues");
   });
 });

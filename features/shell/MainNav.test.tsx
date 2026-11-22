@@ -23,6 +23,6 @@ describe("Main navigation", () => {
 
   it("has no Questions page in the navigation: searching past questions lives in the night plan", () => {
     render(<TopNavLinks pathname="/plan" />);
-    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(["Plan", "Go live", "Venues", "Past quizzes"]);
+    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(["Plan", "Go live", "Venues", "Library"]);
   });
 });

@@ -33,7 +33,7 @@ export async function listPlayedNights({ imported }: { imported: boolean }): Pro
     .eq("status", "played")
     .eq("imported", imported)
     .order("night_date", { ascending: false });
-  if (error) throw new Error(`Couldn't load past quizzes: ${error.message}`);
+  if (error) throw new Error(`Couldn't load the library: ${error.message}`);
   return data.map(({ questions, ...night }) => {
     const played = questions.reduce((sum, question) => sum + question.times_played, 0);
     const correct = questions.reduce((sum, question) => sum + question.times_correct, 0);

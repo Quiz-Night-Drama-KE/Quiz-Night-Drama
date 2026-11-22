@@ -11,7 +11,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/plan", label: "Plan", icon: CalendarIcon },
   { href: "/live", label: "Go live", icon: PlayIcon },
   { href: "/venues", label: "Venues", icon: MapPinIcon },
-  { href: "/past-quizzes", label: "Past quizzes", icon: LibraryIcon },
+  { href: "/past-quizzes", label: "Library", icon: LibraryIcon },
 ];
 
 export function isCurrentSection(pathname: string, href: string): boolean {
