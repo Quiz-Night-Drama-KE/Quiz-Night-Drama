@@ -17,7 +17,8 @@ describe("PastQuizBrowser", () => {
   it("lists every quiz with how it went", () => {
     render(<PastQuizBrowser nights={nights} />);
     expect(screen.getByText("2 quizzes, 90 questions")).toBeInTheDocument();
-    expect(screen.getByText("62% answered right")).toBeInTheDocument();
+    // List is the default view; its rows use the short form.
+    expect(screen.getByText("62% right")).toBeInTheDocument();
   });
 
   it("searches by title and clears the filter", async () => {

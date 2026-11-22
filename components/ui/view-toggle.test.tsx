@@ -22,28 +22,29 @@ function Follower({ page }: Readonly<{ page: string }>) {
 describe("ViewToggle", () => {
   afterEach(() => localStorage.clear())
 
-  it("switches between cards and list, keeps every list on the page in step, and remembers the choice", async () => {
+  it("starts on list, switches to cards, keeps every list on the page in step, and remembers the choice", async () => {
     const { unmount } = render(
       <>
         <Page page="plan" />
         <Follower page="plan" />
       </>,
     )
-    expect(screen.getByText("Showing cards")).toBeInTheDocument()
-    await userEvent.click(screen.getByRole("button", { name: "List" }))
     expect(screen.getByText("Showing list")).toBeInTheDocument()
-    expect(screen.getByText("Follower list")).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "List" })).toHaveAttribute("aria-pressed", "true")
+    expect(screen.getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual(["List", "Cards"])
+    await userEvent.click(screen.getByRole("button", { name: "Cards" }))
+    expect(screen.getByText("Showing cards")).toBeInTheDocument()
+    expect(screen.getByText("Follower cards")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Cards" })).toHaveAttribute("aria-pressed", "true")
     unmount()
 
     render(<Page page="plan" />)
-    expect(screen.getByText("Showing list")).toBeInTheDocument()
+    expect(screen.getByText("Showing cards")).toBeInTheDocument()
   })
 
   it("remembers each page separately", async () => {
     render(<Page page="plan" />)
-    await userEvent.click(screen.getByRole("button", { name: "List" }))
+    await userEvent.click(screen.getByRole("button", { name: "Cards" }))
     render(<Page page="library" />)
-    expect(screen.getAllByText(/Showing/).map((node) => node.textContent)).toEqual(["Showing list", "Showing cards"])
+    expect(screen.getAllByText(/Showing/).map((node) => node.textContent)).toEqual(["Showing cards", "Showing list"])
   })
 })

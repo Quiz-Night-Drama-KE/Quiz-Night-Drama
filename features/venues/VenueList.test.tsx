@@ -66,6 +66,9 @@ describe("VenueList", () => {
     expect(list().className).not.toMatch(/grid-cols/);
     await userEvent.click(screen.getByRole("button", { name: "Cards" }));
     expect(list().className).toMatch(/grid-cols/);
+    // In a card, the actions sit along the bottom edge, below the name.
+    const card = screen.getByRole("heading", { name: "Kilimani Taproom" }).closest("li") as HTMLElement;
+    expect(card.className).toMatch(/flex-col/);
     expect(localStorage.getItem("view:venues")).toBe("cards");
     localStorage.clear();
   });

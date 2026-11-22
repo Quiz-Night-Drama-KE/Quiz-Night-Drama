@@ -19,10 +19,10 @@ function read(page: string, fallback: ViewMode): ViewMode {
 }
 
 /**
- * Cards or list for one page, remembered on this device. Every list on the page that uses the same
+ * List (the default) or cards for one page, remembered on this device. Every list on the page that uses the same
  * key follows the one switch. Before the browser has read the choice, the page's default shows.
  */
-export function useViewMode(page: string, fallback: ViewMode = "cards"): [ViewMode, (mode: ViewMode) => void] {
+export function useViewMode(page: string, fallback: ViewMode = "list"): [ViewMode, (mode: ViewMode) => void] {
   const mode = useSyncExternalStore(
     (onChange) => {
       listeners.add(onChange)
@@ -42,7 +42,7 @@ export function useViewMode(page: string, fallback: ViewMode = "cards"): [ViewMo
   return [mode, setMode]
 }
 
-/** The Cards / List switch, icons with spoken labels. */
+/** The List / Cards switch, icons with spoken labels. */
 export function ViewToggle({ value, onChange, label = "View" }: Readonly<{ value: ViewMode; onChange: (mode: ViewMode) => void; label?: string }>) {
   return (
     <ToggleGroup
@@ -54,11 +54,11 @@ export function ViewToggle({ value, onChange, label = "View" }: Readonly<{ value
       }}
       className="gap-0.5 rounded-pill bg-ink-100 p-1"
     >
-      <ToggleGroupItem value="cards" size="sm" aria-label="Cards" title="Cards" className="rounded-pill px-2.5 text-ink-600 data-pressed:bg-white data-pressed:text-ink-900 data-pressed:shadow-sm">
-        <CardsViewIcon aria-hidden className="size-4.5" />
-      </ToggleGroupItem>
       <ToggleGroupItem value="list" size="sm" aria-label="List" title="List" className="rounded-pill px-2.5 text-ink-600 data-pressed:bg-white data-pressed:text-ink-900 data-pressed:shadow-sm">
         <BulletListIcon aria-hidden className="size-4.5" />
+      </ToggleGroupItem>
+      <ToggleGroupItem value="cards" size="sm" aria-label="Cards" title="Cards" className="rounded-pill px-2.5 text-ink-600 data-pressed:bg-white data-pressed:text-ink-900 data-pressed:shadow-sm">
+        <CardsViewIcon aria-hidden className="size-4.5" />
       </ToggleGroupItem>
     </ToggleGroup>
   )

@@ -12,7 +12,7 @@ import { formatLongDate } from "@/lib/nights/dates";
 import { archiveVenue, deleteVenue, restoreVenue } from "./actions";
 import type { VenueRow } from "./queries";
 import { VenueDialog } from "./VenueDialog";
-import { useViewMode, ViewToggle } from "@/components/ui/view-toggle";
+import { useViewMode, type ViewMode, ViewToggle } from "@/components/ui/view-toggle";
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
@@ -61,11 +61,18 @@ function DeleteButton({ venue }: Readonly<{ venue: VenueRow }>) {
   );
 }
 
-function ActiveVenue({ venue }: Readonly<{ venue: VenueRow }>) {
+/** List: one row, details left and actions right. Cards: details on top, actions along the bottom edge. */
+const ITEM_LAYOUT = {
+  list: { item: "flex flex-wrap items-start justify-between gap-4", actions: "flex flex-wrap gap-2" },
+  cards: { item: "flex flex-col gap-4", actions: "mt-auto flex flex-wrap gap-2 border-t border-ink-100 pt-3" },
+} as const;
+
+function ActiveVenue({ venue, view }: Readonly<{ venue: VenueRow; view: ViewMode }>) {
+  const layout = ITEM_LAYOUT[view];
   return (
-    <li className="flex flex-wrap items-start justify-between gap-4 rounded-lg border border-ink-200 bg-white p-4">
+    <li className={`${layout.item} rounded-lg border border-ink-200 bg-white p-4`}>
       <VenueDetails venue={venue} />
-      <div className="flex flex-wrap gap-2">
+      <div className={layout.actions}>
         <VenueDialog
           venue={venue}
           renderTrigger={(open) => (
@@ -92,7 +99,8 @@ function ActiveVenue({ venue }: Readonly<{ venue: VenueRow }>) {
   );
 }
 
-function ArchivedVenue({ venue }: Readonly<{ venue: VenueRow }>) {
+function ArchivedVenue({ venue, view }: Readonly<{ venue: VenueRow; view: ViewMode }>) {
+  const layout = ITEM_LAYOUT[view];
   const router = useRouter();
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
@@ -103,10 +111,10 @@ function ArchivedVenue({ venue }: Readonly<{ venue: VenueRow }>) {
       if (!result.error) router.refresh();
     });
   return (
-    <li className="grid gap-2 rounded-lg border border-ink-200 bg-ink-50 p-4">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <li className="flex flex-col gap-2 rounded-lg border border-ink-200 bg-ink-50 p-4">
+      <div className={`${layout.item} flex-1`}>
         <VenueDetails venue={venue} />
-        <div className="flex flex-wrap gap-2">
+        <div className={layout.actions}>
           <Button variant="outline" size="sm" disabled={isPending} onClick={restore} aria-label={`Restore ${venue.name}`}>
             {isPending ? "Restoring…" : "Restore"}
           </Button>
@@ -120,8 +128,7 @@ function ArchivedVenue({ venue }: Readonly<{ venue: VenueRow }>) {
 
 /** The organization's saved venues: add, edit, archive and restore. Archived ones wait in a collapsed section. */
 export function VenueList({ venues }: Readonly<{ venues: VenueRow[] }>) {
-  // Venues have always been rows; Cards puts the same venues in a grid.
-  const [view, setView] = useViewMode("venues", "list");
+  const [view, setView] = useViewMode("venues");
   const listClass = view === "cards" ? "grid gap-3 min-[700px]:grid-cols-[repeat(auto-fill,minmax(300px,1fr))]" : "grid gap-3";
   const active = venues.filter((venue) => !venue.archivedAt);
   const archived = venues.filter((venue) => venue.archivedAt);
@@ -137,7 +144,7 @@ export function VenueList({ venues }: Readonly<{ venues: VenueRow[] }>) {
           </div>
           <ul className={listClass}>
             {active.map((venue) => (
-              <ActiveVenue key={venue.id} venue={venue} />
+              <ActiveVenue key={venue.id} venue={venue} view={view} />
             ))}
           </ul>
         </section>
@@ -155,7 +162,7 @@ export function VenueList({ venues }: Readonly<{ venues: VenueRow[] }>) {
           <CollapsibleContent>
             <ul className={listClass}>
               {archived.map((venue) => (
-                <ArchivedVenue key={venue.id} venue={venue} />
+                <ArchivedVenue key={venue.id} venue={venue} view={view} />
               ))}
             </ul>
           </CollapsibleContent>
