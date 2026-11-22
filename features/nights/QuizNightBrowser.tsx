@@ -6,10 +6,11 @@ import { useViewMode, ViewToggle } from "@/components/ui/view-toggle";
 import { NightGrid } from "./NightGrid";
 import type { Night } from "./queries";
 
-type Filter = "all" | "draft" | "played";
+type Filter = "all" | "live" | "draft" | "played";
 
 const FILTERS: { value: Filter; label: string }[] = [
   { value: "all", label: "All" },
+  { value: "live", label: "Live now" },
   { value: "draft", label: "Drafts" },
   { value: "played", label: "Past quizzes" },
 ];
@@ -17,7 +18,7 @@ const FILTERS: { value: Filter; label: string }[] = [
 const PILL =
   "min-h-8 rounded-pill border-[1.5px] border-ink-200 bg-white px-3 text-ink-900 hover:bg-white hover:text-ink-900 data-pressed:border-indigo-700 data-pressed:bg-indigo-50 data-pressed:text-indigo-700";
 
-/** Every quiz night made in the app in one list, newest first, narrowed to drafts or played nights by a filter. */
+/** Every quiz night made in the app in one list (the live one first, then newest first), narrowed by a filter. */
 export function QuizNightBrowser({
   nights,
   liveGameTitle,
@@ -25,9 +26,8 @@ export function QuizNightBrowser({
   const [filter, setFilter] = useState<Filter>("all");
   // The switch sits beside the filters; the list below follows the same choice.
   const [view, setView] = useViewMode("plan");
-  const sorted = [...nights].sort((a, b) =>
-    b.night_date.localeCompare(a.night_date),
-  );
+  // The live night first, then newest first.
+  const sorted = [...nights].sort((a, b) => Number(b.status === "live") - Number(a.status === "live") || b.night_date.localeCompare(a.night_date));
   const countOf = (value: Filter) =>
     value === "all"
       ? nights.length
@@ -48,7 +48,8 @@ export function QuizNightBrowser({
           }}
           className="flex-wrap gap-1.5"
         >
-          {FILTERS.map(({ value, label }) => (
+          {/* Live now only while a night is running. */}
+        {FILTERS.filter(({ value }) => value !== "live" || countOf("live") > 0).map(({ value, label }) => (
             <ToggleGroupItem
               key={value}
               value={value}

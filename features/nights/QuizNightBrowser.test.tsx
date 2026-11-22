@@ -14,7 +14,11 @@ const nights = [
   { id: "p2", title: "Two weeks ago", venue: "", night_date: "2026-11-13", status: "played" as const, imported: false, questionCount: 30, percentCorrect: null },
 ];
 
-const titles = () => within(screen.getByRole("list", { name: "Quiz nights" })).getAllByRole("link").map((link) => link.textContent);
+const titles = () =>
+  within(screen.getByRole("list", { name: "Quiz nights" }))
+    .getAllByRole("link")
+    .map((link) => link.textContent)
+    .filter((text) => text !== "Resume");
 
 describe("QuizNightBrowser", () => {
   it("shows every night in one list, newest first, with filters that count each kind", () => {
@@ -43,5 +47,30 @@ describe("QuizNightBrowser", () => {
     render(<QuizNightBrowser nights={[nights[0]]} liveGameTitle={null} />);
     await userEvent.click(screen.getByRole("button", { name: "Past quizzes (0)" }));
     expect(screen.getByText(/No past quizzes yet/)).toBeInTheDocument();
+  });
+});
+
+describe("QuizNightBrowser with a night live", () => {
+  const live = { id: "l1", title: "Tonight", venue: "", night_date: "2026-11-25", status: "live" as const, readiness };
+
+  it("keeps the live night at the top of the list with Resume instead of Go live, and a Live now filter", async () => {
+    render(<QuizNightBrowser nights={[live, nights[0]]} liveGameTitle="Tonight" />);
+    expect(screen.getByRole("button", { name: "Live now (1)" })).toBeInTheDocument();
+    expect(titles()).toEqual(["Tonight", "Next Friday"]);
+    expect(screen.getByRole("link", { name: "Resume" })).toHaveAttribute("href", "/live/game");
+    expect(screen.getByRole("link", { name: /Tonight/ })).toHaveAttribute("href", "/plan/l1");
+    // The live night has no Go live; the draft's is disabled, with why in a tooltip rather than a banner.
+    const goLive = screen.getByRole("button", { name: "Go live" });
+    expect(goLive).toBeDisabled();
+    expect(goLive).toHaveAccessibleDescription("Tonight is live right now. Only one night can run at a time: resume or end it first.");
+    expect(screen.getAllByText(/is live right now/)).toHaveLength(1);
+
+    await userEvent.click(screen.getByRole("button", { name: "Live now (1)" }));
+    expect(titles()).toEqual(["Tonight"]);
+  });
+
+  it("has no Live now filter when nothing is live", () => {
+    render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
+    expect(screen.queryByRole("button", { name: /Live now/ })).not.toBeInTheDocument();
   });
 });

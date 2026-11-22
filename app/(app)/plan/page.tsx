@@ -5,7 +5,6 @@ import { ImportDialog } from "@/features/import/ImportDialog";
 import { NewNightDialog } from "@/features/nights/NewNightDialog";
 import { QuizNightBrowser } from "@/features/nights/QuizNightBrowser";
 import { getRunningGame } from "@/features/live/queries";
-import { RunningGameNotice } from "@/features/live/RunningGameNotice";
 import { listDraftNights, listPlayedNights, listVenues } from "@/features/nights/queries";
 import { SetupChecklist } from "@/features/onboarding/SetupChecklist";
 import { getSetupProgress } from "@/features/onboarding/queries";
@@ -19,12 +18,10 @@ export const metadata: Metadata = { title: "Quiz nights – Quiz Night Drama" };
 /** Every quiz night made in the app (drafts and played) in one list, with a filter. */
 async function Nights() {
   const [drafts, played, game] = await Promise.all([listDraftNights(), listPlayedNights({ imported: false }), getRunningGame()]);
-  const notice = game && <RunningGameNotice gameId={game.id} title={game.title} />;
   const nights = [...drafts, ...played];
   if (!nights.length) {
     return (
       <>
-        {notice}
         <EmptyState title="No quiz nights yet" icon={EmptyLibraryIcon}>
           Start a new quiz night: add its details, build rounds from your past questions (or with AI), review them, then go live from its card.
         </EmptyState>
@@ -33,7 +30,6 @@ async function Nights() {
   }
   return (
     <>
-      {notice}
       <QuizNightBrowser nights={nights} liveGameTitle={game?.title ?? null} />
     </>
   );

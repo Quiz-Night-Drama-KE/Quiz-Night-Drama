@@ -41,8 +41,10 @@ describe("NightCard Go live", () => {
 
   it("disables Go live while another night is live", () => {
     render(<NightCard night={draft("")} liveGameTitle="Thursday quiz" />);
-    expect(screen.getByRole("button", { name: "Go live" })).toBeDisabled();
-    expect(screen.getByText("Thursday quiz is live right now. End it before starting another.")).toBeInTheDocument();
+    const goLive = screen.getByRole("button", { name: "Go live" });
+    expect(goLive).toBeDisabled();
+    // Why is in a tooltip (and read to screen readers), not printed under the button.
+    expect(goLive).toHaveAccessibleDescription("Thursday quiz is live right now. Only one night can run at a time: resume or end it first.");
   });
 
   it("has no Go live outside Plan", () => {

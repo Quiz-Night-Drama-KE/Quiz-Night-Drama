@@ -1,6 +1,7 @@
-import { MapPinIcon } from "@/components/icons";
+import { MapPinIcon, PlayIcon } from "@/components/icons";
 import Link from "next/link";
 import { Chip } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { StartNightButton } from "@/features/live/StartNightButton";
 import { formatLongDate } from "@/lib/nights/dates";
 import { cn } from "@/lib/utils";
@@ -17,9 +18,10 @@ export function DateTile({ dateIso }: Readonly<{ dateIso: string }>) {
   );
 }
 
-/** Drafts and nights run in the app open in Plan, imports in the Library; live nights aren't links. */
+/** Drafts, the live night and nights run in the app open on Quiz nights; imports in the Library. */
 function nightHref(night: Night): string | null {
-  if (night.status === "draft") return `/plan/${night.id}`;
+  // A live night opens its read-only page (its plan is locked until the game ends).
+  if (night.status === "draft" || night.status === "live") return `/plan/${night.id}`;
   if (night.status === "played") return night.imported ? `/past-quizzes/${night.id}` : `/plan/${night.id}`;
   return null;
 }
@@ -34,8 +36,24 @@ type NightCardProps = {
 
 /** Why a draft can't go live right now, or "" when it can. */
 export function goLiveBlocker(night: Night, liveGameTitle: string | null | undefined): string {
-  if (liveGameTitle) return `${liveGameTitle} is live right now. End it before starting another.`;
+  if (liveGameTitle) return `${liveGameTitle} is live right now. Only one night can run at a time: resume or end it first.`;
   return night.readiness?.blocker ?? "Open the plan to add rounds and questions.";
+}
+
+/**
+ * The live night: Resume, back to the host controls (there's nothing to start). A draft: Go live. When
+ * another night is live, Go live is disabled with why in a tooltip; otherwise the reason shows underneath.
+ */
+function NightAction({ night, liveGameTitle }: Readonly<NightCardProps>) {
+  if (night.status === "live") {
+    return (
+      <Link href="/live/game" className={buttonVariants({ size: "sm" })}>
+        <PlayIcon aria-hidden />
+        Resume
+      </Link>
+    );
+  }
+  return <StartNightButton nightId={night.id} blocker={goLiveBlocker(night, liveGameTitle)} showReason={liveGameTitle ? "tooltip" : "text"} />;
 }
 
 export function NightCard({ night, liveGameTitle }: Readonly<NightCardProps>) {
@@ -82,10 +100,10 @@ export function NightCard({ night, liveGameTitle }: Readonly<NightCardProps>) {
           </span>
         </div>
       )}
-      {canGoLive && (
+      {(canGoLive || night.status === "live") && (
         // Above the card's link, so the button gets the click.
         <div className="relative z-10 grid justify-items-start gap-1.5 border-t border-ink-100 pt-3">
-          <StartNightButton nightId={night.id} blocker={goLiveBlocker(night, liveGameTitle)} />
+          <NightAction night={night} liveGameTitle={liveGameTitle} />
         </div>
       )}
     </>
@@ -137,9 +155,9 @@ export function NightRow({ night, liveGameTitle }: Readonly<NightCardProps>) {
         )}
         {night.percentCorrect !== null && night.percentCorrect !== undefined && <Chip variant="info">{night.percentCorrect}% right</Chip>}
       </span>
-      {canGoLive && (
+      {(canGoLive || night.status === "live") && (
         <div className="relative z-10 grid justify-items-start gap-1 max-[640px]:w-full">
-          <StartNightButton nightId={night.id} blocker={goLiveBlocker(night, liveGameTitle)} />
+          <NightAction night={night} liveGameTitle={liveGameTitle} />
         </div>
       )}
     </div>

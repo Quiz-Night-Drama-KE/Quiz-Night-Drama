@@ -41,7 +41,7 @@ export async function listPlayedNights({ imported }: { imported: boolean }): Pro
   });
 }
 
-/** Nights still being planned, soonest first, with how close each is to going live. */
+/** Nights still being planned, plus the one live right now, soonest first, with how close each is to going live. */
 export async function listDraftNights(): Promise<Night[]> {
   await connection();
   const host = await getHost();
@@ -50,7 +50,7 @@ export async function listDraftNights(): Promise<Night[]> {
     .from("nights")
     .select(`${NIGHT_COLUMNS}, rounds!rounds_night_id_fkey(id, planned_count), questions!questions_night_id_fkey(round_id, status)`)
     .eq("org_id", host.orgId)
-    .eq("status", "draft")
+    .in("status", ["draft", "live"])
     .order("night_date", { ascending: true });
   if (error) throw new Error(`Couldn't load your drafts: ${error.message}`);
   return data.map(({ rounds, questions, ...night }) => {
