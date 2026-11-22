@@ -91,7 +91,6 @@ export function StartNightButton({ nightId, blocker = "", showReason = "text", s
               placeholder="No limit"
               value={playersPerTeam}
               onChange={(event) => setPlayersPerTeam(event.target.value)}
-              className="max-w-60"
             />
             <FormMessage>{error}</FormMessage>
             <DialogFooter>
