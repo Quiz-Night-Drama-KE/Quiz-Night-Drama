@@ -11,9 +11,19 @@ import { OrganizationSettings } from "./OrganizationSettings";
 import { SecuritySettings } from "./SecuritySettings";
 import { CardForm, SettingsGroup, SettingsSection, useDirtyForm } from "./SettingsLayout";
 
-type AccountFormsProps = { displayName: string; email: string; organizationName: string; role: Role; deletionImpact?: DeletionImpact };
+type AccountFormsProps = {
+  displayName: string;
+  email: string;
+  /** An email change waiting for its confirmation links. */
+  pendingEmail?: string;
+  /** Where the host just came from: one of the two change-email links ("half"), or the last one ("done"). */
+  emailChangeStep?: "half" | "done";
+  organizationName: string;
+  role: Role;
+  deletionImpact?: DeletionImpact;
+};
 
-export function AccountForms({ displayName, email, organizationName, role, deletionImpact }: Readonly<AccountFormsProps>) {
+export function AccountForms({ displayName, email, pendingEmail, emailChangeStep, organizationName, role, deletionImpact }: Readonly<AccountFormsProps>) {
   const name = useDirtyForm(updateDisplayName);
   const [nameValue, setNameValue] = useState(displayName);
   // The name as last saved: Save is only on when the field holds a different, non-empty name.
@@ -94,7 +104,7 @@ export function AccountForms({ displayName, email, organizationName, role, delet
           title="Security"
           description="How you log in. Keep these up to date so you never lose access."
         >
-          <SecuritySettings email={email} />
+          <SecuritySettings email={email} pendingEmail={pendingEmail} emailChangeStep={emailChangeStep} />
         </SettingsGroup>
       </div>
     </div>

@@ -3,19 +3,52 @@
 import { KeyIcon, MailIcon } from "@/components/icons";
 import { FormField, PasswordField, TextField } from "@/components/ui/form-fields";
 import { PASSWORD_RULES } from "@/features/auth/schema";
+import { useState } from "react";
 import { Chip } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { Input } from "@/components/ui/input";
 import { Captcha } from "@/features/auth/Captcha";
 import { updateEmail, updatePassword } from "./actions";
 import { CardForm, SettingsSection, useDirtyForm } from "./SettingsLayout";
 
 /** Changing the sign-in email and password. */
-export function SecuritySettings({ email }: Readonly<{ email: string }>) {
+export function SecuritySettings({
+  email,
+  pendingEmail,
+  emailChangeStep,
+}: Readonly<{ email: string; pendingEmail?: string; emailChangeStep?: "half" | "done" }>) {
   const emailForm = useDirtyForm(updateEmail);
+  // While a change waits for its links, asking again only hits the email limit, so the form stays tucked away.
+  const [isChoosingAnother, setIsChoosingAnother] = useState(false);
+  const showForm = !pendingEmail || isChoosingAnother;
   const password = useDirtyForm(updatePassword);
   return (
     <>
       <SettingsSection id="email" icon={MailIcon} title="Email address" description="Where sign-in links and password resets are sent.">
+        {emailChangeStep === "done" && !pendingEmail && (
+          <Notice tone="success" role="status" title="Email changed">
+            You now sign in with <b>{email}</b>.
+          </Notice>
+        )}
+        {pendingEmail && (
+          <Notice
+            tone="info"
+            role="status"
+            title={emailChangeStep === "half" ? "One more step to change your email" : "Your email change is waiting for confirmation"}
+            action={
+              !isChoosingAnother && (
+                <Button variant="link" size="sm" className="px-0" onClick={() => setIsChoosingAnother(true)}>
+                  Use a different address instead
+                </Button>
+              )
+            }
+          >
+            {emailChangeStep === "half" ? "One link is confirmed. Open the link in the other inbox to finish." : "Open the link in both inboxes to finish."} We sent one to{" "}
+            <b>{email}</b> and one to <b>{pendingEmail}</b>. Until then, keep signing in with <b>{email}</b>.
+          </Notice>
+        )}
+        {showForm && (
         <CardForm
           action={emailForm.formAction}
           state={emailForm.state}
@@ -35,6 +68,7 @@ export function SecuritySettings({ email }: Readonly<{ email: string }>) {
           </FormField>
           <TextField id="account-email" name="email" label="New email" type="email" inputMode="email" autoComplete="email" onChange={emailForm.markDirty} />
         </CardForm>
+        )}
       </SettingsSection>
 
       <SettingsSection id="security" icon={KeyIcon} title="Password" description="Use a password you don’t use anywhere else. You’ll need your current one to change it.">

@@ -8,7 +8,9 @@ import { getHost } from "@/lib/auth/host";
 
 export const metadata: Metadata = { title: "Account settings – Quiz Night Drama" };
 
-async function Account() {
+type EmailChangeStep = "half" | "done";
+
+async function Account({ emailChangeStep }: Readonly<{ emailChangeStep?: EmailChangeStep }>) {
   await connection();
   const host = await getHost();
   if (!host) redirect("/login");
@@ -22,7 +24,9 @@ async function Account() {
   return (
     <AccountForms
       displayName={displayName}
-      email={host.email ?? ""}
+      email={user.user?.email ?? host.email ?? ""}
+      pendingEmail={user.user?.new_email}
+      emailChangeStep={emailChangeStep}
       organizationName={organization?.name ?? ""}
       role={host.role}
       deletionImpact={deletionImpact}
@@ -30,12 +34,14 @@ async function Account() {
   );
 }
 
-export default function AccountPage() {
+export default async function AccountPage({ searchParams }: Readonly<{ searchParams: Promise<{ [key: string]: string | string[] | undefined }> }>) {
+  const step = (await searchParams).email_change;
+  const emailChangeStep = step === "half" || step === "done" ? step : undefined;
   return (
     <>
       <PageHeader title="Account settings" description="Your sign-in details and your organization." />
       <Suspense fallback={<ListSkeleton />}>
-        <Account />
+        <Account emailChangeStep={emailChangeStep} />
       </Suspense>
     </>
   );

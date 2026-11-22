@@ -78,6 +78,33 @@ describe("AccountForms", () => {
     await waitFor(() => expect(actions.updateEmail.mock.calls[0][1].get("email")).toBe("new@example.com"));
   });
 
+  describe("an email change waiting for its links", () => {
+    const pending = { ...props, pendingEmail: "new@example.com" };
+
+    it("says which inboxes still need opening, and tucks the form away so the host doesn't ask again", async () => {
+      render(<AccountForms {...pending} />);
+      const email = section("Email address");
+      expect(email).toHaveTextContent("Your email change is waiting for confirmation");
+      expect(email).toHaveTextContent("We sent one to host@example.com and one to new@example.com.");
+      expect(within(email).queryByLabelText("New email")).not.toBeInTheDocument();
+
+      await userEvent.click(within(email).getByRole("button", { name: "Use a different address instead" }));
+      expect(within(email).getByLabelText("New email")).toBeInTheDocument();
+    });
+
+    it("after the first link, says one more step is left", () => {
+      render(<AccountForms {...pending} emailChangeStep="half" />);
+      expect(section("Email address")).toHaveTextContent("One more step to change your email");
+      expect(section("Email address")).toHaveTextContent("One link is confirmed. Open the link in the other inbox to finish.");
+    });
+
+    it("after the last link, confirms the new sign-in email", () => {
+      render(<AccountForms {...props} email="new@example.com" emailChangeStep="done" />);
+      expect(section("Email address")).toHaveTextContent("Email changed");
+      expect(section("Email address")).toHaveTextContent("You now sign in with new@example.com.");
+    });
+  });
+
   it("asks for the current password and shows errors", async () => {
     actions.updatePassword.mockResolvedValue({ error: "Your current password isn’t right." });
     render(<AccountForms {...props} />);

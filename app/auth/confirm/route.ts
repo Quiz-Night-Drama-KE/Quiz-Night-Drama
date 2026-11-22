@@ -19,8 +19,14 @@ export async function GET(request: NextRequest) {
 
   if (tokenHash && type && TYPES.has(type)) {
     const supabase = await createClient();
-    const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
-    if (!error) return NextResponse.redirect(`${origin}${safeNext}`);
+    const { data, error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
+    if (!error) {
+      if (type !== "email_change") return NextResponse.redirect(`${origin}${safeNext}`);
+      // Secure email change sends a link to each address: until both are clicked, new_email is still pending.
+      const destination = new URL(safeNext, origin);
+      destination.searchParams.set("email_change", data.user?.new_email ? "half" : "done");
+      return NextResponse.redirect(destination);
+    }
   }
   return NextResponse.redirect(`${origin}/login?error=callback`);
 }
