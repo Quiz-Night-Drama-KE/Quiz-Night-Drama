@@ -39,7 +39,7 @@ function Avatar({ label, size }: Readonly<{ label: string; size: "sm" | "md" }>)
 type AccountMenuProps = { email: string; name?: string; organizationName?: string; role?: Role; organizations?: OrganizationChoice[]; activeOrgId?: string };
 
 /**
- * The avatar opens who's signed in, their organization and role, account settings,
+ * The avatar (no organization name beside it while there's only one organization) opens who's signed in, their organization and role, account settings,
  * and Sign out. Sign out submits a real form, so its server action's redirect to /login
  * runs as a form submission; the form sits outside the menu, which unmounts on choosing.
  */
@@ -73,9 +73,6 @@ export function AccountMenu({ email, name, organizationName, role, organizations
           aria-label={`Account: ${[name, email, organizationName].filter(Boolean).join(", ")}`}
           className="group flex cursor-pointer items-center gap-1 rounded-pill p-0.5 pr-1.5 outline-none hover:bg-ink-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring) data-popup-open:bg-ink-100"
         >
-          {organizationName && (
-            <span className="hidden max-w-48 truncate pl-2 text-sm font-bold text-ink-700 min-[860px]:block">{organizationName}</span>
-          )}
           <Avatar label={label} size="sm" />
           <ChevronDownIcon aria-hidden className="size-3.5 text-ink-600 transition-transform group-data-popup-open:rotate-180" />
         </DropdownMenuTrigger>

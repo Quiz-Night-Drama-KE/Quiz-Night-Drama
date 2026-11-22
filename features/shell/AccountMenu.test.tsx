@@ -16,9 +16,9 @@ describe("AccountMenu", () => {
     expect(screen.getByRole("button", { name: "Account: rachel.kenyani@example.com" })).toHaveTextContent("RK");
   });
 
-  it("shows the organization's name beside the avatar, so hosts can see where they're working", () => {
+  it("shows only the avatar in the navbar, keeping the organization's name inside the menu", () => {
     render(<AccountMenu email="host@example.com" organizationName="Nairobi Quiz Co." />);
-    expect(screen.getByRole("button", { name: "Account: host@example.com, Nairobi Quiz Co." })).toHaveTextContent("Nairobi Quiz Co.");
+    expect(screen.getByRole("button", { name: "Account: host@example.com, Nairobi Quiz Co." })).not.toHaveTextContent("Nairobi Quiz Co.");
   });
 
   it("opens from the avatar and shows who is signed in, and where", async () => {

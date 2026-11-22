@@ -13,7 +13,7 @@ type Action = (previous: FormState, formData: FormData) => Promise<FormState>;
 export function SettingsGroup({ id, title, description, children }: Readonly<{ id: string; title: string; description: string; children: React.ReactNode }>) {
   return (
     <section aria-labelledby={`${id}-group`} className="grid gap-2 rounded-lg border border-ink-200 bg-ink-50/60 px-4 pt-5 pb-2 min-[860px]:px-6">
-      <div className="grid gap-1 border-b border-ink-200 pb-4">
+      <div className="grid gap-1">
         <h2 id={`${id}-group`} className="font-display text-xl font-extrabold">
           {title}
         </h2>
