@@ -13,6 +13,7 @@ import { archiveVenue, deleteVenue, restoreVenue } from "./actions";
 import type { VenueRow } from "./queries";
 import { VenueDialog } from "./VenueDialog";
 import { useViewMode, type ViewMode, ViewToggle } from "@/components/ui/view-toggle";
+import { Tooltip } from "@/components/ui/tooltip";
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
@@ -44,7 +45,29 @@ function VenueDetails({ venue }: Readonly<{ venue: VenueRow }>) {
   );
 }
 
+/** Why a venue can't be deleted: quiz nights (drafts included) use it, so their history would break. */
+export function deleteBlocker(venue: Pick<VenueRow, "nightCount">): string {
+  if (venue.nightCount === 0) return "";
+  const nights = `${venue.nightCount} quiz night${venue.nightCount === 1 ? " uses" : "s use"}`;
+  return `${nights} this venue, so it can’t be deleted. Archive it instead to hide it from the venue picker.`;
+}
+
+/** Always shown, so it's never a mystery: disabled with the reason in a tooltip when nights use the venue. */
 function DeleteButton({ venue }: Readonly<{ venue: VenueRow }>) {
+  const blocker = deleteBlocker(venue);
+  if (blocker) {
+    return (
+      <Tooltip content={blocker}>
+        <Button variant="destructive" size="sm" disabled aria-label={`Delete ${venue.name}`} aria-describedby={`${venue.id}-delete-blocker`}>
+          <Trash2Icon aria-hidden />
+          Delete
+        </Button>
+        <span id={`${venue.id}-delete-blocker`} className="sr-only">
+          {blocker}
+        </span>
+      </Tooltip>
+    );
+  }
   return (
     <ConfirmDialog
       trigger={
@@ -82,7 +105,7 @@ function ActiveVenue({ venue, view }: Readonly<{ venue: VenueRow; view: ViewMode
             </Button>
           )}
         />
-        {venue.nightCount === 0 && <DeleteButton venue={venue} />}
+        <DeleteButton venue={venue} />
         <ConfirmDialog
           trigger={
             <Button variant="destructive" size="sm" aria-label={`Archive ${venue.name}`}>
@@ -118,7 +141,7 @@ function ArchivedVenue({ venue, view }: Readonly<{ venue: VenueRow; view: ViewMo
           <Button variant="outline" size="sm" disabled={isPending} onClick={restore} aria-label={`Restore ${venue.name}`}>
             {isPending ? "Restoring…" : "Restore"}
           </Button>
-          {venue.nightCount === 0 && <DeleteButton venue={venue} />}
+          <DeleteButton venue={venue} />
         </div>
       </div>
       <FormMessage>{error}</FormMessage>

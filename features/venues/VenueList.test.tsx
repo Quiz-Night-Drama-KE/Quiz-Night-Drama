@@ -73,10 +73,16 @@ describe("VenueList", () => {
     localStorage.clear();
   });
 
-  it("offers Delete only for venues with no nights", () => {
-    render(<><AddVenueButton /><VenueList venues={[venue({}), venue({ id: "v2", name: "Westlands Pub", nightCount: 2, playedCount: 2, lastPlayedOn: "2026-01-01" })]} /></>);
-    expect(screen.getByRole("button", { name: "Delete Kilimani Taproom" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Delete Westlands Pub" })).not.toBeInTheDocument();
+  it("always shows Delete, disabled with the reason when quiz nights use the venue", async () => {
+    render(<><AddVenueButton /><VenueList venues={[venue({}), venue({ id: "v2", name: "Westlands Pub", nightCount: 1 })]} /></>);
+    expect(screen.getByRole("button", { name: "Delete Kilimani Taproom" })).toBeEnabled();
+    const blocked = screen.getByRole("button", { name: "Delete Westlands Pub" });
+    expect(blocked).toBeDisabled();
+    // A draft night counts too, even though nothing has been played there yet.
+    const reason = "1 quiz night uses this venue, so it can’t be deleted. Archive it instead to hide it from the venue picker.";
+    expect(blocked).toHaveAccessibleDescription(reason);
+    await userEvent.hover(blocked.parentElement as HTMLElement);
+    await waitFor(() => expect(screen.getAllByText(reason)).toHaveLength(2));
   });
 
   it("adds a venue", async () => {
