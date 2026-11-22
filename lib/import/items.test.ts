@@ -114,3 +114,26 @@ describe("duplicate threshold", () => {
     expect(items[0].status).toBe("ready");
   });
 });
+
+describe("optionToReplace and withNewAnswer", () => {
+  const options = ["Zozibini Tunzi", "Catriona Gray", "Iris Mittenaere", "Pia Wurtzbach"];
+
+  it("keeps the options when the new answer is already one", async () => {
+    const { optionToReplace, withNewAnswer } = await import("./items");
+    expect(optionToReplace(options, "Catriona Gray", "Zozibini Tunzi")).toBeUndefined();
+    expect(withNewAnswer({ type: "button", options, answer: "Zozibini Tunzi" }, "Catriona Gray")).toMatchObject({ answer: "Catriona Gray", options });
+  });
+
+  it("replaces the last wrong option, keeping the old answer as a distractor", async () => {
+    const { withNewAnswer } = await import("./items");
+    expect(withNewAnswer({ type: "button", options, answer: "Pia Wurtzbach" }, " New Winner ")).toMatchObject({
+      answer: "New Winner",
+      options: ["Zozibini Tunzi", "Catriona Gray", "New Winner", "Pia Wurtzbach"],
+    });
+  });
+
+  it("just sets the answer for typed-answer questions", async () => {
+    const { withNewAnswer } = await import("./items");
+    expect(withNewAnswer({ type: "typeanswer", answer: "Old" }, "New")).toEqual({ type: "typeanswer", answer: "New" });
+  });
+});

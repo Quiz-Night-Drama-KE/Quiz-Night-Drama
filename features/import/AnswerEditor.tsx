@@ -1,8 +1,11 @@
 "use client";
 
+import { useId, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { optionToReplace, withNewAnswer } from "@/lib/import/items";
 import { parseNumber } from "@/lib/questions/normalize";
 import type { QuestionDraft } from "@/lib/questions/types";
 
@@ -15,6 +18,7 @@ export function AnswerEditor({ draft, onChange, id }: Readonly<AnswerEditorProps
   switch (draft.type) {
     case "button":
       return (
+        <div className="grid gap-2">
         <Select value={draft.answer || null} onValueChange={(answer) => onChange({ ...draft, answer: answer ?? "" })}>
           <SelectTrigger id={id} aria-invalid={!draft.answer}>
             <SelectValue>{(answer: string | null) => answer || "Choose the correct answer…"}</SelectValue>
@@ -28,6 +32,8 @@ export function AnswerEditor({ draft, onChange, id }: Readonly<AnswerEditorProps
             ))}
           </SelectContent>
         </Select>
+        <NewAnswerField draft={draft} onChange={onChange} />
+        </div>
       );
     case "checkbox": {
       const answers = new Set(draft.answers ?? []);
@@ -80,4 +86,46 @@ export function AnswerEditor({ draft, onChange, id }: Readonly<AnswerEditorProps
     default:
       return <Input id={id} value={draft.answer ?? ""} onChange={(event) => onChange({ ...draft, answer: event.target.value })} />;
   }
+}
+
+/**
+ * For answers that have changed since the quiz was played: the right answer may not be one of the
+ * options, so the host can type it and it takes a wrong option's place.
+ */
+function NewAnswerField({ draft, onChange }: Readonly<{ draft: QuestionDraft; onChange: (draft: QuestionDraft) => void }>) {
+  const inputId = useId();
+  const [isOpen, setIsOpen] = useState(false);
+  const [value, setValue] = useState("");
+  const answer = value.trim();
+  const replaced = answer ? optionToReplace(draft.options ?? [], answer, draft.answer) : undefined;
+  if (!isOpen) {
+    return (
+      <Button variant="link" size="sm" className="justify-self-start px-0" onClick={() => setIsOpen(true)}>
+        Answer not in the list?
+      </Button>
+    );
+  }
+  return (
+    <form
+      className="grid gap-1.5"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!answer) return;
+        onChange(withNewAnswer(draft, answer));
+        setValue("");
+        setIsOpen(false);
+      }}
+    >
+      <label htmlFor={inputId} className="text-sm font-bold">
+        Type the correct answer
+      </label>
+      <div className="flex gap-2">
+        <Input id={inputId} value={value} maxLength={200} onChange={(event) => setValue(event.target.value)} placeholder="e.g. Victoria Kjær Theilvig" />
+        <Button type="submit" variant="outline" size="sm" disabled={!answer} className="self-center">
+          Use this answer
+        </Button>
+      </div>
+      {replaced !== undefined && <p className="text-sm text-ink-600">It replaces “{replaced}” in the options.</p>}
+    </form>
+  );
 }

@@ -26,17 +26,17 @@ type ImportCardProps = {
   onDecide: (decision: Decision) => void;
   /** What AI changed on this question, if anything. */
   aiChange?: AiChange;
-  /** The one-click AI fix this question can have: fill its answer, or reword it so it won't go stale. */
+  /** The one-click AI fix this question can have: fill its answer, or update an out-of-date one to today's. */
   aiFix?: AiChange | null;
   isAiFixing?: boolean;
   onAiFixAndApprove?: () => void;
 };
 
-const AI_FIX_LABEL: Record<AiChange, string> = { answer: "AI-fill & approve", rewrite: "AI-reword & approve" };
+const AI_FIX_LABEL: Record<AiChange, string> = { answer: "AI-fill & approve", update: "AI-update & approve" };
 
 const AI_CHANGE_NOTICE: Record<AiChange, { title: string; body: string }> = {
   answer: { title: "Answer filled in by AI", body: "Check it’s right before you import. Change it below if it isn’t." },
-  rewrite: { title: "Reworded by AI so it won’t go out of date", body: "Check the wording and answer before you import. Change the answer below if it isn’t right." },
+  update: { title: "Answer updated by AI to today’s", body: "Check it’s right before you import. If it wasn’t one of the options, it replaced a wrong one." },
 };
 
 /** One question that needs a look: its answer, any warnings, and approve or reject. */

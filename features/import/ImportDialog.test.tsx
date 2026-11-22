@@ -18,10 +18,10 @@ vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
   const result = await checkImportFreshness(JSON.parse(String(init.body)) as FreshnessInput);
   return new Response(JSON.stringify(result));
 });
-type RewriteInput = { text: string; answer: string; options: string[]; year?: string | null };
-const suggestTimelessRewrite = vi.fn<(question: RewriteInput) => Promise<{ error: string } | { rewrite: { question: string; answer: string } | null }>>();
+type CurrentInput = { text: string; answer: string; options: string[]; playedOn: string };
+const suggestCurrentAnswer = vi.fn<(question: CurrentInput) => Promise<{ error: string } | { answer: string | null }>>();
 vi.mock("./actions", () => ({
-  suggestTimelessRewrite: (question: RewriteInput) => suggestTimelessRewrite(question),
+  suggestCurrentAnswer: (question: CurrentInput) => suggestCurrentAnswer(question),
   importQuiz: (input: ImportInput) => importQuiz(input),
   listLibraryQuestionTexts: () => listLibraryQuestionTexts(),
   suggestMissingAnswers: (questions: MissingAnswer[]) => suggestMissingAnswers(questions),
@@ -349,34 +349,57 @@ describe("ImportDialog", () => {
       expect(within(card).queryByRole("button", { name: "AI-fill & approve" })).not.toBeInTheDocument();
     });
 
-    it("rewords an out-of-date question and approves it in one click", async () => {
-      parseFile.mockResolvedValue([{ name: "Sheet1", rows: [["Question", "Answer", "Options", "Date"], ["Who is the reigning Miss Universe?", "Zozibini Tunzi", "", "2020-04-18"]] }]);
+    const missUniverse = [
+      { name: "Sheet1", rows: [["Question", "Answer", "Options", "Date"], ["Who is the reigning Miss Universe?", "Zozibini Tunzi", "Zozibini Tunzi|Catriona Gray|Iris Mittenaere|Pia Wurtzbach", "2020-04-18"]] },
+    ];
+
+    async function openOutOfDate() {
+      parseFile.mockResolvedValue(missUniverse);
       listLibraryQuestionTexts.mockResolvedValue([]);
       checkImportFreshness.mockImplementation(async (questions) => ({ reasons: questions.map(() => "Miss Universe changes every year.") }));
-      suggestTimelessRewrite.mockResolvedValue({ rewrite: { question: "Who won Miss Universe 2019?", answer: "" } });
       await uploadFile();
+      return screen.findByRole("article", { name: "Question 1 of 1" });
+    }
 
-      const card = await screen.findByRole("article", { name: "Question 1 of 1" });
-      await userEvent.click(await within(card).findByRole("button", { name: "AI-reword & approve" }));
+    it("updates an out-of-date answer to today's, swaps it into the options, and approves in one click", async () => {
+      suggestCurrentAnswer.mockResolvedValue({ answer: "Victoria Kjær Theilvig" });
+      const card = await openOutOfDate();
+      await userEvent.click(await within(card).findByRole("button", { name: "AI-update & approve" }));
 
-      expect(await within(card).findByText("Who won Miss Universe 2019?")).toBeInTheDocument();
-      expect(within(card).getByRole("button", { name: "Approved" })).toHaveAttribute("aria-pressed", "true");
-      expect(card).toHaveTextContent("Reworded by AI so it won’t go out of date");
-      expect(suggestTimelessRewrite).toHaveBeenCalledWith(expect.objectContaining({ text: "Who is the reigning Miss Universe?", answer: "Zozibini Tunzi", year: "2020" }));
+      expect(await within(card).findByRole("button", { name: "Approved" })).toHaveAttribute("aria-pressed", "true");
+      expect(card).toHaveTextContent("Answer updated by AI to today’s");
+      expect(within(card).getByRole("combobox")).toHaveTextContent("Victoria Kjær Theilvig");
+      expect(suggestCurrentAnswer).toHaveBeenCalledWith(expect.objectContaining({ text: "Who is the reigning Miss Universe?", answer: "Zozibini Tunzi", playedOn: "2020-04-18" }));
+      await userEvent.click(screen.getByRole("button", { name: "Import 1 question" }));
+      // The old winner stays as a distractor; the last wrong option made way.
+      await waitFor(() =>
+        expect(importQuiz.mock.calls[0][0].questions[0].question).toMatchObject({
+          answer: "Victoria Kjær Theilvig",
+          options: ["Zozibini Tunzi", "Catriona Gray", "Iris Mittenaere", "Victoria Kjær Theilvig"],
+        }),
+      );
     });
 
-    it("leaves the question undecided when AI can't reword it", async () => {
-      parseFile.mockResolvedValue([{ name: "Sheet1", rows: [["Question", "Answer", "Options", "Date"], ["Who is the reigning Miss Universe?", "Zozibini Tunzi", "", "2020-04-18"]] }]);
-      listLibraryQuestionTexts.mockResolvedValue([]);
-      checkImportFreshness.mockImplementation(async (questions) => ({ reasons: questions.map(() => "Miss Universe changes every year.") }));
-      suggestTimelessRewrite.mockResolvedValue({ rewrite: null });
-      await uploadFile();
+    it("leaves the question undecided when AI isn't sure of today's answer", async () => {
+      suggestCurrentAnswer.mockResolvedValue({ answer: null });
+      const card = await openOutOfDate();
+      await userEvent.click(await within(card).findByRole("button", { name: "AI-update & approve" }));
 
-      const card = await screen.findByRole("article", { name: "Question 1 of 1" });
-      await userEvent.click(await within(card).findByRole("button", { name: "AI-reword & approve" }));
-
-      expect(await screen.findByText(/AI couldn’t find a wording/)).toBeInTheDocument();
+      expect(await screen.findByText(/AI isn’t sure of today’s answer/)).toBeInTheDocument();
       expect(within(card).getByRole("button", { name: "Approve" })).toHaveAttribute("aria-pressed", "false");
+    });
+
+    it("lets the host type an answer that isn't among the options", async () => {
+      const card = await openOutOfDate();
+      await userEvent.click(within(card).getByRole("button", { name: "Answer not in the list?" }));
+      await userEvent.type(within(card).getByLabelText("Type the correct answer"), "Victoria Kjær Theilvig");
+      expect(card).toHaveTextContent("It replaces “Pia Wurtzbach” in the options.");
+      await userEvent.click(within(card).getByRole("button", { name: "Use this answer" }));
+
+      expect(within(card).getByRole("combobox")).toHaveTextContent("Victoria Kjær Theilvig");
+      await userEvent.click(within(card).getByRole("button", { name: "Approve" }));
+      await userEvent.click(screen.getByRole("button", { name: "Import 1 question" }));
+      await waitFor(() => expect(importQuiz.mock.calls[0][0].questions[0].question).toMatchObject({ answer: "Victoria Kjær Theilvig" }));
     });
   });
 });

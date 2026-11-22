@@ -149,3 +149,22 @@ export function completeQuestion(draft: QuestionDraft): Question | null {
 export function defaultQuizTitle(dateIso: string): string {
   return dateIso ? `Quiz on ${formatDay(dateIso)}` : "Imported quiz";
 }
+
+/**
+ * Which option a new correct answer takes the place of when it isn't among the options:
+ * a wrong option, keeping the old answer as a tempting distractor (the last wrong one), or the
+ * old answer itself if every other option is needed. undefined when the answer is already an option.
+ */
+export function optionToReplace(options: string[], newAnswer: string, oldAnswer = ""): string | undefined {
+  if (options.includes(newAnswer)) return undefined;
+  return options.findLast((option) => option !== oldAnswer) ?? options.at(-1);
+}
+
+/** Sets a multiple-choice question's answer, swapping it into the options if it isn't there yet. */
+export function withNewAnswer(draft: QuestionDraft, newAnswer: string): QuestionDraft {
+  const answer = newAnswer.trim();
+  if (draft.type !== "button") return { ...draft, answer };
+  const options = draft.options ?? [];
+  const replaced = optionToReplace(options, answer, draft.answer);
+  return { ...draft, answer, options: replaced === undefined ? options : options.map((option) => (option === replaced ? answer : option)) };
+}

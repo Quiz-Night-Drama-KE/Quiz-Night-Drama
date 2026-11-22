@@ -8,7 +8,6 @@ import {
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { askForJson } from "@/lib/ai/client";
-import { freshnessByIndex, freshnessPrompt, freshnessSchema, type TimelessRewrite } from "@/lib/ai/freshness";
 import { fillAnswersPrompt } from "@/lib/ai/prompts";
 import { type QuestionSpec, questionSpecSchema } from "@/lib/ai/questionSpec";
 import { withAiAllowance } from "@/lib/ai/usage";
@@ -175,28 +174,40 @@ export async function suggestMissingAnswers(
 }
 
 
-const rewriteInputSchema = z.object({
+const currentAnswerInputSchema = z.object({
   text: z.string().trim().min(1).max(500),
   answer: z.string().max(300),
   options: z.array(z.string().max(200)).max(8),
+  playedOn: z.string().max(10),
 });
 
+const currentAnswerSchema = z.object({ answer: z.string(), is_confident: z.boolean() });
+
 /**
- * Rewords one out-of-date question so it can't go stale, pinned to the year it was played
- * (e.g. "Who won Miss Universe 2019?"). rewrite is null when AI isn't confident of a correct wording.
+ * For a question whose answer has changed since it was played ("Who is the reigning Miss Universe?"):
+ * what's the correct answer today? null when AI isn't confident, so it never guesses.
  */
-export async function suggestTimelessRewrite(
-  question: { text: string; answer: string; options: string[]; year?: string | null },
-): Promise<{ error: string } | { rewrite: TimelessRewrite | null }> {
-  const parsed = rewriteInputSchema.safeParse(question);
+export async function suggestCurrentAnswer(question: {
+  text: string;
+  answer: string;
+  options: string[];
+  playedOn: string;
+}): Promise<{ error: string } | { answer: string | null }> {
+  const parsed = currentAnswerInputSchema.safeParse(question);
   if (!parsed.success) return { error: "This question couldn’t be sent to AI." };
   const host = await getHost();
   if (!host) return { error: "You’ve been signed out. Log in again to import." };
-  const year = question.year && /^\d{4}$/.test(question.year) ? question.year : null;
-  const answer = parsed.data.options.length ? `${parsed.data.answer} (options: ${parsed.data.options.join(" | ")})` : parsed.data.answer;
-  const result = await withAiAllowance(host, host.orgId, "tag_topics", () =>
-    askForJson(freshnessSchema, freshnessPrompt([{ text: parsed.data.text, answer, year }], new Date()), "fast"),
-  );
+  const { text, answer, options, playedOn } = parsed.data;
+  const prompt = `A pub quiz question was asked on ${playedOn || "an earlier date"}, and its answer has probably changed since.
+Today is ${new Date().toISOString().slice(0, 10)}.
+
+Question: ${text}
+Answer when it was asked: ${answer || "(unknown)"}${options.length ? `\nOptions it had: ${options.join(" | ")}` : ""}
+
+Give the correct answer as of today, in the same style as the old answer (e.g. just the name). If it's still the same, repeat it.
+Set is_confident to false, with answer "", if you don't know today's answer for certain. Never guess.`;
+  const result = await withAiAllowance(host, host.orgId, "tag_topics", () => askForJson(currentAnswerSchema, prompt, "fast"));
   if ("error" in result) return { error: result.error };
-  return { rewrite: freshnessByIndex(1, result.data.dated)[0]?.rewrite ?? null };
+  const current = result.data.answer.replaceAll(/\s+/g, " ").trim().slice(0, 200);
+  return { answer: result.data.is_confident && current ? current : null };
 }

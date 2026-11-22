@@ -29,14 +29,14 @@ export type Review = {
   date: string;
   decisions: Record<number, Decision>;
   edits: Record<number, QuestionDraft>;
-  /** Items AI changed, so the host knows to check them: it filled the answer, or reworded an out-of-date question. */
+  /** Items AI changed, so the host knows to check them: it filled a missing answer, or updated an out-of-date one. */
   aiFilled: Record<number, AiChange>;
   /** AI's out-of-date check, by question text: a reason, or null when it looks timeless. */
   freshness: Record<string, string | null>;
   current: number;
 };
 
-export type AiChange = "answer" | "rewrite";
+export type AiChange = "answer" | "update";
 
 export type SetReview = (update: (review: Review) => Review) => void;
 

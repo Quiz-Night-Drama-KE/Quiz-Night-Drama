@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { completeQuestion, type ImportItem } from "@/lib/import/items";
+import { completeQuestion, type ImportItem, withNewAnswer } from "@/lib/import/items";
 import type { QuestionDraft } from "@/lib/questions/types";
 import { findQuestionProblem } from "@/lib/questions/validate";
-import { importQuiz, suggestTimelessRewrite } from "./actions";
+import { importQuiz, suggestCurrentAnswer } from "./actions";
 import { fillMissingAnswers } from "./fillMissingAnswers";
 import { type AiChange, type Decision, decisionFor, isOutOfDate, type Review, type SetReview } from "./review";
 
@@ -61,11 +61,11 @@ export function useReviewActions({ review, setReview, attention, approved, onImp
     if (skipped) setError((previous) => previous || `${skipped} couldn’t be approved. Add their answers by hand.`);
   };
 
-  /** Which one-click AI fix this question gets, if any: fill its missing answer, or reword it so it can't go stale. */
+  /** Which one-click AI fix this question gets, if any: fill its missing answer, or update an out-of-date one to today's. */
   const aiFixFor = (target: ImportItem): AiChange | null => {
     if (!target.draft.text || target.draft.type === "info") return null;
     if (hasNoAnswer(target.draft)) return "answer";
-    return isOutOfDate(target) ? "rewrite" : null;
+    return isOutOfDate(target) && (target.draft.type === "button" || target.draft.type === "typeanswer") ? "update" : null;
   };
 
   /** Lets AI fix one question, then approves it in the same click, like "approve all" does for the rest. */
@@ -74,7 +74,7 @@ export function useReviewActions({ review, setReview, attention, approved, onImp
     if (!fix) return;
     setError("");
     setFixingIndex(target.index);
-    const draft = fix === "answer" ? await filledDraft(target) : await rewrittenDraft(target, review.date.slice(0, 4) || null);
+    const draft = fix === "answer" ? await filledDraft(target) : await updatedDraft(target, review.date);
     setFixingIndex(null);
     if ("error" in draft) return setError(draft.error);
     if (findQuestionProblem(draft.draft)) return setError("AI’s suggestion wasn’t usable. Fix this question by hand.");
@@ -106,15 +106,13 @@ async function filledDraft(target: ImportItem): Promise<{ draft: QuestionDraft }
   return draft ? { draft } : { error: result.error ?? "AI couldn’t find the answer. Choose it by hand." };
 }
 
-/** AI's timeless rewording, e.g. "Who won Miss Universe 2019?", keeping the answer unless AI gives a new one that fits. */
-async function rewrittenDraft(target: ImportItem, year: string | null): Promise<{ draft: QuestionDraft } | { error: string }> {
+/** Today's answer from AI, swapped into the options if the quiz never offered it. */
+async function updatedDraft(target: ImportItem, playedOn: string): Promise<{ draft: QuestionDraft } | { error: string }> {
   const { draft } = target;
-  const result = await suggestTimelessRewrite({ text: draft.text ?? "", answer: currentAnswer(draft), options: draft.options ?? [], year });
+  const result = await suggestCurrentAnswer({ text: draft.text ?? "", answer: currentAnswer(draft), options: draft.options ?? [], playedOn });
   if ("error" in result) return { error: result.error };
-  if (!result.rewrite) return { error: "AI couldn’t find a wording that won’t go out of date. Edit it by hand, or approve it as it is." };
-  const { question, answer } = result.rewrite;
-  const canUseAnswer = answer && (draft.type === "typeanswer" || (draft.type === "button" && draft.options?.includes(answer)));
-  return { draft: { ...draft, text: question, ...(canUseAnswer ? { answer } : {}) } };
+  if (!result.answer) return { error: "AI isn’t sure of today’s answer. Type it under “Answer not in the list?”, or approve it as it is." };
+  return { draft: withNewAnswer(draft, result.answer) };
 }
 
 function currentAnswer(draft: QuestionDraft): string {
