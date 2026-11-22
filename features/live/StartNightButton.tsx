@@ -9,12 +9,12 @@ import { TextField } from "@/components/ui/form-fields";
 import { Tooltip } from "@/components/ui/tooltip";
 import { UnsavedChanges } from "@/components/ui/unsaved-changes";
 import { FormMessage } from "@/features/auth/FormMessage";
-import { MAX_PLAYERS_PER_TEAM, MAX_TEAMS } from "@/lib/live/teamLimits";
+import { MAX_PLAYERS_PER_TEAM } from "@/lib/live/teamLimits";
 import { startGame } from "./actions";
 
 /**
  * Starts a ready night, then opens its host controls.
- * First asks for optional team limits: how many teams may join and how many players a team should have.
+ * First asks for an optional limit on players per team (any number of teams can join).
  */
 type StartNightButtonProps = {
   nightId: string;
@@ -28,7 +28,6 @@ type StartNightButtonProps = {
 export function StartNightButton({ nightId, blocker = "", showReason = "text", size = "sm" }: Readonly<StartNightButtonProps>) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
-  const [maxTeams, setMaxTeams] = useState("");
   const [playersPerTeam, setPlayersPerTeam] = useState("");
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
@@ -68,44 +67,32 @@ export function StartNightButton({ nightId, blocker = "", showReason = "text", s
       )}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent>
-          <UnsavedChanges isDirty={maxTeams !== "" || playersPerTeam !== ""} />
+          <UnsavedChanges isDirty={playersPerTeam !== ""} />
           <DialogTitle>Before you go live</DialogTitle>
           <DialogDescription>
-            Set how many teams can join and how many players each team should have. Leave either blank for no limit.
+            Set how many players each team can have, so teams know the limit (prizes usually set it). Leave it blank for no limit.
           </DialogDescription>
           <form
             className="grid gap-4"
             onSubmit={(event) => {
               event.preventDefault();
-              start({ maxTeams, playersPerTeam });
+              // Any number of teams can join: hosts don't cap teams, only their size.
+              start({ maxTeams: "", playersPerTeam });
             }}
           >
-            <div className="grid gap-4 min-[480px]:grid-cols-2">
-              <TextField
-                id="limit-max-teams"
-                label="Most teams"
-                hint="New teams are turned away once it’s full."
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={MAX_TEAMS}
-                placeholder="No limit"
-                value={maxTeams}
-                onChange={(event) => setMaxTeams(event.target.value)}
-              />
-              <TextField
-                id="limit-players"
-                label="Players per team"
-                hint="Shown to teams when they join."
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={MAX_PLAYERS_PER_TEAM}
-                placeholder="No limit"
-                value={playersPerTeam}
-                onChange={(event) => setPlayersPerTeam(event.target.value)}
-              />
-            </div>
+            <TextField
+              id="limit-players"
+              label="Players per team"
+              hint="Shown on the venue screen and to teams when they join."
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={MAX_PLAYERS_PER_TEAM}
+              placeholder="No limit"
+              value={playersPerTeam}
+              onChange={(event) => setPlayersPerTeam(event.target.value)}
+              className="max-w-60"
+            />
             <FormMessage>{error}</FormMessage>
             <DialogFooter>
               <DialogClose render={<Button type="button" variant="outline" />}>Cancel</DialogClose>

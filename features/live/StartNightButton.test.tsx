@@ -14,19 +14,19 @@ describe("StartNightButton", () => {
     push.mockReset();
   });
 
-  it("asks for optional team limits before going live", async () => {
+  it("asks only for players per team before going live: any number of teams can join", async () => {
     render(<StartNightButton nightId="n1" />);
     await userEvent.click(screen.getByRole("button", { name: "Go live" }));
     expect(screen.getByRole("dialog", { name: "Before you go live" })).toBeInTheDocument();
     expect(startGame).not.toHaveBeenCalled();
 
-    await userEvent.type(screen.getByLabelText("Most teams"), "12");
+    expect(screen.queryByLabelText("Most teams")).not.toBeInTheDocument();
     await userEvent.type(screen.getByLabelText("Players per team"), "6");
     await userEvent.click(screen.getByRole("button", { name: "Start the night" }));
-    await waitFor(() => expect(startGame).toHaveBeenCalledWith("n1", { maxTeams: "12", playersPerTeam: "6" }));
+    await waitFor(() => expect(startGame).toHaveBeenCalledWith("n1", { maxTeams: "", playersPerTeam: "6" }));
   });
 
-  it("starts with no limits when both are left blank", async () => {
+  it("starts with no limit when players per team is left blank", async () => {
     render(<StartNightButton nightId="n1" />);
     await userEvent.click(screen.getByRole("button", { name: "Go live" }));
     await userEvent.click(screen.getByRole("button", { name: "Start the night" }));
@@ -44,13 +44,13 @@ describe("StartNightButton", () => {
     expect(push).not.toHaveBeenCalled();
   });
 
-  it("asks before Cancel throws away team limits", async () => {
+  it("asks before Cancel throws away the players-per-team limit", async () => {
     render(<StartNightButton nightId="n1" />);
     await userEvent.click(screen.getByRole("button", { name: "Go live" }));
-    await userEvent.type(screen.getByLabelText("Most teams"), "12");
+    await userEvent.type(screen.getByLabelText("Players per team"), "6");
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
     await userEvent.click(await screen.findByRole("button", { name: "Keep editing" }));
-    expect(screen.getByLabelText("Most teams")).toHaveValue(12);
+    expect(screen.getByLabelText("Players per team")).toHaveValue(6);
   });
 });
 
