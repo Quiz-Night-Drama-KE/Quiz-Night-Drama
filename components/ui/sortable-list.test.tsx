@@ -66,3 +66,18 @@ describe("SortableList", () => {
     expect(names()).toEqual(["1. Geography", "2. Music", "3. Sports"]);
   });
 });
+
+describe("SortableList ids", () => {
+  it("names its drag instructions with React's id, not the library's counter, so server and browser HTML match", async () => {
+    const { render, screen } = await import("@testing-library/react")
+    const { SortableList } = await import("./sortable-list")
+    render(
+      <SortableList items={[{ id: "a" }]} itemLabel={() => "a"} onReorder={async () => undefined} renderItem={(item, handle) => <span>{handle}{item.id}</span>} />,
+    )
+    const describedBy = screen.getByRole("button").getAttribute("aria-describedby") ?? ""
+    // The library's own counter gives "DndDescribedBy-0", "-7"… which differ between server and browser.
+    expect(describedBy).not.toMatch(/^DndDescribedBy-\d+$/)
+    // It points at the hidden instructions, which still exist.
+    expect(document.getElementById(describedBy)).toHaveTextContent(/press Space/)
+  })
+})

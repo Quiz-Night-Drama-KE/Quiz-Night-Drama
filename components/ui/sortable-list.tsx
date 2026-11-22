@@ -44,6 +44,9 @@ function SortableList<Item extends { id: string }>({ items, itemLabel, onReorder
     setOrder(items)
   }
 
+  // dnd-kit numbers its hidden instructions with a global counter, which differs between the server
+  // and the browser ("DndDescribedBy-7" vs "-0"); useId is the same on both, so hydration matches.
+  const contextId = React.useId()
   const sensors = useSensors(
     // A small distance before dragging starts, so taps and clicks inside items still work.
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -70,6 +73,7 @@ function SortableList<Item extends { id: string }>({ items, itemLabel, onReorder
 
   return (
     <DndContext
+      id={contextId}
       sensors={sensors}
       collisionDetection={closestCenter}
       onDragEnd={onDragEnd}
