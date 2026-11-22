@@ -17,16 +17,18 @@ async function Users() {
   await connection();
   const host = await getHost();
   if (!host) redirect("/login");
+  // Only the owner invites, so only the owner sees who's still waiting to accept.
+  const roles = manageableRoles(host.role);
+  const canManageInvitations = roles.length > 0;
   const [members, invitations, { data: organization }] = await Promise.all([
     listMembers(host),
-    listInvitations(host),
+    canManageInvitations ? listInvitations(host) : Promise.resolve([]),
     host.supabase.from("organizations").select("name").eq("id", host.orgId).maybeSingle(),
   ]);
   if (!members) return <Notice tone="danger" role="alert">The list of users couldn’t be loaded. Refresh to try again.</Notice>;
-  const roles = manageableRoles(host.role);
   return (
     <div className="grid max-w-260 gap-6">
-      <PendingInvitations invitations={invitations} manageable={roles} />
+      {canManageInvitations && <PendingInvitations invitations={invitations} manageable={roles} />}
       <section aria-labelledby="members-heading" className="grid gap-2">
         <h2 id="members-heading" className="font-display text-lg font-extrabold">
           Members ({members.length})
