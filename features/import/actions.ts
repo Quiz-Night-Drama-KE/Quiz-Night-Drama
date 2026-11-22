@@ -3,7 +3,7 @@
 import { after } from "next/server";
 import {
   checkFreshness,
-  tagUntagged,
+  tagAllUntagged,
 } from "@/features/question-bank/topicTagging";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -95,8 +95,9 @@ export async function importQuiz(
   // Sort the new questions into topics after responding, so the question bank can find them.
   // The same request flags out-of-date ones; then one backfill batch checks older questions.
   after(async () => {
-    const tagging = await tagUntagged(host);
-    if ("error" in tagging)
+    // Tags this import and any older untagged questions, so topic counts are right when planning.
+    const tagging = await tagAllUntagged(host);
+    if (tagging.error)
       return console.error("Couldn't tag imported questions", tagging.error);
     const checking = await checkFreshness(host);
     if ("error" in checking)

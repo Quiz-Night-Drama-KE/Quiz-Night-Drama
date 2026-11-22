@@ -144,6 +144,32 @@ export async function tagUntagged(
   return { tagged: count, flagged };
 }
 
+/**
+ * How many batches one import's background job tags before stopping. Each batch is one AI request
+ * (up to 150 questions), so this clears up to 900 at a time and stays under the 10-a-minute AI cap.
+ */
+export const MAX_TAGGING_BATCHES = 6;
+
+/**
+ * Tags every untagged question in the organization, a batch at a time, so a backlog (say, from
+ * imports made while tagging was failing) clears with the next import instead of 150 per import.
+ */
+export async function tagAllUntagged(
+  host: Host,
+  tagBatch: (host: Host) => ReturnType<typeof tagUntagged> = tagUntagged,
+): Promise<{ tagged: number; flagged: number; error?: string }> {
+  let tagged = 0;
+  let flagged = 0;
+  for (let batch = 0; batch < MAX_TAGGING_BATCHES; batch++) {
+    const result = await tagBatch(host);
+    if ("error" in result) return { tagged, flagged, error: result.error };
+    tagged += result.tagged;
+    flagged += result.flagged;
+    if (result.tagged < TOPIC_BATCH) break;
+  }
+  return { tagged, flagged };
+}
+
 /** How many of the organization's questions have never been checked for staleness. */
 export async function countUnchecked(host: Host): Promise<number> {
   const { count } = await host.supabase
