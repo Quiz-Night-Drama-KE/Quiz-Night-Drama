@@ -24,7 +24,10 @@ export async function GET(request: NextRequest) {
       if (type !== "email_change") return NextResponse.redirect(`${origin}${safeNext}`);
       // Secure email change sends a link to each address: until both are clicked, new_email is still pending.
       const destination = new URL(safeNext, origin);
-      destination.searchParams.set("email_change", data.user?.new_email ? "half" : "done");
+      const isDone = !data.user?.new_email;
+      // The session still carries the old email; refresh it so the menu and checks see the new one straight away.
+      if (isDone) await supabase.auth.refreshSession();
+      destination.searchParams.set("email_change", isDone ? "done" : "half");
       return NextResponse.redirect(destination);
     }
   }

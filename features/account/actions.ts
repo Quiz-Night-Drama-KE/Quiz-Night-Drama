@@ -32,7 +32,10 @@ export async function updateEmail(previous: FormState, formData: FormData): Prom
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };
-  if (parsed.data.toLowerCase() === host.email?.toLowerCase()) return { error: "That’s already your email address." };
+  // Read the email fresh: the session's copy keeps the old address until it refreshes after a change.
+  const { data } = await host.supabase.auth.getUser();
+  const currentEmail = data.user?.email ?? host.email;
+  if (parsed.data.toLowerCase() === currentEmail?.toLowerCase()) return { error: "That’s already your email address." };
   const origin = (await headers()).get("origin");
   const { error } = await host.supabase.auth.updateUser({ email: parsed.data }, { emailRedirectTo: `${origin}/auth/callback?next=/account` });
   if (error) {
