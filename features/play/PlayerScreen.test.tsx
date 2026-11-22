@@ -174,8 +174,15 @@ describe("PlayerScreen", () => {
     expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
   });
 
-  it("asks before leaving the game", async () => {
+  it("offers no Leave game once questions have started", async () => {
     mockState(view);
+    render(<PlayerScreen />);
+    await screen.findByRole("tab", { name: "This round" });
+    expect(screen.queryByRole("button", { name: "Leave game" })).not.toBeInTheDocument();
+  });
+
+  it("asks before leaving the game, while still in the lobby", async () => {
+    mockState({ ...view, phase: "lobby", current: [] });
     render(<PlayerScreen />);
     await userEvent.click(await screen.findByRole("button", { name: "Leave game" }));
     expect(await screen.findByRole("alertdialog")).toHaveTextContent("Leave this game?");

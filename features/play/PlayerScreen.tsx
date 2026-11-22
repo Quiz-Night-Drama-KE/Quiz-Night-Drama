@@ -117,7 +117,8 @@ export function PlayerScreen() {
           <PastRounds marked={view.marked} refresh={refresh} />
         </TabsContent>
       </Tabs>
-      <LeaveGameButton />
+      {/* Only in the lobby: once questions start there's no reason to leave, and a stray tap would cost the team. */}
+      {view.phase === "lobby" && <LeaveGameButton />}
     </div>
   );
 }
