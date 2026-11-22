@@ -38,5 +38,5 @@ export function useFreshnessCheck(review: Review, setReview: SetReview) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingKey, failedKey]);
 
-  return { isChecking, hasFailed: pending.length > 0 && failedKey === pendingKey };
+  return { isChecking, checkingCount: pending.length, hasFailed: pending.length > 0 && failedKey === pendingKey };
 }

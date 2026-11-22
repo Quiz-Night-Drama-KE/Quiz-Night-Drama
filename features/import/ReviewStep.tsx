@@ -1,5 +1,4 @@
 "use client";
-import { LoaderCircleIcon } from "@/components/icons";
 
 import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
@@ -13,6 +12,7 @@ import { QuestionProgress } from "./QuestionProgress";
 import { QuizDetails } from "./QuizDetails";
 import { decisionFor, effectiveItems, plural, type Review, type SetReview } from "./review";
 import { Steps } from "./Steps";
+import { FreshnessProgress } from "./FreshnessProgress";
 import { useFreshnessCheck } from "./useFreshnessCheck";
 import { useReviewActions } from "./useReviewActions";
 
@@ -50,12 +50,7 @@ export function ReviewStep({ review, setReview, onRestart, onImported }: Readonl
       <QuizDetails review={review} setReview={setReview} questionCount={items.length} />
 
       <section aria-label="Questions" className="grid gap-3 border-t border-ink-200 pt-4">
-        {freshnessCheck.isChecking && (
-          <p role="status" className="flex items-center gap-2 text-sm text-ink-600">
-            <LoaderCircleIcon aria-hidden className="size-4 animate-spin" />
-            AI is checking for out-of-date answers…
-          </p>
-        )}
+        {freshnessCheck.isChecking && <FreshnessProgress questionCount={freshnessCheck.checkingCount} />}
         {freshnessCheck.hasFailed && (
           <Notice tone="warning">AI couldn’t check for out-of-date answers. You can still import; your library will flag them afterwards.</Notice>
         )}
