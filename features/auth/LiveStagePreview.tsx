@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChevronRightIcon, EyeIcon, EyeOffIcon } from "@/components/icons";
+import { EyeIcon, EyeOffIcon } from "@/components/icons";
 
 type PreviewQuestion = { round: number; topic: string; text: string; answer: string; answered: number };
 
@@ -25,7 +25,7 @@ function prefersReducedMotion(): boolean {
 
 /**
  * The sign-in panel's sample of a live night: steps through five questions, with teams answering
- * as you watch. Hosts can skip ahead or reveal the answer. Pauses while hovered or focused,
+ * as you watch. Visitors can jump to a question with the dots or reveal the answer. Pauses while hovered or focused,
  * and doesn't move on by itself for people who prefer reduced motion.
  */
 export function LiveStagePreview() {
@@ -70,16 +70,7 @@ export function LiveStagePreview() {
         if (!event.currentTarget.contains(event.relatedTarget)) setIsFocused(false);
       }}
     >
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-bold text-ink-700">Live stage preview</p>
-        <button
-          type="button"
-          onClick={() => goTo(index + 1)}
-          className="inline-flex items-center gap-1 rounded-sm text-sm font-bold text-link hover:underline"
-        >
-          Next question <ChevronRightIcon aria-hidden className="size-3.5" />
-        </button>
-      </div>
+      <p className="text-sm font-bold text-ink-700">Live stage preview</p>
 
       <figure className="m-0 grid gap-4 rounded-lg border border-ink-200 bg-white px-6 py-5 shadow-raised">
         <div className="flex items-center justify-between gap-3">

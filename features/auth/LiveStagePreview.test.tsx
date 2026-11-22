@@ -22,11 +22,13 @@ describe("LiveStagePreview", () => {
     expect(screen.getByText("9 of 12 teams have answered")).toBeInTheDocument();
   });
 
-  it("skips ahead, jumps to a question and reveals the answer, which holds the question", () => {
+  it("has no Next question link", () => {
     render(<LiveStagePreview />);
-    fireEvent.click(screen.getByRole("button", { name: /Next question/ }));
-    expect(screen.getByText(PREVIEW_QUESTIONS[1].text)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Next question/ })).not.toBeInTheDocument();
+  });
 
+  it("jumps to a question and reveals the answer, which holds the question", () => {
+    render(<LiveStagePreview />);
     fireEvent.click(screen.getByRole("button", { name: "Question 5" }));
     expect(screen.getByText(PREVIEW_QUESTIONS[4].text)).toBeInTheDocument();
 
@@ -47,10 +49,10 @@ describe("LiveStagePreview", () => {
     render(<LiveStagePreview />);
     const region = screen.getByRole("region", { name: "Live night preview" });
     fireEvent.mouseEnter(region);
-    const next = screen.getByRole("button", { name: /Next question/ });
-    fireEvent.focus(next);
-    fireEvent.click(next);
-    fireEvent.blur(next);
+    const dot = screen.getByRole("button", { name: "Question 2" });
+    fireEvent.focus(dot);
+    fireEvent.click(dot);
+    fireEvent.blur(dot);
     act(() => vi.advanceTimersByTime(20000));
     expect(screen.getByText(PREVIEW_QUESTIONS[1].text)).toBeInTheDocument();
   });
