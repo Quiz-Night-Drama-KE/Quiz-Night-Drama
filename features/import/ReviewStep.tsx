@@ -51,8 +51,13 @@ export function ReviewStep({ review, setReview, onRestart, onImported }: Readonl
 
       <section aria-label="Questions" className="grid gap-3 border-t border-ink-200 pt-4">
         {freshnessCheck.isChecking && <FreshnessProgress checked={freshnessCheck.checked} total={freshnessCheck.total} />}
-        {freshnessCheck.hasFailed && (
-          <Notice tone="warning">AI couldn’t check for out-of-date answers. You can still import; your library will flag them afterwards.</Notice>
+        {freshnessCheck.failedCount > 0 && (
+          <Notice tone="warning">
+            {freshnessCheck.failedCount === freshnessCheck.total
+              ? "AI couldn’t check for out-of-date answers."
+              : `AI couldn’t check ${plural(freshnessCheck.failedCount, "question")} of ${freshnessCheck.total} for out-of-date answers.`}{" "}
+            You can still import; your library will flag them afterwards.
+          </Notice>
         )}
         {attention.length && item ? (
           <>

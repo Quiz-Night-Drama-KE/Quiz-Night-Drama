@@ -101,11 +101,11 @@ describe("readTimelessRewrite", () => {
 });
 
 describe("freshnessGroups", () => {
-  it("splits into groups of at least 8, and never more than 8 groups", async () => {
+  it("splits into groups of at least 12, and never more than 4 groups", async () => {
     const { freshnessGroups } = await import("./freshness");
     const fifty = Array.from({ length: 50 }, (_, index) => index);
-    expect(freshnessGroups(fifty).map((group) => group.length)).toEqual([8, 8, 8, 8, 8, 8, 2]);
-    expect(freshnessGroups(Array.from({ length: 150 }, (_, index) => index))).toHaveLength(8);
+    expect(freshnessGroups(fifty).map((group) => group.length)).toEqual([13, 13, 13, 11]);
+    expect(freshnessGroups(Array.from({ length: 150 }, (_, index) => index))).toHaveLength(4);
     expect(freshnessGroups([1, 2, 3])).toEqual([[1, 2, 3]]);
   });
 });

@@ -134,8 +134,8 @@ ${numberedQuestions(questions)}
 n = the question's number. Return an empty "dated" list if none are out of date.`;
 }
 
-/** Splits questions into groups AI can check at the same time: at least `minSize` each, at most `maxGroups` groups. */
-export function freshnessGroups<T>(items: T[], minSize = 8, maxGroups = 8): T[][] {
+/** Splits questions into groups AI can check at the same time (few enough to stay well under the 10-a-minute AI cap): at least `minSize` each, at most `maxGroups` groups. */
+export function freshnessGroups<T>(items: T[], minSize = 12, maxGroups = 4): T[][] {
   const size = Math.max(minSize, Math.ceil(items.length / maxGroups));
   const groups: T[][] = [];
   for (let start = 0; start < items.length; start += size) groups.push(items.slice(start, start + size));

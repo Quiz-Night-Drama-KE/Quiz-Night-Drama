@@ -30,10 +30,13 @@ describe("POST /api/import/freshness", () => {
     expect(askForJson).not.toHaveBeenCalled();
   });
 
-  it("reports an AI failure", async () => {
+  it("reports and logs an AI failure", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     askForJson.mockResolvedValue({ error: "AI is busy." });
     const response = await post([{ text: "Capital of Kenya?", answer: "Nairobi", year: null }]);
     expect(response.status).toBe(502);
     expect(await response.json()).toEqual({ error: "AI is busy." });
+    expect(consoleError).toHaveBeenCalledWith("Import out-of-date check failed", "AI is busy.");
+    consoleError.mockRestore();
   });
 });

@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { QuestionSpec } from "@/lib/ai/questionSpec";
@@ -287,10 +287,30 @@ describe("ImportDialog", () => {
       expect(checkImportFreshness).toHaveBeenCalledWith(expect.arrayContaining([{ text: "Capital of Kenya?", answer: expect.any(String), year: "2020" }]));
     });
 
-    it("still lets the host import when the check fails", async () => {
-      checkImportFreshness.mockResolvedValue({ error: "AI is busy." });
-      await uploadFile();
-      expect(await screen.findByText(/AI couldn’t check for out-of-date answers/)).toBeInTheDocument();
+    it("retries a failed check, then still lets the host import if it keeps failing", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      try {
+        checkImportFreshness.mockResolvedValue({ error: "AI is busy." });
+        await uploadFile();
+        await act(() => vi.advanceTimersByTimeAsync(15000));
+        expect(await screen.findByText(/AI couldn’t check for out-of-date answers/)).toBeInTheDocument();
+        expect(checkImportFreshness).toHaveBeenCalledTimes(3);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("recovers when a retry succeeds", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      try {
+        checkImportFreshness.mockResolvedValueOnce({ error: "Wait a minute." });
+        await uploadFile();
+        await act(() => vi.advanceTimersByTimeAsync(4000));
+        await waitFor(() => expect(checkImportFreshness).toHaveBeenCalledTimes(2));
+        expect(screen.queryByText(/AI couldn’t check/)).not.toBeInTheDocument();
+      } finally {
+        vi.useRealTimers();
+      }
     });
   });
 });

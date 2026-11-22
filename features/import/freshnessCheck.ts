@@ -30,7 +30,10 @@ export async function checkImportFreshness(questions: FreshnessGroup): Promise<{
   const result = await withAiAllowance(host, host.orgId, "tag_topics", () =>
     askForJson(staleReasonsSchema, staleCheckPrompt(questions, new Date()), "fast"),
   );
-  if ("error" in result) return { error: result.error };
+  if ("error" in result) {
+    console.error("Import out-of-date check failed", result.error);
+    return { error: result.error };
+  }
   const reasons: (string | null)[] = questions.map(() => null);
   for (const entry of result.data.dated) {
     if (entry.n < 1 || entry.n > questions.length) continue;

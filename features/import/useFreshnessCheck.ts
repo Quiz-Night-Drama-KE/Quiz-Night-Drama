@@ -9,7 +9,19 @@ const MAX_CHECKED = 150;
 
 type Question = ReturnType<typeof questionsToCheckFreshness>[number];
 
+/** Waits before each retry of a failed group: a busy moment or the per-minute AI cap usually clears. */
+const RETRY_DELAYS_MS = [3000, 10000];
+
 async function checkGroup(group: Question[]): Promise<(string | null)[] | null> {
+  for (const delay of [0, ...RETRY_DELAYS_MS]) {
+    if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+    const reasons = await requestGroup(group);
+    if (reasons) return reasons;
+  }
+  return null;
+}
+
+async function requestGroup(group: Question[]): Promise<(string | null)[] | null> {
   try {
     const response = await fetch("/api/import/freshness", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(group) });
     const result = (await response.json()) as { reasons?: (string | null)[] };
@@ -27,7 +39,7 @@ async function checkGroup(group: Question[]): Promise<(string | null)[] | null> 
  */
 export function useFreshnessCheck(review: Review, setReview: SetReview) {
   const [sent, setSent] = useState<Record<string, true>>({});
-  const [progress, setProgress] = useState({ total: 0, checked: 0, failed: false });
+  const [progress, setProgress] = useState({ total: 0, checked: 0, failed: 0 });
   const isMounted = useRef(true);
   const pending = useMemo(
     () => questionsToCheckFreshness(review).filter((question) => !sent[question.text]).slice(0, MAX_CHECKED - Object.keys(sent).length),
@@ -47,11 +59,11 @@ export function useFreshnessCheck(review: Review, setReview: SetReview) {
     // Sending the questions is the point of this effect: it follows the questions on screen.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSent((current) => ({ ...current, ...Object.fromEntries(pending.map((question) => [question.text, true as const])) }));
-    setProgress((current) => (current.checked >= current.total ? { total: pending.length, checked: 0, failed: false } : { ...current, total: current.total + pending.length }));
+    setProgress((current) => (current.checked >= current.total ? { total: pending.length, checked: 0, failed: 0 } : { ...current, total: current.total + pending.length }));
     for (const group of freshnessGroups(pending)) {
       void checkGroup(group).then((reasons) => {
         if (!isMounted.current) return;
-        setProgress((current) => ({ ...current, checked: current.checked + group.length, failed: current.failed || !reasons }));
+        setProgress((current) => ({ ...current, checked: current.checked + group.length, failed: current.failed + (reasons ? 0 : group.length) }));
         if (!reasons) return;
         setReview((current) => ({
           ...current,
@@ -64,5 +76,5 @@ export function useFreshnessCheck(review: Review, setReview: SetReview) {
   }, [pendingKey]);
 
   const isChecking = pending.length > 0 || progress.checked < progress.total;
-  return { isChecking, checked: progress.checked, total: Math.max(progress.total, pending.length), hasFailed: !isChecking && progress.failed };
+  return { isChecking, checked: progress.checked, total: Math.max(progress.total, pending.length), failedCount: isChecking ? 0 : progress.failed };
 }
