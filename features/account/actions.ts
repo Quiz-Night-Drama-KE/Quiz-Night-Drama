@@ -38,7 +38,8 @@ export async function updateEmail(previous: FormState, formData: FormData): Prom
   if (error) {
     return { error: error.status === 429 ? "Too many emails were sent recently. Wait a few minutes, then try again." : "Your email couldn’t be changed. Try a different address." };
   }
-  return saved(previous, `Check ${parsed.data} for a link to confirm the change. Until then, keep signing in with your current email.`);
+  // With "Secure email change" on, both addresses get a link and both must be clicked.
+  return saved(previous, `Confirm the change from both your current email and ${parsed.data}. Until then, keep signing in with your current email.`);
 }
 
 const PASSWORD_ERRORS: Record<string, string> = {

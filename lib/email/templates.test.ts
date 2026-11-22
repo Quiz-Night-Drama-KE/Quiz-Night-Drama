@@ -14,4 +14,10 @@ describe("auth email templates", () => {
     expect(html).toContain(`src="${LOGO_URL}"`);
     expect(html).not.toMatch(/src="\{\{ \.SiteURL \}\}/);
   });
+
+  it("has a branded email-change template that confirms through the app and returns to Account settings", () => {
+    const html = readFileSync(join(TEMPLATES_DIR, "change-email.html"), "utf8");
+    expect(html).toContain("{{ .NewEmail }}");
+    expect(html).toContain("/auth/confirm?token_hash={{ .TokenHash }}&type=email_change&next=/account");
+  });
 });
