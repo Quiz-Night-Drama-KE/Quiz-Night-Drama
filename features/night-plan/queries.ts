@@ -39,6 +39,8 @@ export type NightPlan = {
   nightDate: string;
   /** How long teams get per question on this night. */
   questionSeconds: number;
+  /** Double points on the last question. */
+  finalBonus: boolean;
   status: string;
   rounds: PlannedRound[];
   pending: PlannedQuestion[];
@@ -54,7 +56,7 @@ export async function getNightPlan(nightId: string): Promise<NightPlan | null> {
   const { data: night, error } = await supabase
     .from("nights")
     .select(
-      "id, org_id, title, venue, night_date, status, question_seconds, rounds!rounds_night_id_fkey(id, position, topic, planned_count, ai_notes), questions!questions_night_id_fkey(id, round_id, position, created_at, type, text, body, options, answer, status, source, ai_check, is_time_sensitive, freshness_reason, timeless_rewrite)",
+      "id, org_id, title, venue, night_date, status, question_seconds, final_bonus, rounds!rounds_night_id_fkey(id, position, topic, planned_count, ai_notes), questions!questions_night_id_fkey(id, round_id, position, created_at, type, text, body, options, answer, status, source, ai_check, is_time_sensitive, freshness_reason, timeless_rewrite)",
     )
     .eq("id", nightId)
     .order("position", { referencedTable: "rounds" })
@@ -103,6 +105,7 @@ export async function getNightPlan(nightId: string): Promise<NightPlan | null> {
     venue: night.venue ?? "",
     nightDate: night.night_date,
     questionSeconds: night.question_seconds,
+    finalBonus: night.final_bonus,
     status: night.status,
     rounds,
     pending,

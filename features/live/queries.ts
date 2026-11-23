@@ -3,14 +3,18 @@ import "server-only";
 import { cache } from "react";
 import { connection } from "next/server";
 import { getHost } from "@/lib/auth/host";
-import { type Mark, type RoundResults, roundResults, type Standing, standings } from "@/lib/live/scoring";
+import { leaderboard, type LeaderboardRow, type Mark, type RoundResults, roundResults, type Standing, standings } from "@/lib/live/scoring";
 import type { GamePhase, RevealStep } from "@/lib/live/state";
 import { fromQuestionColumns } from "@/lib/questions/storage";
 import type { Question } from "@/lib/questions/types";
 import { maxPointsOf } from "@/lib/questions/music";
 
-export type GameQuestion = { id: string; round: number; position: number; question: Question };
-export type GameAnswer = { teamId: string; questionId: string; payload: unknown; isCloseMatch: boolean } & Mark;
+/** multiplier: 2 on the final question when the night has double points, else 1. */
+export type GameQuestion = { id: string; round: number; position: number; question: Question; multiplier?: number };
+/** answerMs: how long the team took to lock in, which breaks ties on points. */
+export type GameAnswer = { teamId: string; questionId: string; payload: unknown; isCloseMatch: boolean; answerMs?: number | null } & Mark;
+/** avatar (0–14) and colour (0–7): picked at random when the team joins. */
+export type GameTeam = { id: string; name: string; avatar?: number; colour?: number };
 export type GameDispute = { id: string; teamId: string; questionId: string; note: string; status: "open" | "awarded" | "kept"; reply: string };
 
 /** Whole seconds left on the newest question: the same rule as private.seconds_left in the database. */
@@ -38,8 +42,12 @@ export type HostGame = {
   maxTeams: number | null;
   playersPerTeam: number | null;
   rounds: { number: number; topic: string; questions: GameQuestion[] }[];
-  teams: { id: string; name: string }[];
+  teams: GameTeam[];
   answers: GameAnswer[];
+  /** The leaderboard is on the venue screen (after a question's time is up, until the next one). */
+  leaderboardShown: boolean;
+  /** Standings after the latest question, with each team's movement. */
+  leaderboard: LeaderboardRow[];
   disputes: GameDispute[];
   standings: Standing[];
   /** Every marked round's results, per team and question. */
@@ -55,16 +63,16 @@ export async function getRunningGame(): Promise<HostGame | null> {
 
   const { data: game } = await supabase
     .from("games")
-    .select("id, night_id, pin, phase, current_round, shown, marked_rounds, reveal_step, max_teams, players_per_team, question_seconds, revealed_at, nights!games_night_id_org_id_fkey(title, venue)")
+    .select("id, night_id, pin, phase, current_round, shown, marked_rounds, reveal_step, max_teams, players_per_team, question_seconds, revealed_at, leaderboard_shown, nights!games_night_id_org_id_fkey(title, venue)")
     .eq("org_id", host.orgId)
     .neq("phase", "closed")
     .maybeSingle();
   if (!game) return null;
 
   const [{ data: slots }, { data: teams }, { data: answers }, { data: disputes }] = await Promise.all([
-    supabase.from("game_questions").select("question_id, round_number, round_topic, position").eq("game_id", game.id).order("round_number").order("position"),
-    supabase.from("teams").select("id, name").eq("game_id", game.id).order("joined_at"),
-    supabase.from("answers").select("team_id, question_id, payload, auto_correct, auto_points, override, override_points, is_close_match").eq("game_id", game.id),
+    supabase.from("game_questions").select("question_id, round_number, round_topic, position, points_multiplier").eq("game_id", game.id).order("round_number").order("position"),
+    supabase.from("teams").select("id, name, avatar, colour").eq("game_id", game.id).order("joined_at"),
+    supabase.from("answers").select("team_id, question_id, payload, auto_correct, auto_points, override, override_points, is_close_match, answer_ms").eq("game_id", game.id),
     supabase.from("disputes").select("id, team_id, question_id, note, status, reply").eq("game_id", game.id).order("created_at"),
   ]);
   const questionIds = (slots ?? []).map((slot) => slot.question_id);
@@ -82,11 +90,17 @@ export async function getRunningGame(): Promise<HostGame | null> {
       round = { number: slot.round_number, topic: slot.round_topic, questions: [] };
       rounds.push(round);
     }
-    round.questions.push({ id: slot.question_id, round: slot.round_number, position: slot.position, question });
+    round.questions.push({ id: slot.question_id, round: slot.round_number, position: slot.position, question, multiplier: slot.points_multiplier });
   }
 
-  const marked = rounds.filter((round) => round.number < game.marked_rounds).flatMap((round) => round.questions);
-  const scored = new Set(marked.filter((item) => item.question.type !== "info").map((item) => item.id));
+  // Scores count every question asked so far: each is marked when its time is up (unmarked answers score 0).
+  const asked = rounds
+    .flatMap((round) => round.questions)
+    .filter((item) => item.round < game.marked_rounds || (item.round === game.current_round && game.phase === "question" && item.position < game.shown));
+  const scored = new Set(asked.filter((item) => item.question.type !== "info").map((item) => item.id));
+  const multiplierOf = new Map(rounds.flatMap((round) => round.questions).map((item) => [item.id, item.multiplier]));
+  const latestId = game.phase === "question" ? asked.findLast((item) => item.round === game.current_round)?.id : undefined;
+  const scoredBefore = new Set([...scored].filter((questionId) => questionId !== latestId));
   const gameAnswers: GameAnswer[] = (answers ?? []).map((answer) => ({
     teamId: answer.team_id,
     questionId: answer.question_id,
@@ -96,8 +110,12 @@ export async function getRunningGame(): Promise<HostGame | null> {
     override: answer.override,
     autoPoints: answer.auto_points,
     overridePoints: answer.override_points,
-    maxPoints: maxPointsOf(questions.get(answer.question_id)),
+    maxPoints: maxPointsOf(questions.get(answer.question_id)) * (multiplierOf.get(answer.question_id) ?? 1),
+    answerMs: answer.answer_ms,
   }));
+  const gameTeams: GameTeam[] = (teams ?? []).map((team) => ({ id: team.id, name: team.name, avatar: team.avatar ?? 0, colour: team.colour ?? 0 }));
+  const marks = gameAnswers.map((answer) => ({ teamId: answer.teamId, questionId: answer.questionId, mark: answer, answerMs: answer.answerMs }));
+  const standingsNow = standings(gameTeams, marks, scored);
   const night = Array.isArray(game.nights) ? game.nights[0] : game.nights;
 
   return {
@@ -116,8 +134,10 @@ export async function getRunningGame(): Promise<HostGame | null> {
     maxTeams: game.max_teams,
     playersPerTeam: game.players_per_team,
     rounds,
-    teams: teams ?? [],
+    teams: gameTeams,
     answers: gameAnswers,
+    leaderboardShown: game.leaderboard_shown,
+    leaderboard: leaderboard(standingsNow, standings(gameTeams, marks, scoredBefore)),
     disputes: (disputes ?? []).map((dispute) => ({
       id: dispute.id,
       teamId: dispute.team_id,
@@ -126,7 +146,7 @@ export async function getRunningGame(): Promise<HostGame | null> {
       status: dispute.status as GameDispute["status"],
       reply: dispute.reply,
     })),
-    standings: standings(teams ?? [], gameAnswers.map((answer) => ({ teamId: answer.teamId, questionId: answer.questionId, mark: answer })), scored),
+    standings: standingsNow,
     roundResults: roundResults(
       teams ?? [],
       rounds.map((round) => ({ ...round, questions: round.questions.map((item) => ({ id: item.id, isScored: item.question.type !== "info" })) })),

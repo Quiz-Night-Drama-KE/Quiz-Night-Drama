@@ -5,7 +5,7 @@ import type { VenueQuestion, VenueView } from "./venue";
 
 const question: VenueQuestion = {
   number: 1, type: "button", text: "Capital of Kenya?", body: null, options: ["Mombasa", "Nairobi"], items: null,
-  unit: null, imageUrl: null, hasCheckin: false, musicAsk: null, acceptsRange: false, answer: null, answerOrder: null,
+  unit: null, imageUrl: null, hasCheckin: false, musicAsk: null, acceptsRange: false, answer: null, answerOrder: null, isBonus: false,
 };
 const view = { round: { number: 0, topic: "Geography" }, secondsLeft: 12, questionSeconds: 30 } as VenueView;
 

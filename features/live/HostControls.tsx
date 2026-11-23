@@ -80,7 +80,7 @@ export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinU
 
       {game.phase === "lobby" && <HostLobby game={game} joinUrl={joinUrl} isPending={isPending} onError={setError} onStart={() => step("startRound")} withNotify={withNotify} />}
 
-      {game.phase === "question" && round && <QuestionPhase game={game} roundIndex={game.currentRound} isPending={isPending} onStep={step} answerOf={answerOf} />}
+      {game.phase === "question" && round && <QuestionPhase game={game} roundIndex={game.currentRound} isPending={isPending} onStep={step} answerOf={answerOf} run={run} />}
 
       {game.phase !== "lobby" && game.disputes.length > 0 && <Disputes game={game} disputes={game.disputes} teamName={teamName} answerOf={answerOf} onSettle={run} />}
 

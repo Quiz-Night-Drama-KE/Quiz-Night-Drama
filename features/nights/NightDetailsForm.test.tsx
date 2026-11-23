@@ -48,7 +48,7 @@ describe("NightDetailsForm venue picking", () => {
   });
 
   it("still shows an old night's venue that isn't in the saved list", () => {
-    renderForm({ initialValues: { venue: "Old Pub", night_date: "2026-01-02", title: "Old quiz", question_seconds: "30" } });
+    renderForm({ initialValues: { venue: "Old Pub", night_date: "2026-01-02", title: "Old quiz", question_seconds: "30", final_bonus: "" } });
 
     expect(screen.getByRole("combobox", { name: /Venue/ })).toHaveValue("Old Pub");
     expect(document.querySelector<HTMLInputElement>('input[name="venue"]')?.value).toBe("Old Pub");
@@ -67,5 +67,13 @@ describe("NightDetailsForm seconds per question", () => {
     await waitFor(() => expect(action).toHaveBeenCalled());
     expect((action.mock.calls[0] as unknown[])[1]).toBeInstanceOf(FormData);
     expect(((action.mock.calls[0] as unknown[])[1] as FormData).get("question_seconds")).toBe("45");
+  });
+
+  it("sends double points only when the host ticks it", async () => {
+    renderForm();
+    const hidden = () => document.querySelector<HTMLInputElement>('input[name="final_bonus"]')?.value;
+    expect(hidden()).toBe("");
+    await userEvent.click(screen.getByRole("checkbox", { name: "Double points on the last question" }));
+    expect(hidden()).toBe("on");
   });
 });

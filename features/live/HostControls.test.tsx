@@ -13,6 +13,7 @@ const actions = {
   newPin: vi.fn(),
   removeTeam: vi.fn(),
   revealPlace: vi.fn(),
+  showLeaderboard: vi.fn(),
 };
 vi.mock("./actions", () => ({
   advance: (...args: unknown[]) => actions.advance(...args),
@@ -23,6 +24,7 @@ vi.mock("./actions", () => ({
   newPin: (...args: unknown[]) => actions.newPin(...args),
   removeTeam: (...args: unknown[]) => actions.removeTeam(...args),
   revealPlace: (...args: unknown[]) => actions.revealPlace(...args),
+  showLeaderboard: (...args: unknown[]) => actions.showLeaderboard(...args),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("./useGameEvents", () => ({ useGameEvents: () => () => {} }));
@@ -50,6 +52,8 @@ const base: HostGame = {
   disputes: [],
   standings: [],
   roundResults: [],
+  leaderboardShown: false,
+  leaderboard: [],
 };
 const teams = [
   { id: "a", name: "Brainiacs" },
@@ -81,22 +85,29 @@ describe("HostControls", () => {
     expect(screen.getByRole("heading", { name: "Question 1 of 2" })).toBeInTheDocument();
     expect(screen.getByText("Nairobi")).toBeInTheDocument();
     expect(screen.getByText("1 of 2 teams have answered.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Show leaderboard" }));
+    await waitFor(() => expect(actions.showLeaderboard).toHaveBeenCalledWith("g"));
+  });
+
+  it("waits for the clock before the leaderboard, and offers no End round mid-round", () => {
+    render(<HostControls game={{ ...base, phase: "question", shown: 1, teams, secondsLeft: 12 }} joinUrl="" />);
+    expect(screen.getByRole("button", { name: "Show leaderboard in 12s" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: /End round|Next question/ })).not.toBeInTheDocument();
+  });
+
+  it("moves to the next question once the leaderboard is on screen", async () => {
+    render(<HostControls game={{ ...base, phase: "question", shown: 1, teams, secondsLeft: 0, leaderboardShown: true }} joinUrl="" />);
+    expect(screen.getByText("The leaderboard is on the venue screen.")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Next question" }));
     await waitFor(() => expect(actions.advance).toHaveBeenCalledWith("g", "revealNext"));
   });
 
-  it("waits for the clock before the next question, and offers no End round mid-round", () => {
-    render(<HostControls game={{ ...base, phase: "question", shown: 1, teams, secondsLeft: 12 }} joinUrl="" />);
-    expect(screen.getByRole("button", { name: "Next question in 12s" })).toBeDisabled();
-    expect(screen.queryByRole("button", { name: /End round/ })).not.toBeInTheDocument();
-  });
-
-  it("offers End round once the last question's time is up", () => {
+  it("offers End round after the last question's leaderboard", () => {
     const { rerender } = render(<HostControls game={{ ...base, phase: "question", shown: 2, teams, secondsLeft: 5 }} joinUrl="" />);
-    expect(screen.getByRole("button", { name: "End round and mark in 5s" })).toBeDisabled();
-    expect(screen.queryByRole("button", { name: /Next question/ })).not.toBeInTheDocument();
-    rerender(<HostControls game={{ ...base, phase: "question", shown: 2, teams, secondsLeft: 0 }} joinUrl="" />);
+    expect(screen.getByRole("button", { name: "Show leaderboard in 5s" })).toBeDisabled();
+    rerender(<HostControls game={{ ...base, phase: "question", shown: 2, teams, secondsLeft: 0, leaderboardShown: true }} joinUrl="" />);
     expect(screen.getByRole("button", { name: "End round and mark" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: /Next question/ })).not.toBeInTheDocument();
   });
 
   it("lets the host change a mark while marking", async () => {
@@ -123,7 +134,7 @@ describe("HostControls", () => {
       markedRounds: 1,
       teams,
       disputes: [{ id: "d1", teamId: "b", questionId: "q2", note: "Tana is longest in Kenya", status: "open", reply: "" }],
-      standings: [{ teamId: "a", name: "Brainiacs", score: 2, rank: 1 }],
+      standings: [{ teamId: "a", name: "Brainiacs", score: 2, timeMs: 0, rank: 1 }],
     };
     render(<HostControls game={game} joinUrl="" />);
     expect(screen.getByText("Settle 1 flagged mark to unlock the final scores.")).toBeInTheDocument();
@@ -203,10 +214,10 @@ describe("HostControls", () => {
       markedRounds: 1,
       teams: [...teams, { id: "c", name: "Dolphins" }, { id: "d", name: "Eagles" }],
       standings: [
-        { teamId: "a", name: "Brainiacs", score: 5, rank: 1 },
-        { teamId: "b", name: "Cheetahs", score: 4, rank: 2 },
-        { teamId: "c", name: "Dolphins", score: 4, rank: 2 },
-        { teamId: "d", name: "Eagles", score: 2, rank: 4 },
+        { teamId: "a", name: "Brainiacs", score: 5, timeMs: 0, rank: 1 },
+        { teamId: "b", name: "Cheetahs", score: 4, timeMs: 0, rank: 2 },
+        { teamId: "c", name: "Dolphins", score: 4, timeMs: 0, rank: 2 },
+        { teamId: "d", name: "Eagles", score: 2, timeMs: 0, rank: 4 },
       ],
     };
 

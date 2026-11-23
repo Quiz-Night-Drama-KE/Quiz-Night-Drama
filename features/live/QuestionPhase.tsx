@@ -9,7 +9,8 @@ import { CheckinTally } from "./CheckinTally";
 import { CountdownRing } from "./CountdownRing";
 import { useCountdown } from "./useCountdown";
 import { MusicClipPlayer } from "./MusicClipPlayer";
-import type { AnswerOf } from "./hostHelpers";
+import { showLeaderboard } from "./actions";
+import type { AnswerOf, RunAction } from "./hostHelpers";
 import type { HostGame } from "./queries";
 
 type QuestionPhaseProps = {
@@ -18,10 +19,11 @@ type QuestionPhaseProps = {
   isPending: boolean;
   onStep: (step: HostStep) => void;
   answerOf: AnswerOf;
+  run: RunAction;
 };
 
 /** The round in progress: the latest revealed question, its answer and who has answered. */
-export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf }: Readonly<QuestionPhaseProps>) {
+export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf, run }: Readonly<QuestionPhaseProps>) {
   const round = game.rounds.find((entry) => entry.number === roundIndex)!;
   const revealed = round.questions.filter((item) => item.position < game.shown);
   const latest = revealed.at(-1);
@@ -67,9 +69,15 @@ export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf }:
           )}
         </>
       )}
+      {game.leaderboardShown && <p className="text-sm font-bold text-success">The leaderboard is on the venue screen.</p>}
       <div className="flex flex-wrap gap-2">
-        {/* End round only after the last question: marking mid-round would drop the questions not yet asked. */}
-        {hasMore ? (
+        {/* After each scored question: time's up, then the leaderboard, then the next question. */}
+        {!isInfo && !game.leaderboardShown ? (
+          <Button disabled={isPending || !isTimeUp} onClick={() => run(() => showLeaderboard(game.id))}>
+            Show leaderboard{wait}
+          </Button>
+        ) : /* End round only after the last question: marking mid-round would drop the questions not yet asked. */
+        hasMore ? (
           <Button disabled={isPending || !isTimeUp} onClick={() => onStep("revealNext")}>
             Next question{wait}
           </Button>

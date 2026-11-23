@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { podium, rankByScore, roundResults, type Standing } from "./scoring";
+import { leaderboard, podium, rankByScore, roundResults, type Standing } from "./scoring";
 
 const teams = [
   { id: "a", name: "Brainiacs" },
@@ -77,7 +77,7 @@ describe("roundResults", () => {
 });
 
 describe("podium", () => {
-  const standing = (name: string, score: number, rank: number): Standing => ({ teamId: name, name, score, rank });
+  const standing = (name: string, score: number, rank: number): Standing => ({ teamId: name, name, score, timeMs: 0, rank });
 
   it("takes the top three scores, with tied teams sharing a place", () => {
     expect(podium([standing("A", 9, 1), standing("B", 7, 2), standing("C", 7, 2), standing("D", 5, 4), standing("E", 3, 5)])).toEqual([
@@ -114,5 +114,28 @@ describe("partial points", () => {
     expect(standings(teams, marks, new Set(["m"])).map((entry) => [entry.name, entry.score])).toEqual([["Bravo", 2], ["Alpha", 1]]);
     const [round] = roundResults(teams, [{ number: 0, topic: "Music", questions: [{ id: "m", isScored: true }] }], marks.map(({ teamId, questionId, mark }) => ({ teamId, questionId, ...mark })), 1);
     expect(round.rows.map((row) => [row.name, row.results[0], row.roundScore])).toEqual([["Bravo", "correct", 2], ["Alpha", "partial", 1]]);
+  });
+});
+
+describe("leaderboard", () => {
+  const standing = (name: string, score: number, timeMs: number, rank: number): Standing => ({ teamId: name, name, score, timeMs, rank });
+
+  it("shows how far each team moved since the last question", () => {
+    const before = [standing("A", 3, 0, 1), standing("B", 2, 0, 2), standing("C", 1, 0, 3)];
+    const now = [standing("C", 4, 0, 1), standing("A", 3, 0, 2), standing("B", 2, 0, 3)];
+    expect(leaderboard(now, before).map(({ name, move }) => [name, move])).toEqual([["C", 2], ["A", -1], ["B", -1]]);
+  });
+
+  it("gives the time gap only to a team level on points with the team above", () => {
+    const now = [standing("A", 5, 30_000, 1), standing("B", 5, 33_100, 2), standing("C", 4, 1000, 3)];
+    expect(leaderboard(now, now).map(({ name, behindMs }) => [name, behindMs])).toEqual([["A", null], ["B", 3100], ["C", null]]);
+  });
+});
+
+describe("podium on level points", () => {
+  it("marks a place won on answer time", () => {
+    const standing = (name: string, score: number, rank: number): Standing => ({ teamId: name, name, score, timeMs: rank * 1000, rank });
+    const places = podium([standing("A", 9, 1), standing("B", 9, 2), standing("C", 5, 3)]);
+    expect(places.map((place) => [place.teams, !!place.isAheadOnTime])).toEqual([[["A"], true], [["B"], false], [["C"], false]]);
   });
 });

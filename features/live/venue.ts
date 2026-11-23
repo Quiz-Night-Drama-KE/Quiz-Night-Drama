@@ -30,7 +30,25 @@ export type VenueQuestion = {
   answer: string | null;
   /** Put-in-order questions, once time is up: the items in the right order (shown as the tiles, numbered). */
   answerOrder: string[] | null;
+  /** Double points: the night's final question, when the host turned the bonus on. */
+  isBonus: boolean;
 };
+
+/** A team as the venue screen shows it: name, avatar (0–14) and colour (0–7). */
+export type VenueTeam = { name: string; avatar: number; colour: number };
+
+/** A leaderboard line on the venue screen. */
+export type VenueLeaderboardRow = VenueTeam & {
+  rank: number;
+  score: number;
+  /** Places moved since the last question: positive up, negative down. */
+  move: number;
+  /** Tied on points with the team above: how much slower (ms), shown as "+3.1s". */
+  behindMs: number | null;
+};
+
+/** One of the first three teams to lock in an answer to the open question. */
+export type VenueFastTeam = VenueTeam & { answerMs: number; score: number };
 
 /** What the venue screen shows. Never includes a correct answer while teams can still answer. */
 export type VenueView = {
@@ -43,7 +61,7 @@ export type VenueView = {
   /** The join address without "https://" or the PIN, short enough to read out: "quiznightdrama.co.ke/join". */
   joinAddress: string;
   qrSvg: string | null;
-  teams: string[];
+  teams: VenueTeam[];
   maxTeams: number | null;
   playersPerTeam: number | null;
   round: { number: number; topic: string } | null;
@@ -56,6 +74,10 @@ export type VenueView = {
   /** During the break: the podium place the host has revealed, or null for the break screen. */
   reveal: PodiumPlace | null;
   openDisputes: number;
+  /** After a question's time is up and the host shows it: the leaderboard, or null. */
+  leaderboard: VenueLeaderboardRow[] | null;
+  /** While a question is open: the first 3 teams to lock in, fastest first (never whether they're right). */
+  fastest: VenueFastTeam[];
 };
 
 /** The join link without its scheme or query, for reading out on screen. */
@@ -128,6 +150,7 @@ export function currentQuestion(game: HostGame): VenueQuestion | null {
     acceptsRange: question.type === "range" && question.min < question.max,
     answer: question.type !== "info" && question.type !== "reorder" && game.secondsLeft === 0 ? describeAnswer(question) : null,
     answerOrder: question.type === "reorder" && game.secondsLeft === 0 ? question.items : null,
+    isBonus: (latest.multiplier ?? 1) > 1,
   };
 }
 
@@ -159,7 +182,7 @@ export async function getVenueView(): Promise<VenueView | null> {
             color: { dark: "#1C1A2B", light: "#FFFFFF" },
           })
         : null,
-    teams: game.teams.map((team) => team.name),
+    teams: game.teams.map(venueTeam),
     maxTeams: game.maxTeams,
     playersPerTeam: game.playersPerTeam,
     round: game.phase === "lobby" || !round ? null : { number: round.number, topic: round.topic },
@@ -169,5 +192,37 @@ export async function getVenueView(): Promise<VenueView | null> {
     roundResults: game.phase === "marking" ? (game.roundResults.find((entry) => entry.roundNumber === game.currentRound) ?? null) : null,
     reveal: revealedPlace(game, openDisputes),
     openDisputes,
+    leaderboard: game.phase === "question" && game.leaderboardShown ? leaderboardRows(game) : null,
+    fastest: fastestTeams(game),
   };
+}
+
+const venueTeam = (team: HostGame["teams"][number]): VenueTeam => ({ name: team.name, avatar: team.avatar ?? 0, colour: team.colour ?? 0 });
+
+/** How many teams the leaderboard shows: enough to matter, few enough to read across a room. */
+export const LEADERBOARD_SIZE = 8;
+
+/** The top teams after the latest question, with movement and time gaps on tied points. */
+export function leaderboardRows(game: HostGame): VenueLeaderboardRow[] {
+  const teamOf = new Map(game.teams.map((team) => [team.id, team]));
+  return game.leaderboard.slice(0, LEADERBOARD_SIZE).map((row) => {
+    const team = teamOf.get(row.teamId);
+    return { ...venueTeam(team ?? { id: row.teamId, name: row.name }), name: row.name, rank: row.rank, score: row.score, move: row.move, behindMs: row.behindMs };
+  });
+}
+
+/** The first 3 teams to lock in an answer to the open question, while its clock runs. */
+export function fastestTeams(game: HostGame): VenueFastTeam[] {
+  if (game.phase !== "question" || game.leaderboardShown || !game.secondsLeft) return [];
+  const latest = currentQuestion(game);
+  const round = game.rounds.find((entry) => entry.number === game.currentRound);
+  const slot = round?.questions.find((item) => item.position === game.shown - 1);
+  if (!latest || !slot || slot.question.type === "info") return [];
+  const teamOf = new Map(game.teams.map((team) => [team.id, team]));
+  const scoreOf = new Map(game.standings.map((entry) => [entry.teamId, entry.score]));
+  return game.answers
+    .filter((answer) => answer.questionId === slot.id && answer.answerMs != null && teamOf.has(answer.teamId))
+    .sort((a, b) => (a.answerMs ?? 0) - (b.answerMs ?? 0))
+    .slice(0, 3)
+    .map((answer) => ({ ...venueTeam(teamOf.get(answer.teamId)!), answerMs: answer.answerMs ?? 0, score: scoreOf.get(answer.teamId) ?? 0 }));
 }

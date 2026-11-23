@@ -61,6 +61,7 @@ export function QuestionCard({ question, isNewest, isOpen, clock, status, onSave
           {isOpen && <CountdownRing remaining={remaining} total={clock?.total ?? 30} size="sm" className="ms-auto" />}
         </div>
       )}
+      {question.isBonus && <Chip variant="warning" className="justify-self-start">Double points!</Chip>}
       <p className="font-bold">
         {question.number ? `${question.number}. ` : ""}
         {question.text}

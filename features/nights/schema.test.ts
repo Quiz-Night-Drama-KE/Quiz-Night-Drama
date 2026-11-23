@@ -16,3 +16,11 @@ describe("seconds per question", () => {
     expect(message("12.5")).toBe("Use a whole number of seconds.");
   });
 });
+
+describe("double points on the last question", () => {
+  it("is on only when the box is ticked", () => {
+    expect(newNightSchema.parse({ ...night, question_seconds: "30", final_bonus: "on" }).final_bonus).toBe(true);
+    expect(newNightSchema.parse({ ...night, question_seconds: "30", final_bonus: "" }).final_bonus).toBe(false);
+    expect(newNightSchema.parse({ ...night, question_seconds: "30" }).final_bonus).toBe(false);
+  });
+});

@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogFooter } from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
 import { FormField, TextField } from "@/components/ui/form-fields";
 import { CreatableCombobox } from "@/components/ui/creatable-combobox";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -19,7 +20,7 @@ type NightDetailsAction = (previous: NewNightState, formData: FormData) => Promi
 
 function blankValues(): NightDetails {
   const date = nextQuizDate();
-  return { venue: "", night_date: date, title: defaultNightTitle("", date), question_seconds: String(DEFAULT_QUESTION_SECONDS) };
+  return { venue: "", night_date: date, title: defaultNightTitle("", date), question_seconds: String(DEFAULT_QUESTION_SECONDS), final_bonus: "" };
 }
 
 type NightDetailsFormProps = {
@@ -115,6 +116,24 @@ export function NightDetailsForm({ action, venues, initialValues, submitLabel, p
           onChange={(event) => update("question_seconds", event.target.value)}
           fieldClassName="min-[600px]:col-span-2"
         />
+        <div className="flex items-start gap-3 min-[600px]:col-span-2">
+          <input type="hidden" name="final_bonus" value={values.final_bonus} />
+          <Checkbox
+            id="night-final-bonus"
+            aria-describedby="night-final-bonus-hint"
+            checked={values.final_bonus === "on"}
+            onCheckedChange={(checked) => update("final_bonus", checked ? "on" : "")}
+            className="mt-0.5"
+          />
+          <div className="grid gap-0.5">
+            <label htmlFor="night-final-bonus" className="font-bold">
+              Double points on the last question
+            </label>
+            <p id="night-final-bonus-hint" className="text-sm text-ink-600">
+              A final twist: the night’s last question is worth twice as much. The venue screen announces it.
+            </p>
+          </div>
+        </div>
       </div>
       <FormMessage>{state.errors?.form}</FormMessage>
       <DialogFooter>

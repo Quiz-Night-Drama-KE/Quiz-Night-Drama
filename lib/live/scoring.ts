@@ -25,24 +25,36 @@ export function isMarkedCorrect(mark: Mark | undefined): boolean {
   return !!mark && pointsFor(mark) >= (mark.maxPoints ?? 1);
 }
 
-export type Standing = { teamId: string; name: string; score: number; rank: number };
+/** timeMs: the team's total answer time on questions it scored on; it breaks ties on points. */
+export type Standing = { teamId: string; name: string; score: number; timeMs: number; rank: number };
 
-/** Teams by score, highest first; ties share a rank and are listed by name. */
+/**
+ * Teams by score, highest first. Teams on the same points are split by time: the lower total time
+ * on the answers they scored on ranks higher, so fast wrong guesses never help. Only teams equal on
+ * both share a rank (listed by name).
+ */
 export function standings(
   teams: { id: string; name: string }[],
-  marks: { teamId: string; questionId: string; mark: Mark }[],
+  marks: { teamId: string; questionId: string; mark: Mark; answerMs?: number | null }[],
   scoredQuestionIds: Set<string>,
 ): Standing[] {
-  const scores = new Map(teams.map((team) => [team.id, 0]));
-  for (const { teamId, questionId, mark } of marks) {
-    if (scoredQuestionIds.has(questionId) && scores.has(teamId)) {
-      scores.set(teamId, (scores.get(teamId) ?? 0) + pointsFor(mark));
-    }
+  const totals = new Map(teams.map((team) => [team.id, { score: 0, timeMs: 0 }]));
+  for (const { teamId, questionId, mark, answerMs } of marks) {
+    const total = totals.get(teamId);
+    if (!scoredQuestionIds.has(questionId) || !total) continue;
+    const points = pointsFor(mark);
+    total.score += points;
+    if (points > 0) total.timeMs += answerMs ?? 0;
   }
-  return rankByScore(
-    teams.map((team) => ({ teamId: team.id, name: team.name, score: scores.get(team.id) ?? 0 })),
-    (entry) => entry.score,
-  );
+  const entries = teams.map((team) => ({ teamId: team.id, name: team.name, ...(totals.get(team.id) ?? { score: 0, timeMs: 0 }) }));
+  const order = (a: (typeof entries)[number], b: (typeof entries)[number]) => b.score - a.score || a.timeMs - b.timeMs;
+  const sorted = [...entries].sort((a, b) => order(a, b) || a.name.localeCompare(b.name));
+  return sorted.map((entry) => ({ ...entry, rank: sorted.findIndex((other) => order(other, entry) === 0) + 1 }));
+}
+
+/** "3.1s": how far apart two teams on the same points are, for the leaderboard and podium. */
+export function formatSeconds(ms: number): string {
+  return `${(ms / 1000).toFixed(1)}s`;
 }
 
 /** Ranks entries by score, highest first; ties share a rank and are listed by name. */
@@ -118,22 +130,52 @@ export function roundResults(
 }
 
 /** A podium place: 1 is the winner, 2 the 1st runner-up, 3 the 2nd runner-up. */
-export type PodiumPlace = { place: 1 | 2 | 3; label: string; teams: string[]; score: number };
+/** isAheadOnTime: the next team had the same points, so this place was won on answer time. */
+export type PodiumPlace = { place: 1 | 2 | 3; label: string; teams: string[]; score: number; isAheadOnTime?: boolean };
 
 const PLACE_LABELS = { 1: "Winner", 2: "1st runner-up", 3: "2nd runner-up" } as const;
 
-/** The top three scores from final standings; tied teams share a place. */
+/** The top three places from final standings (points, then time); only teams equal on both share a place. */
 export function podium(finalStandings: Standing[]): PodiumPlace[] {
   const places: PodiumPlace[] = [];
+  let lastRank = 0;
   for (const entry of finalStandings) {
     const current = places.at(-1);
-    if (current && current.score === entry.score) {
+    if (current && entry.rank === lastRank) {
       current.teams.push(entry.name);
       continue;
     }
     if (places.length === 3) break;
     const place = (places.length + 1) as PodiumPlace["place"];
     places.push({ place, label: PLACE_LABELS[place], teams: [entry.name], score: entry.score });
+    lastRank = entry.rank;
+  }
+  // A place won on time: the team just below it had the same points.
+  for (const place of places) {
+    const lastTeam = finalStandings.findLast((entry) => entry.rank === finalStandings.find((other) => other.name === place.teams[0])?.rank);
+    const next = lastTeam ? finalStandings[finalStandings.indexOf(lastTeam) + 1] : undefined;
+    if (next && next.score === place.score) place.isAheadOnTime = true;
   }
   return places;
+}
+
+/** A leaderboard line: the team's place now, how many places it moved since the last question, and the time gap when tied on points. */
+export type LeaderboardRow = Standing & {
+  /** Places moved since the last question: positive is up, negative down, 0 none. */
+  move: number;
+  /** Same points as the team above: how much slower this team was (shown as "+3.1s"). */
+  behindMs: number | null;
+};
+
+/** The standings now, with each team's movement from the standings before the latest question. */
+export function leaderboard(now: Standing[], before: Standing[]): LeaderboardRow[] {
+  const placeBefore = new Map(before.map((entry, index) => [entry.teamId, index]));
+  return now.map((entry, index) => {
+    const above = now[index - 1];
+    return {
+      ...entry,
+      move: (placeBefore.get(entry.teamId) ?? index) - index,
+      behindMs: above && above.score === entry.score && above.rank !== entry.rank ? entry.timeMs - above.timeMs : null,
+    };
+  });
 }

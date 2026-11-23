@@ -2,6 +2,7 @@ import { MusicIcon } from "@/components/icons";
 import { SlideText } from "@/components/ui/slide-text";
 import { cn } from "@/lib/utils";
 import { QuestionClock } from "./CountdownRing";
+import { FastestTeams } from "./FastestTeams";
 import { Hint } from "./Hint";
 import type { VenueView } from "./venue";
 import { big, eyebrow, roundLabel } from "./venueStyles";
@@ -34,6 +35,11 @@ export function QuestionScreen({
           </span>
         )}
         <p className={eyebrow}>{roundLabel(view.round)}</p>
+        {question.isBonus && (
+          <span className="rounded-pill bg-butter-400 px-4 py-1 font-display text-[clamp(1rem,min(1.6vw,2.56vh),1.4rem)] font-extrabold text-indigo-800 motion-safe:animate-pulse">
+            Double points!
+          </span>
+        )}
         {question.type !== "info" && (
           <QuestionClock secondsLeft={view.secondsLeft} questionId={`${question.number}:${question.text}`} total={view.questionSeconds} size="lg" className="ms-auto" />
         )}
@@ -117,6 +123,7 @@ export function QuestionScreen({
           <span className="font-display text-[clamp(1.6rem,min(3.4vw,5.44vh),3.2rem)] leading-tight font-extrabold">{question.answer}</span>
         </div>
       )}
+      <FastestTeams teams={view.fastest ?? []} />
     </div>
   );
 }

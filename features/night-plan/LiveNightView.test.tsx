@@ -10,6 +10,7 @@ const plan = {
   venue: "Kilimani",
   nightDate: "2026-12-04",
   questionSeconds: 30,
+  finalBonus: false,
   status: "live",
   rounds: [
     {

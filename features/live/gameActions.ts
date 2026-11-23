@@ -2,7 +2,7 @@
 
 import { getHost } from "@/lib/auth/host";
 import { advanceGame, type GamePhase, type HostStep, revealError, type RevealStep } from "@/lib/live/state";
-import { id, loadGame, markRound, refresh, SIGNED_OUT, type ActionResult } from "./liveActionHelpers";
+import { id, loadGame, markQuestions, markRound, refresh, SIGNED_OUT, type ActionResult } from "./liveActionHelpers";
 
 const STEPS = ["startRound", "revealNext", "endRound", "nextRound", "finish"] as const;
 
@@ -57,6 +57,8 @@ export async function advance(gameId: string, step: HostStep): Promise<ActionRes
       current_round: state.currentRound,
       shown: state.shown,
       marked_rounds: state.markedRounds,
+      // A new question (or the end of the round) takes the leaderboard off the screen.
+      leaderboard_shown: false,
       // A new question on screen starts its clock.
       ...(state.phase === "question" && (state.shown !== game.shown || state.currentRound !== game.current_round) ? { revealed_at: new Date().toISOString() } : {}),
     })
@@ -103,6 +105,34 @@ export async function abandonGame(gameId: string): Promise<ActionResult> {
   const { error } = await host.supabase.from("games").update({ phase: "closed", closed_at: new Date().toISOString() }).eq("id", gameId);
   if (error) return { error: "The game couldn’t be ended. Try again." };
   await host.supabase.from("nights").update({ status: "draft" }).eq("id", game.night_id);
+  refresh();
+  return {};
+}
+
+/**
+ * After a question's time is up: marks it and puts the leaderboard on the venue screen, with each
+ * team's place now and how it moved. The next question takes it away again.
+ */
+export async function showLeaderboard(gameId: string): Promise<ActionResult> {
+  if (!id.safeParse(gameId).success) return { error: "That game isn’t running." };
+  const host = await getHost();
+  if (!host) return { error: SIGNED_OUT };
+  const game = await loadGame(host, gameId);
+  if (!game || game.phase !== "question") return { error: "There’s no question to show the leaderboard for." };
+  if (game.revealed_at && Date.now() < new Date(game.revealed_at).getTime() + game.question_seconds * 1000) {
+    return { error: "Wait for the clock to run out first." };
+  }
+  const { data: slot } = await host.supabase
+    .from("game_questions")
+    .select("question_id, points_multiplier")
+    .eq("game_id", gameId)
+    .eq("round_number", game.current_round)
+    .eq("position", game.shown - 1)
+    .maybeSingle();
+  const markError = await markQuestions(host, gameId, slot ? [slot] : []);
+  if (markError) return { error: markError };
+  const { error } = await host.supabase.from("games").update({ leaderboard_shown: true }).eq("id", gameId).eq("shown", game.shown);
+  if (error) return { error: "The leaderboard couldn’t be shown. Try again." };
   refresh();
   return {};
 }

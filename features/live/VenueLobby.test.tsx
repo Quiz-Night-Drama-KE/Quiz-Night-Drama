@@ -12,7 +12,7 @@ const view: VenueView = {
   joinUrl: "https://example.com/join?pin=482913",
   joinAddress: "example.com/join",
   qrSvg: null,
-  teams: ["Brainiacs", "Cheetahs"],
+  teams: [{ name: "Brainiacs", avatar: 0, colour: 0 }, { name: "Cheetahs", avatar: 1, colour: 1 }],
   maxTeams: null,
   playersPerTeam: null,
   round: null,
@@ -22,6 +22,8 @@ const view: VenueView = {
   roundResults: null,
   reveal: null,
   openDisputes: 0,
+  leaderboard: null,
+  fastest: [],
 };
 
 describe("VenueLobby", () => {

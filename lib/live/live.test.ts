@@ -70,10 +70,44 @@ describe("scoring", () => {
       { teamId: "c", questionId: "info", mark: right },
     ];
     expect(standings(teams, marks, new Set(["q1", "q2"]))).toEqual([
-      { teamId: "a", name: "The Titans", score: 2, rank: 1 },
-      { teamId: "b", name: "Brainiacs", score: 1, rank: 2 },
-      { teamId: "c", name: "Cheetahs", score: 1, rank: 2 },
+      { teamId: "a", name: "The Titans", score: 2, timeMs: 0, rank: 1 },
+      { teamId: "b", name: "Brainiacs", score: 1, timeMs: 0, rank: 2 },
+      { teamId: "c", name: "Cheetahs", score: 1, timeMs: 0, rank: 2 },
     ]);
+  });
+
+  it("splits teams on the same points by their total time on the answers they got right", () => {
+    const teams = [
+      { id: "a", name: "Titans" },
+      { id: "b", name: "Eagles" },
+    ];
+    const right = { autoCorrect: true, override: null };
+    const wrong = { autoCorrect: false, override: null };
+    const marks = [
+      { teamId: "a", questionId: "q1", mark: right, answerMs: 9000 },
+      { teamId: "b", questionId: "q1", mark: right, answerMs: 4000 },
+      // A fast wrong answer adds no time: guessing quickly never helps.
+      { teamId: "b", questionId: "q2", mark: wrong, answerMs: 500 },
+      { teamId: "a", questionId: "q2", mark: wrong, answerMs: 20000 },
+    ];
+    expect(standings(teams, marks, new Set(["q1", "q2"])).map(({ name, rank, timeMs }) => [name, rank, timeMs])).toEqual([
+      ["Eagles", 1, 4000],
+      ["Titans", 2, 9000],
+    ]);
+  });
+
+  it("never lets time beat a point", () => {
+    const teams = [
+      { id: "a", name: "Slow" },
+      { id: "b", name: "Fast" },
+    ];
+    const right = { autoCorrect: true, override: null };
+    const marks = [
+      { teamId: "a", questionId: "q1", mark: right, answerMs: 29000 },
+      { teamId: "a", questionId: "q2", mark: right, answerMs: 29000 },
+      { teamId: "b", questionId: "q1", mark: right, answerMs: 1000 },
+    ];
+    expect(standings(teams, marks, new Set(["q1", "q2"]))[0].name).toBe("Slow");
   });
 });
 

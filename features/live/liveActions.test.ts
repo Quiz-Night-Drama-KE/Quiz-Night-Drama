@@ -9,7 +9,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/auth/host", () => ({ getHost: vi.fn() }));
 
 const { startGame, newPin, removeTeam } = await import("./startActions");
-const { advance, abandonGame, revealPlace } = await import("./gameActions");
+const { advance, abandonGame, revealPlace, showLeaderboard } = await import("./gameActions");
 const { setMark, setPoints, settleDispute } = await import("./markActions");
 const { closeGame } = await import("./closeActions");
 
@@ -67,9 +67,34 @@ describe("startGame", () => {
     });
     expect(await startGame(NIGHT)).toEqual({});
     expect(writes(queries, "games", "insert")[0].payload).toMatchObject({ org_id: ORG, night_id: NIGHT, pin: expect.stringMatching(/^\d{6}$/) });
-    expect(writes(queries, "game_questions", "insert")[0].payload).toEqual([{ game_id: GAME, question_id: QUESTION, org_id: ORG, round_number: 0, round_topic: "Kenya", position: 0 }]);
+    expect(writes(queries, "game_questions", "insert")[0].payload).toEqual([{ game_id: GAME, question_id: QUESTION, org_id: ORG, round_number: 0, round_topic: "Kenya", position: 0, points_multiplier: 1 }]);
     expect(writes(queries, "nights", "update")[0].payload).toEqual({ status: "live" });
     expect(revalidatePath).toHaveBeenCalledWith("/plan");
+  });
+
+  it("doubles the night's last scored question when the host turned on the final bonus", async () => {
+    const LAST = "00000000-0000-4000-8000-0000000000a1";
+    const SLIDE = "00000000-0000-4000-8000-0000000000a2";
+    const night = {
+      id: NIGHT,
+      org_id: ORG,
+      status: "draft",
+      final_bonus: true,
+      rounds: [{ id: ROUND, position: 0, topic: "Kenya" }],
+      questions: [
+        { id: QUESTION, round_id: ROUND, position: 0, created_at: "2026-01-01", status: "approved", type: "button" },
+        { id: LAST, round_id: ROUND, position: 1, created_at: "2026-01-01", status: "approved", type: "typeanswer" },
+        { id: SLIDE, round_id: ROUND, position: 2, created_at: "2026-01-01", status: "approved", type: "info" },
+      ],
+    };
+    const { queries } = signIn((query) => {
+      if (query.table === "nights" && query.action === "select") return { data: night };
+      if (query.table === "games" && query.action === "insert") return { data: { id: GAME } };
+    });
+    expect(await startGame(NIGHT)).toEqual({});
+    expect(writes(queries, "games", "insert")[0].payload).toMatchObject({ final_bonus: true });
+    const slots = writes(queries, "game_questions", "insert")[0].payload as { question_id: string; points_multiplier: number }[];
+    expect(slots.map((slot) => [slot.question_id, slot.points_multiplier])).toEqual([[QUESTION, 1], [LAST, 2], [SLIDE, 1]]);
   });
 
   it("saves the host's team limits on the new game, with blanks as no limit", async () => {
@@ -233,6 +258,29 @@ describe("advance", () => {
     expect(mark.payload).toEqual({ auto_correct: false, auto_points: 1, is_close_match: false, override: null, override_points: null });
     expect(hasEq(mark, "game_id", GAME)).toBe(true);
     expect(writes(queries, "games", "update")[0].payload).toMatchObject({ phase: "marking", marked_rounds: 1 });
+  });
+});
+
+describe("showLeaderboard", () => {
+  it("won't show it while the question's clock is still running", async () => {
+    const { queries } = signIn((query) => {
+      if (isGameLoad(query)) return { data: { ...runningGame(), revealed_at: new Date().toISOString(), question_seconds: 30 } };
+    });
+    expect(await showLeaderboard(GAME)).toEqual({ error: "Wait for the clock to run out first." });
+    expect(writes(queries, "games", "update")).toHaveLength(0);
+  });
+
+  it("marks the question, doubling a bonus question's points, then puts the leaderboard on screen", async () => {
+    const expired = new Date(Date.now() - 31_000).toISOString();
+    const { queries } = signIn((query) => {
+      if (isGameLoad(query)) return { data: { ...runningGame(), revealed_at: expired, question_seconds: 30 } };
+      if (query.table === "game_questions") return { data: { question_id: QUESTION, points_multiplier: 2 } };
+      if (query.table === "questions") return { data: [{ id: QUESTION, type: "typeanswer", text: "Capital?", body: null, options: null, answer: { value: "Nairobi", alts: [] } }] };
+      if (query.table === "answers" && query.action === "select") return { data: [{ team_id: TEAM, question_id: QUESTION, payload: { value: "Nairobi" } }] };
+    });
+    expect(await showLeaderboard(GAME)).toEqual({});
+    expect(writes(queries, "answers", "update")[0].payload).toMatchObject({ auto_correct: true, auto_points: 2 });
+    expect(writes(queries, "games", "update")[0].payload).toEqual({ leaderboard_shown: true });
   });
 });
 

@@ -21,7 +21,7 @@ const view: PlayerView = {
   phase: "question",
   secondsLeft: null,
   questionSeconds: 30,
-  team: { id: "t", name: "Brainiacs" },
+  team: { id: "t", name: "Brainiacs", avatar: 4, colour: 1 },
   score: 1,
   round: { number: 1, topic: "Geography" },
   current: [
@@ -181,6 +181,13 @@ describe("PlayerScreen", () => {
       screen.getByRole("button", { name: "Submit answer" }),
     );
     await waitFor(() => expect(submitAnswer).toHaveBeenCalledWith("q3", ["Nairobi", "Nakuru"]));
+  });
+
+  it("shows the team's avatar, and flags a double-points question", async () => {
+    mockState({ ...view, current: [{ ...view.current[0], isBonus: true }] });
+    const { container } = render(<PlayerScreen />);
+    expect(await screen.findByText("Double points!")).toBeInTheDocument();
+    expect(container.querySelector("svg[data-avatar]")).toHaveAttribute("data-avatar", "Frog");
   });
 
   it("offers no Leave game once questions have started", async () => {

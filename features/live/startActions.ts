@@ -20,7 +20,7 @@ export async function startGame(nightId: string, limits: { maxTeams?: string | n
 
   const { data: night } = await supabase
     .from("nights")
-    .select("id, org_id, status, question_seconds, rounds!rounds_night_id_fkey(id, position, topic), questions!questions_night_id_fkey(id, round_id, position, created_at, status)")
+    .select("id, org_id, status, question_seconds, final_bonus, rounds!rounds_night_id_fkey(id, position, topic), questions!questions_night_id_fkey(id, round_id, position, created_at, status, type)")
     .eq("id", nightId)
     .maybeSingle();
   if (!night || night.status !== "draft") return { error: "That quiz night can’t be started." };
@@ -40,13 +40,15 @@ export async function startGame(nightId: string, limits: { maxTeams?: string | n
   // Retry with a new PIN in the rare case another running game already has it.
   let gameId: string | null = null;
   for (let attempt = 0; attempt < 5 && !gameId; attempt++) {
-    const { data, error } = await supabase.from("games").insert({ org_id: night.org_id, night_id: night.id, pin: generatePin(), max_teams: maxTeams, players_per_team: playersPerTeam, question_seconds: night.question_seconds }).select("id").single();
+    const { data, error } = await supabase.from("games").insert({ org_id: night.org_id, night_id: night.id, pin: generatePin(), max_teams: maxTeams, players_per_team: playersPerTeam, question_seconds: night.question_seconds, final_bonus: night.final_bonus }).select("id").single();
     if (data) gameId = data.id;
     else if (error?.code !== UNIQUE_VIOLATION) return { error: "The game couldn’t be started. Try again." };
     else if (error.message.includes("games_running_org_key")) return { error: "Another game is already running. End it first." };
   }
   if (!gameId) return { error: "The game couldn’t be started. Try again." };
 
+  // Double points, when the host turned it on, go to the night's last scored question (not an info slide).
+  const bonusId = night.final_bonus ? slots.flat().findLast(({ question }) => question.type !== "info")?.question.id : undefined;
   const { error: slotError } = await supabase.from("game_questions").insert(
     slots.flatMap((roundSlots, roundNumber) =>
       roundSlots.map(({ question, round }, position) => ({
@@ -56,6 +58,7 @@ export async function startGame(nightId: string, limits: { maxTeams?: string | n
         round_number: roundNumber,
         round_topic: round.topic,
         position,
+        points_multiplier: question.id === bonusId ? 2 : 1,
       })),
     ),
   );

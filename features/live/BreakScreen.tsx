@@ -40,6 +40,7 @@ function PlaceReveal({ place }: Readonly<{ place: PodiumPlace }>) {
           <p className="text-[clamp(1.1rem,min(2vw,3.2vh),1.8rem)] text-(--color-screen-muted) tabular-nums">
             {place.score} point{plural(place.score)}
             {place.teams.length > 1 && ", tied"}
+            {place.isAheadOnTime && ", won on time"}
           </p>
         </div>
       ) : (

@@ -1,3 +1,4 @@
+import { TeamAvatar } from "@/components/brand/TeamAvatar";
 import { UsersIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { PinTiles } from "./PinTiles";
@@ -88,10 +89,11 @@ export function VenueLobby({ view }: Readonly<{ view: VenueView }>) {
               )}
               {shownTeams.map((team) => (
                 <li
-                  key={team}
-                  className="rounded-pill bg-(--color-screen-bg) px-3 py-1 text-[clamp(0.9rem,min(1.2vw,1.92vh),1.1rem)] font-bold animate-in fade-in-0 zoom-in-95"
+                  key={team.name}
+                  className="flex items-center gap-2 rounded-pill bg-(--color-screen-bg) py-1 ps-1 pe-3 text-[clamp(0.9rem,min(1.2vw,1.92vh),1.1rem)] font-bold animate-in fade-in-0 zoom-in-95"
                 >
-                  {team}
+                  <TeamAvatar avatar={team.avatar} colour={team.colour} className="size-[1.9em]" />
+                  {team.name}
                 </li>
               ))}
             </ul>

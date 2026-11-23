@@ -10,6 +10,8 @@ export const newNightSchema = z.object({
     .int("Use a whole number of seconds.")
     .min(5, "Give teams at least 5 seconds.")
     .max(300, "Keep it to 300 seconds (5 minutes) or less."),
+  /** Double points on the night's last question. Sent as "on" when ticked. */
+  final_bonus: z.preprocess((value) => value === "on", z.boolean()),
 });
 
 /** Seconds per question when the host doesn't change it. */

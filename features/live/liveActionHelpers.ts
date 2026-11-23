@@ -20,16 +20,26 @@ export function refresh() {
 export type Host = NonNullable<Awaited<ReturnType<typeof getHost>>>;
 
 export async function loadGame(host: Host, gameId: string) {
-  const { data } = await host.supabase.from("games").select("id, night_id, phase, current_round, shown, marked_rounds, reveal_step, pin, revealed_at, question_seconds").eq("id", gameId).neq("phase", "closed").maybeSingle();
+  const { data } = await host.supabase.from("games").select("id, night_id, phase, current_round, shown, marked_rounds, reveal_step, pin, revealed_at, question_seconds, leaderboard_shown").eq("id", gameId).neq("phase", "closed").maybeSingle();
   return data;
 }
 
 /** Marks every answer in a round automatically. Returns an error message, or null. */
 export async function markRound(host: Host, gameId: string, round: number): Promise<string | null> {
+  const { data: slots } = await host.supabase.from("game_questions").select("question_id, points_multiplier").eq("game_id", gameId).eq("round_number", round);
+  return markQuestions(host, gameId, slots ?? []);
+}
+
+/**
+ * Marks every answer to these questions automatically, clearing any host change. Each question is
+ * marked when its time is up (for the leaderboard), and the round again when it ends.
+ * A question with double points (the final bonus) scores twice what it would.
+ */
+export async function markQuestions(host: Host, gameId: string, slots: { question_id: string; points_multiplier: number }[]): Promise<string | null> {
   const { supabase } = host;
-  const { data: slots } = await supabase.from("game_questions").select("question_id").eq("game_id", gameId).eq("round_number", round);
-  const ids = (slots ?? []).map((slot) => slot.question_id);
+  const ids = slots.map((slot) => slot.question_id);
   if (!ids.length) return null;
+  const multiplierOf = new Map(slots.map((slot) => [slot.question_id, slot.points_multiplier]));
   const [{ data: rows }, { data: answers }] = await Promise.all([
     supabase.from("questions").select("id, type, text, body, options, answer").in("id", ids),
     supabase.from("answers").select("team_id, question_id, payload").eq("game_id", gameId).in("question_id", ids),
@@ -39,12 +49,13 @@ export async function markRound(host: Host, gameId: string, round: number): Prom
     const question = questions.get(answer.question_id);
     if (!question || question.type === "info") continue;
     const { correct, isCloseMatch, points } = markAnswer(answer.payload, question);
+    const multiplier = multiplierOf.get(answer.question_id) ?? 1;
     const { error } = await supabase
       .from("answers")
       .update({
         auto_correct: correct,
         // Only questions worth more than 1 need points; for the rest, right means 1.
-        auto_points: maxPointsOf(question) > 1 ? points : null,
+        auto_points: maxPointsOf(question) * multiplier > 1 ? points * multiplier : null,
         is_close_match: isCloseMatch,
         override: null,
         override_points: null,

@@ -13,6 +13,7 @@ export async function createNight(previous: NewNightState, formData: FormData): 
     night_date: formData.get("night_date") ?? "",
     title: formData.get("title") ?? "",
     question_seconds: formData.get("question_seconds") ?? "",
+    final_bonus: formData.get("final_bonus") ?? "",
   });
   if (!parsed.success) {
     const errors: NewNightState["errors"] = {};

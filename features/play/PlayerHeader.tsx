@@ -1,3 +1,4 @@
+import { TeamAvatar } from "@/components/brand/TeamAvatar";
 import { Volume2Icon, VolumeXIcon } from "@/components/icons";
 import { Chip } from "@/components/ui/badge";
 import { Toggle } from "@/components/ui/toggle";
@@ -9,9 +10,12 @@ type Props = { view: PlayerView; isSoundOn: boolean; toggleSound: () => void };
 export function PlayerHeader({ view, isSoundOn, toggleSound }: Readonly<Props>) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <div>
-        <h1 className="font-display text-[1.5rem] leading-tight font-extrabold">{view.team.name}</h1>
-        <p className="text-sm text-ink-600">{view.title}</p>
+      <div className="flex min-w-0 items-center gap-3">
+        <TeamAvatar avatar={view.team.avatar} colour={view.team.colour} className="size-12" />
+        <div className="min-w-0">
+          <h1 className="font-display text-[1.5rem] leading-tight font-extrabold">{view.team.name}</h1>
+          <p className="text-sm text-ink-600">{view.title}</p>
+        </div>
       </div>
       <div className="flex items-center gap-1">
         <Toggle pressed={isSoundOn} onPressedChange={toggleSound} size="sm" aria-label={isSoundOn ? "Turn the new-question sound off" : "Turn the new-question sound on"} className="size-9 justify-center px-0 data-pressed:bg-indigo-100 data-pressed:text-indigo-700">

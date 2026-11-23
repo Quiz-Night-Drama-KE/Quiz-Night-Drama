@@ -23,6 +23,7 @@ function PodiumCard({ place, isOnScreen }: Readonly<{ place: PodiumPlace; isOnSc
       <p className="text-sm text-ink-600 tabular-nums">
         {place.score} point{plural(place.score)}
         {place.teams.length > 1 && ", tied"}
+        {place.isAheadOnTime && ", ahead on time"}
       </p>
       {isOnScreen && (
         <p className="flex items-center gap-1 text-sm font-bold text-success">

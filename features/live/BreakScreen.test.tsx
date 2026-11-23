@@ -13,7 +13,7 @@ const view: VenueView = {
   joinUrl: "",
   joinAddress: "",
   qrSvg: null,
-  teams: ["Brainiacs", "Cheetahs", "Dolphins"],
+  teams: [{ name: "Brainiacs", avatar: 0, colour: 0 }, { name: "Cheetahs", avatar: 1, colour: 1 }, { name: "Dolphins", avatar: 2, colour: 2 }],
   maxTeams: null,
   playersPerTeam: null,
   round: { number: 2, topic: "Music" },
@@ -23,6 +23,8 @@ const view: VenueView = {
   roundResults: null,
   reveal: null,
   openDisputes: 0,
+  leaderboard: null,
+  fastest: [],
 };
 
 afterEach(() => vi.useRealTimers());

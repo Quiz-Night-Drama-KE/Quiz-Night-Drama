@@ -17,7 +17,7 @@ const rawSchema = z.object({
     title: z.string().nullable(),
     venue: z.string().nullable(),
   }),
-  team: z.object({ id: z.string(), name: z.string() }),
+  team: z.object({ id: z.string(), name: z.string(), avatar: z.number().nullable().optional(), colour: z.number().nullable().optional() }),
   rounds: z.array(z.object({ number: z.number(), topic: z.string() })),
   questions: z.array(
     z.object({
@@ -33,6 +33,7 @@ const rawSchema = z.object({
       image: z.string().nullable().optional(),
       checkin: z.array(z.string()).nullable().optional(),
       musicAsk: z.enum(["song", "artist", "both"]).nullable().optional(),
+      multiplier: z.number().optional(),
       answer: z.unknown().nullable(),
     }),
   ),
@@ -40,7 +41,8 @@ const rawSchema = z.object({
   disputes: z.array(z.object({ questionId: z.string(), status: z.enum(["open", "awarded", "kept"]), reply: z.string() })),
 });
 
-export type CurrentQuestion = OpenQuestion & { number: number | null; myAnswer: string | string[] | null };
+/** isBonus: double points (the night's last question, when the host turned it on). */
+export type CurrentQuestion = OpenQuestion & { number: number | null; myAnswer: string | string[] | null; isBonus?: boolean };
 
 export type MarkedQuestion = {
   id: string;
@@ -60,7 +62,8 @@ export type PlayerView = {
   title: string;
   venue: string;
   phase: GamePhase;
-  team: { id: string; name: string };
+  /** avatar (0–14) and colour (0–7), picked at random when the team joined. */
+  team: { id: string; name: string; avatar: number; colour: number };
   score: number;
   round: { number: number; topic: string } | null;
   /** The open round's revealed questions, while answers are being taken. Only the last (newest) takes answers. */
@@ -113,6 +116,7 @@ export function buildPlayerView(raw: unknown): PlayerView | null {
           imageUrl: slideImageUrl(question.image),
           checkinOptions: question.checkin ?? null,
           musicAsk: question.musicAsk ?? null,
+          isBonus: (question.multiplier ?? 1) > 1,
           number,
           myAnswer: valueOf(answerFor(question.id)?.payload),
         }))
@@ -150,7 +154,7 @@ export function buildPlayerView(raw: unknown): PlayerView | null {
     title: game.title ?? "Quiz night",
     venue: game.venue ?? "",
     phase: game.phase,
-    team,
+    team: { id: team.id, name: team.name, avatar: team.avatar ?? 0, colour: team.colour ?? 0 },
     score: marked.reduce((sum, round) => sum + round.score, 0),
     round: game.phase === "lobby" ? null : { number: game.currentRound, topic: topicOf(game.currentRound) },
     current,

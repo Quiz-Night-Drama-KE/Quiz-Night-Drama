@@ -97,6 +97,7 @@ export type Database = {
       }
       answers: {
         Row: {
+          answer_ms: number | null
           auto_correct: boolean | null
           auto_points: number | null
           game_id: string
@@ -110,6 +111,7 @@ export type Database = {
           team_id: string
         }
         Insert: {
+          answer_ms?: number | null
           auto_correct?: boolean | null
           auto_points?: number | null
           game_id: string
@@ -123,6 +125,7 @@ export type Database = {
           team_id: string
         }
         Update: {
+          answer_ms?: number | null
           auto_correct?: boolean | null
           auto_points?: number | null
           game_id?: string
@@ -208,6 +211,7 @@ export type Database = {
       }
       game_questions: {
         Row: {
+          points_multiplier: number
           game_id: string
           org_id: string
           position: number
@@ -216,6 +220,7 @@ export type Database = {
           round_topic: string
         }
         Insert: {
+          points_multiplier?: number
           game_id: string
           org_id: string
           position: number
@@ -224,6 +229,7 @@ export type Database = {
           round_topic: string
         }
         Update: {
+          points_multiplier?: number
           game_id?: string
           org_id?: string
           position?: number
@@ -250,6 +256,8 @@ export type Database = {
       }
       games: {
         Row: {
+          final_bonus: boolean
+          leaderboard_shown: boolean
           question_seconds: number
           revealed_at: string | null
           closed_at: string | null
@@ -269,6 +277,8 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          final_bonus?: boolean
+          leaderboard_shown?: boolean
           question_seconds?: number
           revealed_at?: string | null
           closed_at?: string | null
@@ -288,6 +298,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          final_bonus?: boolean
+          leaderboard_shown?: boolean
           question_seconds?: number
           revealed_at?: string | null
           closed_at?: string | null
@@ -325,6 +337,7 @@ export type Database = {
       }
       nights: {
         Row: {
+          final_bonus: boolean
           question_seconds: number
           created_at: string
           id: string
@@ -339,6 +352,7 @@ export type Database = {
           venue_key: string | null
         }
         Insert: {
+          final_bonus?: boolean
           question_seconds?: number
           created_at?: string
           id?: string
@@ -353,6 +367,7 @@ export type Database = {
           venue_key?: string | null
         }
         Update: {
+          final_bonus?: boolean
           question_seconds?: number
           created_at?: string
           id?: string
@@ -706,6 +721,8 @@ export type Database = {
       }
       teams: {
         Row: {
+          avatar: number | null
+          colour: number | null
           device_hash: string | null
           game_id: string
           id: string
@@ -716,6 +733,8 @@ export type Database = {
           token_hash: string
         }
         Insert: {
+          avatar?: number | null
+          colour?: number | null
           device_hash?: string | null
           game_id: string
           id?: string
@@ -726,6 +745,8 @@ export type Database = {
           token_hash: string
         }
         Update: {
+          avatar?: number | null
+          colour?: number | null
           device_hash?: string | null
           game_id?: string
           id?: string
