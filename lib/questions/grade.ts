@@ -67,6 +67,11 @@ function gradeTypedAnswer(submitted: SubmittedAnswer, accepted: string[]): Grade
   if (targets.includes(answer)) {
     return { ok: true };
   }
+  // A number answer ("3", "47") also accepts the number with words around it: "3 counties", "three".
+  const submittedNumber = parseNumber(submitted);
+  if (submittedNumber !== null && accepted.some((target) => /^\s*-?[\d,]+(\.\d+)?\s*$/.test(target) && parseNumber(target) === submittedNumber)) {
+    return { ok: true };
+  }
   for (const target of targets) {
     const allowedTypos = target.length >= 10 ? 2 : 1;
     if (target.length >= 5 && editDistance(answer, target) <= allowedTypos) {

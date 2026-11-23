@@ -42,6 +42,15 @@ describe("gradeAnswer", () => {
     expect(gradeAnswer("tall", range).ok).toBe(false);
   });
 
+  it("reads the number out of words around it: units, 'about', or a number word", () => {
+    expect(gradeAnswer("5,199 metres", range).ok).toBe(true);
+    expect(gradeAnswer("about 5200", range).ok).toBe(true);
+    const counties = { ...range, value: 3, min: 3, max: 3, unit: "counties" };
+    expect(gradeAnswer("3 counties", counties).ok).toBe(true);
+    expect(gradeAnswer("three counties", counties).ok).toBe(true);
+    expect(gradeAnswer("4 counties", counties).ok).toBe(false);
+  });
+
   it("ignores capitals, accents, punctuation and a leading 'the'", () => {
     expect(gradeAnswer("gidi gidi maji maji!", typed)).toEqual({ ok: true });
     expect(gradeAnswer("  GIDI   GIDI  ", typed)).toEqual({ ok: true });
@@ -61,6 +70,17 @@ describe("gradeAnswer", () => {
     const tiny: Question = { type: "typeanswer", text: "?", answer: "Moi", alts: [] };
     expect(gradeAnswer("Moi", tiny).ok).toBe(true);
     expect(gradeAnswer("Mo", tiny).ok).toBe(false);
+  });
+
+  it("accepts a number answer with words around it, but not a different number", () => {
+    const howMany: Question = { type: "typeanswer", text: "How many counties border Nairobi?", answer: "3", alts: [] };
+    expect(gradeAnswer("3", howMany).ok).toBe(true);
+    expect(gradeAnswer("3 counties", howMany).ok).toBe(true);
+    expect(gradeAnswer("Three counties", howMany).ok).toBe(true);
+    expect(gradeAnswer("13 counties", howMany).ok).toBe(false);
+    // Word answers that happen to contain a number still need the words.
+    const named: Question = { type: "typeanswer", text: "Band?", answer: "Maroon 5", alts: [] };
+    expect(gradeAnswer("5", named).ok).toBe(false);
   });
 
   it("marks blank typed answers wrong", () => {
