@@ -31,7 +31,7 @@ type PartFieldsProps = {
 /** The song or the artist: the answer, plus other spellings teams might type. */
 function PartFields({ ids, name, label, placeholder, answer, alts, onAnswer, onAlts, attention }: Readonly<PartFieldsProps>) {
   return (
-    <QuestionPart tone="correct" label={label} labelFor={`${ids}-${name}`} hint="Small typos are accepted anyway" attention={attention}>
+    <QuestionPart tone="correct" label={label} labelFor={`${ids}-${name}`} hint="Spelling must match exactly" attention={attention}>
       <DraftInput id={`${ids}-${name}`} value={answer} placeholder={placeholder} onValueChange={onAnswer} {...attentionInputProps(attention)} />
       {alts.map((alt, index) => (
         <DraftInput

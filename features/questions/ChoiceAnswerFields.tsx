@@ -73,7 +73,7 @@ export function TypeAnswerFields({ ids, draft, update, aiFor, attention }: Reado
       <QuestionPart tone="correct" label="Correct answer" labelFor={`${ids}-correct`} ai={aiFor("correct")} attention={note}>
         <DraftInput id={`${ids}-correct`} value={draft.correct} placeholder="The right answer" onValueChange={(correct) => update({ correct })} {...attentionInputProps(note)} />
       </QuestionPart>
-      <QuestionPart tone="accepted" label="Other accepted answers" hint="Small typos are accepted anyway" ai={aiFor("alternatives")}>
+      <QuestionPart tone="accepted" label="Other accepted answers" hint="Spelling must match exactly: add common spellings here" ai={aiFor("alternatives")}>
         {draft.alts.map((alt, index) => (
           <DraftInput
             key={`${ids}-alt-${index}`}

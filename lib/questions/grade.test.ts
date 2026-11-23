@@ -58,15 +58,13 @@ describe("gradeAnswer", () => {
     expect(gradeAnswer("shíllíng", shortTyped)).toEqual({ ok: true });
   });
 
-  it("accepts 1 typo from 5 characters and 2 from 10, flagged as close", () => {
-    expect(gradeAnswer("Shiling", shortTyped)).toEqual({ ok: true, isCloseMatch: true });
-    expect(gradeAnswer("Shlling", shortTyped)).toEqual({ ok: true, isCloseMatch: true });
-    expect(gradeAnswer("Shilin", shortTyped).ok).toBe(false);
-    expect(gradeAnswer("Gidy Gidy Maji Maji", typed)).toEqual({ ok: true, isCloseMatch: true });
-    expect(gradeAnswer("Gidy Gidy Maji Majy Majo", typed).ok).toBe(false);
+  it("is strict about spelling: a typo is wrong, however small", () => {
+    expect(gradeAnswer("Shiling", shortTyped).ok).toBe(false);
+    expect(gradeAnswer("Gidy Gidy Maji Maji", typed).ok).toBe(false);
+    expect(gradeAnswer("Gidi Gidi", typed)).toEqual({ ok: true });
   });
 
-  it("allows no typos in answers under 5 characters", () => {
+  it("allows no typos in short answers either", () => {
     const tiny: Question = { type: "typeanswer", text: "?", answer: "Moi", alts: [] };
     expect(gradeAnswer("Moi", tiny).ok).toBe(true);
     expect(gradeAnswer("Mo", tiny).ok).toBe(false);

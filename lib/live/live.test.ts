@@ -100,7 +100,8 @@ describe("answers", () => {
   });
 
   it("marks stored answers with the grading rules", () => {
-    expect(markAnswer({ value: "nairobbi" }, { type: "typeanswer", text: "?", answer: "Nairobi", alts: [] })).toEqual({ correct: true, isCloseMatch: true, points: 1 });
+    expect(markAnswer({ value: "nairobi" }, { type: "typeanswer", text: "?", answer: "Nairobi", alts: [] })).toEqual({ correct: true, isCloseMatch: false, points: 1 });
+    expect(markAnswer({ value: "nairobbi" }, { type: "typeanswer", text: "?", answer: "Nairobi", alts: [] })).toEqual({ correct: false, isCloseMatch: false, points: 0 });
     expect(markAnswer({ value: "5199" }, { type: "range", text: "?", value: 5199, min: 5000, max: 5400 })).toEqual({ correct: true, isCloseMatch: false, points: 1 });
     expect(markAnswer(null, { type: "typeanswer", text: "?", answer: "Nairobi", alts: [] })).toEqual({ correct: false, isCloseMatch: false, points: 0 });
   });

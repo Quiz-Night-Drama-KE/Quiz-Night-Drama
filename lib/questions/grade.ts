@@ -1,9 +1,9 @@
-import { editDistance, normalizeAnswer, parseNumber } from "./normalize";
+import { normalizeAnswer, parseNumber } from "./normalize";
 import type { MusicQuestion, Question, SubmittedAnswer } from "./types";
 
 /**
- * ok is null for info slides, which aren't scored. isCloseMatch marks a typed
- * answer accepted despite a typo, so the host can see it while marking.
+ * ok is null for info slides, which aren't scored. isCloseMatch is kept for answers marked
+ * before marking became strict (typos accepted); new answers never set it.
  */
 export type GradeResult = {
   ok: boolean | null;
@@ -55,8 +55,8 @@ function gradeMusic(submitted: SubmittedAnswer, question: MusicQuestion): GradeR
 }
 
 /**
- * Matches after normalising. Allows 1 typo in answers of 5+ characters and
- * 2 typos in answers of 10+, so "Nairobbi" still counts for "Nairobi".
+ * Strict, as quizzing is: the spelling must match one of the accepted answers. Capitals, spacing,
+ * punctuation, accents and a leading "the" are ignored; typos are not ("Nairobbi" is wrong).
  */
 function gradeTypedAnswer(submitted: SubmittedAnswer, accepted: string[]): GradeResult {
   const answer = normalizeAnswer(submitted);
@@ -71,12 +71,6 @@ function gradeTypedAnswer(submitted: SubmittedAnswer, accepted: string[]): Grade
   const submittedNumber = parseNumber(submitted);
   if (submittedNumber !== null && accepted.some((target) => /^\s*-?[\d,]+(\.\d+)?\s*$/.test(target) && parseNumber(target) === submittedNumber)) {
     return { ok: true };
-  }
-  for (const target of targets) {
-    const allowedTypos = target.length >= 10 ? 2 : 1;
-    if (target.length >= 5 && editDistance(answer, target) <= allowedTypos) {
-      return { ok: true, isCloseMatch: true };
-    }
   }
   return { ok: false };
 }

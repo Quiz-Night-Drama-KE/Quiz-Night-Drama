@@ -55,9 +55,9 @@ export function MarkingPhase({
         </TabsList>
         <TabsContent value="answers" className="grid gap-3 pt-3">
           <p className="text-sm text-ink-600">
-            Answers were marked automatically: typed answers ignore capitals,
-            spacing, punctuation and accents, and small typos are accepted
-            (shown as close match). Tap a mark to change it.
+            Answers were marked automatically and strictly: typed answers
+            ignore capitals, spacing, punctuation and accents, but a misspelling
+            is wrong. Tap a mark to change it.
           </p>
           <ol className="grid gap-3">
             {round.questions

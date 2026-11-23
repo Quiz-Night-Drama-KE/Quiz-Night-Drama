@@ -48,9 +48,10 @@ describe("music questions", () => {
     expect(musicPoints({ song: both.song })).toBe(1);
   });
 
-  it("marks song and artist separately, forgiving a typo and accepting other spellings", () => {
+  it("marks song and artist separately and strictly, accepting the listed other spellings", () => {
     expect(gradeAnswer(["Unbwogable", "Gidigidi Majimaji"], both)).toMatchObject({ ok: true, points: 2 });
-    expect(gradeAnswer(["Unbwogabel", "Sauti Sol"], both)).toMatchObject({ ok: false, points: 1, isCloseMatch: true });
+    expect(gradeAnswer(["Unbwogable", "Sauti Sol"], both)).toMatchObject({ ok: false, points: 1 });
+    expect(gradeAnswer(["Unbwogabel", "Gidigidi Majimaji"], both)).toMatchObject({ ok: false, points: 1 });
     expect(gradeAnswer(["", ""], both)).toMatchObject({ ok: false, points: 0 });
   });
 
