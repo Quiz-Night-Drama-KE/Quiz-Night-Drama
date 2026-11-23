@@ -6,8 +6,8 @@ import { Button } from "./button";
 describe("Button", () => {
   it("is a real button that responds to clicks and the keyboard", async () => {
     const onClick = vi.fn();
-    render(<Button onClick={onClick}>Make live</Button>);
-    const button = screen.getByRole("button", { name: "Make live" });
+    render(<Button onClick={onClick}>Go live</Button>);
+    const button = screen.getByRole("button", { name: "Go live" });
 
     await userEvent.click(button);
     button.focus();
@@ -20,13 +20,13 @@ describe("Button", () => {
     const onClick = vi.fn();
     render(
       <Button disabled onClick={onClick}>
-        Make live
+        Go live
       </Button>,
     );
 
-    await userEvent.click(screen.getByRole("button", { name: "Make live" }));
+    await userEvent.click(screen.getByRole("button", { name: "Go live" }));
 
-    expect(screen.getByRole("button", { name: "Make live" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Go live" })).toBeDisabled();
     expect(onClick).not.toHaveBeenCalled();
   });
 });

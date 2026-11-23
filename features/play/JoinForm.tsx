@@ -20,8 +20,12 @@ export function JoinForm() {
   return (
     <form action={formAction} noValidate className="grid gap-4">
       <div className="grid gap-1">
-        <h1 className="font-display text-[1.6rem] leading-tight font-extrabold">Join the quiz</h1>
-        <p className="text-ink-600">One phone per team. Enter the game PIN shown on the venue screen.</p>
+        <h1 className="font-display text-[1.6rem] leading-tight font-extrabold">
+          Join the quiz
+        </h1>
+        <p className="text-ink-600">
+          One phone per team. Enter the game PIN shown on the venue screen.
+        </p>
       </div>
       <TextField
         id="join-pin"
@@ -31,7 +35,9 @@ export function JoinForm() {
         autoComplete="off"
         placeholder="000 000"
         value={formatPin(pin)}
-        onChange={(event) => setPin(event.target.value.replace(/\D/g, "").slice(0, 6))}
+        onChange={(event) =>
+          setPin(event.target.value.replace(/\D/g, "").slice(0, 6))
+        }
         error={pinError}
         className="h-17 rounded-pill border-3 border-ink-900 text-center font-display text-[2rem] font-extrabold tracking-[0.12em] tabular-nums shadow-[inset_0_5px_0_var(--ink-100)]"
       />
@@ -41,7 +47,7 @@ export function JoinForm() {
         label="Team name"
         autoComplete="off"
         maxLength={30}
-        placeholder="e.g. Quizlamic State"
+        placeholder="e.g. The Titans"
         defaultValue={state.name}
         error={nameError}
       />

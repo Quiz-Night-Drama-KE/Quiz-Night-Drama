@@ -8,7 +8,7 @@ import { AddRoundForm } from "./AddRoundForm";
 vi.mock("./actions", () => ({ addRound: vi.fn(async () => ({})) }));
 
 describe("AddRoundForm", () => {
-  it("shows the 1 to 21 question limit as a hint up front", () => {
+  it("shows the 21-question limit up front, in the field's label", () => {
     render(
       <Dialog open>
         <DialogContent>
@@ -16,7 +16,8 @@ describe("AddRoundForm", () => {
         </DialogContent>
       </Dialog>,
     );
-    expect(screen.getByRole("spinbutton", { name: "Number of questions" })).toHaveAccessibleDescription(/From 1 to 21\./);
+    // The limit is in the label itself.
+    expect(screen.getByRole("spinbutton", { name: "Number of questions (21 max)" })).toHaveAttribute("max", "21");
   });
 
   it("asks before the dialog closes with notes typed in", async () => {

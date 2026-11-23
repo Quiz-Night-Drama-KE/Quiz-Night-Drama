@@ -22,15 +22,31 @@ export function MusicAnswer({ question, onSave }: Readonly<AnswerProps>) {
       }}
     >
       {asksSong && (
-        <Input aria-label={`Song for question ${question.number}`} placeholder="The song" value={song} maxLength={100} enterKeyHint={asksArtist ? "next" : "done"} onChange={(event) => setSong(event.target.value)} />
+        <Input
+          aria-label={`Song for question ${question.number}`}
+          placeholder="The song"
+          value={song}
+          maxLength={100}
+          enterKeyHint={asksArtist ? "next" : "done"}
+          onChange={(event) => setSong(event.target.value)}
+        />
       )}
       {asksArtist && (
-        <Input aria-label={`Artist for question ${question.number}`} placeholder="The artist" value={artist} maxLength={100} enterKeyHint="done" onChange={(event) => setArtist(event.target.value)} />
+        <Input
+          aria-label={`Artist for question ${question.number}`}
+          placeholder="The artist"
+          value={artist}
+          maxLength={100}
+          enterKeyHint="done"
+          onChange={(event) => setArtist(event.target.value)}
+        />
       )}
-      {question.musicAsk === "both" && <p className="text-sm text-ink-600">1 point each. Answer one if you only know one.</p>}
-      <Button type="submit">
-        Lock in answer
-      </Button>
+      {question.musicAsk === "both" && (
+        <p className="text-sm text-ink-600">
+          1 point each. Answer one if you only know one.
+        </p>
+      )}
+      <Button type="submit">Submit answer</Button>
     </form>
   );
 }

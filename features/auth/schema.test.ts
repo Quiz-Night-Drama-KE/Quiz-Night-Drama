@@ -8,7 +8,7 @@ const errorsFor = (schema: typeof signInSchema | typeof signUpSchema, input: unk
 
 describe("auth schemas", () => {
   it("asks for an email, then for a valid one", () => {
-    expect(errorsFor(signInSchema, { email: " ", password: "x" })).toEqual({ email: "Enter your email address." });
+    expect(errorsFor(signInSchema, { email: " ", password: "x" })).toEqual({ email: "Enter your email." });
     expect(errorsFor(signInSchema, { email: "host@", password: "x" })).toEqual({ email: "Enter an email address like name@example.com." });
   });
 

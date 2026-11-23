@@ -40,9 +40,9 @@ export function SignUpForm() {
   return (
     <form ref={formRef} action={formAction} noValidate className="grid gap-4">
       <FormMessage>{state.errors?.form}</FormMessage>
-      <TextField name="organization" label="Organization name" placeholder="Your quiz business, e.g. “Nairobi Quiz Co.”" autoComplete="organization" maxLength={120} error={errorFor("organization")} onChange={clearError("organization")} />
-      <TextField name="name" label="Your name" placeholder="e.g. Alex Kimani" autoComplete="name" maxLength={80} error={errorFor("name")} onChange={clearError("name")} />
-      <EmailField placeholder="Enter email e.g. alex@quiznights.com" defaultValue={state.email} error={errorFor("email")} onChange={clearError("email")} />
+      <TextField name="organization" label="Organization name" placeholder="Enter your quiz business, e.g. “Nairobi Quiz Co.”" autoComplete="organization" maxLength={120} error={errorFor("organization")} onChange={clearError("organization")} />
+      <TextField name="name" label="Your name" placeholder="Enter your name e.g. Alex Kimani" autoComplete="name" maxLength={80} error={errorFor("name")} onChange={clearError("name")} />
+      <EmailField placeholder="Enter your email e.g. alex@quiznights.com" defaultValue={state.email} error={errorFor("email")} onChange={clearError("email")} />
       <PasswordField placeholder="Enter your password" autoComplete="new-password" error={errorFor("password")} onChange={clearError("password")} rules={PASSWORD_RULES} />
       <Captcha resetOn={state} />
       <SubmitButton isPending={isPending} pendingLabel="Creating your organization…">

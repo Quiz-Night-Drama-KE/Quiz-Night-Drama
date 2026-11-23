@@ -30,9 +30,7 @@ export function TextAnswer({ question, onSave }: Readonly<AnswerProps>) {
         enterKeyHint="done"
         onChange={(event) => setText(event.target.value)}
       />
-      <Button type="submit">
-        Lock in answer
-      </Button>
+      <Button type="submit">Submit answer</Button>
     </form>
   );
 }

@@ -16,20 +16,39 @@ export function ReorderAnswer({ question, onSave }: Readonly<AnswerProps>) {
     <div className="grid gap-2">
       <ol className="grid gap-1.5">
         {order.map((item, index) => (
-          <li key={item} className="flex items-center gap-2 rounded-md bg-type-reorder-bg px-2.5 py-1.5 font-bold text-type-reorder-fg">
+          <li
+            key={item}
+            className="flex items-center gap-2 rounded-md bg-type-reorder-bg px-2.5 py-1.5 font-bold text-type-reorder-fg"
+          >
             <span aria-hidden>{index + 1}</span>
             <span className="flex-1 text-ink-900">{item}</span>
-            <Button variant="ghost" size="icon-sm" aria-label={`Move ${item} up`} disabled={index === 0} onClick={() => move(index, index - 1)}>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={`Move ${item} up`}
+              disabled={index === 0}
+              onClick={() => move(index, index - 1)}
+            >
               <ArrowUpIcon aria-hidden />
             </Button>
-            <Button variant="ghost" size="icon-sm" aria-label={`Move ${item} down`} disabled={index === order.length - 1} onClick={() => move(index, index + 1)}>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={`Move ${item} down`}
+              disabled={index === order.length - 1}
+              onClick={() => move(index, index + 1)}
+            >
               <ArrowDownIcon aria-hidden />
             </Button>
           </li>
         ))}
       </ol>
-      <Button size="sm" className="justify-self-start" onClick={() => onSave(order)}>
-        Lock in this order
+      <Button
+        size="sm"
+        className="justify-self-start"
+        onClick={() => onSave(order)}
+      >
+        Submit this order
       </Button>
     </div>
   );

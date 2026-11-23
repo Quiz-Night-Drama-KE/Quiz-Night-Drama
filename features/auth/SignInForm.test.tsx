@@ -26,7 +26,7 @@ describe("SignInForm", () => {
 
   it("shows field errors, focuses the first, and clears each one while it's fixed", async () => {
     signIn.mockResolvedValue({
-      errors: { email: "Enter your email address.", password: "Enter your password." },
+      errors: { email: "Enter your email.", password: "Enter your password." },
       email: "",
     });
     render(<SignInForm />);
@@ -35,13 +35,13 @@ describe("SignInForm", () => {
 
     const email = screen.getByLabelText("Email");
     await waitFor(() => expect(email).toHaveFocus());
-    expect(email).toHaveAccessibleDescription("Enter your email address.");
+    expect(email).toHaveAccessibleDescription("Enter your email.");
     expect(screen.getByLabelText("Password")).toHaveAccessibleDescription("Enter your password.");
 
     await userEvent.type(email, "h");
 
     expect(email).toHaveAttribute("aria-invalid", "false");
-    expect(screen.queryByText("Enter your email address.")).not.toBeInTheDocument();
+    expect(screen.queryByText("Enter your email.")).not.toBeInTheDocument();
     expect(screen.getByText("Enter your password.")).toBeInTheDocument();
   });
 

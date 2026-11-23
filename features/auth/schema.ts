@@ -3,7 +3,7 @@ import { z } from "zod";
 export const email = z
   .string()
   .trim()
-  .min(1, "Enter your email address.")
+  .min(1, "Enter your email.")
   .pipe(z.email("Enter an email address like name@example.com."));
 
 /** Sign-in accepts any password; the rules only apply when one is created. */

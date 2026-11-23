@@ -54,11 +54,18 @@ describe("PasswordField", () => {
 
 describe("TextField", () => {
   it("defaults its id to the name and shows the placeholder", () => {
-    render(<TextField name="team" label="Team name" placeholder="e.g. Quizlamic State" maxLength={30} />);
+    render(
+      <TextField
+        name="team"
+        label="Team name"
+        placeholder="e.g. The Titans"
+        maxLength={30}
+      />,
+    );
     const input = screen.getByLabelText("Team name");
     expect(input).toHaveAttribute("id", "team");
     expect(input).toHaveAttribute("name", "team");
-    expect(input).toHaveAttribute("placeholder", "e.g. Quizlamic State");
+    expect(input).toHaveAttribute("placeholder", "e.g. The Titans");
     expect(input).toHaveAttribute("maxlength", "30");
     expect(input).not.toHaveAttribute("aria-describedby");
   });

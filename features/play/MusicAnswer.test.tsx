@@ -25,7 +25,9 @@ describe("MusicAnswer (phone)", () => {
     expect(screen.getByText("1 point each. Answer one if you only know one.")).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText("Song for question 3"), " Unbwogable ");
     await userEvent.type(screen.getByLabelText("Artist for question 3"), "Gidi Gidi");
-    await userEvent.click(screen.getByRole("button", { name: "Lock in answer" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Submit answer" }),
+    );
     expect(onSave).toHaveBeenCalledWith(["Unbwogable", "Gidi Gidi"]);
   });
 
@@ -33,7 +35,9 @@ describe("MusicAnswer (phone)", () => {
     const onSave = vi.fn();
     render(<AnswerControl question={music({})} onSave={onSave} />);
     await userEvent.type(screen.getByLabelText("Artist for question 3"), "Sauti Sol");
-    await userEvent.click(screen.getByRole("button", { name: "Lock in answer" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Submit answer" }),
+    );
     expect(onSave).toHaveBeenCalledWith(["", "Sauti Sol"]);
   });
 
@@ -46,7 +50,9 @@ describe("MusicAnswer (phone)", () => {
   it("doesn't save when nothing is typed", async () => {
     const onSave = vi.fn();
     render(<AnswerControl question={music({ musicAsk: "song" })} onSave={onSave} />);
-    await userEvent.click(screen.getByRole("button", { name: "Lock in answer" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Submit answer" }),
+    );
     expect(onSave).not.toHaveBeenCalled();
   });
 });

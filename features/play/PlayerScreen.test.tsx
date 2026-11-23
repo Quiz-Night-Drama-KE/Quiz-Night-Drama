@@ -177,7 +177,9 @@ describe("PlayerScreen", () => {
     await userEvent.click(await screen.findByRole("button", { name: "D. Nakuru" }));
     await userEvent.click(screen.getByRole("button", { name: "B. Nairobi" }));
     expect(submitAnswer).not.toHaveBeenCalled();
-    await userEvent.click(screen.getByRole("button", { name: "Lock in answer" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Submit answer" }),
+    );
     await waitFor(() => expect(submitAnswer).toHaveBeenCalledWith("q3", ["Nairobi", "Nakuru"]));
   });
 
