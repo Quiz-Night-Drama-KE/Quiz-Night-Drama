@@ -1,4 +1,5 @@
-import { type QuestionDraft, emptyDraft } from "./draft";
+import { type QuestionDraft, draftForKind, emptyDraft } from "./draft";
+import { kindOfDraft } from "./kinds";
 import { parseNumber } from "./normalize";
 import type { QuestionType } from "./types";
 import { valuesDiffer } from "@/lib/forms/dirtiness";
@@ -52,7 +53,7 @@ function optionTexts(draft: QuestionDraft): string[] {
 
 /** Whether anything beyond the question's text was filled in for the draft's current type. */
 function hasAnswerContent(draft: QuestionDraft): boolean {
-  return valuesDiffer({ ...draft, text: "" }, { ...emptyDraft(draft.type), text: "" });
+  return valuesDiffer({ ...draft, text: "" }, { ...draftForKind(kindOfDraft(draft)), text: "" });
 }
 
 const four = <T>(list: T[], blank: T): [T, T, T, T] => [0, 1, 2, 3].map((index) => list[index] ?? blank) as [T, T, T, T];
@@ -141,14 +142,23 @@ function doubtfulParts(from: QuestionDraft, to: QuestionType): Attention[] {
   return [];
 }
 
+/** A true or false draft as the plain button draft it stands for, so it converts like one. */
+function withoutTrueFalse(draft: QuestionDraft): QuestionDraft {
+  if (!draft.trueFalse) return draft;
+  const answer = draft.trueFalseAnswer;
+  if (!answer) return { ...draft, trueFalse: false };
+  return { ...draft, trueFalse: false, correct: answer, wrong: [answer === "True" ? "False" : "True", "", ""] };
+}
+
 /**
  * Moves a draft to another question type, carrying over what still makes sense. The question
  * text always stays. Answers move across where they mean the same thing (a button's correct
  * option is a typed answer; a numeric answer is a range's value). Parts that can't be worked out
  * are left empty and listed in `attention`, so the host knows what to fill in.
  */
-export function convertDraft(draft: QuestionDraft, to: QuestionType): Conversion {
-  if (draft.type === to) return { draft, attention: [] };
+export function convertDraft(source: QuestionDraft, to: QuestionType): Conversion {
+  if (source.type === to) return { draft: source, attention: [] };
+  const draft = withoutTrueFalse(source);
   const next = carryOver(draft, to);
   if (!hasAnswerContent(draft)) return { draft: next, attention: [] };
   const attention = [...doubtfulParts(draft, to), ...missingParts(next)];

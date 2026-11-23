@@ -15,6 +15,11 @@ export function PlayerHeader({ view, isSoundOn, toggleSound }: Readonly<Props>) 
         <div className="min-w-0">
           <h1 className="font-display text-[1.5rem] leading-tight font-extrabold">{view.team.name}</h1>
           <p className="text-sm text-ink-600">{view.title}</p>
+          {view.team.code && (
+            <p className="text-xs text-ink-600">
+              Team code <b className="font-mono tracking-[0.15em] text-ink-900">{view.team.code}</b>: to switch phones
+            </p>
+          )}
         </div>
       </div>
       <div className="flex items-center gap-1">

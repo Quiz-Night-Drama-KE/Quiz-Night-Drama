@@ -9,7 +9,7 @@ import { CheckinTally } from "./CheckinTally";
 import { CountdownRing } from "./CountdownRing";
 import { useCountdown } from "./useCountdown";
 import { MusicClipPlayer } from "./MusicClipPlayer";
-import { showLeaderboard } from "./actions";
+import { addTime, showLeaderboard } from "./actions";
 import type { AnswerOf, RunAction } from "./hostHelpers";
 import type { HostGame } from "./queries";
 
@@ -49,7 +49,16 @@ export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf, r
         <>
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-display text-xl font-extrabold">{latest.question.type === "info" ? "Info slide" : `Question ${latestNumber} of ${scoredCount}`}</h2>
-            {!isInfo && <CountdownRing remaining={remaining} total={game.questionSeconds} size="sm" />}
+            {!isInfo && (
+              <div className="flex items-center gap-2">
+                {!isTimeUp && (
+                  <Button size="sm" variant="outline" disabled={isPending} onClick={() => run(() => addTime(game.id))}>
+                    +15s
+                  </Button>
+                )}
+                <CountdownRing remaining={remaining} total={game.questionSeconds} size="sm" />
+              </div>
+            )}
           </div>
           <p className="text-lg">{latest.question.text}</p>
           {latest.question.type === "music" && (

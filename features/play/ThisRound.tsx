@@ -1,7 +1,9 @@
 import { useState } from "react";
 import type { CurrentQuestion, PlayerView } from "@/lib/live/playerView";
 import { submitAnswer } from "./actions";
+import { CheckinCard } from "./CheckinCard";
 import { QuestionCard } from "./QuestionCard";
+import { ResultCard } from "./ResultCard";
 import type { Status } from "./SaveStatus";
 
 type Props = { view: PlayerView; newestId: string | null; refresh: () => Promise<void> };
@@ -21,8 +23,10 @@ function OpenQuestions({ view, newestId, refresh }: Readonly<Props>) {
       <p className="text-sm text-ink-600">
         Round {(view.round?.number ?? 0) + 1}: {view.round?.topic}
       </p>
-      {/* Only the question being asked, like the venue screen: earlier ones are locked and done. */}
-      {question && (
+      {/* After the leaderboard: how the team did. Otherwise only the question being asked, like the venue screen. */}
+      {question && view.result?.questionId === question.id ? (
+        <ResultCard result={view.result} />
+      ) : question && (
         <QuestionCard
           key={question.id}
           question={question}
@@ -45,7 +49,12 @@ export function ThisRound(props: Readonly<Props>) {
     case "question":
       return <OpenQuestions {...props} />;
     case "marking":
-      return <p>Round marked. Watch the screen for the scores.</p>;
+      return (
+        <div className="grid gap-3">
+          <p>Round marked. Watch the screen for the scores.</p>
+          <CheckinCard gameId={props.view.gameId} roundNumber={props.view.round?.number ?? 0} choice={props.view.checkinChoice} refresh={props.refresh} />
+        </div>
+      );
     default:
       return <p>That’s the last round. Watch the screen for the winners.</p>;
   }

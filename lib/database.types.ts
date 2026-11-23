@@ -39,6 +39,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      checkin_votes: {
+        Row: { game_id: string; org_id: string; round_number: number; team_id: string; choice: number }
+        Insert: { game_id: string; org_id: string; round_number: number; team_id: string; choice: number }
+        Update: { game_id?: string; org_id?: string; round_number?: number; team_id?: string; choice?: number }
+        Relationships: []
+      }
       invitations: {
         Row: { created_at: string; email: string; expires_at: string; id: string; invited_by: string | null; org_id: string; role: string }
         Insert: { created_at?: string; email: string; expires_at?: string; id?: string; invited_by?: string | null; org_id: string; role: string }
@@ -256,6 +262,8 @@ export type Database = {
       }
       games: {
         Row: {
+          extra_seconds: number
+          question_results: Json
           final_bonus: boolean
           leaderboard_shown: boolean
           question_seconds: number
@@ -277,6 +285,8 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          extra_seconds?: number
+          question_results?: Json
           final_bonus?: boolean
           leaderboard_shown?: boolean
           question_seconds?: number
@@ -298,6 +308,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          extra_seconds?: number
+          question_results?: Json
           final_bonus?: boolean
           leaderboard_shown?: boolean
           question_seconds?: number
@@ -721,6 +733,7 @@ export type Database = {
       }
       teams: {
         Row: {
+          rejoin_code: string | null
           avatar: number | null
           colour: number | null
           device_hash: string | null
@@ -733,6 +746,7 @@ export type Database = {
           token_hash: string
         }
         Insert: {
+          rejoin_code?: string | null
           avatar?: number | null
           colour?: number | null
           device_hash?: string | null
@@ -745,6 +759,7 @@ export type Database = {
           token_hash: string
         }
         Update: {
+          rejoin_code?: string | null
           avatar?: number | null
           colour?: number | null
           device_hash?: string | null
@@ -836,6 +851,14 @@ export type Database = {
           quiz_title: string
         }
         Returns: string
+      }
+      rejoin_team: {
+        Args: { game_pin: string; team_code: string; device_key: string; client_ip: string }
+        Returns: { team_token: string; joined_game_id: string; error_code: string }[]
+      }
+      submit_checkin: {
+        Args: { team_token: string; picked: number }
+        Returns: undefined
       }
       leave_game: {
         Args: { team_token: string }

@@ -9,6 +9,8 @@ import { describeAnswer } from "@/lib/questions/storage";
 import type { AnswerOf, RunAction } from "./hostHelpers";
 import { RoundResultsTable } from "./RoundResultsTable";
 import { TeamMarkRow } from "./TeamMarkRow";
+import { CheckinStrip } from "./CheckinStrip";
+import { checkinTally } from "@/lib/live/checkins";
 import type { HostGame } from "./queries";
 
 type MarkingPhaseProps = {
@@ -100,6 +102,7 @@ export function MarkingPhase({
           </TabsContent>
         )}
       </Tabs>
+      <CheckinStrip checkin={checkinTally(game.id, game.currentRound, game.checkinCounts)} variant="host" />
       <Button
         className="justify-self-start"
         disabled={isPending}

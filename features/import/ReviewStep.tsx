@@ -7,7 +7,7 @@ import { DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { Notice } from "@/components/ui/notice";
 import { useConfirmDiscard } from "@/components/ui/unsaved-changes";
 import { FormMessage } from "@/features/auth/FormMessage";
-import type { ImportStatus } from "@/lib/import/items";
+import type { ImportItem, ImportStatus } from "@/lib/import/items";
 import { ImportCard } from "./ImportCard";
 import { QuestionProgress } from "./QuestionProgress";
 import { QuizDetails } from "./QuizDetails";
@@ -17,7 +17,7 @@ import { FreshnessProgress } from "./FreshnessProgress";
 import { useFreshnessCheck } from "./useFreshnessCheck";
 import { useReviewActions } from "./useReviewActions";
 
-type ReviewStepProps = { review: Review; setReview: SetReview; onRestart: () => void; onImported: () => void };
+type ReviewStepProps = { review: Review; setReview: SetReview; onRestart: () => void; onImported: () => void; onClose: () => void };
 
 /** Why the import can't run yet, or "" when the quiz details are complete. */
 function quizBlocker(review: Review): string {
@@ -26,13 +26,13 @@ function quizBlocker(review: Review): string {
   return "";
 }
 
-type Stage = "details" | "review" | "import";
+type Stage = "details" | "review" | "import" | "done";
 
 /**
  * Steps 2–4, one job per screen: confirm the quiz details while AI checks the questions,
  * decide on the questions that need a look, then import.
  */
-export function ReviewStep({ review, setReview, onRestart, onImported }: Readonly<ReviewStepProps>) {
+export function ReviewStep({ review, setReview, onRestart, onImported, onClose }: Readonly<ReviewStepProps>) {
   const [stage, setStage] = useState<Stage>("details");
   const items = useMemo(() => effectiveItems(review), [review]);
   const counts: Record<ImportStatus, number> = { ready: 0, review: 0, duplicate: 0, missing: 0 };
@@ -45,13 +45,21 @@ export function ReviewStep({ review, setReview, onRestart, onImported }: Readonl
   const blocker = quizBlocker(review);
   const confirmDiscard = useConfirmDiscard();
   const freshnessCheck = useFreshnessCheck(review, setReview);
-  const { error, notice, isFilling, isPending, willFillWithAi, fixingIndex, aiFixFor, decide, aiFixAndApprove, approveRemaining, runImport } = useReviewActions({ review, setReview, attention, approved, onImported });
+  const { error, notice, isFilling, isPending, willFillWithAi, fixingIndex, aiFixFor, decide, aiFixAndApprove, approveRemaining, runImport } = useReviewActions({ review, setReview, attention, approved, onImported: () => {
+    onImported();
+    setStage("done");
+  } });
 
   const chooseAnotherFile = (
     <Button variant="outline" onClick={async () => (await confirmDiscard()) && onRestart()}>
       Choose another file
     </Button>
   );
+
+  if (stage === "done") {
+    const leftOut = items.filter((candidate) => decisionFor(candidate, review.decisions) !== "approve");
+    return <ImportedSummary title={review.title} importedCount={approved.length} leftOut={leftOut} onClose={onClose} />;
+  }
 
   if (stage === "details") {
     return (
@@ -166,6 +174,38 @@ export function ReviewStep({ review, setReview, onRestart, onImported }: Readonl
         <Button onClick={runImport} disabled={!approved.length || undecided > 0 || !!blocker || isPending}>
           {isPending ? "Importing…" : `Import ${plural(approved.length, "question")}`}
         </Button>
+      </DialogFooter>
+    </>
+  );
+}
+
+/** What came over after a successful import, and every question that didn't, with why. */
+function ImportedSummary({ title, importedCount, leftOut, onClose }: Readonly<{ title: string; importedCount: number; leftOut: ImportItem[]; onClose: () => void }>) {
+  return (
+    <>
+      <DialogTitle>Import complete</DialogTitle>
+      <section aria-label="Import result" className="grid gap-3 rounded-lg border border-success/30 bg-success-bg/50 p-4">
+        <p className="flex items-center gap-2 font-display text-lg leading-tight font-extrabold">
+          <CheckIcon aria-hidden className="size-5 text-success" />
+          {plural(importedCount, "question")} added to “{title}”
+        </p>
+        <p className="text-ink-700">You’ll find it in your Library.</p>
+      </section>
+      {leftOut.length > 0 && (
+        <section aria-label="Left out" className="grid gap-2">
+          <p className="font-bold">{plural(leftOut.length, "question")} left out</p>
+          <ul className="grid max-h-60 gap-2 overflow-y-auto">
+            {leftOut.map((candidate) => (
+              <li key={candidate.index} className="rounded-md border border-ink-200 bg-ink-50 px-3 py-2 text-[0.92rem]">
+                <p className="font-bold text-ink-900">{candidate.draft.text || "(No question text)"}</p>
+                <p className="text-ink-700">{candidate.reason || "You chose to leave it out."}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <DialogFooter>
+        <Button onClick={onClose}>Done</Button>
       </DialogFooter>
     </>
   );

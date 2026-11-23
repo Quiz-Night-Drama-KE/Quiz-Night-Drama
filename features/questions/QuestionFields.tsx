@@ -6,8 +6,9 @@ import { Notice } from "@/components/ui/notice";
 import { Textarea } from "@/components/ui/textarea";
 import type { FieldTask } from "@/lib/ai/prompts";
 import { MUSIC_PROMPTS } from "@/lib/questions/music";
-import { QUESTION_TYPES, type QuestionType } from "@/lib/questions/types";
-import { ButtonFields, CheckboxFields, TypeAnswerFields } from "./ChoiceAnswerFields";
+import { kindOfDraft, QUESTION_KINDS, type QuestionKind } from "@/lib/questions/kinds";
+import type { QuestionType } from "@/lib/questions/types";
+import { ButtonFields, CheckboxFields, TrueFalseFields, TypeAnswerFields } from "./ChoiceAnswerFields";
 import { InfoSlideFields } from "./InfoSlideFields";
 import { MusicFields } from "./MusicFields";
 import { RangeFields, ReorderFields } from "./NumberAndOrderFields";
@@ -32,14 +33,15 @@ function SwitchNotice({ editor, suggest }: Readonly<{ editor: ConvertibleDraft; 
   const { switchedFrom, draft, attention } = editor;
   if (!switchedFrom) return null;
   const from = QUESTION_TYPE_INFO[switchedFrom].label;
+  const to = QUESTION_TYPE_INFO[kindOfDraft(draft)].label;
   const hasAttention = Object.keys(attention).length > 0;
   const blanksToFill = draft.type === "button" ? draft.wrong.some((wrong) => !wrong.trim()) : draft.checkboxOptions.some((option) => !option.text.trim());
-  const canSuggest = !!suggest && ((draft.type === "button" && suggest.task === "wrong") || (draft.type === "checkbox" && suggest.task === "options")) && blanksToFill;
+  const canSuggest = !!suggest && !draft.trueFalse && ((draft.type === "button" && suggest.task === "wrong") || (draft.type === "checkbox" && suggest.task === "options")) && blanksToFill;
   return (
     <Notice
       role="status"
       tone={hasAttention ? "warning" : "info"}
-      title={`Changed from ${from} to ${QUESTION_TYPE_INFO[draft.type].label}`}
+      title={`Changed from ${from} to ${to}`}
       action={
         <span className="flex flex-wrap gap-2">
           <Button type="button" size="sm" variant="outline" onClick={editor.undoSwitch}>
@@ -63,43 +65,45 @@ type QuestionFieldsProps = {
   ids: string;
   editor: ConvertibleDraft;
   aiFor: (task: FieldTask) => AiHelp | undefined;
-  /** Types the host can choose between; all of them by default. */
-  types?: readonly QuestionType[];
+  /** Kinds the host can choose between; all of them by default. */
+  types?: readonly QuestionKind[];
   /** Needed to edit info slides (images are stored in the organization's folder). */
   orgId?: string;
-  onTypeChosen?: (type: QuestionType) => void;
+  onTypeChosen?: (kind: QuestionKind) => void;
   suggest?: SuggestOptions;
   /** Shown under the question, for questions that have answers: where AI can fill the rest in. */
   afterQuestion?: React.ReactNode;
 };
 
 /** The parts every question editor shares: type, question, answers (or an info slide's fields), and what changed on a type switch. */
-export function QuestionFields({ ids, editor, aiFor, types = QUESTION_TYPES, orgId, onTypeChosen, suggest, afterQuestion }: Readonly<QuestionFieldsProps>) {
+export function QuestionFields({ ids, editor, aiFor, types = QUESTION_KINDS, orgId, onTypeChosen, suggest, afterQuestion }: Readonly<QuestionFieldsProps>) {
   const { draft, update, attention } = editor;
   const type = draft.type;
-  const AnswerFields = type === "info" ? null : ANSWER_FIELDS[type];
+  const kind = kindOfDraft(draft);
+  const isPoll = kind === "poll";
+  const AnswerFields = type === "info" ? null : kind === "truefalse" ? TrueFalseFields : ANSWER_FIELDS[type];
   return (
     <>
       <QuestionTypePicker
         labelId={`${ids}-types`}
-        value={type}
+        value={kind}
         types={types}
         onChange={(chosen) => {
-          editor.changeType(chosen);
+          editor.changeKind(chosen);
           onTypeChosen?.(chosen);
         }}
       />
       <SwitchNotice editor={editor} suggest={suggest} />
 
-      <QuestionPart tone="question" label={type === "info" ? "Title" : "Question"} labelFor={`${ids}-text`} ai={aiFor("question")}>
-        <Textarea id={`${ids}-text`} rows={2} value={draft.text} placeholder={type === "music" ? MUSIC_PROMPTS[draft.musicAsk] : "Type your question"} onChange={(event) => update({ text: event.target.value })} />
+      <QuestionPart tone="question" label={type === "info" && !isPoll ? "Title" : "Question"} labelFor={`${ids}-text`} ai={aiFor("question")}>
+        <Textarea id={`${ids}-text`} rows={2} value={draft.text} placeholder={type === "music" ? MUSIC_PROMPTS[draft.musicAsk] : isPoll ? "e.g. Best pub snack?" : "Type your question"} onChange={(event) => update({ text: event.target.value })} />
       </QuestionPart>
       {AnswerFields && type !== "music" && afterQuestion}
 
       {AnswerFields ? (
         <AnswerFields ids={ids} draft={draft} update={update} aiFor={aiFor} attention={attention} />
       ) : (
-        orgId && <InfoSlideFields ids={ids} draft={draft} update={update} orgId={orgId} />
+        orgId && <InfoSlideFields ids={ids} draft={draft} update={update} orgId={orgId} isPoll={isPoll} />
       )}
     </>
   );

@@ -25,6 +25,7 @@ const view: VenueView = {
   openDisputes: 0,
   leaderboard: null,
   fastest: [],
+  checkin: null,
 };
 
 afterEach(() => vi.useRealTimers());

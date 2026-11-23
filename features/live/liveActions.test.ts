@@ -7,9 +7,11 @@ import { fakeSupabase, hasEq, type FakeQuery } from "./fakeSupabase";
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/auth/host", () => ({ getHost: vi.fn() }));
+const getRunningGame = vi.fn();
+vi.mock("./queries", () => ({ getRunningGame: () => getRunningGame() }));
 
 const { startGame, newPin, removeTeam } = await import("./startActions");
-const { advance, abandonGame, revealPlace, showLeaderboard } = await import("./gameActions");
+const { addTime, advance, abandonGame, revealPlace, showLeaderboard } = await import("./gameActions");
 const { setMark, setPoints, settleDispute } = await import("./markActions");
 const { closeGame } = await import("./closeActions");
 
@@ -280,7 +282,28 @@ describe("showLeaderboard", () => {
     });
     expect(await showLeaderboard(GAME)).toEqual({});
     expect(writes(queries, "answers", "update")[0].payload).toMatchObject({ auto_correct: true, auto_points: 2 });
-    expect(writes(queries, "games", "update")[0].payload).toEqual({ leaderboard_shown: true });
+    expect(writes(queries, "games", "update")[0].payload).toEqual({ leaderboard_shown: true, question_results: {} });
+  });
+});
+
+describe("addTime", () => {
+  it("gives the open question 15 more seconds", async () => {
+    const { queries } = signIn((query) => {
+      if (isGameLoad(query)) return { data: { ...runningGame(), extra_seconds: 15, leaderboard_shown: false } };
+    });
+    expect(await addTime(GAME)).toEqual({});
+    expect(writes(queries, "games", "update")[0].payload).toEqual({ extra_seconds: 30 });
+  });
+
+  it("stops at two minutes extra, and not once the leaderboard is up", async () => {
+    signIn((query) => {
+      if (isGameLoad(query)) return { data: { ...runningGame(), extra_seconds: 120, leaderboard_shown: false } };
+    });
+    expect(await addTime(GAME)).toEqual({ error: "That’s the most extra time for one question." });
+    signIn((query) => {
+      if (isGameLoad(query)) return { data: { ...runningGame(), extra_seconds: 0, leaderboard_shown: true } };
+    });
+    expect(await addTime(GAME)).toEqual({ error: "There’s no open question to give more time." });
   });
 });
 

@@ -1,0 +1,35 @@
+"use client";
+
+import { useState } from "react";
+import { Toggle } from "@/components/ui/toggle";
+import { checkinFor } from "@/lib/live/checkins";
+import { submitCheckin } from "./actions";
+
+type Props = { gameId: string; roundNumber: number; choice: number | null; refresh: () => Promise<void> };
+
+/** Between rounds: "How's it going?" with 4 answers. Just for fun, not scored; the venue screen shows the tally. */
+export function CheckinCard({ gameId, roundNumber, choice, refresh }: Readonly<Props>) {
+  const checkin = checkinFor(gameId, roundNumber);
+  const [picked, setPicked] = useState<number | null>(choice);
+  const [error, setError] = useState("");
+  const pick = async (index: number) => {
+    setPicked(index);
+    const result = await submitCheckin(index);
+    setError(result.error ?? "");
+    if (!result.error) await refresh();
+  };
+  return (
+    <section aria-label="Check-in" className="grid gap-2.5 rounded-md border border-ink-200 bg-white px-3.5 py-3">
+      <p className="text-sm text-ink-600">While the host marks the round:</p>
+      <h2 className="font-display text-lg font-extrabold">{checkin.question}</h2>
+      <div className="grid gap-2">
+        {checkin.answers.map((answer, index) => (
+          <Toggle key={answer} variant="option" pressed={picked === index} onPressedChange={() => void pick(index)} className="data-pressed:bg-type-info-bg data-pressed:text-type-info-fg">
+            {answer}
+          </Toggle>
+        ))}
+      </div>
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+    </section>
+  );
+}

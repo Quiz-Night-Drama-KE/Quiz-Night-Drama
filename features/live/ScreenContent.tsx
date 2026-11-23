@@ -21,7 +21,7 @@ export function ScreenContent({
   if (view.phase === "question" && view.question)
     return <QuestionScreen view={view} question={view.question} />;
   if (view.phase === "marking" && view.roundResults)
-    return <VenueRoundResults results={view.roundResults} />;
+    return <VenueRoundResults results={view.roundResults} checkin={view.checkin} />;
   if (view.phase === "final") return <BreakScreen view={view} />;
   return <Centered title={roundLabel(view.round)} />;
 }

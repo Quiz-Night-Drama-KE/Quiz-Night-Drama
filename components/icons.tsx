@@ -21,6 +21,7 @@ import {
   CaretLeftIcon as CaretLeft,
   CaretRightIcon as CaretRight,
   CaretUpIcon as CaretUp,
+  ChartBarIcon as ChartBar,
   CheckIcon as Check,
   CheckCircleIcon as CheckCircle,
   CircleIcon as Circle,
@@ -65,6 +66,7 @@ import {
   TextBIcon as TextB,
   TextItalicIcon as TextItalic,
   TextboxIcon as Textbox,
+  ToggleLeftIcon as ToggleLeft,
   TrashIcon as Trash,
   TrophyIcon as Trophy,
   UploadSimpleIcon as UploadSimple,
@@ -150,6 +152,8 @@ export const ArrowUpDownIcon = bold(ArrowsDownUp, "ArrowUpDownIcon");
 export const RulerIcon = bold(Ruler, "RulerIcon");
 export const TextCursorInputIcon = bold(Textbox, "TextCursorInputIcon");
 export const InfoIcon = bold(Info, "InfoIcon");
+export const TrueFalseIcon = bold(ToggleLeft, "TrueFalseIcon");
+export const PollIcon = bold(ChartBar, "PollIcon");
 export const MusicIcon = bold(MusicNotes, "MusicIcon");
 export const LockIcon = bold(LockSimple, "LockIcon");
 export const CardsViewIcon = bold(SquaresFour, "CardsViewIcon");
@@ -171,6 +175,8 @@ export const QUESTION_TYPE_TILE_ICONS = {
   typeanswer: duotone(Textbox, "TypeAnswerTileIcon"),
   music: duotone(MusicNotes, "MusicTileIcon"),
   info: duotone(Info, "InfoTileIcon"),
+  truefalse: duotone(ToggleLeft, "TrueFalseTileIcon"),
+  poll: duotone(ChartBar, "PollTileIcon"),
 } as const;
 
 export const EmptyQuizzesIcon = duotone(Trophy, "EmptyQuizzesIcon");

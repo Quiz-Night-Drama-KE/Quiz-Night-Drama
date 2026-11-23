@@ -135,3 +135,25 @@ describe("RoundQuestionRow out-of-date flag from the question's own columns", ()
     expect(screen.getByText("May be out of date")).toBeInTheDocument();
   });
 });
+
+describe("RoundQuestionRow type chip", () => {
+  const rowFor = (question: PlannedQuestion["question"]) => <RoundQuestionRow nightId={NIGHT} item={{ ...flagged, aiCheck: null, question }} handle={null} questionNumber={1} onEdit={() => {}} />;
+
+  it("labels a True/False button question as True or false", () => {
+    render(rowFor({ type: "button", text: "Is it?", options: ["True", "False"], answer: "True" }));
+    expect(screen.getByText("True or false")).toBeInTheDocument();
+  });
+
+  it("labels an info slide with a check-in as a Poll", () => {
+    render(rowFor({ type: "info", text: "Best snack?", body: "", checkin: { on: true, options: ["Chips", "Nuts"] } }));
+    expect(screen.getByText("Poll")).toBeInTheDocument();
+  });
+
+  it("keeps Button and Info slide for the ordinary ones", () => {
+    const { unmount } = render(rowFor({ type: "button", text: "Capital?", options: ["Nairobi", "Mombasa", "Kisumu", "Nakuru"], answer: "Nairobi" }));
+    expect(screen.getByText("Button")).toBeInTheDocument();
+    unmount();
+    render(rowFor({ type: "info", text: "Happy hour", body: "" }));
+    expect(screen.getByText("Info slide")).toBeInTheDocument();
+  });
+});

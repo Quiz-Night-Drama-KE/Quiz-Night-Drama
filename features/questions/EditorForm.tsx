@@ -4,7 +4,7 @@ import { LoaderCircleIcon, SparklesIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { FormMessage } from "@/features/auth/FormMessage";
-import type { QuestionType } from "@/lib/questions/types";
+import type { QuestionKind } from "@/lib/questions/kinds";
 import type { EditorTarget } from "./editorTarget";
 import { QuestionFields } from "./QuestionFields";
 import { useQuestionEditor } from "./useQuestionEditor";
@@ -16,11 +16,11 @@ function saveLabel(isPending: boolean, isEditing: boolean, isLastInRound: boolea
   return isLastInRound ? "Save and finish round" : "Save and next question";
 }
 
-type EditorFormProps = { target: EditorTarget; lastType: QuestionType; onTypeChosen: (type: QuestionType) => void; onDone: () => void };
+type EditorFormProps = { target: EditorTarget; lastKind: QuestionKind; onTypeChosen: (kind: QuestionKind) => void; onDone: () => void };
 
 /** The editor's contents for one question: type, question, answers and saving. */
-export function EditorForm({ target, lastType, onTypeChosen, onDone }: Readonly<EditorFormProps>) {
-  const question = useQuestionEditor(target, lastType, onDone);
+export function EditorForm({ target, lastKind, onTypeChosen, onDone }: Readonly<EditorFormProps>) {
+  const question = useQuestionEditor(target, lastKind, onDone);
   const { ids, editor, aiFor, aiTask, isPending } = question;
   const suggestTask = editor.draft.type === "checkbox" ? "options" : "wrong";
 

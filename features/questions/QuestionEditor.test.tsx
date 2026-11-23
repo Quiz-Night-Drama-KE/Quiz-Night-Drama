@@ -306,23 +306,73 @@ describe("QuestionEditor", () => {
     expect(screen.queryByRole("button", { name: /with AI/ })).not.toBeInTheDocument();
   });
 
-  it("adds a check-in poll to an info slide", async () => {
+  it("has no check-in on a plain info slide: that's what a poll is for", async () => {
     render(<QuestionEditor target={target} onClose={() => {}} />);
     await chooseType("Info slide");
-    await userEvent.type(screen.getByLabelText("Title"), "How's it going?");
-    await userEvent.click(screen.getByRole("checkbox", { name: "Ask teams a quick check-in on their phones" }));
-    expect(screen.getByLabelText("Check-in choice 1")).toHaveValue("Loving it");
-    await userEvent.clear(screen.getByLabelText("Check-in choice 4"));
-    await userEvent.click(screen.getByRole("button", { name: "Save and next question" }));
+    expect(screen.queryByLabelText("Poll choice 1")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Title")).toBeInTheDocument();
+  });
 
+  it("saves a true or false question as a button question with just True and False", async () => {
+    render(<QuestionEditor target={target} onClose={() => {}} />);
+    await chooseType("True or false");
+    expect(screen.queryByLabelText("Wrong answer 1")).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText("Question"), "Nairobi is in Kenya?");
+    await userEvent.click(screen.getByRole("button", { name: "Save and next question" }));
+    expect(await screen.findByText("Pick whether the answer is True or False.")).toBeInTheDocument();
+    expect(saveQuestion).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole("button", { name: "True" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save and next question" }));
     await waitFor(() =>
-      expect(saveQuestion.mock.calls[0]?.[0].question).toEqual({
-        type: "info",
-        text: "How's it going?",
-        body: "",
-        checkin: { on: true, options: ["Loving it", "All good", "Too hard"] },
-      }),
+      expect(saveQuestion.mock.calls[0]?.[0].question).toEqual({ type: "button", text: "Nairobi is in Kenya?", options: ["True", "False"], answer: "True" }),
     );
+    // The next question starts as true or false again.
+    expect(screen.getByRole("combobox", { name: "Question type" })).toHaveTextContent("True or false");
+  });
+
+  it("opens a saved true or false question as True or false with its answer picked", async () => {
+    const existing = { id: "q1", question: { type: "button" as const, text: "Is it?", options: ["True", "False"], answer: "False" } };
+    render(<QuestionEditor target={{ ...target, existing }} onClose={() => {}} />);
+    expect(await screen.findByRole("combobox", { name: "Question type" })).toHaveTextContent("True or false");
+    expect(screen.getByRole("button", { name: "False" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "True" })).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("switching between Button and True or false keeps the button answers", async () => {
+    render(<QuestionEditor target={target} onClose={() => {}} />);
+    await userEvent.type(await screen.findByLabelText("Correct answer"), "Nairobi");
+    await chooseType("True or false");
+    expect(screen.queryByLabelText("Wrong answer 1")).not.toBeInTheDocument();
+    await chooseType("Button");
+    expect(screen.getByLabelText("Correct answer")).toHaveValue("Nairobi");
+  });
+
+  it("opens a poll as an info slide with its check-in on and empty choices", async () => {
+    render(<QuestionEditor target={target} onClose={() => {}} />);
+    await chooseType("Poll");
+    for (const choice of [1, 2, 3, 4]) {
+      expect(screen.getByLabelText(`Poll choice ${choice}`)).toHaveValue("");
+    }
+    await userEvent.type(screen.getByLabelText("Question"), "Best pub snack?");
+    await userEvent.click(screen.getByRole("button", { name: "Save and next question" }));
+    expect(await screen.findByText("A check-in needs at least 2 choices.")).toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText("Poll choice 1"), "Chips");
+    await userEvent.type(screen.getByLabelText("Poll choice 2"), "Nuts");
+    await userEvent.click(screen.getByRole("button", { name: "Save and next question" }));
+    await waitFor(() =>
+      expect(saveQuestion.mock.calls[0]?.[0].question).toEqual({ type: "info", text: "Best pub snack?", body: "", checkin: { on: true, options: ["Chips", "Nuts"] } }),
+    );
+    expect(screen.getByRole("combobox", { name: "Question type" })).toHaveTextContent("Poll");
+  });
+
+  it("opens a saved check-in as a poll and offers no AI help on it", async () => {
+    const existing = { id: "q1", question: { type: "info" as const, text: "How's it going?", body: "", checkin: { on: true, options: ["Loving it", "Too hard"] } } };
+    render(<QuestionEditor target={{ ...target, existing }} onClose={() => {}} />);
+    expect(await screen.findByRole("combobox", { name: "Question type" })).toHaveTextContent("Poll");
+    expect(screen.getByLabelText("Poll choice 1")).toHaveValue("Loving it");
+    expect(screen.queryByRole("button", { name: /with AI/ })).not.toBeInTheDocument();
   });
 
   it("warns before repeating a question already asked at this venue, and can save anyway", async () => {

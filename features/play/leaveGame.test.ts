@@ -13,7 +13,7 @@ vi.mock("next/headers", () => ({ cookies: async () => ({ delete: deleteCookie })
 vi.mock("next/navigation", () => ({ redirect: (path: string) => redirect(path) }));
 vi.mock("./session", () => ({ cookieOptions: {}, DEVICE_COOKIE: "d", TEAM_COOKIE: "t", loadPlayerView: () => loadPlayerView(), teamToken: () => teamToken() }));
 
-const { leaveGame, submitAnswer } = await import("./actions");
+const { leaveGame, submitAnswer, submitCheckin } = await import("./actions");
 
 describe("leaveGame", () => {
   beforeEach(() => {
@@ -53,5 +53,15 @@ describe("submitAnswer", () => {
     loadPlayerView.mockResolvedValue({ current: [{ id: QUESTION, type: "button", options: ["Mombasa", "Nairobi"] }] });
     rpc.mockResolvedValue({ error: { code: "TNP08" } });
     expect(await submitAnswer("6f1c2b8e-4a5d-4c3b-9e2f-1a2b3c4d5e6f", "Nairobi")).toEqual({ error: "Your answer is already locked in." });
+  });
+});
+
+describe("submitCheckin", () => {
+  it("sends the team's pick, and refuses anything but the 4 answers", async () => {
+    teamToken.mockResolvedValue("team-token");
+    rpc.mockResolvedValue({ error: null });
+    expect(await submitCheckin(2)).toEqual({});
+    expect(rpc).toHaveBeenCalledWith("submit_checkin", { team_token: "team-token", picked: 2 });
+    expect(await submitCheckin(7)).toEqual({ error: "Pick one of the answers." });
   });
 });

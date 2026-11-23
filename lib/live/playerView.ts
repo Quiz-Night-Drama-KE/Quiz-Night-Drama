@@ -17,7 +17,21 @@ const rawSchema = z.object({
     title: z.string().nullable(),
     venue: z.string().nullable(),
   }),
-  team: z.object({ id: z.string(), name: z.string(), avatar: z.number().nullable().optional(), colour: z.number().nullable().optional() }),
+  team: z.object({ id: z.string(), name: z.string(), avatar: z.number().nullable().optional(), colour: z.number().nullable().optional(), code: z.string().nullable().optional() }),
+  result: z
+    .object({
+      questionId: z.string(),
+      answered: z.boolean(),
+      points: z.number(),
+      maxPoints: z.number(),
+      answer: z.string(),
+      rank: z.number(),
+      score: z.number(),
+      teamCount: z.number(),
+    })
+    .nullable()
+    .optional(),
+  checkinChoice: z.number().nullable().optional(),
   rounds: z.array(z.object({ number: z.number(), topic: z.string() })),
   questions: z.array(
     z.object({
@@ -57,13 +71,28 @@ export type MarkedQuestion = {
   dispute: { status: "open" | "awarded" | "kept"; reply: string } | null;
 };
 
+export type PlayerResult = {
+  questionId: string;
+  answered: boolean;
+  points: number;
+  maxPoints: number;
+  answer: string;
+  rank: number;
+  score: number;
+  teamCount: number;
+};
+
 export type PlayerView = {
   gameId: string;
   title: string;
   venue: string;
   phase: GamePhase;
-  /** avatar (0–14) and colour (0–7), picked at random when the team joined. */
-  team: { id: string; name: string; avatar: number; colour: number };
+  /** avatar (0–14) and colour (0–7), picked at random when the team joined; code lets the team rejoin on another phone. */
+  team: { id: string; name: string; avatar: number; colour: number; code: string | null };
+  /** After the host shows the leaderboard: how the team did on the latest question, and its place. */
+  result: PlayerResult | null;
+  /** Between rounds: the team's pick in the "How's it going?" check-in, or null. */
+  checkinChoice: number | null;
   score: number;
   round: { number: number; topic: string } | null;
   /** The open round's revealed questions, while answers are being taken. Only the last (newest) takes answers. */
@@ -91,7 +120,7 @@ function displayAnswer(value: string | string[] | null, isReorder: boolean): str
 export function buildPlayerView(raw: unknown): PlayerView | null {
   const parsed = rawSchema.safeParse(raw);
   if (!parsed.success) return null;
-  const { game, team, rounds, questions, answers, disputes } = parsed.data;
+  const { game, team, rounds, questions, answers, disputes, result, checkinChoice } = parsed.data;
   const answerFor = (questionId: string) => answers.find((answer) => answer.questionId === questionId);
   const topicOf = (round: number) => rounds.find((entry) => entry.number === round)?.topic ?? "";
 
@@ -154,8 +183,11 @@ export function buildPlayerView(raw: unknown): PlayerView | null {
     title: game.title ?? "Quiz night",
     venue: game.venue ?? "",
     phase: game.phase,
-    team: { id: team.id, name: team.name, avatar: team.avatar ?? 0, colour: team.colour ?? 0 },
-    score: marked.reduce((sum, round) => sum + round.score, 0),
+    team: { id: team.id, name: team.name, avatar: team.avatar ?? 0, colour: team.colour ?? 0, code: team.code ?? null },
+    // Mid-round, the latest result has the up-to-date score; otherwise add up the marked rounds.
+    score: result?.score ?? marked.reduce((sum, round) => sum + round.score, 0),
+    result: result ?? null,
+    checkinChoice: checkinChoice ?? null,
     round: game.phase === "lobby" ? null : { number: game.currentRound, topic: topicOf(game.currentRound) },
     current,
     secondsLeft: game.secondsLeft ?? null,

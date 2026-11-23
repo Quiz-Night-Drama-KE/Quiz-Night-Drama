@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Wordmark } from "@/components/brand/Wordmark";
-import { MoonIcon, SunIcon } from "@/components/icons";
+import { MoonIcon, SunIcon, Volume2Icon, VolumeXIcon } from "@/components/icons";
 import { Toggle } from "@/components/ui/toggle";
 import { ScreenContent } from "./ScreenContent";
 import { useGameEvents } from "./useGameEvents";
+import { useVenueSound } from "./useVenueSound";
 import type { VenueView } from "./venue";
 import { formatPin } from "./venueStyles";
 
@@ -31,6 +32,7 @@ export function VenueScreen() {
       // Storage can be unavailable; the light theme is the default anyway.
     }
   }, [load]);
+  const { isSoundOn, toggleSound } = useVenueSound(view);
   useGameEvents(view?.gameId ?? null, load, 3000);
   // Time running out changes nothing in the database, so fetch again just after it does: that brings the answer.
   const secondsLeft = view?.secondsLeft ?? null;
@@ -68,11 +70,21 @@ export function VenueScreen() {
           </p>
         )}
         <Toggle
+          pressed={isSoundOn}
+          onPressedChange={() => void toggleSound()}
+          size="sm"
+          aria-label={isSoundOn ? "Sound off" : "Sound on"}
+          className="ml-auto text-(--color-screen-muted) hover:bg-(--color-screen-surface) hover:text-(--color-screen-fg) data-pressed:bg-transparent data-pressed:text-(--color-screen-muted)"
+        >
+          {isSoundOn ? <Volume2Icon aria-hidden className="size-4" /> : <VolumeXIcon aria-hidden className="size-4" />}
+          <span className="max-[520px]:sr-only">{isSoundOn ? "Sound off" : "Sound on"}</span>
+        </Toggle>
+        <Toggle
           pressed={isLightsDown}
           onPressedChange={toggleLights}
           size="sm"
           aria-label={isLightsDown ? "Lights up" : "Lights down"}
-          className="ml-auto text-(--color-screen-muted) hover:bg-(--color-screen-surface) hover:text-(--color-screen-fg) data-pressed:bg-transparent data-pressed:text-(--color-screen-muted)"
+          className="text-(--color-screen-muted) hover:bg-(--color-screen-surface) hover:text-(--color-screen-fg) data-pressed:bg-transparent data-pressed:text-(--color-screen-muted)"
         >
           {isLightsDown ? (
             <SunIcon aria-hidden className="size-4" />

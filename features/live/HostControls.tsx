@@ -16,6 +16,7 @@ import { MarkingPhase } from "./MarkingPhase";
 import { QuestionPhase } from "./QuestionPhase";
 import type { HostGame } from "./queries";
 import { useGameEvents } from "./useGameEvents";
+import { VenuePreview } from "./VenuePreview";
 
 /** The host's controls for the running game. Every change also tells the venue screen and phones to refresh. */
 export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinUrl: string }>) {
@@ -77,6 +78,8 @@ export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinU
       </div>
 
       <FormMessage>{error}</FormMessage>
+
+      <VenuePreview />
 
       {game.phase === "lobby" && <HostLobby game={game} joinUrl={joinUrl} isPending={isPending} onError={setError} onStart={() => step("startRound")} withNotify={withNotify} />}
 

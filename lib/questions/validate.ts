@@ -1,9 +1,15 @@
+import { isTrueFalseOptions } from "./kinds";
 import { normalizeAnswer } from "./normalize";
 import type { QuestionDraft } from "./types";
 
 const trimmed = (values: string[] | undefined): string[] => (values ?? []).map((value) => String(value).trim());
 
+function findTrueFalseProblem(question: QuestionDraft): string {
+  return question.answer === "True" || question.answer === "False" ? "" : "Pick whether the answer is True or False.";
+}
+
 function findChoiceProblem(question: QuestionDraft): string {
+  if (question.type === "button" && isTrueFalseOptions(question.options)) return findTrueFalseProblem(question);
   const options = trimmed(question.options);
   if (options.length !== 4 || options.some((option) => !option)) {
     return `Needs exactly 4 options; this has ${options.filter(Boolean).length}.`;

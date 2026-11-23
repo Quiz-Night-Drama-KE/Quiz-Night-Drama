@@ -24,6 +24,7 @@ const view: VenueView = {
   openDisputes: 0,
   leaderboard: null,
   fastest: [],
+  checkin: null,
 };
 
 describe("VenueLobby", () => {

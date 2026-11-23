@@ -2,7 +2,7 @@
 
 import { QUESTION_TYPE_TILE_ICONS } from "@/components/icons";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { QUESTION_TYPES, type QuestionType } from "@/lib/questions/types";
+import { QUESTION_KINDS, type QuestionKind } from "@/lib/questions/kinds";
 import { cn } from "@/lib/utils";
 import { QUESTION_TYPE_INFO } from "./questionTypes";
 
@@ -16,7 +16,7 @@ const TILE_COLOURS = {
   "info-slide": "bg-type-info-bg text-type-info-fg",
 } as const;
 
-function TypeOption({ type }: Readonly<{ type: QuestionType }>) {
+function TypeOption({ type }: Readonly<{ type: QuestionKind }>) {
   const { label, chip } = QUESTION_TYPE_INFO[type];
   const Icon = QUESTION_TYPE_TILE_ICONS[type];
   return (
@@ -29,18 +29,18 @@ function TypeOption({ type }: Readonly<{ type: QuestionType }>) {
   );
 }
 
-type QuestionTypePickerProps = { labelId: string; value: QuestionType; onChange: (type: QuestionType) => void; types?: readonly QuestionType[] };
+type QuestionTypePickerProps = { labelId: string; value: QuestionKind; onChange: (type: QuestionKind) => void; types?: readonly QuestionKind[] };
 
-/** One compact dropdown for the question type: most questions stay "Button", so six tiles were mostly noise. */
-export function QuestionTypePicker({ labelId, value, onChange, types = QUESTION_TYPES }: Readonly<QuestionTypePickerProps>) {
+/** One compact dropdown for the question type: most questions stay "Button", so the tiles were mostly noise. */
+export function QuestionTypePicker({ labelId, value, onChange, types = QUESTION_KINDS }: Readonly<QuestionTypePickerProps>) {
   return (
     <div className="flex items-center gap-3">
       <label id={labelId} htmlFor={`${labelId}-trigger`} className="text-sm font-bold">
         Question type
       </label>
-      <Select value={value} onValueChange={(type) => type && onChange(type as QuestionType)}>
+      <Select value={value} onValueChange={(type) => type && onChange(type as QuestionKind)}>
         <SelectTrigger id={`${labelId}-trigger`} aria-labelledby={labelId} className="w-auto min-w-48">
-          <SelectValue>{(type: QuestionType) => <TypeOption type={type} />}</SelectValue>
+          <SelectValue>{(type: QuestionKind) => <TypeOption type={type} />}</SelectValue>
         </SelectTrigger>
         <SelectContent alignItemWithTrigger={false}>
           {types.map((type) => (

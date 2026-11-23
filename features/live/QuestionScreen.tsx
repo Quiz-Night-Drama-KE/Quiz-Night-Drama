@@ -2,6 +2,7 @@ import { MusicIcon } from "@/components/icons";
 import { SlideText } from "@/components/ui/slide-text";
 import { cn } from "@/lib/utils";
 import { QuestionClock } from "./CountdownRing";
+import { AnswerBars } from "./AnswerBars";
 import { FastestTeams } from "./FastestTeams";
 import { Hint } from "./Hint";
 import type { VenueView } from "./venue";
@@ -47,7 +48,8 @@ export function QuestionScreen({
       <h1 className={cn(big, "max-w-[30ch] text-[clamp(1.9rem,min(4vw,6.4vh),3.8rem)]")}>
         {question.text}
       </h1>
-      {tiles && (
+      {question.optionCounts && <AnswerBars counts={question.optionCounts} isPoll={question.type === "info"} />}
+      {tiles && !question.optionCounts && (
         <ol
           aria-label={isOrderRevealed ? "The right order" : undefined}
           className={cn("grid gap-3", isOrderRevealed ? "max-w-[50rem]" : "min-[700px]:grid-cols-2")}

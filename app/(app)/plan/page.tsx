@@ -3,6 +3,8 @@ import { EmptyLibraryIcon } from "@/components/icons";
 import { Suspense } from "react";
 import { ImportDialog } from "@/features/import/ImportDialog";
 import { NewNightDialog } from "@/features/nights/NewNightDialog";
+import { DemoNightButton } from "@/features/nights/DemoNightButton";
+import { SwitchingGuide } from "@/features/nights/SwitchingGuide";
 import { QuizNightBrowser } from "@/features/nights/QuizNightBrowser";
 import { getRunningGame } from "@/features/live/queries";
 import { listDraftNights, listPlayedNights, listVenues } from "@/features/nights/queries";
@@ -22,7 +24,7 @@ async function Nights() {
   if (!nights.length) {
     return (
       <>
-        <EmptyState title="No quiz nights yet" icon={EmptyLibraryIcon}>
+        <EmptyState title="No quiz nights yet" icon={EmptyLibraryIcon} action={<DemoNightButton />}>
           Start a new quiz night: add its details, build rounds from your past questions (or with AI), review them, then go live from its card.
         </EmptyState>
       </>
@@ -64,6 +66,7 @@ export default function LibraryPage() {
       <Suspense>
         <Setup />
       </Suspense>
+      <SwitchingGuide />
       <Suspense fallback={<ListSkeleton />}>
         <Nights />
       </Suspense>

@@ -9,6 +9,7 @@ import {
 } from "@/lib/ai/rejections";
 import { getHost as signedInHost, orgIdOfNight } from "@/lib/auth/host";
 import { findDuplicate } from "@/lib/import/similarity";
+import { isTrueFalseOptions } from "@/lib/questions/kinds";
 import { questionSchema } from "@/lib/questions/schema";
 import {
   describeAnswer,
@@ -125,7 +126,7 @@ export async function saveQuestion(
   }
 
   // The editor lists the correct option first; shuffle so it isn't always option A.
-  if (question.type === "button")
+  if (question.type === "button" && !isTrueFalseOptions(question.options))
     question = { ...question, options: shuffled(question.options) };
   const columns = toQuestionColumns(question);
 

@@ -7,6 +7,7 @@ import { Chip } from "@/components/ui/badge";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
 import { QuestionTypeChip } from "@/features/questions/questionTypes";
+import { kindOfQuestion } from "@/lib/questions/kinds";
 import { describeAnswer } from "@/lib/questions/storage";
 import {
   applyTimelessRewrite,
@@ -139,7 +140,7 @@ export function RoundQuestionRow({
               {question.text}
             </span>
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-600">
-              <QuestionTypeChip type={question.type} />
+              <QuestionTypeChip type={question.type} kind={kindOfQuestion(question)} />
               {answer && <span className="min-w-0">{answer}</span>}
               {status === "pending" && !outOfDate && (
                 <Chip variant="warning">To review</Chip>

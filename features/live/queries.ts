@@ -48,6 +48,8 @@ export type HostGame = {
   leaderboardShown: boolean;
   /** Standings after the latest question, with each team's movement. */
   leaderboard: LeaderboardRow[];
+  /** Between rounds: teams per answer (4) in the "How's it going?" check-in for the round just played. */
+  checkinCounts: number[];
   disputes: GameDispute[];
   standings: Standing[];
   /** Every marked round's results, per team and question. */
@@ -63,17 +65,18 @@ export async function getRunningGame(): Promise<HostGame | null> {
 
   const { data: game } = await supabase
     .from("games")
-    .select("id, night_id, pin, phase, current_round, shown, marked_rounds, reveal_step, max_teams, players_per_team, question_seconds, revealed_at, leaderboard_shown, nights!games_night_id_org_id_fkey(title, venue)")
+    .select("id, night_id, pin, phase, current_round, shown, marked_rounds, reveal_step, max_teams, players_per_team, question_seconds, extra_seconds, revealed_at, leaderboard_shown, nights!games_night_id_org_id_fkey(title, venue)")
     .eq("org_id", host.orgId)
     .neq("phase", "closed")
     .maybeSingle();
   if (!game) return null;
 
-  const [{ data: slots }, { data: teams }, { data: answers }, { data: disputes }] = await Promise.all([
+  const [{ data: slots }, { data: teams }, { data: answers }, { data: disputes }, { data: votes }] = await Promise.all([
     supabase.from("game_questions").select("question_id, round_number, round_topic, position, points_multiplier").eq("game_id", game.id).order("round_number").order("position"),
     supabase.from("teams").select("id, name, avatar, colour").eq("game_id", game.id).order("joined_at"),
     supabase.from("answers").select("team_id, question_id, payload, auto_correct, auto_points, override, override_points, is_close_match, answer_ms").eq("game_id", game.id),
     supabase.from("disputes").select("id, team_id, question_id, note, status, reply").eq("game_id", game.id).order("created_at"),
+    supabase.from("checkin_votes").select("choice").eq("game_id", game.id).eq("round_number", game.current_round),
   ]);
   const questionIds = (slots ?? []).map((slot) => slot.question_id);
   const { data: questionRows } = questionIds.length
@@ -127,8 +130,9 @@ export async function getRunningGame(): Promise<HostGame | null> {
     shown: game.shown,
     markedRounds: game.marked_rounds,
     revealStep: (game.reveal_step ?? null) as RevealStep,
-    questionSeconds: game.question_seconds,
-    secondsLeft: secondsLeft(game.phase, game.revealed_at, game.question_seconds),
+    // The host's +15s count as part of this question's time.
+    questionSeconds: game.question_seconds + game.extra_seconds,
+    secondsLeft: secondsLeft(game.phase, game.revealed_at, game.question_seconds + game.extra_seconds),
     title: night?.title ?? "Quiz night",
     venue: night?.venue ?? "",
     maxTeams: game.max_teams,
@@ -137,6 +141,7 @@ export async function getRunningGame(): Promise<HostGame | null> {
     teams: gameTeams,
     answers: gameAnswers,
     leaderboardShown: game.leaderboard_shown,
+    checkinCounts: [0, 1, 2, 3].map((choice) => (votes ?? []).filter((vote) => vote.choice === choice).length),
     leaderboard: leaderboard(standingsNow, standings(gameTeams, marks, scoredBefore)),
     disputes: (disputes ?? []).map((dispute) => ({
       id: dispute.id,

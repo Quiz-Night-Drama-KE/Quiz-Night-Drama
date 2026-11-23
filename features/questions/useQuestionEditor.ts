@@ -6,22 +6,22 @@ import { suggestForEditor } from "@/features/ai/actions";
 import { saveQuestion, type VenueRepeat } from "@/features/night-plan/questionActions";
 import { mergeSuggestion } from "@/lib/ai/editorSuggestion";
 import type { FieldTask } from "@/lib/ai/prompts";
-import { draftFromQuestion, emptyDraft, type QuestionDraft, questionFromDraft } from "@/lib/questions/draft";
-import type { QuestionType } from "@/lib/questions/types";
+import { draftForKind, draftFromQuestion, type QuestionDraft, questionFromDraft } from "@/lib/questions/draft";
+import { kindOfDraft, type QuestionKind } from "@/lib/questions/kinds";
 import { valuesDiffer } from "@/lib/forms/dirtiness";
 import type { EditorTarget } from "./editorTarget";
 import type { AiHelp } from "./QuestionPart";
 import { useConvertibleDraft } from "./useConvertibleDraft";
 
 /** The editor form's draft, AI help and saving, including "save and next question". */
-export function useQuestionEditor(target: EditorTarget, lastType: QuestionType, onDone: () => void) {
+export function useQuestionEditor(target: EditorTarget, lastKind: QuestionKind, onDone: () => void) {
   const ids = useId();
   const isEditing = !!target.existing;
-  const converting = useConvertibleDraft(target.existing ? draftFromQuestion(target.existing.question) : emptyDraft(lastType));
+  const converting = useConvertibleDraft(target.existing ? draftFromQuestion(target.existing.question) : draftForKind(lastKind));
   const { draft } = converting;
   // What's there to lose: an edited question against how it was, a new one against a blank of its type.
   const [original] = useState(draft);
-  useUnsavedChanges(valuesDiffer(draft, isEditing ? original : emptyDraft(draft.type)));
+  useUnsavedChanges(valuesDiffer(draft, isEditing ? original : draftForKind(kindOfDraft(draft))));
   const [savedHere, setSavedHere] = useState(0);
   const [problem, setProblem] = useState("");
   const [isPending, startTransition] = useTransition();
@@ -41,8 +41,8 @@ export function useQuestionEditor(target: EditorTarget, lastType: QuestionType, 
       converting.update(change);
       settle();
     },
-    changeType: (type: QuestionType) => {
-      converting.changeType(type);
+    changeKind: (kind: QuestionKind) => {
+      converting.changeKind(kind);
       settle();
     },
     undoSwitch: () => {
@@ -97,7 +97,7 @@ export function useQuestionEditor(target: EditorTarget, lastType: QuestionType, 
       }
       // Next question: same type, empty fields.
       setSavedHere((count) => count + 1);
-      converting.reset(emptyDraft(draft.type));
+      converting.reset(draftForKind(kindOfDraft(draft)));
       document.getElementById(`${ids}-text`)?.focus();
     });
   };

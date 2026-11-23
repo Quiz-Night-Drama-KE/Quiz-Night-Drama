@@ -5,13 +5,18 @@ import type { JoinState } from "./actions";
 import { JoinForm } from "./JoinForm";
 
 const joinGame = vi.fn<(previous: JoinState, formData: FormData) => Promise<JoinState>>();
-vi.mock("./actions", () => ({ joinGame: (previous: JoinState, formData: FormData) => joinGame(previous, formData) }));
+const rejoinTeam = vi.fn<(previous: JoinState, formData: FormData) => Promise<JoinState>>();
+vi.mock("./actions", () => ({
+  joinGame: (previous: JoinState, formData: FormData) => joinGame(previous, formData),
+  rejoinTeam: (previous: JoinState, formData: FormData) => rejoinTeam(previous, formData),
+}));
 let search = "";
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(search) }));
 
 describe("JoinForm", () => {
   beforeEach(() => {
     joinGame.mockReset();
+    rejoinTeam.mockReset();
     search = "";
   });
 
@@ -40,5 +45,20 @@ describe("JoinForm", () => {
     expect(await screen.findByText("No game is running with that PIN. Check the venue screen.")).toBeInTheDocument();
     expect(screen.getByLabelText("Game PIN")).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByLabelText("Team name")).toHaveValue("Brainiacs");
+  });
+
+  it("rejoins a team on a new phone with the PIN and team code", async () => {
+    rejoinTeam.mockResolvedValue({});
+    render(<JoinForm />);
+    await userEvent.click(screen.getByRole("button", { name: "Already playing? Rejoin your team on this phone" }));
+    expect(screen.getByRole("heading", { name: "Rejoin your team" })).toBeInTheDocument();
+    expect(screen.queryByLabelText("Team name")).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText("Game PIN"), "482913");
+    await userEvent.type(screen.getByLabelText("Team code"), "K7Q2M");
+    await userEvent.click(screen.getByRole("button", { name: "Rejoin my team" }));
+    await waitFor(() => expect(rejoinTeam).toHaveBeenCalled());
+    const sent = rejoinTeam.mock.calls[0][1];
+    expect([sent.get("pin"), sent.get("code")]).toEqual(["482 913", "K7Q2M"]);
+    expect(joinGame).not.toHaveBeenCalled();
   });
 });

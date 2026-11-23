@@ -6,11 +6,12 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { validAnswer } from "@/lib/live/answers";
 import { clientIpFrom } from "@/lib/http/clientIp";
+import { isOffensiveTeamName, OFFENSIVE_TEAM_NAME_MESSAGE } from "@/lib/live/teamNameFilter";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { cookieOptions, DEVICE_COOKIE, loadPlayerView, TEAM_COOKIE, teamToken } from "./session";
 
-export type JoinState = { error?: string; field?: "pin" | "name"; pin?: string; name?: string };
+export type JoinState = { error?: string; field?: "pin" | "name" | "code"; pin?: string; name?: string; code?: string };
 
 const JOIN_ERRORS: Record<string, { field?: JoinState["field"]; message: string }> = {
   TNP01: { message: "Too many attempts. Wait a few minutes, then try again." },
@@ -28,6 +29,8 @@ export async function joinGame(_previous: JoinState, formData: FormData): Promis
   if (name.length > 30) return { error: "Keep the team name to 30 characters.", field: "name", pin, name };
   // Names are compared on their letters and numbers only, so a name needs some.
   if (!/[\p{L}\p{N}]/u.test(name)) return { error: "Use some letters or numbers in your team name.", field: "name", pin, name };
+
+  if (isOffensiveTeamName(name)) return { error: OFFENSIVE_TEAM_NAME_MESSAGE, field: "name", pin, name };
 
   const cookieStore = await cookies();
   let deviceKey = cookieStore.get(DEVICE_COOKIE)?.value;
@@ -48,6 +51,37 @@ export async function joinGame(_previous: JoinState, formData: FormData): Promis
   }
 
   // A night lasts a few hours; the token stops working when the game closes anyway.
+  cookieStore.set(TEAM_COOKIE, row.team_token, { ...cookieOptions, maxAge: 60 * 60 * 12 });
+  redirect("/play");
+}
+
+/**
+ * Moves a team onto this phone with the game PIN and the team's code (shown on its old phone).
+ * The old phone stops working; the team keeps its name, answers and score.
+ */
+export async function rejoinTeam(_previous: JoinState, formData: FormData): Promise<JoinState> {
+  const pin = String(formData.get("pin") ?? "").replace(/\D/g, "");
+  const code = String(formData.get("code") ?? "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+  if (pin.length !== 6) return { error: "Enter all 6 digits of the game PIN.", field: "pin", pin, code };
+  if (code.length !== 5) return { error: "Enter your team’s 5-character code.", field: "code", pin, code };
+
+  const cookieStore = await cookies();
+  let deviceKey = cookieStore.get(DEVICE_COOKIE)?.value;
+  if (!deviceKey) {
+    deviceKey = randomBytes(16).toString("hex");
+    cookieStore.set(DEVICE_COOKIE, deviceKey, { ...cookieOptions, maxAge: 60 * 60 * 24 * 365 });
+  }
+  const clientIp = clientIpFrom(await headers());
+  const { data, error } = await createAdminClient().rpc("rejoin_team", { game_pin: pin, team_code: code, device_key: deviceKey, client_ip: clientIp });
+  const row = data?.[0];
+  const failure = error?.code ?? row?.error_code ?? undefined;
+  if (failure || !row?.team_token) {
+    if (failure === "TNP01") return { error: "Too many attempts. Wait a few minutes, then try again.", pin, code };
+    if (failure === "TNP02") return { error: "No team with that code is playing with that PIN. Check both.", field: "code", pin, code };
+    if (failure === "TNP09") return { error: "This phone is already playing in another team.", pin, code };
+    console.error("Couldn't rejoin team", error?.code, error?.message);
+    return { error: "You couldn’t rejoin right now. Try again.", pin, code };
+  }
   cookieStore.set(TEAM_COOKIE, row.team_token, { ...cookieOptions, maxAge: 60 * 60 * 12 });
   redirect("/play");
 }
@@ -94,4 +128,15 @@ export async function leaveGame(): Promise<void> {
   }
   (await cookies()).delete(TEAM_COOKIE);
   redirect("/join");
+}
+
+/** The team's pick in the between-rounds "How's it going?" check-in (0–3). It can change until the next round. */
+export async function submitCheckin(choice: number): Promise<PlayResult> {
+  const token = await teamToken();
+  if (!token) return { error: "This game has ended." };
+  if (!Number.isInteger(choice) || choice < 0 || choice > 3) return { error: "Pick one of the answers." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("submit_checkin", { team_token: token, picked: choice });
+  if (error) return { error: error.code === "TNP06" ? "The check-in has closed." : "Your answer couldn’t be sent. Try again." };
+  return {};
 }

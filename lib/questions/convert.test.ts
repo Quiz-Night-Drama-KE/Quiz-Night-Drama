@@ -176,4 +176,16 @@ describe("convertDraft", () => {
       expect(result.draft.text).toBe("Mt Kenya is how tall, in metres?");
     }
   });
+
+  it("true or false to another type carries the picked answer like a button's correct option", () => {
+    const trueFalse = { ...withFields("button", {}), trueFalse: true, trueFalseAnswer: "False" as const };
+    const { draft } = convertDraft(trueFalse, "typeanswer");
+    expect(draft).toMatchObject({ type: "typeanswer", correct: "False", trueFalse: false });
+    expect(convertDraft(trueFalse, "checkbox").draft.checkboxOptions.map((option) => option.text)).toEqual(["False", "True", "", ""]);
+  });
+
+  it("true or false with no answer picked converts without flags", () => {
+    const trueFalse = { ...withFields("button", {}), trueFalse: true };
+    expect(convertDraft(trueFalse, "range").attention).toEqual([]);
+  });
 });

@@ -1,10 +1,12 @@
 import type { RoundResults } from "@/lib/live/scoring";
 import { cn } from "@/lib/utils";
+import { CheckinStrip } from "./CheckinStrip";
 import { RoundResultsTable } from "./RoundResultsTable";
+import type { CheckinTally } from "@/lib/live/checkins";
 import { big, eyebrow } from "./venueStyles";
 
 /** The venue screen after a round is marked: that round's results table. */
-export function VenueRoundResults({ results }: Readonly<{ results: RoundResults }>) {
+export function VenueRoundResults({ results, checkin = null }: Readonly<{ results: RoundResults; checkin?: CheckinTally | null }>) {
   return (
     <div className="mx-auto grid w-full max-w-300 gap-[clamp(1rem,3vh,1.75rem)]">
       <div className="grid justify-items-center gap-2 text-center">
@@ -22,6 +24,7 @@ export function VenueRoundResults({ results }: Readonly<{ results: RoundResults 
         </p>
       </div>
       <RoundResultsTable results={results} variant="screen" />
+      {checkin && <CheckinStrip checkin={checkin} />}
     </div>
   );
 }

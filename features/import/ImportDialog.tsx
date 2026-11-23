@@ -26,12 +26,15 @@ export function ImportDialog({ renderTrigger, variant }: Readonly<ImportDialogPr
   const [review, setReview] = useState<Review | null>(null);
   // The review as the file was first read, so undoing every choice counts as nothing to lose.
   const [freshReview, setFreshReview] = useState<Review | null>(null);
-  const hasReviewWork = !!review && !!freshReview && valuesDiffer(reviewChoices(review), reviewChoices(freshReview));
+  // Once imported nothing is left to lose, so closing the summary never asks about discarding.
+  const [isImported, setIsImported] = useState(false);
+  const hasReviewWork = !isImported && !!review && !!freshReview && valuesDiffer(reviewChoices(review), reviewChoices(freshReview));
 
   const restart = () => {
     setUpload({ state: "idle" });
     setReview(null);
     setFreshReview(null);
+    setIsImported(false);
   };
 
   const readFile = async (file: File) => {
@@ -71,7 +74,8 @@ export function ImportDialog({ renderTrigger, variant }: Readonly<ImportDialogPr
               review={review}
               setReview={(update) => setReview((current) => (current ? update(current) : current))}
               onRestart={restart}
-              onImported={() => setIsOpen(false)}
+              onImported={() => setIsImported(true)}
+              onClose={() => setIsOpen(false)}
             />
           ) : (
             <UploadStep upload={upload} onFile={readFile} />

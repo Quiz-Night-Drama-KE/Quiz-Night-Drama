@@ -5,7 +5,7 @@ import type { VenueQuestion, VenueView } from "./venue";
 
 const question: VenueQuestion = {
   number: 1, type: "button", text: "Capital of Kenya?", body: null, options: ["Mombasa", "Nairobi"], items: null,
-  unit: null, imageUrl: null, hasCheckin: false, musicAsk: null, acceptsRange: false, answer: null, answerOrder: null, isBonus: false,
+  unit: null, imageUrl: null, hasCheckin: false, musicAsk: null, acceptsRange: false, answer: null, answerOrder: null, isBonus: false, optionCounts: null,
 };
 const view = { round: { number: 0, topic: "Geography" }, secondsLeft: 12, questionSeconds: 30 } as VenueView;
 
@@ -34,5 +34,22 @@ describe("QuestionScreen", () => {
     rerender(<QuestionScreen view={{ ...view, secondsLeft: 0 }} question={{ ...order, answerOrder: ["Kenyatta", "Moi", "Kibaki"] }} />);
     const list = screen.getByRole("list", { name: "The right order" });
     expect([...list.querySelectorAll("li")].map((item) => item.textContent)).toEqual(["11. Kenyatta", "22. Moi", "33. Kibaki"]); // badge number, then "1. " for screen readers
+  });
+
+  it("shows how the room answered once time is up, with the right option ticked", () => {
+    render(
+      <QuestionScreen
+        view={{ ...view, secondsLeft: 0 }}
+        question={{ ...question, answer: "Nairobi", optionCounts: [{ option: "Mombasa", count: 2, isCorrect: false }, { option: "Nairobi", count: 5, isCorrect: true }] }}
+      />,
+    );
+    const bars = screen.getByRole("list", { name: "How the room answered" });
+    expect(bars).toHaveTextContent("A. Mombasa2 teams");
+    expect(bars).toHaveTextContent("B. Nairobi (right answer)5 teams");
+  });
+
+  it("shows a poll's results live, with nothing marked right", () => {
+    render(<QuestionScreen view={view} question={{ ...question, number: null, type: "info", options: null, optionCounts: [{ option: "Sukuma", count: 3, isCorrect: false }] }} />);
+    expect(screen.getByRole("list", { name: "Poll results" })).toHaveTextContent("A. Sukuma3 teams");
   });
 });

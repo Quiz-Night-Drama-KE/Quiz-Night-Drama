@@ -4,6 +4,7 @@ import { Chip } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { QuestionTypeChip } from "@/features/questions/questionTypes";
+import { kindOfQuestion } from "@/lib/questions/kinds";
 import { formatLongDate } from "@/lib/nights/dates";
 import type { NightPlan } from "./queries";
 
@@ -57,7 +58,7 @@ export function LiveNightView({ plan }: Readonly<{ plan: NightPlan }>) {
                     <b className="mr-1.5 text-ink-600 tabular-nums">{index + 1}.</b>
                     {item.question.text}
                   </span>
-                  <QuestionTypeChip type={item.question.type} />
+                  <QuestionTypeChip type={item.question.type} kind={kindOfQuestion(item.question)} />
                 </li>
               ))}
             </ol>

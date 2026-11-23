@@ -2,6 +2,8 @@
 
 import { getHost } from "@/lib/auth/host";
 import { advanceGame, type GamePhase, type HostStep, revealError, type RevealStep } from "@/lib/live/state";
+import { getRunningGame } from "./queries";
+import { questionResults } from "./questionResults";
 import { id, loadGame, markQuestions, markRound, refresh, SIGNED_OUT, type ActionResult } from "./liveActionHelpers";
 
 const STEPS = ["startRound", "revealNext", "endRound", "nextRound", "finish"] as const;
@@ -21,7 +23,7 @@ export async function advance(gameId: string, step: HostStep): Promise<ActionRes
 
   // Teams get their full time: the host can't move on while the question's clock is still running.
   if ((step === "revealNext" || step === "endRound") && game.phase === "question" && game.revealed_at) {
-    const endsAt = new Date(game.revealed_at).getTime() + game.question_seconds * 1000;
+    const endsAt = new Date(game.revealed_at).getTime() + (game.question_seconds + (game.extra_seconds ?? 0)) * 1000;
     const current = slots?.find((slot) => slot.round_number === game.current_round && slot.position === game.shown - 1);
     if (current && Date.now() < endsAt) {
       const { data: question } = await supabase.from("questions").select("type").eq("id", current.question_id).maybeSingle();
@@ -57,8 +59,9 @@ export async function advance(gameId: string, step: HostStep): Promise<ActionRes
       current_round: state.currentRound,
       shown: state.shown,
       marked_rounds: state.markedRounds,
-      // A new question (or the end of the round) takes the leaderboard off the screen.
+      // A new question (or the end of the round) takes the leaderboard off the screen and any extra time away.
       leaderboard_shown: false,
+      extra_seconds: 0,
       // A new question on screen starts its clock.
       ...(state.phase === "question" && (state.shown !== game.shown || state.currentRound !== game.current_round) ? { revealed_at: new Date().toISOString() } : {}),
     })
@@ -119,7 +122,7 @@ export async function showLeaderboard(gameId: string): Promise<ActionResult> {
   if (!host) return { error: SIGNED_OUT };
   const game = await loadGame(host, gameId);
   if (!game || game.phase !== "question") return { error: "There’s no question to show the leaderboard for." };
-  if (game.revealed_at && Date.now() < new Date(game.revealed_at).getTime() + game.question_seconds * 1000) {
+  if (game.revealed_at && Date.now() < new Date(game.revealed_at).getTime() + (game.question_seconds + (game.extra_seconds ?? 0)) * 1000) {
     return { error: "Wait for the clock to run out first." };
   }
   const { data: slot } = await host.supabase
@@ -131,8 +134,34 @@ export async function showLeaderboard(gameId: string): Promise<ActionResult> {
     .maybeSingle();
   const markError = await markQuestions(host, gameId, slot ? [slot] : []);
   if (markError) return { error: markError };
-  const { error } = await host.supabase.from("games").update({ leaderboard_shown: true }).eq("id", gameId).eq("shown", game.shown);
+  // Each team's result, for its phone: right or wrong, the points, the answer, and where it now stands.
+  const running = slot ? await getRunningGame() : null;
+  const question_results = running && slot ? questionResults(running, slot.question_id) : {};
+  const { error } = await host.supabase.from("games").update({ leaderboard_shown: true, question_results }).eq("id", gameId).eq("shown", game.shown);
   if (error) return { error: "The leaderboard couldn’t be shown. Try again." };
   refresh();
   return {};
 }
+
+/** Most extra time a host can give one question, in steps of 15 seconds. */
+const MAX_EXTRA_SECONDS = 120;
+
+/** +15s for the open question, when the room asks for more time. Not once the leaderboard is up. */
+export async function addTime(gameId: string): Promise<ActionResult> {
+  if (!id.safeParse(gameId).success) return { error: "That game isn’t running." };
+  const host = await getHost();
+  if (!host) return { error: SIGNED_OUT };
+  const game = await loadGame(host, gameId);
+  if (!game || game.phase !== "question" || game.leaderboard_shown) return { error: "There’s no open question to give more time." };
+  if (game.extra_seconds + 15 > MAX_EXTRA_SECONDS) return { error: "That’s the most extra time for one question." };
+  const { error } = await host.supabase
+    .from("games")
+    .update({ extra_seconds: game.extra_seconds + 15 })
+    .eq("id", gameId)
+    .eq("shown", game.shown)
+    .eq("extra_seconds", game.extra_seconds);
+  if (error) return { error: "Time couldn’t be added. Try again." };
+  refresh();
+  return {};
+}
+

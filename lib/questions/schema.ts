@@ -2,6 +2,8 @@ import { z } from "zod";
 
 const text = z.string().trim();
 const options = z.array(text).length(4);
+/** True or false: a button question with just these two options. */
+const trueFalseOptions = z.tuple([z.literal("True"), z.literal("False")]);
 const musicPart = z.object({ answer: text.min(1), alts: z.array(text) });
 
 /** The shortest and longest clip a music question may play, in seconds. */
@@ -12,7 +14,7 @@ export const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
 
 /** A complete question as the app works with it. Validated at every boundary (forms, storage, AI). */
 export const questionSchema = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("button"), text, options, answer: text }),
+  z.object({ type: z.literal("button"), text, options: options.or(trueFalseOptions), answer: text }),
   z.object({ type: z.literal("checkbox"), text, options, answers: z.array(text).min(1).max(3) }),
   z.object({ type: z.literal("reorder"), text, items: z.array(text).min(2).max(4) }),
   z.object({

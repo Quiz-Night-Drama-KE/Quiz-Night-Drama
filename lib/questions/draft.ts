@@ -1,4 +1,5 @@
 import { buildQuestion } from "./buildQuestion";
+import { isTrueFalseOptions, type QuestionKind, type TrueFalseAnswer, typeOfKind } from "./kinds";
 import { DEFAULT_CLIP_SECONDS, formatClipTime, musicAsk, parseClipTime, youTubeIdFrom, youTubeWatchUrl } from "./music";
 import type { MusicAsk, Question, QuestionType } from "./types";
 import { findQuestionProblem } from "./validate";
@@ -14,6 +15,9 @@ export type QuestionDraft = {
   correct: string;
   /** Button: the 3 wrong answers. */
   wrong: [string, string, string];
+  /** Button: true or false instead of four options. The host only picks which is right. */
+  trueFalse: boolean;
+  trueFalseAnswer: TrueFalseAnswer | "";
   /** Checkbox: 4 options, each marked correct or wrong. */
   checkboxOptions: { text: string; isCorrect: boolean }[];
   /** Type answer: other accepted answers. */
@@ -52,6 +56,8 @@ export function emptyDraft(type: QuestionType = "button"): QuestionDraft {
     text: "",
     correct: "",
     wrong: ["", "", ""],
+    trueFalse: false,
+    trueFalseAnswer: "",
     checkboxOptions: [
       { text: "", isCorrect: true },
       { text: "", isCorrect: false },
@@ -79,12 +85,33 @@ export function emptyDraft(type: QuestionType = "button"): QuestionDraft {
   };
 }
 
+/** A new draft of a kind: "true or false" is a button question set to True/False, "poll" an info slide with its check-in on and blank choices. */
+export function draftForKind(kind: QuestionKind): QuestionDraft {
+  return withKind(emptyDraft(typeOfKind(kind)), kind);
+}
+
+/** The draft turned into another kind of the same type (button and true or false, info slide and poll). */
+export function withKind(draft: QuestionDraft, kind: QuestionKind): QuestionDraft {
+  if (kind === "truefalse") return { ...draft, trueFalse: true };
+  if (kind === "button") return { ...draft, trueFalse: false };
+  if (kind === "poll") {
+    // Untouched suggested check-in choices make way for the host's own.
+    const isUntouched = draft.checkinOptions.every((option, index) => option === DEFAULT_CHECKIN_OPTIONS[index]);
+    return { ...draft, checkinOn: true, checkinOptions: isUntouched ? ["", "", "", ""] : draft.checkinOptions };
+  }
+  if (kind === "info") return { ...draft, checkinOn: false };
+  return draft;
+}
+
 /** Opens an existing question in the editor. */
 export function draftFromQuestion(question: Question): QuestionDraft {
   const draft = { ...emptyDraft(question.type), text: question.text };
   switch (question.type) {
     case "button": {
       const wrong = question.options.filter((option) => option !== question.answer);
+      if (isTrueFalseOptions(question.options)) {
+        return { ...draft, trueFalse: true, trueFalseAnswer: question.answer === "False" ? "False" : "True" };
+      }
       return { ...draft, correct: question.answer, wrong: [wrong[0] ?? "", wrong[1] ?? "", wrong[2] ?? ""] };
     }
     case "checkbox":
@@ -129,6 +156,7 @@ const trim = (value: string) => value.trim();
 function findButtonDraftProblem(draft: QuestionDraft, text: string): string {
   if (draft.type !== "button") return "";
   if (!text) return "Write the question.";
+  if (draft.trueFalse) return draft.trueFalseAnswer ? "" : "Pick whether the answer is True or False.";
   if (!trim(draft.correct)) return "Add the correct answer.";
   if (draft.wrong.some((wrong) => !trim(wrong))) return "Add all three wrong answers.";
   return "";

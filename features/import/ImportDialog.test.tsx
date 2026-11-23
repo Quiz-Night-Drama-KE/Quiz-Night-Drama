@@ -132,6 +132,14 @@ describe("ImportDialog", () => {
         { question: { type: "typeanswer", text: "Who is the current Kenyan president?", answer: "William Ruto", alts: [] } },
       ],
     });
+    // The import ends on a summary of what came over and what was left out, and why.
+    const result = await screen.findByRole("region", { name: "Import result" });
+    expect(result).toHaveTextContent("2 questions added to “Quiz on 18 Apr 2020”");
+    const leftOut = screen.getByRole("region", { name: "Left out" });
+    expect(leftOut).toHaveTextContent("2 questions left out");
+    expect(leftOut).toHaveTextContent("Looks like a question already in your library");
+    expect(leftOut).toHaveTextContent("The answer is missing");
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
@@ -174,6 +182,20 @@ describe("ImportDialog", () => {
     const expected = `Quiz on ${new Date(today.getFullYear(), today.getMonth(), 5, 12).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`;
     expect(screen.getByLabelText("Quiz title")).toHaveValue(expected);
     expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled();
+  });
+
+  it("has no left-out list when everything came over, and Escape closes without asking", async () => {
+    parseFile.mockResolvedValue([{ name: "Sheet1", rows: [["Question", "Answer", "Date"], ["Capital of Kenya?", "Nairobi", "2020-04-18"]] }]);
+    listLibraryQuestionTexts.mockResolvedValue([]);
+    await uploadFile();
+    await toReview();
+    await userEvent.click(await screen.findByRole("button", { name: "Import 1 question" }));
+
+    expect(await screen.findByRole("region", { name: "Import result" })).toHaveTextContent("1 question added");
+    expect(screen.queryByRole("region", { name: "Left out" })).not.toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
   it("shows the server's error and stays open", async () => {
@@ -311,6 +333,7 @@ describe("ImportDialog", () => {
       await userEvent.click(within(card).getByRole("button", { name: "Approve" }));
       await toImport();
       await userEvent.click(screen.getByRole("button", { name: "Import 2 questions" }));
+      await userEvent.click(await screen.findByRole("button", { name: "Done" }));
       await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
       expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     });

@@ -7,10 +7,12 @@ import { PlayerScreen } from "./PlayerScreen";
 const submitAnswer = vi.fn<(questionId: string, value: unknown) => Promise<{ error?: string }>>();
 const leaveGame = vi.fn<() => Promise<void>>();
 const flagMark = vi.fn<(questionId: string, note: string) => Promise<{ error?: string }>>();
+const submitCheckin = vi.fn<(choice: number) => Promise<{ error?: string }>>();
 vi.mock("./actions", () => ({
   submitAnswer: (questionId: string, value: unknown) => submitAnswer(questionId, value),
   flagMark: (questionId: string, note: string) => flagMark(questionId, note),
   leaveGame: () => leaveGame(),
+  submitCheckin: (choice: number) => submitCheckin(choice),
 }));
 vi.mock("@/features/live/useGameEvents", () => ({ useGameEvents: () => () => {} }));
 
@@ -21,7 +23,9 @@ const view: PlayerView = {
   phase: "question",
   secondsLeft: null,
   questionSeconds: 30,
-  team: { id: "t", name: "Brainiacs", avatar: 4, colour: 1 },
+  team: { id: "t", name: "Brainiacs", avatar: 4, colour: 1, code: "K7Q2M" },
+  result: null,
+  checkinChoice: null,
   score: 1,
   round: { number: 1, topic: "Geography" },
   current: [
@@ -54,6 +58,7 @@ describe("PlayerScreen", () => {
   beforeEach(() => {
     submitAnswer.mockReset().mockResolvedValue({});
     flagMark.mockReset().mockResolvedValue({});
+    submitCheckin.mockReset().mockResolvedValue({});
     leaveGame.mockReset().mockResolvedValue(undefined);
   });
   afterEach(() => vi.unstubAllGlobals());
@@ -188,6 +193,39 @@ describe("PlayerScreen", () => {
     const { container } = render(<PlayerScreen />);
     expect(await screen.findByText("Double points!")).toBeInTheDocument();
     expect(container.querySelector("svg[data-avatar]")).toHaveAttribute("data-avatar", "Frog");
+  });
+
+  it("shows the team's result after the leaderboard, and lets it flag the mark", async () => {
+    const latest = view.current[1];
+    mockState({ ...view, result: { questionId: latest.id, answered: true, points: 0, maxPoints: 1, answer: "Gidi Gidi Maji Maji", rank: 3, score: 5, teamCount: 8 } });
+    render(<PlayerScreen />);
+    const result = await screen.findByRole("region", { name: "Your result" });
+    expect(result).toHaveTextContent("Not this time");
+    expect(result).toHaveTextContent("Answer: Gidi Gidi Maji Maji");
+    expect(result).toHaveTextContent("You’re 3rd of 8 with 5 points");
+    expect(screen.queryByLabelText("Answer to question 2")).not.toBeInTheDocument();
+    await userEvent.click(within(result).getByRole("button", { name: "Flag this mark" }));
+    await userEvent.type(screen.getByLabelText("What’s wrong with the mark?"), "Spelling of the band");
+    await userEvent.click(screen.getByRole("button", { name: "Send flag" }));
+    await waitFor(() => expect(flagMark).toHaveBeenCalledWith(latest.id, "Spelling of the band"));
+    expect(await screen.findByText("Flag sent. The host will check it.")).toBeInTheDocument();
+  });
+
+  it("asks how it's going between rounds", async () => {
+    mockState({ ...view, phase: "marking", current: [] });
+    render(<PlayerScreen />);
+    const checkin = await screen.findByRole("region", { name: "Check-in" });
+    const answers = within(checkin).getAllByRole("button");
+    expect(answers).toHaveLength(4);
+    await userEvent.click(answers[1]);
+    await waitFor(() => expect(submitCheckin).toHaveBeenCalledWith(1));
+    expect(answers[1]).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("shows the team code for switching phones", async () => {
+    mockState(view);
+    render(<PlayerScreen />);
+    expect(await screen.findByText("K7Q2M")).toBeInTheDocument();
   });
 
   it("offers no Leave game once questions have started", async () => {

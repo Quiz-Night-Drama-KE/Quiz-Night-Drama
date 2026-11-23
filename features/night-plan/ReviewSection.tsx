@@ -26,6 +26,7 @@ import {
 import { AiNote } from "@/features/ai/AiNote";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { QuestionTypeChip } from "@/features/questions/questionTypes";
+import { kindOfQuestion } from "@/lib/questions/kinds";
 import { describeAnswer } from "@/lib/questions/storage";
 import { cn } from "@/lib/utils";
 import { approveQuestions } from "./questionActions";
@@ -257,7 +258,7 @@ function ReviewSteps({
         className="grid gap-2.5 rounded-md border border-ink-200 bg-white px-4 py-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <QuestionTypeChip type={question.type} />
+          <QuestionTypeChip type={question.type} kind={kindOfQuestion(question)} />
           <span className="flex items-center gap-1">
             <Button
               variant="ghost"

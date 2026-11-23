@@ -95,3 +95,27 @@ describe("leaderboardRows", () => {
     expect(rows[0]).toEqual({ name: "Team 0", avatar: 0, colour: 0, rank: 1, score: 10, move: 2, behindMs: null });
   });
 });
+
+describe("optionCounts", () => {
+  const game = (secondsLeft: number) =>
+    ({
+      phase: "question", currentRound: 0, shown: 1, secondsLeft,
+      rounds: [{ number: 0, topic: "Geography", questions: [{ id: "q1", position: 0, question: { type: "button", text: "Capital?", options: ["Mombasa", "Nairobi"], answer: "Nairobi" } }] }],
+      answers: [
+        { teamId: "a", questionId: "q1", payload: { value: "Nairobi" } },
+        { teamId: "b", questionId: "q1", payload: { value: "Nairobi" } },
+        { teamId: "c", questionId: "q1", payload: { value: "Mombasa" } },
+      ],
+    }) as unknown as HostGame;
+
+  it("stays hidden while teams can still answer", () => {
+    expect(currentQuestion(game(10))?.optionCounts).toBeNull();
+  });
+
+  it("counts teams per option once time is up, marking the right one", () => {
+    expect(currentQuestion(game(0))?.optionCounts).toEqual([
+      { option: "Mombasa", count: 1, isCorrect: false },
+      { option: "Nairobi", count: 2, isCorrect: true },
+    ]);
+  });
+});

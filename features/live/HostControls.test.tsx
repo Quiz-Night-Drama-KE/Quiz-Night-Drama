@@ -54,6 +54,7 @@ const base: HostGame = {
   roundResults: [],
   leaderboardShown: false,
   leaderboard: [],
+  checkinCounts: [0, 0, 0, 0],
 };
 const teams = [
   { id: "a", name: "Brainiacs" },
@@ -207,6 +208,36 @@ describe("HostControls", () => {
     expect(within(table).getByRole("rowheader", { name: "Brainiacs" })).toBeInTheDocument();
   });
 
+  describe("the venue screen preview", () => {
+    beforeEach(() => localStorage.clear());
+
+    it("is closed by default, then shows a scaled /screen iframe and remembers it", async () => {
+      const { unmount } = render(<HostControls game={base} joinUrl="" />);
+      expect(screen.queryByTitle("Venue screen preview")).not.toBeInTheDocument();
+      await userEvent.click(screen.getByRole("button", { name: "Venue screen preview" }));
+      const frame = await screen.findByTitle("Venue screen preview");
+      expect(frame).toHaveAttribute("src", "/screen");
+      expect(frame).toHaveClass("pointer-events-none");
+      expect(localStorage.getItem("quiz-night:venue-preview-open")).toBe("1");
+      unmount();
+      render(<HostControls game={base} joinUrl="" />);
+      expect(await screen.findByTitle("Venue screen preview")).toBeInTheDocument();
+    });
+
+    it("still works when storage is unavailable", async () => {
+      vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+        throw new Error("blocked");
+      });
+      vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+        throw new Error("blocked");
+      });
+      render(<HostControls game={base} joinUrl="" />);
+      await userEvent.click(screen.getByRole("button", { name: "Venue screen preview" }));
+      expect(await screen.findByTitle("Venue screen preview")).toBeInTheDocument();
+      vi.restoreAllMocks();
+    });
+  });
+
   describe("the break", () => {
     const final: HostGame = {
       ...base,
@@ -220,6 +251,19 @@ describe("HostControls", () => {
         { teamId: "d", name: "Eagles", score: 2, timeMs: 0, rank: 4 },
       ],
     };
+
+    it("downloads the results as a CSV named after the night", async () => {
+      const createObjectURL = vi.fn(() => "blob:x");
+      Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() });
+      const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+        expect(this.download).toBe("Friday trivia results.csv");
+      });
+      render(<HostControls game={final} joinUrl="" />);
+      await userEvent.click(screen.getByRole("button", { name: "Download results (CSV)" }));
+      expect(createObjectURL).toHaveBeenCalledOnce();
+      expect(click).toHaveBeenCalledOnce();
+      click.mockRestore();
+    });
 
     it("shows the host the podium, tied teams together, and reveals from the bottom up", async () => {
       render(<HostControls game={final} joinUrl="" />);

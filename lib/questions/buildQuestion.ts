@@ -1,4 +1,5 @@
 import type { QuestionDraft } from "./draft";
+import { TRUE_FALSE_OPTIONS } from "./kinds";
 import { DEFAULT_CLIP_SECONDS, MUSIC_PROMPTS, parseClipTime, youTubeIdFrom } from "./music";
 import { parseNumber } from "./normalize";
 import type { Question } from "./types";
@@ -9,6 +10,7 @@ const trim = (value: string) => value.trim();
 export function buildQuestion(draft: QuestionDraft, text: string): Question {
   switch (draft.type) {
     case "button":
+      if (draft.trueFalse) return { type: "button", text, answer: draft.trueFalseAnswer, options: [...TRUE_FALSE_OPTIONS] };
       return { type: "button", text, answer: trim(draft.correct), options: [draft.correct, ...draft.wrong].map(trim) };
     case "checkbox": {
       const options = draft.checkboxOptions.map((option) => trim(option.text));

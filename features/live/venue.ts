@@ -1,5 +1,6 @@
 import "server-only";
 
+import { checkinTally, type CheckinTally } from "@/lib/live/checkins";
 import { describeAnswer } from "@/lib/questions/storage";
 import { headers } from "next/headers";
 import { networkInterfaces } from "node:os";
@@ -32,6 +33,11 @@ export type VenueQuestion = {
   answerOrder: string[] | null;
   /** Double points: the night's final question, when the host turned the bonus on. */
   isBonus: boolean;
+  /**
+   * How the room answered: teams per option, in the options' order. For choice questions once time is
+   * up; for a poll (an info slide's check-in) live, since nothing is right or wrong. Null otherwise.
+   */
+  optionCounts: { option: string; count: number; isCorrect: boolean }[] | null;
 };
 
 /** A team as the venue screen shows it: name, avatar (0–14) and colour (0–7). */
@@ -78,6 +84,8 @@ export type VenueView = {
   leaderboard: VenueLeaderboardRow[] | null;
   /** While a question is open: the first 3 teams to lock in, fastest first (never whether they're right). */
   fastest: VenueFastTeam[];
+  /** Between rounds: the "How's it going?" check-in and how many teams picked each answer. */
+  checkin: CheckinTally | null;
 };
 
 /** The join link without its scheme or query, for reading out on screen. */
@@ -151,6 +159,7 @@ export function currentQuestion(game: HostGame): VenueQuestion | null {
     answer: question.type !== "info" && question.type !== "reorder" && game.secondsLeft === 0 ? describeAnswer(question) : null,
     answerOrder: question.type === "reorder" && game.secondsLeft === 0 ? question.items : null,
     isBonus: (latest.multiplier ?? 1) > 1,
+    optionCounts: optionCounts(game, latest),
   };
 }
 
@@ -194,6 +203,7 @@ export async function getVenueView(): Promise<VenueView | null> {
     openDisputes,
     leaderboard: game.phase === "question" && game.leaderboardShown ? leaderboardRows(game) : null,
     fastest: fastestTeams(game),
+    checkin: game.phase === "marking" ? checkinTally(game.id, game.currentRound, game.checkinCounts ?? []) : null,
   };
 }
 
@@ -226,3 +236,21 @@ export function fastestTeams(game: HostGame): VenueFastTeam[] {
     .slice(0, 3)
     .map((answer) => ({ ...venueTeam(teamOf.get(answer.teamId)!), answerMs: answer.answerMs ?? 0, score: scoreOf.get(answer.teamId) ?? 0 }));
 }
+
+/** Teams per option for a choice question once time is up, or for a poll at any time. */
+function optionCounts(game: HostGame, slot: HostGame["rounds"][number]["questions"][number]): VenueQuestion["optionCounts"] {
+  const { question } = slot;
+  const isPoll = question.type === "info" && !!question.checkin?.on;
+  const isChoice = question.type === "button" || question.type === "checkbox";
+  if (!isPoll && !(isChoice && game.secondsLeft === 0)) return null;
+  const options: string[] = question.type === "info" ? (question.checkin?.options ?? []) : question.type === "button" || question.type === "checkbox" ? question.options : [];
+  const correct = question.type === "button" ? [question.answer] : question.type === "checkbox" ? question.answers : [];
+  const picks = (game.answers ?? [])
+    .filter((answer) => answer.questionId === slot.id)
+    .flatMap((answer) => {
+      const value = (answer.payload as { value?: unknown } | null)?.value;
+      return Array.isArray(value) ? value : [value];
+    });
+  return options.map((option) => ({ option, count: picks.filter((pick) => pick === option).length, isCorrect: correct.includes(option) }));
+}
+

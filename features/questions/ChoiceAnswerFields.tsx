@@ -2,7 +2,9 @@
 
 import { CheckIcon, PlusIcon, XIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Toggle } from "@/components/ui/toggle";
+import { TRUE_FALSE_OPTIONS } from "@/lib/questions/kinds";
 import { attentionFor, attentionInputProps, type DraftFieldsProps, DraftInput, flaggedAt, QuestionPart, replaceAt } from "./QuestionPart";
 
 /** Button questions: one correct answer and three wrong ones. */
@@ -90,5 +92,28 @@ export function TypeAnswerFields({ ids, draft, update, aiFor, attention }: Reado
         </Button>
       </QuestionPart>
     </>
+  );
+}
+
+/** True or false: the options are fixed, so the host only picks which one is right. */
+export function TrueFalseFields({ draft, update }: Readonly<DraftFieldsProps>) {
+  return (
+    <QuestionPart tone="correct" label="Correct answer" hint="Teams see True and False">
+      <ToggleGroup
+        aria-label="Correct answer"
+        value={draft.trueFalseAnswer ? [draft.trueFalseAnswer] : []}
+        onValueChange={(values: string[]) => {
+          const chosen = TRUE_FALSE_OPTIONS.find((option) => option === values.at(-1));
+          if (chosen) update({ trueFalseAnswer: chosen });
+        }}
+      >
+        {TRUE_FALSE_OPTIONS.map((option) => (
+          <ToggleGroupItem key={option} value={option} variant="tile" size="sm" className="w-28 justify-center">
+            {draft.trueFalseAnswer === option && <CheckIcon aria-hidden />}
+            {option}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+    </QuestionPart>
   );
 }

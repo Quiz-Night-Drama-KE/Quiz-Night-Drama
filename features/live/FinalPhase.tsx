@@ -3,6 +3,7 @@
 import { CheckIcon, TrophyTileIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
+import { downloadResultsCsv } from "@/lib/live/resultsCsv";
 import { podium, type PodiumPlace } from "@/lib/live/scoring";
 import { cn } from "@/lib/utils";
 import { closeGame, revealPlace } from "./actions";
@@ -90,6 +91,9 @@ export function FinalPhase({ game, isPending, run }: Readonly<{ game: HostGame; 
                 </li>
               ))}
             </ol>
+            <Button variant="outline" className="justify-self-start" onClick={() => downloadResultsCsv(game.title, game.standings, game.roundResults)}>
+              Download results (CSV)
+            </Button>
           </div>
         </>
       )}
