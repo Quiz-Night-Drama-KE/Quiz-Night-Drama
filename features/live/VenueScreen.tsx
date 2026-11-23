@@ -57,12 +57,12 @@ export function VenueScreen() {
   return (
     <div
       data-theme={isLightsDown ? "lights-down" : "light"}
-      className="flex min-h-dvh flex-col bg-(--color-screen-bg) text-(--color-screen-fg) transition-colors duration-(--duration-slow)"
+      className="flex h-dvh flex-col overflow-hidden bg-(--color-screen-bg) text-(--color-screen-fg) transition-colors duration-(--duration-slow)"
     >
-      <header className="flex items-center gap-4 border-b border-(--color-screen-line) px-[clamp(1rem,3vw,2.5rem)] py-3">
+      <header className="flex items-center gap-4 border-b border-(--color-screen-line) px-[clamp(1rem,min(3vw,4.8vh),2.5rem)] py-3">
         <Wordmark />
         {view && (
-          <p className="hidden min-w-0 flex-1 truncate text-center font-display text-[clamp(1rem,1.4vw,1.25rem)] font-semibold text-(--color-screen-muted) min-[700px]:block">
+          <p className="hidden min-w-0 flex-1 truncate text-center font-display text-[clamp(1rem,min(1.4vw,2.24vh),1.25rem)] font-semibold text-(--color-screen-muted) min-[700px]:block">
             {view.title}
             {view.venue && `, ${view.venue}`}
           </p>
@@ -86,14 +86,14 @@ export function VenueScreen() {
       </header>
 
       <main
-        className="mx-auto grid w-full max-w-375 flex-1 content-center px-[clamp(1rem,4vw,4rem)] py-[clamp(1.5rem,4vh,3rem)]"
+        className="mx-auto grid min-h-0 w-full max-w-375 flex-1 content-center overflow-hidden px-[clamp(1rem,min(4vw,6.4vh),4rem)] py-[clamp(0.75rem,3vh,3rem)]"
         aria-live="polite"
       >
         <ScreenContent view={view} />
       </main>
 
       {showLateJoin && (
-        <footer className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-(--color-screen-line) px-4 py-3 text-[clamp(0.95rem,1.4vw,1.25rem)] text-(--color-screen-muted)">
+        <footer className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-(--color-screen-line) px-4 py-3 text-[clamp(0.95rem,min(1.4vw,2.24vh),1.25rem)] text-(--color-screen-muted)">
           Joining late? Go to{" "}
           <b className="text-(--color-screen-fg)">{view.joinAddress}</b> and
           enter{" "}

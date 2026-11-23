@@ -38,4 +38,14 @@ describe("currentQuestion", () => {
   it("includes the answer once time is up", () => {
     expect(currentQuestion(game(0))?.answer).toBe("Nairobi");
   });
+
+  it("sends a put-in-order question's right order, not a sentence, once time is up", () => {
+    const ordered = (secondsLeft: number) =>
+      ({
+        phase: "question", currentRound: 0, shown: 1, secondsLeft,
+        rounds: [{ number: 0, topic: "History", questions: [{ id: "gq2", position: 0, question: { type: "reorder", text: "Oldest first", items: ["Kenyatta", "Moi", "Kibaki"] } }] }],
+      }) as unknown as HostGame;
+    expect(currentQuestion(ordered(5))?.answerOrder).toBeNull();
+    expect(currentQuestion(ordered(0))).toMatchObject({ answerOrder: ["Kenyatta", "Moi", "Kibaki"], answer: null });
+  });
 });

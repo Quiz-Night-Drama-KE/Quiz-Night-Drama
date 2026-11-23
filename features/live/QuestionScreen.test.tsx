@@ -5,7 +5,7 @@ import type { VenueQuestion, VenueView } from "./venue";
 
 const question: VenueQuestion = {
   number: 1, type: "button", text: "Capital of Kenya?", body: null, options: ["Mombasa", "Nairobi"], items: null,
-  unit: null, imageUrl: null, hasCheckin: false, musicAsk: null, acceptsRange: false, answer: null,
+  unit: null, imageUrl: null, hasCheckin: false, musicAsk: null, acceptsRange: false, answer: null, answerOrder: null,
 };
 const view = { round: { number: 0, topic: "Geography" }, secondsLeft: 12, questionSeconds: 30 } as VenueView;
 
@@ -25,5 +25,14 @@ describe("QuestionScreen", () => {
   it("shows no clock on an info slide", () => {
     render(<QuestionScreen view={view} question={{ ...question, number: null, type: "info", options: null }} />);
     expect(screen.queryByRole("timer")).not.toBeInTheDocument();
+  });
+
+  it("sorts a put-in-order question's tiles into the right order, numbered, when time is up", () => {
+    const order = { ...question, type: "reorder", options: null, items: ["Moi", "Kenyatta", "Kibaki"] };
+    const { rerender } = render(<QuestionScreen view={view} question={order} />);
+    expect(screen.getByText("Put these in the right order")).toBeInTheDocument();
+    rerender(<QuestionScreen view={{ ...view, secondsLeft: 0 }} question={{ ...order, answerOrder: ["Kenyatta", "Moi", "Kibaki"] }} />);
+    const list = screen.getByRole("list", { name: "The right order" });
+    expect([...list.querySelectorAll("li")].map((item) => item.textContent)).toEqual(["11. Kenyatta", "22. Moi", "33. Kibaki"]); // badge number, then "1. " for screen readers
   });
 });

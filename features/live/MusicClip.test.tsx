@@ -36,7 +36,7 @@ describe("MusicClipPlayer (host's device)", () => {
 
 describe("QuestionScreen (venue TV) for music", () => {
   const view = { round: { number: 0, topic: "Kenyan Music" } } as VenueView;
-  const question = { number: 1, type: "music", text: "Name the song and the artist", body: null, options: null, items: null, unit: null, imageUrl: null, hasCheckin: false, musicAsk: "both" as const, acceptsRange: false, answer: null };
+  const question = { number: 1, type: "music", text: "Name the song and the artist", body: null, options: null, items: null, unit: null, imageUrl: null, hasCheckin: false, musicAsk: "both" as const, acceptsRange: false, answer: null, answerOrder: null };
 
   it("shows a listening screen and how to answer, never a video", () => {
     const { container } = render(<QuestionScreen view={view} question={question} />);

@@ -12,7 +12,7 @@ export const SCREEN_PAGE_SIZE = 8;
 export const SCREEN_PAGE_MS = 8000;
 
 function ResultMark({ result, isScreen }: Readonly<{ result: QuestionResult; isScreen: boolean }>) {
-  const size = isScreen ? "size-[clamp(1.6rem,2.4vw,2.2rem)]" : "size-6";
+  const size = isScreen ? "size-[clamp(1.6rem,min(2.4vw,3.84vh),2.2rem)]" : "size-6";
   const icon = isScreen ? "size-[60%]" : "size-3.5";
   if (result === "none") {
     return (
@@ -24,7 +24,7 @@ function ResultMark({ result, isScreen }: Readonly<{ result: QuestionResult; isS
   }
   if (result === "partial") {
     return (
-      <span className={cn("inline-grid place-items-center rounded-full bg-warning-bg font-display font-extrabold text-warning", size, isScreen ? "text-[clamp(0.8rem,1.2vw,1.1rem)]" : "text-[0.7rem]")}>
+      <span className={cn("inline-grid place-items-center rounded-full bg-warning-bg font-display font-extrabold text-warning", size, isScreen ? "text-[clamp(0.8rem,min(1.2vw,1.92vh),1.1rem)]" : "text-[0.7rem]")}>
         <span aria-hidden>½</span>
         <span className="sr-only">partly right</span>
       </span>
@@ -70,8 +70,8 @@ export function RoundResultsTable({ results, variant = "host" }: Readonly<RoundR
   const showTotal = !results.isFinalRound;
   const questionNumbers = Array.from({ length: results.questionCount }, (_, index) => index + 1);
 
-  const cell = isScreen ? "px-[clamp(0.4rem,0.8vw,0.9rem)] py-[clamp(0.35rem,1vh,0.7rem)]" : "px-2 py-1.5";
-  const head = cn(cell, "font-semibold", isScreen ? "text-[clamp(0.85rem,1.2vw,1.1rem)]" : "text-xs");
+  const cell = isScreen ? "px-[clamp(0.4rem,min(0.8vw,1.28vh),0.9rem)] py-[clamp(0.35rem,1vh,0.7rem)]" : "px-2 py-1.5";
+  const head = cn(cell, "font-semibold", isScreen ? "text-[clamp(0.85rem,min(1.2vw,1.92vh),1.1rem)]" : "text-xs");
 
   return (
     <div
@@ -83,7 +83,7 @@ export function RoundResultsTable({ results, variant = "host" }: Readonly<RoundR
       )}
     >
       <div className={cn(!isPaging && pageCount > 1 && "max-h-[60vh] overflow-y-auto rounded-lg")} tabIndex={!isPaging && pageCount > 1 ? 0 : undefined}>
-        <table className={cn("w-full border-collapse tabular-nums", isScreen ? "text-[clamp(1.05rem,1.9vw,1.75rem)]" : "text-sm")}>
+        <table className={cn("w-full border-collapse tabular-nums", isScreen ? "text-[clamp(1.05rem,min(1.9vw,3.04vh),1.75rem)]" : "text-sm")}>
           <caption className="sr-only">
             Round {results.roundNumber + 1} results{results.topic && `: ${results.topic}`}, ranked by this round’s score
             {isPaging && `, page ${currentPage + 1} of ${pageCount}`}
@@ -133,7 +133,7 @@ export function RoundResultsTable({ results, variant = "host" }: Readonly<RoundR
         </table>
       </div>
       {isPaging && (
-        <div className="flex items-center justify-center gap-3 text-[clamp(0.9rem,1.3vw,1.15rem)] text-(--result-muted)">
+        <div className="flex items-center justify-center gap-3 text-[clamp(0.9rem,min(1.3vw,2.08vh),1.15rem)] text-(--result-muted)">
           <span aria-hidden className="flex gap-1.5">
             {Array.from({ length: pageCount }, (_, index) => (
               <span

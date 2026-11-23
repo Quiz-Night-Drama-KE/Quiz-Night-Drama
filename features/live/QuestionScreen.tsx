@@ -19,14 +19,16 @@ export function QuestionScreen({
   question,
 }: Readonly<QuestionScreenProps>) {
   const unitHint = question.unit ? ` (${question.unit})` : "";
-  const tiles = question.options ?? question.items;
+  const tiles = question.options ?? question.answerOrder ?? question.items;
+  // Once time is up on a put-in-order question, the tiles sort into the right order, numbered.
+  const isOrderRevealed = !!question.answerOrder;
   return (
     <div className="grid gap-[clamp(1rem,3vh,2rem)]">
       <div className="flex flex-wrap items-center gap-4">
         {question.number !== null && (
           <span
             aria-label={`Question ${question.number}`}
-            className="grid size-[clamp(3.5rem,6vw,5.5rem)] shrink-0 place-items-center rounded-full bg-pink-500 font-display text-[clamp(1.6rem,3vw,2.6rem)] font-extrabold text-indigo-700 shadow-[0_0_0_4px_var(--color-screen-bg),0_0_0_7px_var(--color-badge-ring)] animate-in zoom-in-50"
+            className="grid size-[clamp(3.5rem,min(6vw,9.6vh),5.5rem)] shrink-0 place-items-center rounded-full bg-pink-500 font-display text-[clamp(1.6rem,min(3vw,4.8vh),2.6rem)] font-extrabold text-indigo-700 shadow-[0_0_0_4px_var(--color-screen-bg),0_0_0_7px_var(--color-badge-ring)] animate-in zoom-in-50"
           >
             {question.number}
           </span>
@@ -36,23 +38,35 @@ export function QuestionScreen({
           <QuestionClock secondsLeft={view.secondsLeft} questionId={`${question.number}:${question.text}`} total={view.questionSeconds} size="lg" className="ms-auto" />
         )}
       </div>
-      <h1 className={cn(big, "max-w-[30ch] text-[clamp(1.9rem,4vw,3.8rem)]")}>
+      <h1 className={cn(big, "max-w-[30ch] text-[clamp(1.9rem,min(4vw,6.4vh),3.8rem)]")}>
         {question.text}
       </h1>
       {tiles && (
-        <ol className="grid gap-3 min-[700px]:grid-cols-2">
+        <ol
+          aria-label={isOrderRevealed ? "The right order" : undefined}
+          className={cn("grid gap-3", isOrderRevealed ? "max-w-[50rem]" : "min-[700px]:grid-cols-2")}
+        >
           {tiles.map((tile, index) => (
             <li
               key={tile}
-              className="flex items-center gap-4 rounded-lg border-2 border-(--color-screen-line) bg-(--color-screen-surface) px-[clamp(0.9rem,1.5vw,1.4rem)] py-[clamp(0.7rem,1.3vh,1.1rem)] text-[clamp(1.2rem,2.2vw,2rem)] font-bold"
+              style={isOrderRevealed ? { animationDelay: `${index * 120}ms` } : undefined}
+              className={cn(
+                "flex items-center gap-4 rounded-lg border-2 border-(--color-screen-line) bg-(--color-screen-surface) px-[clamp(0.9rem,min(1.5vw,2.4vh),1.4rem)] py-[clamp(0.7rem,1.3vh,1.1rem)] text-[clamp(1.2rem,min(2.2vw,3.52vh),2rem)] font-bold",
+                // The right order slides in one by one, numbered in mint.
+                isOrderRevealed &&
+                  "border-mint-400 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-left-4 motion-safe:fill-mode-both motion-safe:duration-500",
+              )}
             >
               <span
                 aria-hidden
-                className="grid size-[clamp(2.2rem,3.4vw,3rem)] shrink-0 place-items-center rounded-full bg-indigo-700 font-display text-[clamp(1.1rem,1.6vw,1.4rem)] font-extrabold text-white"
+                className={cn(
+                  "grid size-[clamp(2.2rem,min(3.4vw,5.44vh),3rem)] shrink-0 place-items-center rounded-full font-display text-[clamp(1.1rem,min(1.6vw,2.56vh),1.4rem)] font-extrabold",
+                  isOrderRevealed ? "bg-mint-400 text-indigo-700" : "bg-indigo-700 text-white",
+                )}
               >
-                {LETTERS[index]}
+                {isOrderRevealed ? index + 1 : LETTERS[index]}
               </span>
-              <span className="sr-only">{LETTERS[index]}. </span>
+              <span className="sr-only">{isOrderRevealed ? `${index + 1}.` : `${LETTERS[index]}.`} </span>
               {tile}
             </li>
           ))}
@@ -61,13 +75,13 @@ export function QuestionScreen({
       {question.type === "checkbox" && (
         <Hint>Pick every answer that’s right</Hint>
       )}
-      {question.items && <Hint>Put these in the right order</Hint>}
+      {question.items && <Hint>{isOrderRevealed ? "The right order" : "Put these in the right order"}</Hint>}
       {question.type === "range" && (
         <Hint>Answer with a number{unitHint}.{question.acceptsRange ? " Close counts!" : ""}</Hint>
       )}
       {question.musicAsk && (
         <div className="flex items-center gap-4">
-          <span aria-hidden className="grid size-[clamp(3rem,5vw,4.5rem)] shrink-0 place-items-center rounded-full bg-pink-500 text-indigo-700">
+          <span aria-hidden className="grid size-[clamp(3rem,min(5vw,8vh),4.5rem)] shrink-0 place-items-center rounded-full bg-pink-500 text-indigo-700">
             <MusicIcon className="size-1/2 animate-pulse" />
           </span>
           <Hint>
@@ -84,23 +98,23 @@ export function QuestionScreen({
         <img
           src={question.imageUrl}
           alt=""
-          className="max-h-[45vh] max-w-full justify-self-start rounded-lg object-contain"
+          className="max-h-[30vh] max-w-full justify-self-start rounded-lg object-contain"
         />
       )}
       {question.body && (
         <SlideText
           text={question.body}
-          className="max-w-[60ch] text-[clamp(1.1rem,2vw,1.8rem)]"
+          className="max-w-[60ch] text-[clamp(1.1rem,min(2vw,3.2vh),1.8rem)]"
         />
       )}
       {question.hasCheckin && <Hint>Answer the check-in on your phone</Hint>}
       {question.answer && (
         <div
           role="status"
-          className="flex flex-wrap items-baseline gap-x-4 gap-y-1 justify-self-start rounded-lg bg-mint-400 px-[clamp(1rem,2vw,1.8rem)] py-[clamp(0.7rem,1.5vh,1.2rem)] text-indigo-700 shadow-[0_0_0_4px_var(--color-screen-bg),0_0_0_7px_var(--mint-400)] motion-safe:animate-in motion-safe:zoom-in-90 motion-safe:fade-in-0 motion-safe:duration-500"
+          className="flex flex-wrap items-baseline gap-x-4 gap-y-1 justify-self-start rounded-lg bg-mint-400 px-[clamp(1rem,min(2vw,3.2vh),1.8rem)] py-[clamp(0.7rem,1.5vh,1.2rem)] text-indigo-700 shadow-[0_0_0_4px_var(--color-screen-bg),0_0_0_7px_var(--mint-400)] motion-safe:animate-in motion-safe:zoom-in-90 motion-safe:fade-in-0 motion-safe:duration-500"
         >
-          <span className="font-display text-[clamp(1rem,1.6vw,1.4rem)] font-bold">Answer</span>
-          <span className="font-display text-[clamp(1.6rem,3.4vw,3.2rem)] leading-tight font-extrabold">{question.answer}</span>
+          <span className="font-display text-[clamp(1rem,min(1.6vw,2.56vh),1.4rem)] font-bold">Answer</span>
+          <span className="font-display text-[clamp(1.6rem,min(3.4vw,5.44vh),3.2rem)] leading-tight font-extrabold">{question.answer}</span>
         </div>
       )}
     </div>

@@ -15,7 +15,7 @@ type CountdownRingProps = {
 const SIZES = {
   sm: { box: "size-14", number: "text-xl" },
   md: { box: "size-20", number: "text-3xl" },
-  lg: { box: "size-[clamp(6rem,11vw,10rem)]", number: "text-[clamp(2.2rem,4.5vw,4.2rem)]" },
+  lg: { box: "size-[clamp(6rem,min(11vw,17.6vh),10rem)]", number: "text-[clamp(2.2rem,min(4.5vw,7.2vh),4.2rem)]" },
 } as const;
 
 const RADIUS = 44;

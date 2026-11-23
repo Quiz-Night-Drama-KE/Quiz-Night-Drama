@@ -8,11 +8,11 @@ export function Centered({
 }: Readonly<{ title: string; children?: React.ReactNode }>) {
   return (
     <div className="grid justify-items-center gap-3 text-center">
-      <h1 className={cn(big, "max-w-[24ch] text-[clamp(2rem,4.5vw,3.8rem)]")}>
+      <h1 className={cn(big, "max-w-[24ch] text-[clamp(2rem,min(4.5vw,7.2vh),3.8rem)]")}>
         {title}
       </h1>
       {children && (
-        <p className="max-w-[50ch] text-[clamp(1rem,1.6vw,1.4rem)] text-(--color-screen-muted)">
+        <p className="max-w-[50ch] text-[clamp(1rem,min(1.6vw,2.56vh),1.4rem)] text-(--color-screen-muted)">
           {children}
         </p>
       )}

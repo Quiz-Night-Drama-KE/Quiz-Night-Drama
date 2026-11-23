@@ -34,16 +34,16 @@ function PlaceReveal({ place }: Readonly<{ place: PodiumPlace }>) {
       <p className={eyebrow}>{isWinner ? "And the winner is…" : `In ${place.place === 2 ? "second" : "third"} place…`}</p>
       {isRevealed ? (
         <div className="grid justify-items-center gap-3 motion-safe:animate-in motion-safe:zoom-in-90 motion-safe:fade-in motion-safe:duration-500">
-          {isWinner && <TrophyTileIcon aria-hidden className="size-[clamp(3rem,7vw,6rem)] text-pink-500" />}
-          <p className="rounded-pill bg-pink-500 px-5 py-1 font-display text-[clamp(1rem,1.6vw,1.4rem)] font-extrabold text-indigo-700">{place.label}</p>
-          <h1 className={cn(big, "text-[clamp(2.4rem,6vw,5.5rem)]")}>{place.teams.join(" & ")}</h1>
-          <p className="text-[clamp(1.1rem,2vw,1.8rem)] text-(--color-screen-muted) tabular-nums">
+          {isWinner && <TrophyTileIcon aria-hidden className="size-[clamp(3rem,min(7vw,11.2vh),6rem)] text-pink-500" />}
+          <p className="rounded-pill bg-pink-500 px-5 py-1 font-display text-[clamp(1rem,min(1.6vw,2.56vh),1.4rem)] font-extrabold text-indigo-700">{place.label}</p>
+          <h1 className={cn(big, "text-[clamp(2.4rem,min(6vw,9.6vh),5.5rem)]")}>{place.teams.join(" & ")}</h1>
+          <p className="text-[clamp(1.1rem,min(2vw,3.2vh),1.8rem)] text-(--color-screen-muted) tabular-nums">
             {place.score} point{plural(place.score)}
             {place.teams.length > 1 && ", tied"}
           </p>
         </div>
       ) : (
-        <p role="status" className={cn(big, "text-[clamp(2.4rem,6vw,5.5rem)] motion-safe:animate-bounce")}>
+        <p role="status" className={cn(big, "text-[clamp(2.4rem,min(6vw,9.6vh),5.5rem)] motion-safe:animate-bounce")}>
           Drum roll…
         </p>
       )}
@@ -54,16 +54,16 @@ function PlaceReveal({ place }: Readonly<{ place: PodiumPlace }>) {
 /** The venue screen between the last round and the winners: the break, then the podium reveal. */
 export function BreakScreen({ view }: Readonly<{ view: VenueView }>) {
   return (
-    <div className="relative isolate grid min-h-[60vh] place-items-center">
+    <div className="relative isolate grid min-h-[50vh] place-items-center">
       <Backdrop />
       {view.reveal ? (
         <PlaceReveal key={view.reveal.place} place={view.reveal} />
       ) : (
         <div className="grid justify-items-center gap-4 text-center">
           <p className={eyebrow}>{view.title}</p>
-          <h1 className={cn(big, "text-[clamp(2.4rem,5.5vw,5rem)]")}>The break</h1>
-          <p className="max-w-[24ch] font-display text-[clamp(1.4rem,2.8vw,2.6rem)] font-bold">Winners announced after the break</p>
-          <p className="text-[clamp(1rem,1.6vw,1.4rem)] text-(--color-screen-muted)">
+          <h1 className={cn(big, "text-[clamp(2.4rem,min(5.5vw,8.8vh),5rem)]")}>The break</h1>
+          <p className="max-w-[24ch] font-display text-[clamp(1.4rem,min(2.8vw,4.48vh),2.6rem)] font-bold">Winners announced after the break</p>
+          <p className="text-[clamp(1rem,min(1.6vw,2.56vh),1.4rem)] text-(--color-screen-muted)">
             {view.teams.length} team{plural(view.teams.length)} played tonight. Grab a drink, we’ll be right back.
           </p>
         </div>
