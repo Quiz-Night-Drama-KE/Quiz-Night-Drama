@@ -170,7 +170,7 @@ describe("HostControls", () => {
     await waitFor(() => expect(actions.abandonGame).toHaveBeenCalledWith("g"));
   });
 
-  it("shows the round's results table while marking", () => {
+  it("shows the round's answers first, and its rankings on a tab of their own", async () => {
     const game: HostGame = {
       ...base,
       phase: "marking",
@@ -188,6 +188,9 @@ describe("HostControls", () => {
       ],
     };
     render(<HostControls game={game} joinUrl="" />);
+    expect(screen.getByRole("tab", { name: "Answers" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("tab", { name: "Rankings" }));
     const table = screen.getByRole("table");
     expect(within(table).queryByRole("columnheader", { name: "Total" })).not.toBeInTheDocument();
     expect(within(table).getByRole("rowheader", { name: "Brainiacs" })).toBeInTheDocument();
