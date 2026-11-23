@@ -93,9 +93,9 @@ export function FinalPhase({ game, isPending, run }: Readonly<{ game: HostGame; 
         </>
       )}
       <Button className="justify-self-start" disabled={!!openDisputes.length || isPending} onClick={() => run(() => closeGame(game.id))}>
-        Announce winners and close the night
+        End the quiz
       </Button>
-      <p className="text-sm text-ink-600">Closing marks tonight’s questions as used at {game.venue}, so they won’t come up there again.</p>
+      <p className="text-sm text-ink-600">Ends the game for everyone: phones and the venue screen show it’s over. Tonight’s questions are marked as used at {game.venue}, so they won’t come up there again.</p>
     </section>
   );
 }

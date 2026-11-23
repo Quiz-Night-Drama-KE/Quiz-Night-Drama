@@ -127,7 +127,7 @@ describe("HostControls", () => {
     };
     render(<HostControls game={game} joinUrl="" />);
     expect(screen.getByText("Settle 1 flagged mark to unlock the final scores.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Announce winners and close the night" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "End the quiz" })).toBeDisabled();
     await userEvent.type(screen.getByLabelText("Reply to Cheetahs (optional)"), "Fair point");
     await userEvent.click(screen.getByRole("button", { name: "Award the point" }));
     await waitFor(() => expect(actions.settleDispute).toHaveBeenCalledWith("d1", "awarded", "Fair point", false));
@@ -222,7 +222,7 @@ describe("HostControls", () => {
       expect(screen.getByRole("button", { name: "Reveal winner" })).toBeDisabled();
       await userEvent.click(screen.getByRole("button", { name: "Reveal 2nd runner-up" }));
       await waitFor(() => expect(actions.revealPlace).toHaveBeenCalledWith("g", 3));
-      expect(screen.getByRole("button", { name: "Announce winners and close the night" })).toBeEnabled();
+      expect(screen.getByRole("button", { name: "End the quiz" })).toBeEnabled();
     });
 
     it("moves on to the next place once one is on screen", async () => {
