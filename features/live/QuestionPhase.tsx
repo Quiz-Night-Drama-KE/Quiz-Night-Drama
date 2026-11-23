@@ -6,7 +6,8 @@ import { QuestionTypeChip } from "@/features/questions/questionTypes";
 import type { HostStep } from "@/lib/live/state";
 import { describeAnswer } from "@/lib/questions/storage";
 import { CheckinTally } from "./CheckinTally";
-import { QuestionClock } from "./CountdownRing";
+import { CountdownRing } from "./CountdownRing";
+import { useCountdown } from "./useCountdown";
 import { MusicClipPlayer } from "./MusicClipPlayer";
 import type { AnswerOf } from "./hostHelpers";
 import type { HostGame } from "./queries";
@@ -28,6 +29,11 @@ export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf }:
   const latestNumber = revealed.filter((item) => item.question.type !== "info").length;
   const hasMore = game.shown < round.questions.length;
   const answered = latest ? game.teams.filter((team) => answerOf(team.id, latest.id)).length : 0;
+  const isInfo = latest?.question.type === "info";
+  const remaining = useCountdown(isInfo ? null : game.secondsLeft, latest?.id ?? null);
+  // Teams get their full time: moving on waits for the clock (info slides have none).
+  const isTimeUp = remaining === null || remaining === 0;
+  const wait = isTimeUp ? "" : ` in ${remaining}s`;
 
   return (
     <section aria-label="Current question" className="grid gap-3 rounded-lg border border-ink-200 bg-white p-4">
@@ -41,7 +47,7 @@ export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf }:
         <>
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-display text-xl font-extrabold">{latest.question.type === "info" ? "Info slide" : `Question ${latestNumber} of ${scoredCount}`}</h2>
-            {latest.question.type !== "info" && <QuestionClock secondsLeft={game.secondsLeft} questionId={latest.id} total={game.questionSeconds} size="sm" />}
+            {!isInfo && <CountdownRing remaining={remaining} total={game.questionSeconds} size="sm" />}
           </div>
           <p className="text-lg">{latest.question.text}</p>
           {latest.question.type === "music" && (
@@ -62,14 +68,16 @@ export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf }:
         </>
       )}
       <div className="flex flex-wrap gap-2">
-        {hasMore && (
-          <Button disabled={isPending} onClick={() => onStep("revealNext")}>
-            Next question
+        {/* End round only after the last question: marking mid-round would drop the questions not yet asked. */}
+        {hasMore ? (
+          <Button disabled={isPending || !isTimeUp} onClick={() => onStep("revealNext")}>
+            Next question{wait}
+          </Button>
+        ) : (
+          <Button disabled={isPending || !isTimeUp} onClick={() => onStep("endRound")}>
+            End round and mark{wait}
           </Button>
         )}
-        <Button variant={hasMore ? "outline" : "default"} disabled={isPending} onClick={() => onStep("endRound")}>
-          End round and mark
-        </Button>
       </div>
     </section>
   );

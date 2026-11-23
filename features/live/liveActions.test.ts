@@ -161,6 +161,31 @@ describe("advance", () => {
     expect(hasEq(update, "shown", 1) && hasEq(update, "phase", "question")).toBe(true);
   });
 
+  it("won't move on while the question's clock is still running", async () => {
+    const { queries } = signIn((query) => {
+      if (isGameLoad(query)) return { data: { ...runningGame(), revealed_at: new Date().toISOString(), question_seconds: 30 } };
+      if (query.table === "game_questions") return { data: [0, 1, 2].map((position) => ({ question_id: QUESTION, round_number: 0, position })) };
+      if (query.table === "questions") return { data: { type: "button" } };
+    });
+    expect(await advance(GAME, "revealNext")).toEqual({ error: "Wait for the clock to run out first." });
+    expect(writes(queries, "games", "update")).toHaveLength(0);
+  });
+
+  it("moves on once the clock has run out, or straight away from an info slide", async () => {
+    const expired = new Date(Date.now() - 31_000).toISOString();
+    signIn((query) => {
+      if (isGameLoad(query)) return { data: { ...runningGame(), revealed_at: expired, question_seconds: 30 } };
+      if (query.table === "game_questions") return { data: [0, 1, 2].map((position) => ({ question_id: QUESTION, round_number: 0, position })) };
+    });
+    expect(await advance(GAME, "revealNext")).toEqual({});
+    signIn((query) => {
+      if (isGameLoad(query)) return { data: { ...runningGame(), revealed_at: new Date().toISOString(), question_seconds: 30 } };
+      if (query.table === "game_questions") return { data: [0, 1, 2].map((position) => ({ question_id: QUESTION, round_number: 0, position })) };
+      if (query.table === "questions") return { data: { type: "info" } };
+    });
+    expect(await advance(GAME, "revealNext")).toEqual({});
+  });
+
   it("starts the question clock when a question is revealed", async () => {
     const { queries } = signIn((query) => {
       if (isGameLoad(query)) return { data: runningGame() };

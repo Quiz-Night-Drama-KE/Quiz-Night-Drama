@@ -27,14 +27,18 @@ describe("advanceGame", () => {
     });
   });
 
+  it("ends a round only once every question in it has been shown", () => {
+    expect(run(["startRound", "endRound"])).toEqual({ error: "Show every question in this round before ending it." });
+  });
+
   it("stops at the end of a round", () => {
     expect(run(["startRound", "revealNext", "revealNext"])).toEqual({ error: "That was the last question in this round. End the round to mark it." });
   });
 
   it("requires marking before moving on, and finishing only after the last round", () => {
     expect(run(["startRound", "nextRound"])).toEqual({ error: "Mark this round first." });
-    expect(run(["startRound", "endRound", "finish"])).toEqual({ error: "There are rounds still to play." });
-    expect(run(["startRound", "endRound", "nextRound", "endRound", "nextRound"])).toEqual({ error: "That was the last round. Finish the quiz instead." });
+    expect(run(["startRound", "revealNext", "endRound", "finish"])).toEqual({ error: "There are rounds still to play." });
+    expect(run(["startRound", "revealNext", "endRound", "nextRound", "revealNext", "revealNext", "endRound", "nextRound"])).toEqual({ error: "That was the last round. Finish the quiz instead." });
     expect(run(["startRound", "startRound"])).toEqual({ error: "The game has already started." });
   });
 
@@ -53,7 +57,7 @@ describe("scoring", () => {
 
   it("ranks teams, sharing ranks on ties, and counts only scored questions", () => {
     const teams = [
-      { id: "a", name: "Quizlamic State" },
+      { id: "a", name: "The Titans" },
       { id: "b", name: "Brainiacs" },
       { id: "c", name: "Cheetahs" },
     ];
@@ -66,7 +70,7 @@ describe("scoring", () => {
       { teamId: "c", questionId: "info", mark: right },
     ];
     expect(standings(teams, marks, new Set(["q1", "q2"]))).toEqual([
-      { teamId: "a", name: "Quizlamic State", score: 2, rank: 1 },
+      { teamId: "a", name: "The Titans", score: 2, rank: 1 },
       { teamId: "b", name: "Brainiacs", score: 1, rank: 2 },
       { teamId: "c", name: "Cheetahs", score: 1, rank: 2 },
     ]);

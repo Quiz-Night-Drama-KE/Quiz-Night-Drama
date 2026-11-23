@@ -30,8 +30,9 @@ function revealNext(state: GameState, size: number): StepResult {
   return { state: { ...state, shown: state.shown + 1 } };
 }
 
-function endRound(state: GameState): StepResult {
+function endRound(state: GameState, size: number): StepResult {
   if (state.phase !== "question") return { error: NO_ROUND };
+  if (state.shown < size) return { error: "Show every question in this round before ending it." };
   return { state: { ...state, phase: "marking", markedRounds: state.currentRound + 1 } };
 }
 
@@ -61,7 +62,7 @@ export function advanceGame(state: GameState, step: HostStep, roundSizes: number
     case "revealNext":
       return revealNext(state, size);
     case "endRound":
-      return endRound(state);
+      return endRound(state, size);
     case "nextRound":
       return nextRound(state, isLastRound);
     case "finish":

@@ -85,6 +85,20 @@ describe("HostControls", () => {
     await waitFor(() => expect(actions.advance).toHaveBeenCalledWith("g", "revealNext"));
   });
 
+  it("waits for the clock before the next question, and offers no End round mid-round", () => {
+    render(<HostControls game={{ ...base, phase: "question", shown: 1, teams, secondsLeft: 12 }} joinUrl="" />);
+    expect(screen.getByRole("button", { name: "Next question in 12s" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: /End round/ })).not.toBeInTheDocument();
+  });
+
+  it("offers End round once the last question's time is up", () => {
+    const { rerender } = render(<HostControls game={{ ...base, phase: "question", shown: 2, teams, secondsLeft: 5 }} joinUrl="" />);
+    expect(screen.getByRole("button", { name: "End round and mark in 5s" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: /Next question/ })).not.toBeInTheDocument();
+    rerender(<HostControls game={{ ...base, phase: "question", shown: 2, teams, secondsLeft: 0 }} joinUrl="" />);
+    expect(screen.getByRole("button", { name: "End round and mark" })).toBeEnabled();
+  });
+
   it("lets the host change a mark while marking", async () => {
     const game: HostGame = {
       ...base,

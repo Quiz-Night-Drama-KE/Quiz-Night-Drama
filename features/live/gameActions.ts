@@ -19,6 +19,17 @@ export async function advance(gameId: string, step: HostStep): Promise<ActionRes
   const roundSizes: number[] = [];
   for (const slot of slots ?? []) roundSizes[slot.round_number] = (roundSizes[slot.round_number] ?? 0) + 1;
 
+  // Teams get their full time: the host can't move on while the question's clock is still running.
+  if ((step === "revealNext" || step === "endRound") && game.phase === "question" && game.revealed_at) {
+    const endsAt = new Date(game.revealed_at).getTime() + game.question_seconds * 1000;
+    const current = slots?.find((slot) => slot.round_number === game.current_round && slot.position === game.shown - 1);
+    if (current && Date.now() < endsAt) {
+      const { data: question } = await supabase.from("questions").select("type").eq("id", current.question_id).maybeSingle();
+      // Info slides have no clock.
+      if (question?.type !== "info") return { error: "Wait for the clock to run out first." };
+    }
+  }
+
   const result = advanceGame(
     {
       phase: game.phase as GamePhase,
