@@ -7,7 +7,7 @@ select plan(4);
 
 select is(private.team_name_key('Brainiacs'), 'brainiacs', 'a plain name');
 select is(private.team_name_key(' Brain iacs! '), 'brainiacs', 'spaces and punctuation are ignored');
-select is(private.team_name_key('The Titans'), private.team_name_key('quizlamic-state'), 'look-alikes share a key');
+select is(private.team_name_key('The Titans'), private.team_name_key('the-titans'), 'capitalization and punctuation do not change the key');
 select is(private.team_name_key('!!!'), '', 'a name with no letters or numbers has an empty key, which join_game refuses');
 
 select * from finish(true);

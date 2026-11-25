@@ -7,7 +7,7 @@ select plan(7);
 
 create temp table clock_case as
 select jsonb_populate_record(null::public.games, jsonb_build_object(
-  'phase', 'question', 'question_seconds', 30, 'revealed_at', now() - interval '10 seconds')) as g;
+  'phase', 'question', 'question_seconds', 30, 'extra_seconds', 0, 'revealed_at', now() - interval '10 seconds')) as g;
 
 select is(private.seconds_left((select g from clock_case)), 20, '30 seconds, revealed 10 seconds ago: 20 left');
 select is(

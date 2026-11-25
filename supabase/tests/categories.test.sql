@@ -17,12 +17,12 @@ select '00000000-0000-4000-8000-0000000ca7a1'::uuid, id, '00000000-0000-4000-800
 union all
 select '00000000-0000-4000-8000-0000000ca7a2'::uuid, id, '00000000-0000-4000-8000-0000000ca701'::uuid, 'Planned', '', '2026-12-01'::date, false, 'draft' from org;
 
-insert into public.questions (org_id, owner_id, night_id, type, text, answer, topic)
-select id, '00000000-0000-4000-8000-0000000ca701'::uuid, '00000000-0000-4000-8000-0000000ca7a1'::uuid, 'typeanswer', 'Old topic', '{"value":"x","alts":[]}'::jsonb, 'Kenyan Politics' from org
+insert into public.questions (org_id, owner_id, night_id, type, text, answer, topic, source)
+select id, '00000000-0000-4000-8000-0000000ca701'::uuid, '00000000-0000-4000-8000-0000000ca7a1'::uuid, 'typeanswer', 'Old topic', '{"value":"x","alts":[]}'::jsonb, 'Kenyan Politics', 'manual' from org
 union all
-select id, '00000000-0000-4000-8000-0000000ca701'::uuid, '00000000-0000-4000-8000-0000000ca7a1'::uuid, 'typeanswer', 'Category', '{"value":"x","alts":[]}'::jsonb, 'Geography' from org
+select id, '00000000-0000-4000-8000-0000000ca701'::uuid, '00000000-0000-4000-8000-0000000ca7a1'::uuid, 'typeanswer', 'Category', '{"value":"x","alts":[]}'::jsonb, 'Geography', 'manual' from org
 union all
-select id, '00000000-0000-4000-8000-0000000ca701'::uuid, '00000000-0000-4000-8000-0000000ca7a2'::uuid, 'typeanswer', 'Round topic', '{"value":"x","alts":[]}'::jsonb, 'Kenyan Music' from org;
+select id, '00000000-0000-4000-8000-0000000ca701'::uuid, '00000000-0000-4000-8000-0000000ca7a2'::uuid, 'typeanswer', 'Round topic', '{"value":"x","alts":[]}'::jsonb, 'Kenyan Music', 'manual' from org;
 
 -- The migration's statement, run again on this data.
 update public.questions q set topic = null from public.nights n

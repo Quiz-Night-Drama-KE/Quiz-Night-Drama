@@ -17,9 +17,9 @@ insert into public.nights (id, org_id, owner_id, title, venue, night_date, statu
 select '00000000-0000-4000-8000-0000000110a1'::uuid, id, '00000000-0000-4000-8000-0000000110c1'::uuid, 'Live night', '', '2026-12-04'::date, 'draft' from org;
 insert into public.rounds (id, org_id, night_id, position, topic, planned_count)
 select '00000000-0000-4000-8000-0000000110b1'::uuid, id, '00000000-0000-4000-8000-0000000110a1'::uuid, 0, 'Geography', 10 from org;
-insert into public.questions (id, org_id, owner_id, night_id, round_id, position, type, text, answer, status)
+insert into public.questions (id, org_id, owner_id, night_id, round_id, position, type, text, answer, status, source)
 select '00000000-0000-4000-8000-0000000110d1'::uuid, id, '00000000-0000-4000-8000-0000000110c1'::uuid, '00000000-0000-4000-8000-0000000110a1'::uuid,
-       '00000000-0000-4000-8000-0000000110b1'::uuid, 0, 'typeanswer', 'Capital of Kenya?', '{"value":"Nairobi","alts":[]}'::jsonb, 'approved' from org;
+       '00000000-0000-4000-8000-0000000110b1'::uuid, 0, 'typeanswer', 'Capital of Kenya?', '{"value":"Nairobi","alts":[]}'::jsonb, 'approved', 'manual' from org;
 
 update public.nights set status = 'live' where id = '00000000-0000-4000-8000-0000000110a1';
 

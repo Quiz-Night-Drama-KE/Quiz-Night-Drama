@@ -28,11 +28,11 @@ select ok(
 -- Points: the same rule the app uses (lib/live/scoring.ts pointsFor).
 select is(private.question_max_points('music', '{"song": {}, "artist": {}}'::jsonb), 2::smallint, 'song and artist are worth 2');
 select is(private.question_max_points('typeanswer', '{}'::jsonb), 1::smallint, 'other questions are worth 1');
-select is(private.answer_points(row(null, null, null, null, '{}', true, false, null, now(), null, null)::public.answers, 'typeanswer', '{}'::jsonb),
+select is(private.answer_points(jsonb_populate_record(null::public.answers, '{"auto_correct": true}'::jsonb), 'typeanswer', '{}'::jsonb),
           1::smallint, 'an older right answer with no points still scores 1');
-select is(private.answer_points(row(null, null, null, null, '{}', false, false, null, now(), 1, null)::public.answers, 'music', '{"song": {}, "artist": {}}'::jsonb),
+select is(private.answer_points(jsonb_populate_record(null::public.answers, '{"auto_correct": false, "auto_points": 1}'::jsonb), 'music', '{"song": {}, "artist": {}}'::jsonb),
           1::smallint, 'half right scores its automatic point');
-select is(private.answer_points(row(null, null, null, null, '{}', false, false, true, now(), 1, null)::public.answers, 'music', '{"song": {}, "artist": {}}'::jsonb),
+select is(private.answer_points(jsonb_populate_record(null::public.answers, '{"override": true}'::jsonb), 'music', '{"song": {}, "artist": {}}'::jsonb),
           2::smallint, 'the host marking it right gives full points');
 
 select * from finish(true);
