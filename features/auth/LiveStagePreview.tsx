@@ -128,7 +128,7 @@ export function LiveStagePreview() {
               aria-label={`Question ${position + 1}`}
               aria-current={position === index ? "step" : undefined}
               onClick={() => goTo(position)}
-              className="group/dot grid h-6 place-items-center px-0.5"
+              className="group/dot grid size-6 place-items-center"
             >
               <span className={`block h-1.5 rounded-pill transition-all ${position === index ? "w-6 bg-indigo-700" : "w-1.5 bg-ink-200 group-hover/dot:bg-ink-400"}`} />
             </button>
