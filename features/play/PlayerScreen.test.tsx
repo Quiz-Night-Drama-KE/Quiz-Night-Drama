@@ -25,6 +25,7 @@ const view: PlayerView = {
   questionSeconds: 30,
   team: { id: "t", name: "Brainiacs", avatar: 4, colour: 1, code: "K7Q2M" },
   result: null,
+  leaderboardShown: false,
   checkinChoice: null,
   score: 1,
   round: { number: 1, topic: "Geography" },
@@ -98,6 +99,13 @@ describe("PlayerScreen", () => {
     expect(await screen.findByRole("timer", { name: "12 seconds left" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "A. Mombasa" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Time's up for this question.");
+  });
+
+  it("doesn't offer a closed question to a team without a published result", async () => {
+    mockState({ ...view, leaderboardShown: true });
+    render(<PlayerScreen />);
+    expect(await screen.findByRole("status")).toHaveTextContent("This question is closed.");
+    expect(screen.queryByRole("region", { name: "Question 2" })).not.toBeInTheDocument();
   });
 
   it("says when the game has ended", async () => {

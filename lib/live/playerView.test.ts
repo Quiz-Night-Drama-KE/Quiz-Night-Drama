@@ -34,11 +34,22 @@ describe("buildPlayerView", () => {
   it("shows the open round's questions with the team's saved answers", () => {
     const view = buildPlayerView(base)!;
     expect(view.round).toEqual({ number: 1, topic: "Music" });
+    expect(view.leaderboardShown).toBe(false);
     expect(view.current[0]).toMatchObject({ imageUrl: null, checkinOptions: null });
     expect(view.current.map((question) => [question.id, question.number, question.myAnswer])).toEqual([
       ["s1", null, null],
       ["q3", 1, ["Kenyatta", "Moi"]],
     ]);
+  });
+
+  it("reports when a question is closed even if this team has no result", () => {
+    const view = buildPlayerView({
+      ...base,
+      game: { ...base.game, leaderboardShown: true },
+      result: null,
+    })!;
+    expect(view.leaderboardShown).toBe(true);
+    expect(view.result).toBeNull();
   });
 
   it("shows marked rounds with marks, correct answers and flags, and totals the score", () => {
