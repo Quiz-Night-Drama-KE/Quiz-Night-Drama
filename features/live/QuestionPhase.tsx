@@ -30,7 +30,14 @@ export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf, r
   const scoredCount = round.questions.filter((item) => item.question.type !== "info").length;
   const latestNumber = revealed.filter((item) => item.question.type !== "info").length;
   const hasMore = game.shown < round.questions.length;
-  const answered = latest ? game.teams.filter((team) => answerOf(team.id, latest.id)).length : 0;
+  const answeredTeams = latest
+    ? game.teams
+        .flatMap((team) => {
+          const answer = answerOf(team.id, latest.id);
+          return answer ? [{ team, answer }] : [];
+        })
+        .sort((a, b) => (a.answer.answerMs ?? Number.MAX_SAFE_INTEGER) - (b.answer.answerMs ?? Number.MAX_SAFE_INTEGER))
+    : [];
   const isInfo = latest?.question.type === "info";
   const remaining = useCountdown(isInfo ? null : game.secondsLeft, latest?.id ?? null);
   // Teams get their full time: moving on waits for the clock (info slides have none).
@@ -61,6 +68,22 @@ export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf, r
             )}
           </div>
           <p className="text-lg">{latest.question.text}</p>
+          {!isInfo && (
+            <div aria-live="polite" className="grid gap-2">
+              <p className="text-sm text-ink-600">
+                {answeredTeams.length} of {game.teams.length} teams have answered.
+              </p>
+              {answeredTeams.length > 0 && (
+                <ul aria-label="Teams who have answered" className="flex flex-wrap gap-1.5">
+                  {answeredTeams.map(({ team }) => (
+                    <li key={team.id}>
+                      <Chip variant="success">{team.name}</Chip>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
           {latest.question.type === "music" && (
             <MusicClipPlayer key={latest.id} videoId={latest.question.videoId} start={latest.question.start} duration={latest.question.duration} />
           )}
@@ -70,9 +93,6 @@ export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf, r
             <>
               <p className="text-[0.95rem]">
                 Answer: <b className="text-success">{describeAnswer(latest.question)}</b>
-              </p>
-              <p className="text-sm text-ink-600" aria-live="polite">
-                {answered} of {game.teams.length} teams have answered.
               </p>
             </>
           )}

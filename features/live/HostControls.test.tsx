@@ -81,11 +81,21 @@ describe("HostControls", () => {
   });
 
   it("shows the current question with its answer and how many teams answered", async () => {
-    const game: HostGame = { ...base, phase: "question", shown: 1, teams, answers: [{ teamId: "a", questionId: "q1", payload: { value: "Nairobi" }, autoCorrect: null, override: null, isCloseMatch: false }] };
+    const game: HostGame = {
+      ...base,
+      phase: "question",
+      shown: 1,
+      teams,
+      answers: [
+        { teamId: "a", questionId: "q1", payload: { value: "Nairobi" }, autoCorrect: null, override: null, isCloseMatch: false, answerMs: 1200 },
+        { teamId: "b", questionId: "q1", payload: { value: "Nairobi" }, autoCorrect: null, override: null, isCloseMatch: false, answerMs: 800 },
+      ],
+    };
     render(<HostControls game={game} joinUrl="" />);
     expect(screen.getByRole("heading", { name: "Question 1 of 2" })).toBeInTheDocument();
     expect(screen.getByText("Nairobi")).toBeInTheDocument();
-    expect(screen.getByText("1 of 2 teams have answered.")).toBeInTheDocument();
+    expect(screen.getByText("2 of 2 teams have answered.")).toBeInTheDocument();
+    expect(within(screen.getByRole("list", { name: "Teams who have answered" })).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["Cheetahs", "Brainiacs"]);
     await userEvent.click(screen.getByRole("button", { name: "Show leaderboard" }));
     await waitFor(() => expect(actions.showLeaderboard).toHaveBeenCalledWith("g"));
   });
