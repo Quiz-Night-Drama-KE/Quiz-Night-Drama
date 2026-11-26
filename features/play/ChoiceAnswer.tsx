@@ -6,17 +6,25 @@ import { LETTERS, type AnswerProps } from "./answerTypes";
 
 /** Single-choice (button) question: one toggle per option. */
 export function ButtonAnswer({ question, onSave }: Readonly<AnswerProps>) {
+  const [chosen, setChosen] = useState<string | null>(null);
+  const options = question.options ?? [];
+  const selectedIndex = options.indexOf(chosen ?? "");
   return (
     <div className="grid gap-2">
-      {(question.options ?? []).map((option, index) => {
-        const isChosen = question.myAnswer === option;
+      <p className="text-sm text-ink-600">Choose an answer, then lock it in. You can change your selection until you confirm.</p>
+      {options.map((option, index) => {
+        const isChosen = chosen === option;
         return (
-          <Toggle key={option} variant="option" pressed={isChosen} onPressedChange={() => onSave(option)}>
+          <Toggle key={option} variant="option" pressed={isChosen} onPressedChange={() => setChosen(option)}>
             {isChosen ? <CircleCheckIcon aria-hidden /> : <CircleIcon aria-hidden />}
             {LETTERS[index]}. {option}
           </Toggle>
         );
       })}
+      {chosen !== null && <p className="text-sm font-bold">Selected: {LETTERS[selectedIndex]}. {chosen}</p>}
+      <Button className="justify-self-start" disabled={chosen === null} onClick={() => chosen !== null && onSave(chosen)}>
+        Lock in answer
+      </Button>
     </div>
   );
 }

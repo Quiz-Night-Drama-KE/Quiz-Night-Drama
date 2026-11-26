@@ -75,10 +75,13 @@ describe("PlayerScreen", () => {
     expect(screen.queryByRole("tab")).not.toBeInTheDocument();
   });
 
-  it("saves a tapped option on the question being asked", async () => {
+  it("requires confirmation before locking a single-choice answer", async () => {
     mockState({ ...view, current: [view.current[0]] });
     render(<PlayerScreen />);
     await userEvent.click(await screen.findByRole("button", { name: "B. Nairobi" }));
+    expect(submitAnswer).not.toHaveBeenCalled();
+    expect(screen.getByText("Selected: B. Nairobi")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Lock in answer" }));
     await waitFor(() => expect(submitAnswer).toHaveBeenCalledWith("q3", "Nairobi"));
     expect(await within(screen.getByRole("region", { name: "Question 1" })).findByText("Saved")).toBeInTheDocument();
   });
@@ -98,6 +101,7 @@ describe("PlayerScreen", () => {
     render(<PlayerScreen />);
     expect(await screen.findByRole("timer", { name: "12 seconds left" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "A. Mombasa" }));
+    await userEvent.click(screen.getByRole("button", { name: "Lock in answer" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Time's up for this question.");
   });
 
@@ -173,10 +177,11 @@ describe("PlayerScreen", () => {
     await waitFor(() => expect(screen.queryByText("You’re offline. Reconnecting…")).not.toBeInTheDocument());
   });
 
-  it("locks the answer in on the first tap: no changing it, even with time left", async () => {
+  it("locks the answer after confirmation and prevents changing it, even with time left", async () => {
     mockState({ ...view, current: [view.current[0]], secondsLeft: 20 });
     render(<PlayerScreen />);
     await userEvent.click(await screen.findByRole("button", { name: "B. Nairobi" }));
+    await userEvent.click(screen.getByRole("button", { name: "Lock in answer" }));
     const card = screen.getByRole("region", { name: "Question 1" });
     expect(within(card).queryByRole("button", { name: "A. Mombasa" })).not.toBeInTheDocument();
     expect(card).toHaveTextContent("Locked in. Your answer: Nairobi");
@@ -196,6 +201,7 @@ describe("PlayerScreen", () => {
     mockState({ ...view, current: [view.current[0]] });
     render(<PlayerScreen />);
     await userEvent.click(await screen.findByRole("button", { name: "B. Nairobi" }));
+    await userEvent.click(screen.getByRole("button", { name: "Lock in answer" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Try again.");
     expect(screen.getByRole("button", { name: "A. Mombasa" })).toBeInTheDocument();
   });
