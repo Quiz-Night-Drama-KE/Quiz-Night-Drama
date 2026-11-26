@@ -58,6 +58,20 @@ describe("buildPlayerView", () => {
     ]);
   });
 
+  it("includes the bonus multiplier in marked question totals", () => {
+    const view = buildPlayerView({
+      ...base,
+      game: { ...base.game, markedRounds: 2 },
+      questions: base.questions.map((question) => question.id === "q3" ? { ...question, multiplier: 2 } : question),
+      answers: base.answers.map((answer) =>
+        answer.questionId === "q3" ? { ...answer, correct: true, points: 2 } : answer,
+      ),
+    })!;
+    const bonus = view.marked.find((round) => round.topic === "Music")?.questions[0];
+    expect(bonus).toMatchObject({ points: 2, maxPoints: 2 });
+    expect(view.marked.find((round) => round.topic === "Music")?.total).toBe(2);
+  });
+
   it("scores a music question naming song and artist out of 2, counting half-right answers", () => {
     const music = { id: "m1", round: 0, position: 2, type: "music", text: "Name the song and the artist", body: null, options: null, items: null, unit: null, answer: { clip: { videoId: "dQw4w9WgXcQ", start: 0, duration: 8 }, song: { answer: "Unbwogable", alts: [] }, artist: { answer: "Gidi Gidi Maji Maji", alts: [] } } };
     const view = buildPlayerView({

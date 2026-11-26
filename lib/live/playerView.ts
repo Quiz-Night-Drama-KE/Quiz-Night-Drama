@@ -168,7 +168,7 @@ export function buildPlayerView(raw: unknown): PlayerView | null {
             isCorrect: answer?.correct === true,
             // Older games have no points: a right answer is worth 1.
             points: answer?.points ?? (answer?.correct === true ? 1 : 0),
-            maxPoints: maxPointsOf(stored),
+            maxPoints: maxPointsOf(stored) * (question.multiplier ?? 1),
             correctAnswer: stored ? describeAnswer(stored) : "",
             dispute: dispute ? { status: dispute.status, reply: dispute.reply } : null,
           },

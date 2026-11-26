@@ -8,9 +8,11 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
 import { leaveGame } from "./actions";
 import { PlayerHeader } from "./PlayerHeader";
+import { PostGameRecap } from "./PostGameRecap";
 import { ThisRound } from "./ThisRound";
 import { useNewQuestionCue } from "./useNewQuestionCue";
 import { usePlayerView } from "./usePlayerView";
+import type { PlayerView } from "@/lib/live/playerView";
 
 function NotJoined() {
   return (
@@ -27,11 +29,18 @@ function NotJoined() {
   );
 }
 
-function GameEnded() {
+function GameEnded({ view }: Readonly<{ view: PlayerView | null }>) {
   return (
-    <div className="grid gap-3">
-      <h1 className="font-display text-[1.6rem] font-extrabold">This game has ended</h1>
-      <p className="text-ink-600">Thanks for playing. Your host has the final scores.</p>
+    <div className="grid gap-4">
+      <div className="grid gap-1">
+        <h1 className="font-display text-[1.6rem] font-extrabold">This game has ended</h1>
+        <p className="text-ink-600">
+          {view
+            ? `Thanks for playing ${view.title} with ${view.team.name}. Review your answers and the correct answers by round.`
+            : "Thanks for playing. Your host has the final scores."}
+        </p>
+      </div>
+      {view && view.marked.length > 0 && <PostGameRecap view={view} />}
       <Link href="/join" className={buttonVariants({ variant: "outline" })}>
         Join another game
       </Link>
@@ -87,7 +96,7 @@ export function PlayerScreen() {
 
   if (status === "error") return <CouldNotLoad retry={() => void refresh()} />;
   if (status === "not_joined") return <NotJoined />;
-  if (status === "ended") return <GameEnded />;
+  if (status === "ended") return <GameEnded view={view} />;
   if (status === "loading" || !view) {
     return (
       <p role="status" className="flex items-center gap-2 text-ink-600">

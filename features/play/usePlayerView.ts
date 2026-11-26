@@ -9,7 +9,10 @@ export type PlayerStatus = "loading" | "error" | "not_joined" | "ended" | "playi
 
 const RETRY_MS = 5000;
 
-type StateResponse = { status: "not_joined" } | { status: "ended" } | { status: "playing"; view: PlayerView };
+type StateResponse =
+  | { status: "not_joined" }
+  | { status: "ended"; view?: PlayerView }
+  | { status: "playing"; view: PlayerView };
 
 function isOnline(): boolean {
   return typeof navigator === "undefined" || navigator.onLine !== false;
@@ -32,7 +35,7 @@ export function usePlayerView() {
       const state = (await response.json()) as StateResponse;
       setIsReconnecting(false);
       setStatus(state.status);
-      setView(state.status === "playing" ? state.view : null);
+      setView("view" in state ? state.view ?? null : null);
     } catch {
       setIsReconnecting(true);
       setStatus((current) => (current === "loading" ? "error" : current));

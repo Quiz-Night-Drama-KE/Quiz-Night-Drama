@@ -29,6 +29,14 @@ describe("loadPlayerState", () => {
     expect(await loadPlayerState()).toEqual({ status: "ended" });
   });
 
+  it("returns the closed game's view for the post-game recap", async () => {
+    cookieValue.mockReturnValue("token");
+    const view = { gameId: "g", phase: "closed" };
+    rpc.mockResolvedValue({ data: { raw: true }, error: null });
+    buildPlayerView.mockReturnValue(view);
+    expect(await loadPlayerState()).toEqual({ status: "ended", view });
+  });
+
   it("returns the view while playing", async () => {
     cookieValue.mockReturnValue("token");
     rpc.mockResolvedValue({ data: { raw: true }, error: null });

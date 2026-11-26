@@ -163,6 +163,10 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     await expect(host.getByRole("heading", { name: "Ready to go live" })).toBeVisible();
     await brainiacs.reload();
     await expect(brainiacs.getByRole("heading", { name: "This game has ended" })).toBeVisible();
+    await expect(brainiacs.getByRole("heading", { name: "Final results" })).toBeVisible();
+    await brainiacs.getByText("Round 1: Geography").click();
+    await expect(brainiacs.getByText("Correct answer").first()).toBeVisible();
+    await expect(brainiacs.getByText("Tana").first()).toBeVisible();
     await expectNoAxeViolations(brainiacs, "phone after the game");
   });
 

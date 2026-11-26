@@ -47,7 +47,8 @@ const view: PlayerView = {
 };
 
 function stateFor(state: PlayerView | "ended" | "not_joined") {
-  return typeof state === "string" ? { status: state } : { status: "playing", view: state };
+  if (typeof state === "string") return { status: state };
+  return state.phase === "closed" ? { status: "ended", view: state } : { status: "playing", view: state };
 }
 
 function mockState(state: PlayerView | "ended" | "not_joined") {
@@ -104,6 +105,22 @@ describe("PlayerScreen", () => {
     render(<PlayerScreen />);
     expect(await screen.findByRole("heading", { name: "This game has ended" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Join another game" })).toHaveAttribute("href", "/join");
+  });
+
+  it("shows a team's final answers and correct answers by round after the game ends", async () => {
+    mockState({ ...view, phase: "closed", current: [] });
+    render(<PlayerScreen />);
+
+    expect(await screen.findByRole("heading", { name: "Final results" })).toBeInTheDocument();
+    expect(screen.getByText("Round 1: Music")).toBeInTheDocument();
+
+    const round = screen.getByText("Round 1: Music").closest("details")!;
+    await userEvent.click(screen.getByText("Round 1: Music"));
+    const riverQuestion = within(round).getByText("Longest river?").closest("li")!;
+    expect(within(riverQuestion).getByText("Your answer")).toBeVisible();
+    expect(within(riverQuestion).getByText("Nile")).toBeVisible();
+    expect(within(riverQuestion).getByText("Correct answer")).toBeVisible();
+    expect(within(riverQuestion).getByText("Tana")).toBeVisible();
   });
 
   it("tells a phone that hasn't joined to join, not that the game ended", async () => {
