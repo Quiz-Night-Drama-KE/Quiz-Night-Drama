@@ -198,6 +198,15 @@ describe("advance", () => {
     expect(writes(queries, "games", "update")).toHaveLength(0);
   });
 
+  it("moves on early after the host has shown the leaderboard", async () => {
+    const { queries } = signIn((query) => {
+      if (isGameLoad(query)) return { data: { ...runningGame(), revealed_at: new Date().toISOString(), question_seconds: 30, leaderboard_shown: true } };
+      if (query.table === "game_questions") return { data: [0, 1, 2].map((position) => ({ question_id: QUESTION, round_number: 0, position })) };
+    });
+    expect(await advance(GAME, "revealNext")).toEqual({});
+    expect(writes(queries, "games", "update")[0].payload).toMatchObject({ phase: "question", shown: 2 });
+  });
+
   it("moves on once the clock has run out, or straight away from an info slide", async () => {
     const expired = new Date(Date.now() - 31_000).toISOString();
     signIn((query) => {
@@ -264,12 +273,45 @@ describe("advance", () => {
 });
 
 describe("showLeaderboard", () => {
-  it("won't show it while the question's clock is still running", async () => {
+  it("won't show it early while a team still needs time to answer", async () => {
     const { queries } = signIn((query) => {
       if (isGameLoad(query)) return { data: { ...runningGame(), revealed_at: new Date().toISOString(), question_seconds: 30 } };
+      if (query.table === "game_questions") return { data: { question_id: QUESTION, points_multiplier: 1 } };
+      if (query.table === "teams") return { data: [{ id: TEAM }] };
+      if (query.table === "answers" && query.action === "select") return { data: [] };
     });
-    expect(await showLeaderboard(GAME)).toEqual({ error: "Wait for the clock to run out first." });
+    expect(await showLeaderboard(GAME)).toEqual({ error: "Wait for every team to answer, or let the timer run out." });
     expect(writes(queries, "games", "update")).toHaveLength(0);
+  });
+
+  it("shows the leaderboard early when every team has answered", async () => {
+    const started = new Date(Date.now() - 5_000).toISOString();
+    const { rpc } = signIn((query) => {
+      if (isGameLoad(query)) return { data: { ...runningGame(), revealed_at: started, question_seconds: 30 } };
+      if (query.table === "game_questions") return { data: { question_id: QUESTION, points_multiplier: 1 } };
+      if (query.table === "teams") return { data: [{ id: TEAM }] };
+      if (query.table === "answers" && query.action === "select") return { data: [{ team_id: TEAM, question_id: QUESTION, payload: { value: "Nairobi" } }] };
+      if (query.table === "questions") return { data: [{ id: QUESTION, type: "typeanswer", text: "Capital?", body: null, options: null, answer: { value: "Nairobi", alts: [] } }] };
+    });
+    rpc.mockResolvedValue({ data: true, error: null });
+    expect(await showLeaderboard(GAME)).toEqual({});
+    expect(rpc).toHaveBeenCalledWith("host_show_leaderboard_early", {
+      target_game_id: GAME,
+      target_question_id: QUESTION,
+      target_shown: 1,
+      target_results: {},
+    });
+  });
+
+  it("shows the leaderboard after the timer expires without requiring every team to answer", async () => {
+    const expired = new Date(Date.now() - 31_000).toISOString();
+    const { queries, rpc } = signIn((query) => {
+      if (isGameLoad(query)) return { data: { ...runningGame(), revealed_at: expired, question_seconds: 30 } };
+      if (query.table === "game_questions") return { data: { question_id: QUESTION, points_multiplier: 1 } };
+    });
+    expect(await showLeaderboard(GAME)).toEqual({});
+    expect(writes(queries, "games", "update")[0].payload).toMatchObject({ leaderboard_shown: true });
+    expect(rpc).not.toHaveBeenCalled();
   });
 
   it("marks the question, doubling a bonus question's points, then puts the leaderboard on screen", async () => {

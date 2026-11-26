@@ -21,8 +21,8 @@ export async function advance(gameId: string, step: HostStep): Promise<ActionRes
   const roundSizes: number[] = [];
   for (const slot of slots ?? []) roundSizes[slot.round_number] = (roundSizes[slot.round_number] ?? 0) + 1;
 
-  // Teams get their full time: the host can't move on while the question's clock is still running.
-  if ((step === "revealNext" || step === "endRound") && game.phase === "question" && game.revealed_at) {
+  // A leaderboard closes the question early only after every team has answered.
+  if ((step === "revealNext" || step === "endRound") && game.phase === "question" && !game.leaderboard_shown && game.revealed_at) {
     const endsAt = new Date(game.revealed_at).getTime() + (game.question_seconds + (game.extra_seconds ?? 0)) * 1000;
     const current = slots?.find((slot) => slot.round_number === game.current_round && slot.position === game.shown - 1);
     if (current && Date.now() < endsAt) {
@@ -113,8 +113,8 @@ export async function abandonGame(gameId: string): Promise<ActionResult> {
 }
 
 /**
- * After a question's time is up: marks it and puts the leaderboard on the venue screen, with each
- * team's place now and how it moved. The next question takes it away again.
+ * After time runs out, or when every team has answered and the host chooses to close early,
+ * marks the question and puts the leaderboard on the venue screen.
  */
 export async function showLeaderboard(gameId: string): Promise<ActionResult> {
   if (!id.safeParse(gameId).success) return { error: "That game isn’t running." };
@@ -122,9 +122,6 @@ export async function showLeaderboard(gameId: string): Promise<ActionResult> {
   if (!host) return { error: SIGNED_OUT };
   const game = await loadGame(host, gameId);
   if (!game || game.phase !== "question") return { error: "There’s no question to show the leaderboard for." };
-  if (game.revealed_at && Date.now() < new Date(game.revealed_at).getTime() + (game.question_seconds + (game.extra_seconds ?? 0)) * 1000) {
-    return { error: "Wait for the clock to run out first." };
-  }
   const { data: slot } = await host.supabase
     .from("game_questions")
     .select("question_id, points_multiplier")
@@ -132,11 +129,45 @@ export async function showLeaderboard(gameId: string): Promise<ActionResult> {
     .eq("round_number", game.current_round)
     .eq("position", game.shown - 1)
     .maybeSingle();
+  if (!slot) return { error: "The current question couldn’t be found. Refresh and try again." };
+
+  const endsAt = game.revealed_at
+    ? new Date(game.revealed_at).getTime() + (game.question_seconds + (game.extra_seconds ?? 0)) * 1000
+    : 0;
+  const clockRunning = Boolean(game.revealed_at && Date.now() < endsAt);
+  if (clockRunning) {
+    const [{ data: teams, error: teamsError }, { data: answers, error: answersError }] = await Promise.all([
+      host.supabase.from("teams").select("id").eq("game_id", gameId),
+      host.supabase.from("answers").select("team_id").eq("game_id", gameId).eq("question_id", slot.question_id),
+    ]);
+    if (teamsError || answersError) return { error: "Answer status couldn’t be checked. Try again." };
+    const answeredTeamIds = new Set((answers ?? []).map((answer) => answer.team_id));
+    if (!teams?.length || teams.some((team) => !answeredTeamIds.has(team.id))) {
+      return { error: "Wait for every team to answer, or let the timer run out." };
+    }
+  }
+
   const markError = await markQuestions(host, gameId, slot ? [slot] : []);
   if (markError) return { error: markError };
   // Each team's result, for its phone: right or wrong, the points, the answer, and where it now stands.
   const running = slot ? await getRunningGame() : null;
   const question_results = running && slot ? questionResults(running, slot.question_id) : {};
+
+  if (clockRunning) {
+    const { data: closed, error } = await host.supabase.rpc("host_show_leaderboard_early", {
+      target_game_id: gameId,
+      target_question_id: slot.question_id,
+      target_shown: game.shown,
+      target_results: question_results,
+    });
+    if (error) return { error: "The leaderboard couldn’t be shown. Try again." };
+    if (closed) {
+      refresh();
+      return {};
+    }
+    if (Date.now() < endsAt) return { error: "Every team must answer before you can close early. Refresh and try again." };
+  }
+
   const { error } = await host.supabase.from("games").update({ leaderboard_shown: true, question_results }).eq("id", gameId).eq("shown", game.shown);
   if (error) return { error: "The leaderboard couldn’t be shown. Try again." };
   refresh();

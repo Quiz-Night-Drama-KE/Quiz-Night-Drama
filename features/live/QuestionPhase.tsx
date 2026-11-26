@@ -38,11 +38,12 @@ export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf, r
         })
         .sort((a, b) => (a.answer.answerMs ?? Number.MAX_SAFE_INTEGER) - (b.answer.answerMs ?? Number.MAX_SAFE_INTEGER))
     : [];
+  const allTeamsAnswered = game.teams.length > 0 && answeredTeams.length === game.teams.length;
   const isInfo = latest?.question.type === "info";
   const remaining = useCountdown(isInfo ? null : game.secondsLeft, latest?.id ?? null);
-  // Teams get their full time: moving on waits for the clock (info slides have none).
+  // The host may close a scored question early once every team has locked in an answer.
   const isTimeUp = remaining === null || remaining === 0;
-  const wait = isTimeUp ? "" : ` in ${remaining}s`;
+  const wait = isTimeUp || game.leaderboardShown ? "" : ` in ${remaining}s`;
 
   return (
     <section aria-label="Current question" className="grid gap-3 rounded-lg border border-ink-200 bg-white p-4">
@@ -56,7 +57,7 @@ export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf, r
         <>
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-display text-xl font-extrabold">{latest.question.type === "info" ? "Info slide" : `Question ${latestNumber} of ${scoredCount}`}</h2>
-            {!isInfo && (
+            {!isInfo && !game.leaderboardShown && (
               <div className="flex items-center gap-2">
                 {!isTimeUp && (
                   <Button size="sm" variant="outline" disabled={isPending} onClick={() => run(() => addTime(game.id))}>
@@ -100,18 +101,18 @@ export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf, r
       )}
       {game.leaderboardShown && <p className="text-sm font-bold text-success">The leaderboard is on the venue screen.</p>}
       <div className="flex flex-wrap gap-2">
-        {/* After each scored question: time's up, then the leaderboard, then the next question. */}
+        {/* After each scored question: show its leaderboard, then move on. */}
         {!isInfo && !game.leaderboardShown ? (
-          <Button disabled={isPending || !isTimeUp} onClick={() => run(() => showLeaderboard(game.id))}>
-            Show leaderboard{wait}
+          <Button disabled={isPending || (!isTimeUp && !allTeamsAnswered)} onClick={() => run(() => showLeaderboard(game.id))}>
+            {isTimeUp ? "Show leaderboard" : allTeamsAnswered ? "Show leaderboard now" : `Show leaderboard${wait}`}
           </Button>
         ) : /* End round only after the last question: marking mid-round would drop the questions not yet asked. */
         hasMore ? (
-          <Button disabled={isPending || !isTimeUp} onClick={() => onStep("revealNext")}>
+          <Button disabled={isPending || (!isTimeUp && !game.leaderboardShown)} onClick={() => onStep("revealNext")}>
             Next question{wait}
           </Button>
         ) : (
-          <Button disabled={isPending || !isTimeUp} onClick={() => onStep("endRound")}>
+          <Button disabled={isPending || (!isTimeUp && !game.leaderboardShown)} onClick={() => onStep("endRound")}>
             End round and mark{wait}
           </Button>
         )}

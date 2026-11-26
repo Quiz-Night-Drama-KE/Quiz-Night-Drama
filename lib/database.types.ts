@@ -872,6 +872,15 @@ export type Database = {
           team_token: string
         }[]
       }
+      host_show_leaderboard_early: {
+        Args: {
+          target_game_id: string
+          target_question_id: string
+          target_results: Json
+          target_shown: number
+        }
+        Returns: boolean
+      }
       player_game_data: { Args: { team_token: string }; Returns: Json }
       reorder_questions: {
         Args: { ordered_question_ids: string[]; target_round_id: string }

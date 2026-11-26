@@ -32,7 +32,8 @@ export async function markRound(host: Host, gameId: string, round: number): Prom
 
 /**
  * Marks every answer to these questions automatically, clearing any host change. Each question is
- * marked when its time is up (for the leaderboard), and the round again when it ends.
+ * marked for the leaderboard when its timer expires or the host closes it early, and the round
+ * again when it ends.
  * A question with double points (the final bonus) scores twice what it would.
  */
 export async function markQuestions(host: Host, gameId: string, slots: { question_id: string; points_multiplier: number }[]): Promise<string | null> {

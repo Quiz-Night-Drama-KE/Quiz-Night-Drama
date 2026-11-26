@@ -19,6 +19,10 @@ const CHAIN = ["eq", "neq", "in", "gte", "lte", "is", "not", "order", "limit", "
  */
 export function fakeSupabase(respond: Handler = () => undefined) {
   const queries: FakeQuery[] = [];
+  const rpc = vi.fn(async (_name: string, _args: unknown) => ({
+    data: null as unknown,
+    error: null as { code?: string; message: string } | null,
+  }));
   const from = vi.fn((table: string) => {
     const query: FakeQuery = { table, action: "select", filters: [] };
     queries.push(query);
@@ -41,7 +45,7 @@ export function fakeSupabase(respond: Handler = () => undefined) {
     }
     return builder;
   });
-  return { supabase: { from } as never, queries };
+  return { supabase: { from, rpc } as never, queries, rpc };
 }
 
 /** True when the query filtered `column` by `value` with eq. */

@@ -106,9 +106,28 @@ describe("HostControls", () => {
     expect(screen.queryByRole("button", { name: /End round|Next question/ })).not.toBeInTheDocument();
   });
 
+  it("lets the host show the leaderboard early once every team has answered", async () => {
+    const answers = teams.map((team) => ({
+      teamId: team.id,
+      questionId: "q1",
+      payload: { value: "Nairobi" },
+      autoCorrect: null,
+      override: null,
+      isCloseMatch: false,
+    }));
+    render(<HostControls game={{ ...base, phase: "question", shown: 1, teams, answers, secondsLeft: 12 }} joinUrl="" />);
+    const button = screen.getByRole("button", { name: "Show leaderboard now" });
+    expect(button).toBeEnabled();
+    await userEvent.click(button);
+    await waitFor(() => expect(actions.showLeaderboard).toHaveBeenCalledWith("g"));
+  });
+
   it("moves to the next question once the leaderboard is on screen", async () => {
-    render(<HostControls game={{ ...base, phase: "question", shown: 1, teams, secondsLeft: 0, leaderboardShown: true }} joinUrl="" />);
+    render(<HostControls game={{ ...base, phase: "question", shown: 1, teams, secondsLeft: 12, leaderboardShown: true }} joinUrl="" />);
     expect(screen.getByText("The leaderboard is on the venue screen.")).toBeInTheDocument();
+    expect(screen.queryByRole("timer")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "+15s" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Next question" })).toBeEnabled();
     await userEvent.click(screen.getByRole("button", { name: "Next question" }));
     await waitFor(() => expect(actions.advance).toHaveBeenCalledWith("g", "revealNext"));
   });
