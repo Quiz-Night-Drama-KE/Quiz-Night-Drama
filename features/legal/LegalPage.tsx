@@ -99,7 +99,7 @@ export function LegalPage({
           </div>
         </section>
       </main>
-      <SiteFooter className="px-5" />
+      <SiteFooter className="px-5 pb-[calc(9.5rem+env(safe-area-inset-bottom))] min-[860px]:pb-[calc(5.5rem+env(safe-area-inset-bottom))]" />
       <BackToTopButton />
       <WhatsAppButton />
     </div>

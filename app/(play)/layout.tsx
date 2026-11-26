@@ -9,7 +9,7 @@ export default function PlayLayout({ children }: Readonly<{ children: React.Reac
         <Wordmark />
       </header>
       <main className="mx-auto grid w-full flex-1 max-w-[480px] content-start gap-4 px-4 pt-5 pb-6">{children}</main>
-      <SiteFooter className="px-4 pb-[calc(0.5rem+env(safe-area-inset-bottom))]" />
+      <SiteFooter className="px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))]" />
     </div>
   );
 }

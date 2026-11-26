@@ -33,6 +33,39 @@ test("sign-in and sign-up link to the legal pages", async ({ page }) => {
   }
 });
 
+for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 }]) {
+  test(`the floating WhatsApp button clears footer links at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/join");
+
+    const button = await page.getByRole("link", { name: "Chat with support on WhatsApp" }).boundingBox();
+    const footer = await page.getByRole("navigation", { name: "Legal and support" }).boundingBox();
+    expect(button).not.toBeNull();
+    expect(footer).not.toBeNull();
+    const position = await page.getByRole("link", { name: "Chat with support on WhatsApp" }).evaluate((element) => getComputedStyle(element).position);
+    expect(position).toBe("fixed");
+    expect(button!.x + button!.width).toBe(viewport.width - 16);
+    expect(button!.y + button!.height).toBe(viewport.height - 16);
+    expect(button!.y).toBeGreaterThanOrEqual(footer!.y + footer!.height);
+  });
+
+  test(`the legal-page floating buttons clear footer links at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/terms");
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+
+    await expect(page.getByRole("button", { name: "Back to top" })).toBeVisible();
+    const backToTop = await page.getByRole("button", { name: "Back to top" }).boundingBox();
+    const whatsapp = await page.getByRole("link", { name: "Chat with support on WhatsApp" }).boundingBox();
+    const footer = await page.getByRole("navigation", { name: "Legal and support" }).boundingBox();
+    expect(backToTop).not.toBeNull();
+    expect(whatsapp).not.toBeNull();
+    expect(footer).not.toBeNull();
+    expect(backToTop!.y + backToTop!.height).toBeLessThanOrEqual(whatsapp!.y);
+    expect(footer!.y + footer!.height).toBeLessThanOrEqual(backToTop!.y);
+  });
+}
+
 test("the app is installable", async ({ page, request }) => {
   const manifest = await (await request.get("/manifest.webmanifest")).json();
   expect(manifest).toMatchObject({ name: "Quiz Night Drama", display: "standalone", start_url: "/" });

@@ -48,7 +48,7 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
         {children}
       </main>
       {/* On phones the fixed tab bar covers the bottom of the screen, so the footer sits above it. */}
-      <SiteFooter className="px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] min-[860px]:pb-2" />
+      <SiteFooter className="px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))]" />
       <Suspense fallback={null}>
         <CurrentCreateMenu variant="fab" />
       </Suspense>
