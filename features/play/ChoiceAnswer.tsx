@@ -5,7 +5,7 @@ import { Toggle } from "@/components/ui/toggle";
 import { LETTERS, type AnswerProps } from "./answerTypes";
 
 /** Single-choice (button) question: one toggle per option. */
-export function ButtonAnswer({ question, onSave }: Readonly<AnswerProps>) {
+export function ButtonAnswer({ question, onSave, disabled = false }: Readonly<AnswerProps>) {
   const [chosen, setChosen] = useState<string | null>(null);
   const options = question.options ?? [];
   const selectedIndex = options.indexOf(chosen ?? "");
@@ -15,14 +15,14 @@ export function ButtonAnswer({ question, onSave }: Readonly<AnswerProps>) {
       {options.map((option, index) => {
         const isChosen = chosen === option;
         return (
-          <Toggle key={option} variant="option" pressed={isChosen} onPressedChange={() => setChosen(option)}>
+          <Toggle key={option} variant="option" size="lg" disabled={disabled} pressed={isChosen} onPressedChange={() => setChosen(option)}>
             {isChosen ? <CircleCheckIcon aria-hidden /> : <CircleIcon aria-hidden />}
             {LETTERS[index]}. {option}
           </Toggle>
         );
       })}
       {chosen !== null && <p className="text-sm font-bold">Selected: {LETTERS[selectedIndex]}. {chosen}</p>}
-      <Button className="justify-self-start" disabled={chosen === null} onClick={() => chosen !== null && onSave(chosen)}>
+      <Button className="w-full" disabled={disabled || chosen === null} onClick={() => chosen !== null && onSave(chosen)}>
         Lock in answer
       </Button>
     </div>
@@ -30,7 +30,7 @@ export function ButtonAnswer({ question, onSave }: Readonly<AnswerProps>) {
 }
 
 /** Multi-choice (checkbox) question: tick every right option, then lock them in (final). */
-export function CheckboxAnswer({ question, onSave }: Readonly<AnswerProps>) {
+export function CheckboxAnswer({ question, onSave, disabled = false }: Readonly<AnswerProps>) {
   const [chosen, setChosen] = useState<string[]>([]);
   return (
     <div className="grid gap-2">
@@ -44,6 +44,8 @@ export function CheckboxAnswer({ question, onSave }: Readonly<AnswerProps>) {
           <Toggle
             key={option}
             variant="option"
+            size="lg"
+            disabled={disabled}
             pressed={isChosen}
             onPressedChange={() =>
               setChosen(
@@ -64,8 +66,8 @@ export function CheckboxAnswer({ question, onSave }: Readonly<AnswerProps>) {
         );
       })}
       <Button
-        className="justify-self-start"
-        disabled={!chosen.length}
+        className="w-full"
+        disabled={disabled || !chosen.length}
         onClick={() => onSave(options(chosen, question.options))}
       >
         Submit answer

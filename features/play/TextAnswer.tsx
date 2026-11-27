@@ -11,14 +11,14 @@ function placeholderFor(question: CurrentQuestion): string {
 }
 
 /** Typed answer or number-range question: a single input, locked in (final) on submit. */
-export function TextAnswer({ question, onSave }: Readonly<AnswerProps>) {
+export function TextAnswer({ question, onSave, disabled = false }: Readonly<AnswerProps>) {
   const [text, setText] = useState("");
   return (
     <form
       className="flex gap-2"
       onSubmit={(event) => {
         event.preventDefault();
-        if (text.trim()) onSave(text.trim());
+        if (!disabled && text.trim()) onSave(text.trim());
       }}
     >
       <Input
@@ -28,9 +28,10 @@ export function TextAnswer({ question, onSave }: Readonly<AnswerProps>) {
         value={text}
         maxLength={100}
         enterKeyHint="done"
+        disabled={disabled}
         onChange={(event) => setText(event.target.value)}
       />
-      <Button type="submit">Submit answer</Button>
+      <Button type="submit" disabled={disabled}>Submit answer</Button>
     </form>
   );
 }

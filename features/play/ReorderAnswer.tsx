@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import type { AnswerProps } from "./answerTypes";
 
 /** Reorder question: move items up and down, then save the order. */
-export function ReorderAnswer({ question, onSave }: Readonly<AnswerProps>) {
+export function ReorderAnswer({ question, onSave, disabled = false }: Readonly<AnswerProps>) {
   const saved = question.myAnswer;
   const [order, setOrder] = useState<string[]>(Array.isArray(saved) ? saved : (question.items ?? []));
   const move = (from: number, to: number) => {
@@ -26,7 +26,7 @@ export function ReorderAnswer({ question, onSave }: Readonly<AnswerProps>) {
               variant="ghost"
               size="icon-sm"
               aria-label={`Move ${item} up`}
-              disabled={index === 0}
+              disabled={disabled || index === 0}
               onClick={() => move(index, index - 1)}
             >
               <ArrowUpIcon aria-hidden />
@@ -35,7 +35,7 @@ export function ReorderAnswer({ question, onSave }: Readonly<AnswerProps>) {
               variant="ghost"
               size="icon-sm"
               aria-label={`Move ${item} down`}
-              disabled={index === order.length - 1}
+              disabled={disabled || index === order.length - 1}
               onClick={() => move(index, index + 1)}
             >
               <ArrowDownIcon aria-hidden />
@@ -44,8 +44,8 @@ export function ReorderAnswer({ question, onSave }: Readonly<AnswerProps>) {
         ))}
       </ol>
       <Button
-        size="sm"
-        className="justify-self-start"
+        className="w-full"
+        disabled={disabled}
         onClick={() => onSave(order)}
       >
         Submit this order

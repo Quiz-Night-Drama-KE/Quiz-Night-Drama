@@ -28,7 +28,7 @@ const view: PlayerView = {
   leaderboardShown: false,
   checkinChoice: null,
   score: 1,
-  round: { number: 1, topic: "Geography" },
+  round: { number: 1, topic: "Geography", questionCount: 8 },
   current: [
     { id: "q3", type: "button", text: "Capital of Kenya?", body: null, options: ["Mombasa", "Nairobi", "Kisumu", "Nakuru"], items: null, unit: null, number: 1, myAnswer: null },
     { id: "q4", type: "typeanswer", text: "Who sang Unbwogable?", body: null, options: null, items: null, unit: null, number: 2, myAnswer: null },
@@ -70,9 +70,46 @@ describe("PlayerScreen", () => {
     render(<PlayerScreen />);
     expect(await screen.findByRole("heading", { name: "Brainiacs" })).toBeInTheDocument();
     expect(screen.getByText("1 pts")).toBeInTheDocument();
+    expect(screen.getByText("Question 2 of 8")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "Round question progress" })).toHaveAttribute("aria-valuenow", "2");
     expect(screen.getByRole("region", { name: "Question 2" })).toHaveTextContent("Who sang Unbwogable?");
     expect(screen.queryByRole("region", { name: "Question 1" })).not.toBeInTheDocument();
     expect(screen.queryByRole("tab")).not.toBeInTheDocument();
+  });
+
+  it("keeps the team code in phone options and copies it", async () => {
+    const clipboardDescriptor = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    try {
+      mockState(view);
+      render(<PlayerScreen />);
+      expect(screen.queryByRole("button", { name: "Copy code" })).not.toBeInTheDocument();
+      await userEvent.click(screen.getByRole("button", { name: "Phone options" }));
+      await userEvent.click(screen.getByRole("button", { name: "Copy code" }));
+      expect(writeText).toHaveBeenCalledWith("K7Q2M");
+      expect(await screen.findByText("Team code copied.")).toBeInTheDocument();
+    } finally {
+      if (clipboardDescriptor) Object.defineProperty(navigator, "clipboard", clipboardDescriptor);
+      else Reflect.deleteProperty(navigator, "clipboard");
+    }
+  });
+
+  it("offers a keep-awake option when supported and reports when the browser denies it", async () => {
+    const wakeLockDescriptor = Object.getOwnPropertyDescriptor(navigator, "wakeLock");
+    const request = vi.fn().mockRejectedValue(new Error("Not permitted"));
+    Object.defineProperty(navigator, "wakeLock", { configurable: true, value: { request } });
+    try {
+      mockState(view);
+      render(<PlayerScreen />);
+      await userEvent.click(screen.getByRole("button", { name: "Phone options" }));
+      await userEvent.click(screen.getByRole("button", { name: "Keep screen awake" }));
+      expect(request).toHaveBeenCalledWith("screen");
+      expect(await screen.findByRole("alert")).toHaveTextContent("Couldn’t keep the screen awake.");
+    } finally {
+      if (wakeLockDescriptor) Object.defineProperty(navigator, "wakeLock", wakeLockDescriptor);
+      else Reflect.deleteProperty(navigator, "wakeLock");
+    }
   });
 
   it("requires confirmation before locking a single-choice answer", async () => {
@@ -197,13 +234,16 @@ describe("PlayerScreen", () => {
   });
 
   it("lets a team try again when locking in fails", async () => {
-    submitAnswer.mockResolvedValue({ error: "Your answer couldn’t be saved. Try again." });
+    submitAnswer.mockResolvedValueOnce({ error: "Your answer couldn’t be saved. Try again." }).mockResolvedValue({});
     mockState({ ...view, current: [view.current[0]] });
     render(<PlayerScreen />);
     await userEvent.click(await screen.findByRole("button", { name: "B. Nairobi" }));
     await userEvent.click(screen.getByRole("button", { name: "Lock in answer" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Try again.");
+    expect(screen.getByText("Selected: B. Nairobi")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "A. Mombasa" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Lock in answer" }));
+    await waitFor(() => expect(submitAnswer).toHaveBeenCalledTimes(2));
   });
 
   it("ticks several options on a pick-all question, then locks them in together", async () => {

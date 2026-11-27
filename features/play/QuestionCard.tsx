@@ -36,10 +36,10 @@ function describe(answer: Answer): string {
 export function QuestionCard({ question, isNewest, isOpen, clock, status, onSave }: Readonly<Props>) {
   // Ticks on the phone, so the answer locks the moment the clock shows 0 (the server allows 2s of grace).
   const remaining = useCountdown(clock?.secondsLeft ?? null, question.id);
-  // The first answer is final: once sent it locks, even before the server confirms (unless saving fails).
+  // Keep the draft controls mounted while saving; lock only once the server confirms.
   const [sent, setSent] = useState<Answer>(null);
   const isCheckin = question.type === "info";
-  const answer = hasAnswer(question.myAnswer) ? question.myAnswer : status?.state === "error" ? null : sent;
+  const answer = hasAnswer(question.myAnswer) ? question.myAnswer : status?.state === "saved" ? sent : null;
   const isLockedIn = !isCheckin && hasAnswer(answer);
   const send = (value: string | string[]) => {
     setSent(value);
@@ -66,9 +66,9 @@ export function QuestionCard({ question, isNewest, isOpen, clock, status, onSave
         {question.number ? `${question.number}. ` : ""}
         {question.text}
       </p>
-      {isOpen && remaining !== 0 && !isLockedIn ? (
+      {isOpen && (remaining !== 0 || status?.state === "saving") && !isLockedIn ? (
         <>
-          <AnswerControl question={question} onSave={send} />
+          <AnswerControl question={question} onSave={send} disabled={status?.state === "saving"} />
           <SaveStatus status={status} />
         </>
       ) : (

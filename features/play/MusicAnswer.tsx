@@ -7,7 +7,7 @@ import type { AnswerProps } from "./answerTypes";
  * Music: the song, the artist, or both (1 point each), typed while the clip plays at the venue.
  * Locked in (final) together as [song, artist]; a part the question doesn't ask for stays "".
  */
-export function MusicAnswer({ question, onSave }: Readonly<AnswerProps>) {
+export function MusicAnswer({ question, onSave, disabled = false }: Readonly<AnswerProps>) {
   const asksSong = question.musicAsk !== "artist";
   const asksArtist = question.musicAsk !== "song";
   const [song, setSong] = useState("");
@@ -18,7 +18,7 @@ export function MusicAnswer({ question, onSave }: Readonly<AnswerProps>) {
       className="grid gap-2"
       onSubmit={(event) => {
         event.preventDefault();
-        if (typed[0] || typed[1]) onSave(typed);
+        if (!disabled && (typed[0] || typed[1])) onSave(typed);
       }}
     >
       {asksSong && (
@@ -28,6 +28,7 @@ export function MusicAnswer({ question, onSave }: Readonly<AnswerProps>) {
           value={song}
           maxLength={100}
           enterKeyHint={asksArtist ? "next" : "done"}
+          disabled={disabled}
           onChange={(event) => setSong(event.target.value)}
         />
       )}
@@ -38,6 +39,7 @@ export function MusicAnswer({ question, onSave }: Readonly<AnswerProps>) {
           value={artist}
           maxLength={100}
           enterKeyHint="done"
+          disabled={disabled}
           onChange={(event) => setArtist(event.target.value)}
         />
       )}
@@ -46,7 +48,7 @@ export function MusicAnswer({ question, onSave }: Readonly<AnswerProps>) {
           1 point each. Answer one if you only know one.
         </p>
       )}
-      <Button type="submit">Submit answer</Button>
+      <Button type="submit" disabled={disabled}>Submit answer</Button>
     </form>
   );
 }

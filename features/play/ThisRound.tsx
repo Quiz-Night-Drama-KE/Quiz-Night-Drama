@@ -20,9 +20,32 @@ function OpenQuestions({ view, newestId, refresh }: Readonly<Props>) {
   const question = view.current.at(-1);
   return (
     <div className="grid gap-3">
-      <p className="text-sm text-ink-600">
-        Round {(view.round?.number ?? 0) + 1}: {view.round?.topic}
-      </p>
+      <div className="grid gap-1.5">
+        <div className="flex items-center justify-between gap-3 text-sm text-ink-600">
+          <p className="min-w-0 truncate">Round {(view.round?.number ?? 0) + 1}: {view.round?.topic}</p>
+          {question?.number && view.round && view.round.questionCount > 0 && (
+            <p className="shrink-0 font-semibold text-ink-900">
+              Question {question.number} of {view.round.questionCount}
+            </p>
+          )}
+        </div>
+        {question?.number && view.round && view.round.questionCount > 0 && (
+          <div
+            role="progressbar"
+            aria-label="Round question progress"
+            aria-valuemin={0}
+            aria-valuemax={view.round.questionCount}
+            aria-valuenow={question.number}
+            aria-valuetext={`Question ${question.number} of ${view.round.questionCount}`}
+            className="h-1.5 overflow-hidden rounded-full bg-ink-100"
+          >
+            <div
+              className="h-full rounded-full bg-indigo-700 transition-[width] duration-300"
+              style={{ width: `${(question.number / view.round.questionCount) * 100}%` }}
+            />
+          </div>
+        )}
+      </div>
       {/* After the leaderboard: how the team did. Otherwise only the question being asked, like the venue screen. */}
       {question && view.result?.questionId === question.id ? (
         <ResultCard result={view.result} />
