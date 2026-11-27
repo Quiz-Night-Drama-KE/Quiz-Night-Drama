@@ -33,7 +33,7 @@ const rawSchema = z.object({
     .nullable()
     .optional(),
   checkinChoice: z.number().nullable().optional(),
-  rounds: z.array(z.object({ number: z.number(), topic: z.string() })),
+  rounds: z.array(z.object({ number: z.number(), topic: z.string(), questionCount: z.number().optional() })),
   questions: z.array(
     z.object({
       id: z.string(),
@@ -95,7 +95,7 @@ export type PlayerView = {
   /** Between rounds: the team's pick in the "How's it going?" check-in, or null. */
   checkinChoice: number | null;
   score: number;
-  round: { number: number; topic: string } | null;
+  round: { number: number; topic: string; questionCount: number } | null;
   /** The open round's revealed questions, while answers are being taken. Only the last (newest) takes answers. */
   current: CurrentQuestion[];
   /** Seconds left to answer the newest question (null when no clock runs), out of the night's seconds per question. */
@@ -191,7 +191,14 @@ export function buildPlayerView(raw: unknown): PlayerView | null {
     score: result?.score ?? marked.reduce((sum, round) => sum + round.score, 0),
     result: result ?? null,
     checkinChoice: checkinChoice ?? null,
-    round: game.phase === "lobby" ? null : { number: game.currentRound, topic: topicOf(game.currentRound) },
+    round:
+      game.phase === "lobby"
+        ? null
+        : {
+            number: game.currentRound,
+            topic: topicOf(game.currentRound),
+            questionCount: rounds.find((entry) => entry.number === game.currentRound)?.questionCount ?? 0,
+          },
     current,
     secondsLeft: game.secondsLeft ?? null,
     questionSeconds: game.questionSeconds ?? 30,

@@ -1,0 +1,93 @@
+-- Send scored-question totals for each round so phones can show useful progress
+-- without receiving questions that have not yet been revealed.
+create or replace function public.player_game_data(team_token text)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  me record;
+  g public.games;
+begin
+  -- The regular team_for_token helper intentionally stops mutations after close.
+  -- Keep closed-game recap access to 12 hours after close; mutations remain blocked.
+  select t.id as team_id, t.game_id, t.org_id
+    into me
+  from public.teams t
+  join public.games joined_game on joined_game.id = t.game_id
+  where t.token_hash = private.hash_token(team_token)
+    and (joined_game.phase <> 'closed' or joined_game.closed_at > now() - interval '12 hours');
+  if not found then
+    return null;
+  end if;
+  select * into g from public.games where id = me.game_id;
+
+  return jsonb_build_object(
+    'game', jsonb_build_object(
+      'id', g.id, 'phase', g.phase, 'currentRound', g.current_round, 'shown', g.shown, 'markedRounds', g.marked_rounds,
+      -- Seconds left on the newest question, worked out here so a phone's own clock doesn't matter.
+      'secondsLeft', private.seconds_left(g), 'questionSeconds', g.question_seconds + g.extra_seconds,
+      'leaderboardShown', g.leaderboard_shown,
+      'title', (select n.title from public.nights n where n.id = g.night_id),
+      'venue', (select n.venue from public.nights n where n.id = g.night_id)),
+    'team', (select jsonb_build_object('id', t.id, 'name', t.name, 'avatar', t.avatar, 'colour', t.colour, 'code', t.rejoin_code) from public.teams t where t.id = me.team_id),
+    -- After the host shows the leaderboard: how this team did on that question, and where it stands.
+    'result', case when g.phase = 'question' and g.leaderboard_shown then g.question_results -> (me.team_id::text) end,
+    -- Between rounds: this team's pick in the "How's it going?" check-in.
+    'checkinChoice', (select v.choice from public.checkin_votes v where v.game_id = g.id and v.team_id = me.team_id and v.round_number = g.current_round),
+    'rounds', coalesce((
+      select jsonb_agg(jsonb_build_object('number', r.round_number, 'topic', r.round_topic, 'questionCount', r.question_count) order by r.round_number)
+      from (
+        select gq.round_number, gq.round_topic, count(*) filter (where q.type <> 'info') as question_count
+        from public.game_questions gq
+        join public.questions q on q.id = gq.question_id
+        where gq.game_id = g.id
+        group by gq.round_number, gq.round_topic
+      ) r), '[]'::jsonb),
+    'questions', coalesce((
+      select jsonb_agg(jsonb_build_object(
+          'id', q.id, 'round', gq.round_number, 'position', gq.position, 'type', q.type, 'text', q.text, 'body', q.body,
+          -- 2 on the final question when the host turned on double points.
+          'multiplier', gq.points_multiplier,
+          -- Button and Checkbox options are safe to show; reorder items come in a fixed scrambled order.
+          'options', case when q.type in ('button', 'checkbox') then q.options end,
+          'items', case when q.type = 'reorder' then (
+            select jsonb_agg(item order by md5(item || q.id::text)) from jsonb_array_elements_text(q.answer -> 'items') item) end,
+          'unit', case when q.type = 'range' then q.answer ->> 'unit' end,
+          -- Info slides: an optional image path and, when a check-in is on, its choices.
+          'image', case when q.type = 'info' then q.answer ->> 'image' end,
+          'checkin', case when q.type = 'info' and coalesce((q.answer -> 'checkin' ->> 'on')::boolean, false)
+                          then q.answer -> 'checkin' -> 'options' end,
+          -- Music: only what teams name. The clip (video id, start) never reaches phones: the video shows the answer.
+          'musicAsk', case when q.type = 'music' then
+                        case when q.answer ? 'song' and q.answer ? 'artist' then 'both'
+                             when q.answer ? 'artist' then 'artist' else 'song' end end,
+          -- The correct answer only once the round has been marked.
+          'answer', case when gq.round_number < g.marked_rounds then q.answer end)
+        order by gq.round_number, gq.position)
+      from public.game_questions gq
+      join public.questions q on q.id = gq.question_id
+      where gq.game_id = g.id
+        and (gq.round_number < g.current_round
+             or (gq.round_number = g.current_round and g.phase in ('question', 'marking', 'final', 'closed') and gq.position < g.shown))), '[]'::jsonb),
+    'answers', coalesce((
+      select jsonb_agg(jsonb_build_object(
+          'questionId', a.question_id, 'payload', a.payload,
+          'correct', case when gq.round_number < g.marked_rounds then coalesce(a.override, a.auto_correct, false) end,
+          -- Points, for questions worth more than 1 (a music question naming song and artist: 1 each).
+          'points', case when gq.round_number < g.marked_rounds then
+            case when a.override is true and a.override_points is null
+                 then private.question_max_points(q.type, q.answer) * gq.points_multiplier
+                 else private.answer_points(a, q.type, q.answer) end end))
+      from public.answers a
+      join public.game_questions gq on gq.game_id = a.game_id and gq.question_id = a.question_id
+      join public.questions q on q.id = a.question_id
+      where a.team_id = me.team_id), '[]'::jsonb),
+    'disputes', coalesce((
+      select jsonb_agg(jsonb_build_object('questionId', d.question_id, 'status', d.status, 'reply', d.reply))
+      from public.disputes d where d.team_id = me.team_id), '[]'::jsonb)
+  );
+end;
+$$;

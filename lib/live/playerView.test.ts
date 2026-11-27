@@ -5,8 +5,8 @@ const base = {
   game: { id: "g", phase: "question", currentRound: 1, shown: 2, markedRounds: 1, title: "Friday trivia", venue: "Kilimani Taproom" },
   team: { id: "t", name: "Brainiacs" },
   rounds: [
-    { number: 0, topic: "Geography" },
-    { number: 1, topic: "Music" },
+    { number: 0, topic: "Geography", questionCount: 2 },
+    { number: 1, topic: "Music", questionCount: 1 },
   ],
   questions: [
     { id: "q1", round: 0, position: 0, type: "typeanswer", text: "Capital?", body: null, options: null, items: null, unit: null, answer: { value: "Nairobi", alts: [] } },
@@ -33,7 +33,7 @@ describe("buildPlayerView", () => {
 
   it("shows the open round's questions with the team's saved answers", () => {
     const view = buildPlayerView(base)!;
-    expect(view.round).toEqual({ number: 1, topic: "Music" });
+    expect(view.round).toEqual({ number: 1, topic: "Music", questionCount: 1 });
     expect(view.leaderboardShown).toBe(false);
     expect(view.current[0]).toMatchObject({ imageUrl: null, checkinOptions: null });
     expect(view.current.map((question) => [question.id, question.number, question.myAnswer])).toEqual([
