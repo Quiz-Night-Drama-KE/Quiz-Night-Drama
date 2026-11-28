@@ -42,6 +42,14 @@ describe("buildPlayerView", () => {
     ]);
   });
 
+  it("accepts older player payloads without round question totals", () => {
+    const oldPayload = {
+      ...base,
+      rounds: base.rounds.map(({ number, topic }) => ({ number, topic })),
+    };
+    expect(buildPlayerView(oldPayload)!.round).toEqual({ number: 1, topic: "Music", questionCount: 0 });
+  });
+
   it("reports when a question is closed even if this team has no result", () => {
     const view = buildPlayerView({
       ...base,

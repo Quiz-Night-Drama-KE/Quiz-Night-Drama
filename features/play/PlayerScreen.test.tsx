@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PlayerView } from "@/lib/live/playerView";
@@ -56,6 +56,18 @@ function mockState(state: PlayerView | "ended" | "not_joined") {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => stateFor(state) }));
 }
 
+function createWakeLockSentinel(): WakeLockSentinel {
+  const target = new EventTarget();
+  return Object.assign(target, {
+    released: false,
+    type: "screen" as const,
+    onrelease: null as WakeLockSentinel["onrelease"],
+    release: vi.fn(async () => {
+      target.dispatchEvent(new Event("release"));
+    }),
+  });
+}
+
 describe("PlayerScreen", () => {
   beforeEach(() => {
     submitAnswer.mockReset().mockResolvedValue({});
@@ -63,7 +75,10 @@ describe("PlayerScreen", () => {
     submitCheckin.mockReset().mockResolvedValue({});
     leaveGame.mockReset().mockResolvedValue(undefined);
   });
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
 
   it("shows the team, score and only the question being asked, with no tabs", async () => {
     mockState(view);
@@ -95,6 +110,23 @@ describe("PlayerScreen", () => {
     }
   });
 
+  it("explains how to copy the team code manually when clipboard access fails", async () => {
+    const clipboardDescriptor = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+    const writeText = vi.fn().mockRejectedValue(new Error("Clipboard permission denied"));
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    try {
+      mockState(view);
+      render(<PlayerScreen />);
+      await userEvent.click(screen.getByRole("button", { name: "Phone options" }));
+      await userEvent.click(screen.getByRole("button", { name: "Copy code" }));
+      expect(await screen.findByRole("alert")).toHaveTextContent("Select the code to copy it manually.");
+      expect(screen.queryByText("Team code copied.")).not.toBeInTheDocument();
+    } finally {
+      if (clipboardDescriptor) Object.defineProperty(navigator, "clipboard", clipboardDescriptor);
+      else Reflect.deleteProperty(navigator, "clipboard");
+    }
+  });
+
   it("offers a keep-awake option when supported and reports when the browser denies it", async () => {
     const wakeLockDescriptor = Object.getOwnPropertyDescriptor(navigator, "wakeLock");
     const request = vi.fn().mockRejectedValue(new Error("Not permitted"));
@@ -109,6 +141,42 @@ describe("PlayerScreen", () => {
     } finally {
       if (wakeLockDescriptor) Object.defineProperty(navigator, "wakeLock", wakeLockDescriptor);
       else Reflect.deleteProperty(navigator, "wakeLock");
+    }
+  });
+
+  it("reacquires the screen wake lock when visible and releases it when disabled", async () => {
+    const wakeLockDescriptor = Object.getOwnPropertyDescriptor(navigator, "wakeLock");
+    const visibilityDescriptor = Object.getOwnPropertyDescriptor(document, "visibilityState");
+    let visibilityState: DocumentVisibilityState = "visible";
+    Object.defineProperty(document, "visibilityState", {
+      configurable: true,
+      get: () => visibilityState,
+    });
+    const first = createWakeLockSentinel();
+    const second = createWakeLockSentinel();
+    const request = vi.fn().mockResolvedValueOnce(first).mockResolvedValueOnce(second);
+    Object.defineProperty(navigator, "wakeLock", { configurable: true, value: { request } });
+    try {
+      mockState(view);
+      render(<PlayerScreen />);
+      await userEvent.click(screen.getByRole("button", { name: "Phone options" }));
+      await userEvent.click(screen.getByRole("button", { name: "Keep screen awake" }));
+      expect(await screen.findByText("The screen will stay awake while this page is open.")).toBeInTheDocument();
+      expect(request).toHaveBeenCalledTimes(1);
+
+      visibilityState = "hidden";
+      act(() => first.dispatchEvent(new Event("release")));
+      visibilityState = "visible";
+      act(() => document.dispatchEvent(new Event("visibilitychange")));
+      await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+
+      await userEvent.click(screen.getByRole("button", { name: "Keep screen awake" }));
+      await waitFor(() => expect(second.release).toHaveBeenCalledTimes(1));
+    } finally {
+      if (wakeLockDescriptor) Object.defineProperty(navigator, "wakeLock", wakeLockDescriptor);
+      else Reflect.deleteProperty(navigator, "wakeLock");
+      if (visibilityDescriptor) Object.defineProperty(document, "visibilityState", visibilityDescriptor);
+      else Reflect.deleteProperty(document, "visibilityState");
     }
   });
 
@@ -244,6 +312,33 @@ describe("PlayerScreen", () => {
     expect(screen.getByRole("button", { name: "A. Mombasa" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Lock in answer" }));
     await waitFor(() => expect(submitAnswer).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.getByRole("region", { name: "Question 1" })).toHaveTextContent("Locked in. Your answer: Nairobi"));
+  });
+
+  it("keeps a pending answer visible and disabled if the timer expires before saving completes", async () => {
+    let resolveSave!: (result: { error?: string }) => void;
+    submitAnswer.mockImplementation(() => new Promise((resolve) => { resolveSave = resolve; }));
+    vi.useFakeTimers();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    mockState({ ...view, current: [view.current[0]], secondsLeft: 1 });
+    const { unmount } = render(<PlayerScreen />);
+
+    await user.click(await screen.findByRole("button", { name: "B. Nairobi" }));
+    await user.click(screen.getByRole("button", { name: "Lock in answer" }));
+    expect(await screen.findByText("Saving…")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Lock in answer" })).toBeDisabled();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+    });
+    expect(screen.getByRole("timer", { name: "Time's up" })).toBeInTheDocument();
+    expect(screen.getByText("Selected: B. Nairobi")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Lock in answer" })).toBeDisabled();
+
+    await act(async () => resolveSave({}));
+    await waitFor(() => expect(screen.getByRole("region", { name: "Question 1" })).toHaveTextContent("Locked in. Your answer: Nairobi"));
+    unmount();
+    vi.useRealTimers();
   });
 
   it("ticks several options on a pick-all question, then locks them in together", async () => {

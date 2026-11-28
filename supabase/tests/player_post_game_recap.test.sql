@@ -23,7 +23,8 @@ select q.id, recap_org.org_id, '00000000-0000-4000-8000-00000000c1a1', '00000000
 from recap_org
 cross join (values
   ('00000000-0000-4000-8000-00000000c1c1'::uuid, 'Capital of Kenya?', '{"value":"Nairobi","alts":[]}'::jsonb),
-  ('00000000-0000-4000-8000-00000000c1c2'::uuid, 'Longest river in Kenya?', '{"value":"Tana","alts":[]}'::jsonb)
+  ('00000000-0000-4000-8000-00000000c1c2'::uuid, 'Longest river in Kenya?', '{"value":"Tana","alts":[]}'::jsonb),
+  ('00000000-0000-4000-8000-00000000c1c4'::uuid, 'Highest mountain in Kenya?', '{"value":"Mount Kenya","alts":[]}'::jsonb)
 ) as q(id, text, answer);
 
 insert into public.questions (id, org_id, owner_id, night_id, type, text, answer, status, source)
@@ -42,7 +43,8 @@ from recap_org
 cross join (values
   ('00000000-0000-4000-8000-00000000c1c1'::uuid, 0::smallint, 'Geography', 0),
   ('00000000-0000-4000-8000-00000000c1c2'::uuid, 1::smallint, 'Kenya', 0),
-  ('00000000-0000-4000-8000-00000000c1c3'::uuid, 1::smallint, 'Kenya', 1)
+  ('00000000-0000-4000-8000-00000000c1c3'::uuid, 1::smallint, 'Kenya', 1),
+  ('00000000-0000-4000-8000-00000000c1c4'::uuid, 1::smallint, 'Kenya', 2)
 ) as q(id, round_number, topic, position);
 
 insert into public.teams (id, org_id, game_id, name, token_hash)
@@ -80,8 +82,8 @@ select is(
   (select (entry->>'questionCount')::integer
    from jsonb_array_elements(public.player_game_data('recap-team-token')->'rounds') as entry
    where entry->>'number' = '1'),
-  1,
-  'round progress excludes info slides'
+  2,
+  'round progress includes unrevealed scored questions and excludes info slides'
 );
 select is(
   (select count(*) from private.team_for_token('recap-team-token')),
