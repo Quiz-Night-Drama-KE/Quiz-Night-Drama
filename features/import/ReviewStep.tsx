@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { DialogFooter, DialogTitle } from "@/components/ui/dialog";
+import { DialogFooter } from "@/components/ui/dialog";
 import { Notice } from "@/components/ui/notice";
 import { useConfirmDiscard } from "@/components/ui/unsaved-changes";
 import { FormMessage } from "@/features/auth/FormMessage";
@@ -15,18 +15,12 @@ import { QuizDetails } from "./QuizDetails";
 import { FreshnessFailure } from "./FreshnessFailure";
 import { FreshnessProgress } from "./FreshnessProgress";
 import { decisionFor, effectiveItems, plural, type Review, type SetReview } from "./review";
-import { Steps } from "./Steps";
+import { quizBlocker, withEditedDraft } from "./reviewEdits";
+import { StageHeading } from "./Steps";
 import { useFreshnessCheck } from "./useFreshnessCheck";
 import { useReviewActions } from "./useReviewActions";
 
 type ReviewStepProps = { review: Review; setReview: SetReview; onRestart: () => void; onImported: () => void; onClose: () => void };
-
-/** Why the import can't run yet, or "" when the quiz details are complete. */
-function quizBlocker(review: Review): string {
-  if (!review.date) return "Choose the date this quiz was played.";
-  if (!review.title.trim()) return "Add a title for this quiz.";
-  return "";
-}
 
 type Stage = "details" | "review" | "import" | "done";
 
@@ -112,16 +106,7 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
             aiFix={aiFixFor(item)}
             isAiFixing={fixingIndex === item.index}
             onAiFixAndApprove={() => void aiFixAndApprove(item)}
-            onEdit={(draft) =>
-              setReview((current) => {
-                // The host changed the answer, so it's theirs now, not AI's.
-                const aiFilled = { ...current.aiFilled };
-                delete aiFilled[item.index];
-                const aiSources = { ...current.aiSources };
-                delete aiSources[item.index];
-                return { ...current, edits: { ...current.edits, [item.index]: draft }, aiFilled, aiSources };
-              })
-            }
+            onEdit={(draft) => setReview((current) => withEditedDraft(current, item.index, draft))}
             onDecide={(decision) => decide(item, decision)}
           />
         </section>
@@ -139,7 +124,6 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
     );
   }
 
-  const leftOut = items.length - approved.length;
   const reviewedApproved = approved.filter((candidate) => candidate.status !== "ready").length;
   return (
     <>
@@ -149,7 +133,7 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
         counts={counts}
         approvedCount={approved.length}
         reviewedApproved={reviewedApproved}
-        leftOut={leftOut}
+        leftOut={items.length - approved.length}
       />
       <FreshnessFailure failedCount={freshnessCheck.failedCount} total={freshnessCheck.total} />
       <FormMessage>{error}</FormMessage>
@@ -164,13 +148,3 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
     </>
   );
 }
-
-function StageHeading({ title, step }: Readonly<{ title: string; step: 2 | 3 | 4 }>) {
-  return (
-    <div className="grid gap-2.5">
-      <DialogTitle>{title}</DialogTitle>
-      <Steps step={step} />
-    </div>
-  );
-}
-

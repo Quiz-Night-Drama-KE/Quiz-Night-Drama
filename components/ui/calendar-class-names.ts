@@ -1,0 +1,104 @@
+import * as React from "react"
+import { getDefaultClassNames, type DayPicker } from "react-day-picker"
+import { buttonVariants, type Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
+
+type CalendarClassNamesOptions = {
+  captionLayout: React.ComponentProps<typeof DayPicker>["captionLayout"]
+  buttonVariant: React.ComponentProps<typeof Button>["variant"]
+  showWeekNumber: boolean | undefined
+}
+
+/** The Calendar's class for every part of react-day-picker, layered over the library's own defaults. */
+export function calendarClassNames({ captionLayout, buttonVariant, showWeekNumber }: CalendarClassNamesOptions): NonNullable<React.ComponentProps<typeof DayPicker>["classNames"]> {
+  const defaultClassNames = getDefaultClassNames()
+  return {
+    root: cn("w-fit", defaultClassNames.root),
+    months: cn(
+      "relative flex flex-col gap-5 sm:flex-row",
+      defaultClassNames.months
+    ),
+    month: cn("flex w-full flex-col gap-2", defaultClassNames.month),
+    nav: cn(
+      "absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1",
+      defaultClassNames.nav
+    ),
+    button_previous: cn(
+      buttonVariants({ variant: buttonVariant }),
+      "mb-0 size-(--cell-size) min-h-0 rounded-pill border-0 p-0 shadow-none select-none aria-disabled:opacity-50",
+      defaultClassNames.button_previous
+    ),
+    button_next: cn(
+      buttonVariants({ variant: buttonVariant }),
+      "mb-0 size-(--cell-size) min-h-0 rounded-pill border-0 p-0 shadow-none select-none aria-disabled:opacity-50",
+      defaultClassNames.button_next
+    ),
+    month_caption: cn(
+      "flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)",
+      defaultClassNames.month_caption
+    ),
+    dropdowns: cn(
+      "flex h-(--cell-size) w-full items-center justify-center gap-1.5 font-display text-[0.95rem] font-extrabold text-ink-900",
+      defaultClassNames.dropdowns
+    ),
+    dropdown_root: cn(
+      "relative rounded-(--cell-radius)",
+      defaultClassNames.dropdown_root
+    ),
+    dropdown: cn(
+      "absolute inset-0 bg-popover opacity-0",
+      defaultClassNames.dropdown
+    ),
+    caption_label: cn(
+      "font-medium select-none",
+      captionLayout === "label"
+        ? "text-sm"
+        : "flex items-center gap-1 rounded-(--cell-radius) text-sm [&>svg]:size-3.5 [&>svg]:text-muted-foreground",
+      defaultClassNames.caption_label
+    ),
+    month_grid: cn("w-full border-collapse", defaultClassNames.month_grid),
+    weekdays: cn("flex", defaultClassNames.weekdays),
+    weekday: cn(
+      "flex-1 rounded-(--cell-radius) text-[0.8rem] font-bold text-ink-600 select-none",
+      defaultClassNames.weekday
+    ),
+    week: cn("mt-2 flex w-full", defaultClassNames.week),
+    week_number_header: cn(
+      "w-(--cell-size) select-none",
+      defaultClassNames.week_number_header
+    ),
+    week_number: cn(
+      "text-[0.8rem] text-muted-foreground select-none",
+      defaultClassNames.week_number
+    ),
+    day: cn(
+      "group/day relative aspect-square h-full w-full rounded-(--cell-radius) p-0 text-center select-none [&:last-child[data-selected=true]_button]:rounded-r-(--cell-radius)",
+      showWeekNumber
+        ? "[&:nth-child(2)[data-selected=true]_button]:rounded-l-(--cell-radius)"
+        : "[&:first-child[data-selected=true]_button]:rounded-l-(--cell-radius)",
+      defaultClassNames.day
+    ),
+    range_start: cn(
+      "relative isolate z-0 rounded-l-(--cell-radius) bg-indigo-50 after:absolute after:inset-y-0 after:right-0 after:w-4 after:bg-indigo-50",
+      defaultClassNames.range_start
+    ),
+    range_middle: cn("rounded-none", defaultClassNames.range_middle),
+    range_end: cn(
+      "relative isolate z-0 rounded-r-(--cell-radius) bg-indigo-50 after:absolute after:inset-y-0 after:left-0 after:w-4 after:bg-indigo-50",
+      defaultClassNames.range_end
+    ),
+    today: cn(
+      "rounded-(--cell-radius) text-magenta-700 underline decoration-2 underline-offset-4 data-[selected=true]:rounded-none",
+      defaultClassNames.today
+    ),
+    outside: cn(
+      "text-ink-400 aria-selected:text-indigo-700",
+      defaultClassNames.outside
+    ),
+    disabled: cn(
+      "text-muted-foreground opacity-50",
+      defaultClassNames.disabled
+    ),
+    hidden: cn("invisible", defaultClassNames.hidden),
+  }
+}

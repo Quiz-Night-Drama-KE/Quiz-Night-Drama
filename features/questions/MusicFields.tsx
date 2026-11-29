@@ -1,54 +1,20 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { ExternalLinkIcon, PlusIcon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
+import { ExternalLinkIcon } from "@/components/icons";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { MUSIC_PROMPTS, parseClipTime, startFromLink, youTubeIdFrom, youTubeWatchUrl, formatClipTime } from "@/lib/questions/music";
 import { MUSIC_CLIP_SECONDS } from "@/lib/questions/schema";
 import type { MusicAsk } from "@/lib/questions/types";
 import { lookUpYouTubeVideo } from "./musicActions";
-import { attentionFor, attentionInputProps, type DraftFieldsProps, DraftInput, QuestionPart, replaceAt } from "./QuestionPart";
+import { PartFields } from "./MusicPartFields";
+import { attentionFor, type DraftFieldsProps, DraftInput, QuestionPart } from "./QuestionPart";
 
 const ASK_LABELS: Record<MusicAsk, string> = { song: "The song", artist: "The artist", both: "Both (1 point each)" };
 const CLIP_LENGTHS = Array.from({ length: MUSIC_CLIP_SECONDS.max - MUSIC_CLIP_SECONDS.min + 1 }, (_, index) => MUSIC_CLIP_SECONDS.min + index);
 const PILL =
   "min-h-8 rounded-pill border-[1.5px] border-ink-200 bg-white px-3 text-ink-900 hover:bg-white hover:text-ink-900 data-pressed:border-indigo-700 data-pressed:bg-indigo-50 data-pressed:text-indigo-700";
-
-type PartFieldsProps = {
-  ids: string;
-  name: "song" | "artist";
-  label: string;
-  placeholder: string;
-  answer: string;
-  alts: string[];
-  onAnswer: (answer: string) => void;
-  onAlts: (alts: string[]) => void;
-  attention?: ReturnType<typeof attentionFor>;
-};
-
-/** The song or the artist: the answer, plus other spellings teams might type. */
-function PartFields({ ids, name, label, placeholder, answer, alts, onAnswer, onAlts, attention }: Readonly<PartFieldsProps>) {
-  return (
-    <QuestionPart tone="correct" label={label} labelFor={`${ids}-${name}`} hint="Spelling must match exactly" attention={attention}>
-      <DraftInput id={`${ids}-${name}`} value={answer} placeholder={placeholder} onValueChange={onAnswer} {...attentionInputProps(attention)} />
-      {alts.map((alt, index) => (
-        <DraftInput
-          key={`${ids}-${name}-alt-${index}`}
-          value={alt}
-          placeholder="Other spelling, optional"
-          aria-label={`Other accepted ${name} ${index + 1}`}
-          onValueChange={(value) => onAlts(replaceAt(alts, index, value))}
-        />
-      ))}
-      <Button type="button" variant="outline" size="sm" className="justify-self-start" onClick={() => onAlts([...alts, ""])}>
-        <PlusIcon aria-hidden />
-        Add a spelling
-      </Button>
-    </QuestionPart>
-  );
-}
 
 /**
  * A music question: the YouTube clip the host plays from their own device, what teams name,

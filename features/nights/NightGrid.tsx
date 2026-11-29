@@ -2,7 +2,8 @@
 
 import { PaginationFor, usePagination } from "@/components/ui/pagination";
 import { useViewMode, ViewToggle } from "@/components/ui/view-toggle";
-import { NightCard, NightRow } from "./NightCard";
+import { NightCard } from "./NightCard";
+import { NightRow } from "./NightRow";
 import type { Night } from "./queries";
 
 type NightGridProps = {

@@ -1,4 +1,5 @@
 import { CheckIcon } from "@/components/icons";
+import { DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
 const STEP_LABELS = ["Upload", "Details", "Review", "Import"];
@@ -31,3 +32,13 @@ export function Steps({ step }: Readonly<{ step: 1 | 2 | 3 | 4 }>) {
     </ol>
   );
 }
+
+export function StageHeading({ title, step }: Readonly<{ title: string; step: 2 | 3 | 4 }>) {
+  return (
+    <div className="grid gap-2.5">
+      <DialogTitle>{title}</DialogTitle>
+      <Steps step={step} />
+    </div>
+  );
+}
+

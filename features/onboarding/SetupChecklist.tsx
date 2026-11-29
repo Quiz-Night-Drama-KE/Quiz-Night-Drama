@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CheckIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { ImportDialog } from "@/features/import/ImportDialog";
@@ -10,38 +9,8 @@ import { InviteForm } from "@/features/users/InviteForm";
 import { VenueDialog } from "@/features/venues/VenueDialog";
 import type { VenueOption } from "@/lib/venues/options";
 import { dismissSetupChecklist } from "./actions";
+import { SetupStep } from "./SetupStep";
 import { doneCount, SETUP_STEP_COUNT, type SetupState } from "./setup";
-
-type StepProps = { number: number; title: string; why: string; isDone: boolean; action: React.ReactNode };
-
-function Step({ number, title, why, isDone, action }: Readonly<StepProps>) {
-  return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0">
-      <span
-        aria-hidden
-        className={
-          isDone
-            ? "grid size-9 shrink-0 place-items-center rounded-full bg-success-bg text-success"
-            : "grid size-9 shrink-0 place-items-center rounded-full bg-indigo-50 font-display font-extrabold text-indigo-700"
-        }
-      >
-        {isDone ? <CheckIcon className="size-5" /> : number}
-      </span>
-      <div className="grid min-w-48 flex-1 gap-0.5">
-        <h3 className="font-display text-lg leading-tight font-extrabold">{title}</h3>
-        <p className="text-ink-600">{why}</p>
-      </div>
-      {isDone ? (
-        <span className="inline-flex min-h-11 items-center gap-1.5 font-bold text-success">
-          <CheckIcon aria-hidden className="size-4.5" />
-          Done
-        </span>
-      ) : (
-        action
-      )}
-    </li>
-  );
-}
 
 type SetupChecklistProps = {
   state: SetupState;
@@ -83,7 +52,7 @@ export function SetupChecklist({ state, venues, canInvite }: Readonly<SetupCheck
         <div className="h-full rounded-pill bg-indigo-700 transition-[width]" style={{ width: `${(done / SETUP_STEP_COUNT) * 100}%` }} />
       </div>
       <ol className="divide-y divide-ink-200">
-        <Step
+        <SetupStep
           number={1}
           title="Add your venues"
           why="Save the places you run quizzes, then pick one for each night."
@@ -98,14 +67,14 @@ export function SetupChecklist({ state, venues, canInvite }: Readonly<SetupCheck
             />
           }
         />
-        <Step
+        <SetupStep
           number={2}
           title="Import past quizzes"
           why="Bring in your old quizzes from MyQuiz or a spreadsheet, so you can reuse their questions."
           isDone={state.hasImport}
           action={<ImportDialog renderTrigger={(open) => <Button variant="outline" onClick={open}>Import quizzes</Button>} />}
         />
-        <Step
+        <SetupStep
           number={3}
           title="Invite your team"
           why="Add the admins who plan and run nights with you."
@@ -124,7 +93,7 @@ export function SetupChecklist({ state, venues, canInvite }: Readonly<SetupCheck
             )
           }
         />
-        <Step
+        <SetupStep
           number={4}
           title="Plan your first night"
           why="Add its details, then build rounds from your questions."
