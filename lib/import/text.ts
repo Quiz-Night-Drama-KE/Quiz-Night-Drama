@@ -16,3 +16,6 @@ export function cellToIsoDate(value: unknown): string {
   const date = new Date(text);
   return Number.isNaN(date.getTime()) ? "" : toIsoDate(date);
 }
+
+export const formatDay = (dateIso: string) =>
+  new Date(`${dateIso}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });

@@ -1,18 +1,7 @@
-/** The sounds the venue screen can make. */
-export type VenueCue = "pop" | "tick" | "timesUp" | "newQuestion" | "leaderboard" | "reveal";
+import { createCues } from "./venueCues";
+import type { VenueCue, VenueSoundEngine } from "./venueSoundTypes";
 
-/** What the venue screen needs from its sound: the hook talks to this, tests swap in a fake. */
-export type VenueSoundEngine = {
-  /** Creates and resumes the AudioContext (needs a tap); true once sound can play. */
-  unlock: () => Promise<boolean>;
-  /** True while the AudioContext is running, so sound can actually play. */
-  isRunning: () => boolean;
-  play: (cue: VenueCue) => void;
-  startLobbyTune: () => void;
-  stopLobbyTune: () => void;
-  /** Silences everything and releases the AudioContext. */
-  dispose: () => void;
-};
+export type { VenueCue, VenueSoundEngine } from "./venueSoundTypes";
 
 type AudioContextConstructor = typeof AudioContext;
 
@@ -95,52 +84,16 @@ export function createVenueSound(): VenueSoundEngine {
     source.stop(start + length + 0.05);
   }
 
-  const cues: Record<VenueCue, (now: number) => void> = {
-    pop: (now) => {
-      if (!context || !master) return;
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      oscillator.type = "sine";
-      oscillator.frequency.setValueAtTime(520, now);
-      oscillator.frequency.exponentialRampToValueAtTime(1100, now + 0.08);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.2, now + 0.01);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
-      oscillator.connect(gain).connect(master);
-      oscillator.start(now);
-      oscillator.stop(now + 0.2);
+  const cues = createCues({
+    get context() {
+      return context;
     },
-    tick: (now) => {
-      tone("square", 1400, now, 0.05, 0.08);
+    get master() {
+      return master;
     },
-    timesUp: (now) => {
-      tone("sawtooth", 440, now, 0.18, 0.12);
-      tone("sawtooth", 330, now + 0.18, 0.18, 0.12);
-      tone("sawtooth", 220, now + 0.36, 0.5, 0.14);
-    },
-    newQuestion: (now) => {
-      burst(now, 0.4, 0.07, "bandpass", 1800);
-      tone("sine", 1047, now + 0.25, 0.7, 0.16);
-      tone("sine", 1568, now + 0.3, 0.8, 0.1);
-    },
-    leaderboard: (now) => {
-      [523, 659, 784, 1047].forEach((frequency, index) => {
-        tone("triangle", frequency, now + index * 0.11, 0.3, 0.14);
-      });
-      [523, 659, 784].forEach((frequency) => tone("triangle", frequency, now + 0.5, 0.7, 0.1));
-    },
-    reveal: (now) => {
-      // A drum-roll that swells, then a cymbal-like crash.
-      const rollSeconds = 1.6;
-      for (let hit = 0; hit < 24; hit++) {
-        const at = now + (hit / 24) * rollSeconds;
-        burst(at, 0.09, 0.05 + 0.1 * (hit / 24), "bandpass", 220);
-      }
-      const crash = now + rollSeconds;
-      burst(crash, 1.8, 0.16, "highpass", 6000);
-      tone("triangle", 196, crash, 0.5, 0.12);
-    },
-  };
+    tone,
+    burst,
+  });
 
   function scheduleLobby() {
     if (!context || !master) return;

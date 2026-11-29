@@ -1,7 +1,8 @@
 import { buildQuestion } from "./buildQuestion";
 import { isTrueFalseOptions, type QuestionKind, type TrueFalseAnswer, typeOfKind } from "./kinds";
-import { DEFAULT_CLIP_SECONDS, formatClipTime, musicAsk, parseClipTime, youTubeIdFrom, youTubeWatchUrl } from "./music";
+import { DEFAULT_CLIP_SECONDS, formatClipTime, musicAsk, youTubeWatchUrl } from "./music";
 import type { MusicAsk, Question, QuestionType } from "./types";
+import { findButtonDraftProblem, findMusicDraftProblem, findRangeNumberProblem } from "./draftProblems";
 import { findQuestionProblem } from "./validate";
 
 /**
@@ -150,44 +151,12 @@ export function draftFromQuestion(question: Question): QuestionDraft {
   }
 }
 
-const trim = (value: string) => value.trim();
-
-/** Problems the editor catches before the shared validation: blank button fields. */
-function findButtonDraftProblem(draft: QuestionDraft, text: string): string {
-  if (draft.type !== "button") return "";
-  if (!text) return "Write the question.";
-  if (draft.trueFalse) return draft.trueFalseAnswer ? "" : "Pick whether the answer is True or False.";
-  if (!trim(draft.correct)) return "Add the correct answer.";
-  if (draft.wrong.some((wrong) => !trim(wrong))) return "Add all three wrong answers.";
-  return "";
-}
-
-/** Music fields that didn't parse, explained in the host's terms. */
-function findMusicDraftProblem(draft: QuestionDraft): string {
-  if (draft.type !== "music") return "";
-  if (!youTubeIdFrom(draft.musicLink)) return trim(draft.musicLink) ? "That isn’t a YouTube video link. Copy the link from the video’s Share button." : "Paste the YouTube link for the song.";
-  if (parseClipTime(draft.musicStart) === null) return "Set where the clip starts, like 1:23.";
-  if (draft.musicAsk !== "artist" && !trim(draft.song)) return "Add the song title.";
-  if (draft.musicAsk !== "song" && !trim(draft.artist)) return "Add the artist.";
-  return "";
-}
-
-/** Range numbers that didn't parse, explained in the host's terms. */
-function findRangeNumberProblem(draft: QuestionDraft, question: Question): string {
-  if (question.type !== "range") return "";
-  if (Number.isNaN(question.value)) return trim(draft.value) ? "Use numbers for the answer and the range." : "Add the correct number.";
-  if (Number.isNaN(question.min) || Number.isNaN(question.max)) {
-    return trim(draft.min) && trim(draft.max) ? "Use numbers for the answer and the range." : "Give both ends of the range, or leave both blank to accept only the exact number.";
-  }
-  return "";
-}
-
 /**
  * Turns the draft into a question, or explains what's missing.
  * Button options keep the correct answer first; the server shuffles them when saving.
  */
 export function questionFromDraft(draft: QuestionDraft): { question: Question } | { problem: string } {
-  const text = trim(draft.text);
+  const text = draft.text.trim();
   const buttonProblem = findButtonDraftProblem(draft, text);
   if (buttonProblem) return { problem: buttonProblem };
   const musicProblem = findMusicDraftProblem(draft);
