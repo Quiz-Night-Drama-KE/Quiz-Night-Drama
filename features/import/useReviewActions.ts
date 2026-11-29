@@ -4,7 +4,8 @@ import { useState, useTransition } from "react";
 import { completeQuestion, type ImportItem, withNewAnswer } from "@/lib/import/items";
 import type { QuestionDraft } from "@/lib/questions/types";
 import { findQuestionProblem } from "@/lib/questions/validate";
-import { importQuiz, suggestCurrentAnswer } from "./actions";
+import { importQuiz } from "./importQuiz";
+import { suggestCurrentAnswer } from "./suggestions";
 import { fillMissingAnswers } from "./fillMissingAnswers";
 import { type AiChange, type Decision, decisionFor, isOutOfDate, type Review, type SetReview } from "./review";
 

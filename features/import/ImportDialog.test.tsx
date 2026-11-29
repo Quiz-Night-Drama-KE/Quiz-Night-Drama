@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { StrictMode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { QuestionSpec } from "@/lib/ai/questionSpec";
-import type { ImportInput, MissingAnswer } from "./actions";
+import type { ImportInput, MissingAnswer } from "./importTypes";
 import { ImportDialog } from "./ImportDialog";
 
 const importQuiz = vi.fn<(input: ImportInput) => Promise<{ error?: string }>>();
@@ -20,10 +20,12 @@ vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
 });
 type CurrentInput = { text: string; answer: string; options: string[]; playedOn: string };
 const suggestCurrentAnswer = vi.fn<(question: CurrentInput) => Promise<{ error: string } | { answer: string | null; source?: { title: string; url: string } }>>();
-vi.mock("./actions", () => ({
-  suggestCurrentAnswer: (question: CurrentInput) => suggestCurrentAnswer(question),
+vi.mock("./importQuiz", () => ({
   importQuiz: (input: ImportInput) => importQuiz(input),
   listLibraryQuestionTexts: () => listLibraryQuestionTexts(),
+}));
+vi.mock("./suggestions", () => ({
+  suggestCurrentAnswer: (question: CurrentInput) => suggestCurrentAnswer(question),
   suggestMissingAnswers: (questions: MissingAnswer[]) => suggestMissingAnswers(questions),
 }));
 vi.mock("./parseFile", () => ({ parseFile: (file: File) => parseFile(file) }));

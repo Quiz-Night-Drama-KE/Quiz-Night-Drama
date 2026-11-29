@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CheckIcon, XIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { Notice } from "@/components/ui/notice";
@@ -9,11 +8,14 @@ import { useConfirmDiscard } from "@/components/ui/unsaved-changes";
 import { FormMessage } from "@/features/auth/FormMessage";
 import type { ImportItem, ImportStatus } from "@/lib/import/items";
 import { ImportCard } from "./ImportCard";
+import { ImportedSummary } from "./ImportedSummary";
+import { ImportSummary } from "./ImportSummary";
 import { QuestionProgress } from "./QuestionProgress";
 import { QuizDetails } from "./QuizDetails";
+import { FreshnessFailure } from "./FreshnessFailure";
+import { FreshnessProgress } from "./FreshnessProgress";
 import { decisionFor, effectiveItems, plural, type Review, type SetReview } from "./review";
 import { Steps } from "./Steps";
-import { FreshnessProgress } from "./FreshnessProgress";
 import { useFreshnessCheck } from "./useFreshnessCheck";
 import { useReviewActions } from "./useReviewActions";
 
@@ -137,34 +139,18 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
     );
   }
 
-  const rejected = items.length - approved.length;
+  const leftOut = items.length - approved.length;
   const reviewedApproved = approved.filter((candidate) => candidate.status !== "ready").length;
   return (
     <>
       <StageHeading title="Import" step={4} />
-      <section aria-label="Summary" className="grid gap-3 rounded-lg border border-ink-200 bg-ink-50 p-4">
-        <p className="font-display text-lg leading-tight font-extrabold">
-          {plural(approved.length, "question")} will be added to “{review.title}”
-        </p>
-        <ul className="grid gap-1.5 text-ink-700">
-          <li className="flex items-center gap-2">
-            <CheckIcon aria-hidden className="size-4 text-success" />
-            {counts.ready} ready as they were
-          </li>
-          {reviewedApproved > 0 && (
-            <li className="flex items-center gap-2">
-              <CheckIcon aria-hidden className="size-4 text-success" />
-              {reviewedApproved} approved after review
-            </li>
-          )}
-          {rejected > 0 && (
-            <li className="flex items-center gap-2">
-              <XIcon aria-hidden className="size-4 text-ink-600" />
-              {rejected} left out
-            </li>
-          )}
-        </ul>
-      </section>
+      <ImportSummary
+        title={review.title}
+        counts={counts}
+        approvedCount={approved.length}
+        reviewedApproved={reviewedApproved}
+        leftOut={leftOut}
+      />
       <FreshnessFailure failedCount={freshnessCheck.failedCount} total={freshnessCheck.total} />
       <FormMessage>{error}</FormMessage>
       <DialogFooter>
@@ -179,38 +165,6 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
   );
 }
 
-/** What came over after a successful import, and every question that didn't, with why. */
-function ImportedSummary({ title, importedCount, leftOut, onClose }: Readonly<{ title: string; importedCount: number; leftOut: ImportItem[]; onClose: () => void }>) {
-  return (
-    <>
-      <DialogTitle>Import complete</DialogTitle>
-      <section aria-label="Import result" className="grid gap-3 rounded-lg border border-success/30 bg-success-bg/50 p-4">
-        <p className="flex items-center gap-2 font-display text-lg leading-tight font-extrabold">
-          <CheckIcon aria-hidden className="size-5 text-success" />
-          {plural(importedCount, "question")} added to “{title}”
-        </p>
-        <p className="text-ink-700">You’ll find it in your Library.</p>
-      </section>
-      {leftOut.length > 0 && (
-        <section aria-label="Left out" className="grid gap-2">
-          <p className="font-bold">{plural(leftOut.length, "question")} left out</p>
-          <ul className="grid max-h-60 gap-2 overflow-y-auto">
-            {leftOut.map((candidate) => (
-              <li key={candidate.index} className="rounded-md border border-ink-200 bg-ink-50 px-3 py-2 text-[0.92rem]">
-                <p className="font-bold text-ink-900">{candidate.draft.text || "(No question text)"}</p>
-                <p className="text-ink-700">{candidate.reason || "You chose to leave it out."}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      <DialogFooter>
-        <Button onClick={onClose}>Done</Button>
-      </DialogFooter>
-    </>
-  );
-}
-
 function StageHeading({ title, step }: Readonly<{ title: string; step: 2 | 3 | 4 }>) {
   return (
     <div className="grid gap-2.5">
@@ -220,14 +174,3 @@ function StageHeading({ title, step }: Readonly<{ title: string; step: 2 | 3 | 4
   );
 }
 
-function FreshnessFailure({ failedCount, total }: Readonly<{ failedCount: number; total: number }>) {
-  if (!failedCount) return null;
-  return (
-    <Notice tone="warning">
-      {failedCount === total
-        ? "AI couldn’t check for out-of-date answers."
-        : `AI couldn’t check ${plural(failedCount, "question")} of ${total} for out-of-date answers.`}{" "}
-      You can still import; your library will flag them afterwards.
-    </Notice>
-  );
-}

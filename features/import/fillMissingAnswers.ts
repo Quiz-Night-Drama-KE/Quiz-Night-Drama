@@ -1,7 +1,8 @@
 import { draftFromSpec } from "@/lib/ai/questionSpec";
 import type { ImportItem } from "@/lib/import/items";
 import type { QuestionDraft } from "@/lib/questions/types";
-import { type MissingAnswer, suggestMissingAnswers } from "./actions";
+import type { MissingAnswer } from "./importTypes";
+import { suggestMissingAnswers } from "./suggestions";
 
 const withFileOptions = (draft: QuestionDraft) => (draft.options?.length ? { options: draft.options } : {});
 

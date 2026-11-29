@@ -5,7 +5,8 @@ import { SetupChecklist } from "./SetupChecklist";
 import type { SetupState } from "./setup";
 
 vi.mock("@/features/nights/actions", () => ({ createNight: vi.fn() }));
-vi.mock("@/features/import/actions", () => ({ importQuiz: vi.fn(), listLibraryQuestionTexts: vi.fn(), suggestMissingAnswers: vi.fn() }));
+vi.mock("@/features/import/importQuiz", () => ({ importQuiz: vi.fn(), listLibraryQuestionTexts: vi.fn() }));
+vi.mock("@/features/import/suggestions", () => ({ suggestMissingAnswers: vi.fn(), suggestCurrentAnswer: vi.fn() }));
 vi.mock("@/features/import/parseFile", () => ({ parseFile: vi.fn() }));
 vi.mock("@/features/venues/actions", () => ({ saveVenue: vi.fn() }));
 vi.mock("@/features/users/inviteActions", () => ({ inviteMember: vi.fn() }));

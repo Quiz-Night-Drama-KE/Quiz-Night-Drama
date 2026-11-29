@@ -7,7 +7,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { UnsavedChanges } from "@/components/ui/unsaved-changes";
 import { valuesDiffer } from "@/lib/forms/dirtiness";
 import { fileProblem } from "@/lib/import/spreadsheet";
-import { listLibraryQuestionTexts } from "./actions";
+import { listLibraryQuestionTexts } from "./importQuiz";
 import { parseFile } from "./parseFile";
 import { type Review, reviewChoices, startReview, type Upload } from "./review";
 import { ReviewStep } from "./ReviewStep";
