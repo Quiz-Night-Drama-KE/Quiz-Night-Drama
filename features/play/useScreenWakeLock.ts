@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+
+const noSubscription = () => () => {};
+/** Wake-lock support never changes while the page is open; the server render says "not supported". */
+const isWakeLockSupported = () => typeof navigator.wakeLock?.request === "function";
 
 export function useScreenWakeLock() {
-  const [supported, setSupported] = useState(false);
+  const supported = useSyncExternalStore(noSubscription, isWakeLockSupported, () => false);
   const [enabled, setEnabled] = useState(false);
   const [active, setActive] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    setSupported(typeof navigator.wakeLock?.request === "function");
-  }, []);
 
   useEffect(() => {
     if (!supported || !enabled) return;

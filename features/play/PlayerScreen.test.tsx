@@ -100,7 +100,7 @@ describe("PlayerScreen", () => {
       mockState(view);
       render(<PlayerScreen />);
       expect(screen.queryByRole("button", { name: "Copy code" })).not.toBeInTheDocument();
-      await userEvent.click(screen.getByRole("button", { name: "Phone options" }));
+      await userEvent.click(await screen.findByLabelText("Phone options"));
       await userEvent.click(screen.getByRole("button", { name: "Copy code" }));
       expect(writeText).toHaveBeenCalledWith("K7Q2M");
       expect(await screen.findByText("Team code copied.")).toBeInTheDocument();
@@ -117,7 +117,7 @@ describe("PlayerScreen", () => {
     try {
       mockState(view);
       render(<PlayerScreen />);
-      await userEvent.click(screen.getByRole("button", { name: "Phone options" }));
+      await userEvent.click(await screen.findByLabelText("Phone options"));
       await userEvent.click(screen.getByRole("button", { name: "Copy code" }));
       expect(await screen.findByRole("alert")).toHaveTextContent("Select the code to copy it manually.");
       expect(screen.queryByText("Team code copied.")).not.toBeInTheDocument();
@@ -134,7 +134,7 @@ describe("PlayerScreen", () => {
     try {
       mockState(view);
       render(<PlayerScreen />);
-      await userEvent.click(screen.getByRole("button", { name: "Phone options" }));
+      await userEvent.click(await screen.findByLabelText("Phone options"));
       await userEvent.click(screen.getByRole("button", { name: "Keep screen awake" }));
       expect(request).toHaveBeenCalledWith("screen");
       expect(await screen.findByRole("alert")).toHaveTextContent("Couldn’t keep the screen awake.");
@@ -159,7 +159,7 @@ describe("PlayerScreen", () => {
     try {
       mockState(view);
       render(<PlayerScreen />);
-      await userEvent.click(screen.getByRole("button", { name: "Phone options" }));
+      await userEvent.click(await screen.findByLabelText("Phone options"));
       await userEvent.click(screen.getByRole("button", { name: "Keep screen awake" }));
       expect(await screen.findByText("The screen will stay awake while this page is open.")).toBeInTheDocument();
       expect(request).toHaveBeenCalledTimes(1);
@@ -213,7 +213,7 @@ describe("PlayerScreen", () => {
   it("doesn't offer a closed question to a team without a published result", async () => {
     mockState({ ...view, leaderboardShown: true });
     render(<PlayerScreen />);
-    expect(await screen.findByRole("status")).toHaveTextContent("This question is closed.");
+    expect(await screen.findByText(/This question is closed\./)).toHaveAttribute("role", "status");
     expect(screen.queryByRole("region", { name: "Question 2" })).not.toBeInTheDocument();
   });
 
@@ -318,7 +318,8 @@ describe("PlayerScreen", () => {
   it("keeps a pending answer visible and disabled if the timer expires before saving completes", async () => {
     let resolveSave!: (result: { error?: string }) => void;
     submitAnswer.mockImplementation(() => new Promise((resolve) => { resolveSave = resolve; }));
-    vi.useFakeTimers();
+    // Fake timers that still follow real time, so the page can load before the clock is pushed on.
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     mockState({ ...view, current: [view.current[0]], secondsLeft: 1 });
     const { unmount } = render(<PlayerScreen />);
