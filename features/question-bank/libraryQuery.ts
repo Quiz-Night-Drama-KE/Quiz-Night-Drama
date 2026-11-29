@@ -1,0 +1,38 @@
+import "server-only";
+
+import type { Host } from "@/lib/auth/host";
+import { type BankFilters, likePattern, wordsFilter } from "@/lib/bank/filters";
+
+export const NIGHT_COLUMNS = "nights!questions_night_id_fkey!inner(title, night_date, venue, status, imported)";
+export const ROW_COLUMNS = `id, night_id, type, text, body, options, answer, topic, times_played, times_correct, is_time_sensitive, freshness_reason, timeless_rewrite, archived_at, type_changed_at, ${NIGHT_COLUMNS}`;
+export const LIGHT_COLUMNS = `id, times_played, times_correct, ${NIGHT_COLUMNS}`;
+
+type FilterApi = {
+  eq: (column: string, value: string | boolean) => FilterApi;
+  neq: (column: string, value: string) => FilterApi;
+  ilike: (column: string, pattern: string) => FilterApi;
+  or: (filter: string, options?: { referencedTable: string }) => FilterApi;
+  is: (column: string, value: null) => FilterApi;
+  not: (column: string, operator: string, value: null) => FilterApi;
+};
+
+/** The organization's past, approved questions from played or imported quizzes that match the filters. */
+export function applyFilters<Query>(query: Query, host: Host, filters: BankFilters): Query {
+  let filtered = (query as unknown as FilterApi)
+    .eq("org_id", host.orgId)
+    .neq("type", "info")
+    .eq("status", "approved")
+    // Each question once: copies reused into later nights point back to their original.
+    .is("copied_from", null)
+    .or("status.eq.played,imported.eq.true", { referencedTable: "nights" });
+  // Archived questions are hidden unless the host asks for them.
+  filtered = filters.archived ? filtered.not("archived_at", "is", null) : filtered.is("archived_at", null);
+  if (filters.topic) filtered = filtered.ilike("topic", likePattern(filters.topic));
+  if (filters.keyword) filtered = filtered.or(wordsFilter(filters.keyword));
+  if (filters.type) filtered = filtered.eq("type", filters.type);
+  if (filters.outOfDate) filtered = filtered.eq("is_time_sensitive", true);
+  return filtered as unknown as Query;
+}
+
+type Ordered = { order: (column: string, options?: { ascending: boolean }) => Ordered };
+export const newestFirst = <Query>(query: Query): Query => (query as unknown as Ordered).order("created_at", { ascending: false }).order("id") as unknown as Query;

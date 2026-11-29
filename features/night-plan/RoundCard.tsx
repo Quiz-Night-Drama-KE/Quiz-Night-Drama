@@ -1,19 +1,11 @@
 "use client";
 
-import {
-  LoaderCircleIcon,
-  PlusIcon,
-  SparklesIcon,
-  Trash2Icon,
-} from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
 import { Progress } from "@/components/ui/progress";
 import { FormMessage } from "@/features/auth/FormMessage";
-import { BankDialog } from "@/features/question-bank/BankDialog";
-import { removeRound } from "./actions";
 import type { PlannedQuestion, PlannedRound } from "./queries";
+import { RoundActions } from "./RoundActions";
 import { requestReview } from "./reviewRequest";
 import { RoundQuestions } from "./RoundQuestions";
 
@@ -76,62 +68,15 @@ export function RoundCard({
             />
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {left > 0 && (
-            <BankDialog
-              nightId={nightId}
-              roundId={round.id}
-              topic={round.topic}
-              room={left}
-              disabled={fillingRoundId === round.id}
-            />
-          )}
-          {left > 0 && (
-            // Stays an outline button while AI writes, with a spinner and the progress in its label.
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={!!fillingRoundId}
-              aria-busy={fillingRoundId === round.id}
-              onClick={onFillWithAi}
-            >
-              {fillingRoundId === round.id ? (
-                <LoaderCircleIcon aria-hidden className="animate-spin" />
-              ) : (
-                <SparklesIcon aria-hidden />
-              )}
-              {fillingRoundId === round.id
-                ? "Writing questions…"
-                : "Autofill with AI"}
-            </Button>
-          )}
-          {left > 0 && (
-            <Button
-              size="sm"
-              disabled={fillingRoundId === round.id}
-              onClick={onAddQuestion}
-            >
-              <PlusIcon aria-hidden />
-              Add question
-            </Button>
-          )}
-          <ConfirmDialog
-            trigger={
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={`Remove round ${roundNumber}`}
-                title="Remove round"
-              >
-                <Trash2Icon aria-hidden />
-              </Button>
-            }
-            title={`Remove round ${roundNumber}: ${round.topic}?`}
-            description={`This deletes the round and its ${have} question${have === 1 ? "" : "s"}. You can’t undo this.`}
-            confirmLabel="Remove round"
-            onConfirm={() => removeRound(nightId, round.id)}
-          />
-        </div>
+        <RoundActions
+          nightId={nightId}
+          round={round}
+          roundNumber={roundNumber}
+          left={left}
+          fillingRoundId={fillingRoundId}
+          onFillWithAi={onFillWithAi}
+          onAddQuestion={onAddQuestion}
+        />
       </div>
       {toReview > 0 && (
         // Only this round's waiting questions: each round shows its own count.

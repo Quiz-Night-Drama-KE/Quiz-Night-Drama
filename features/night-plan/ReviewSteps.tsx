@@ -2,25 +2,14 @@
 
 import { useEffect, useState, useTransition } from "react";
 import {
-  CheckCheckIcon,
-  LoaderCircleIcon,
-  SparklesIcon,
-} from "@/components/icons";
-import { Button } from "@/components/ui/button";
-import {
-  DialogDescription,
-  DialogFooter,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Progress } from "@/components/ui/progress";
-import {
   applyAiSuggestion,
   checkAnswersWithAi,
 } from "@/features/ai/checkActions";
+import { DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { FormMessage } from "@/features/auth/FormMessage";
-import { cn } from "@/lib/utils";
 import { approveQuestions } from "./questionActions";
 import { ReviewCard } from "./ReviewCard";
+import { ReviewEmpty, ReviewProgress } from "./ReviewProgress";
 import type { PlannedQuestion, PlannedRound } from "./queries";
 
 type ReviewStepsProps = {
@@ -83,28 +72,9 @@ export function ReviewSteps({
       setError(result.error ?? "");
     });
 
-  if (!item) {
-    return (
-      <>
-        <DialogTitle>
-          {reviewedCount ? "All reviewed" : "Review questions"}
-        </DialogTitle>
-        {/* Opened right after AI filled a round, the window can arrive a moment before the new questions do. */}
-        <DialogDescription>
-          {reviewedCount
-            ? "Every question has been approved or rejected."
-            : "Loading the new questions…"}
-        </DialogDescription>
-        <DialogFooter>
-          <Button onClick={onDone}>Done</Button>
-        </DialogFooter>
-      </>
-    );
-  }
+  if (!item) return <ReviewEmpty hasReviewed={reviewedCount > 0} onDone={onDone} />;
 
   const { id, roundId } = item;
-  const isChecking = checking.length > 0;
-  const checkable = pending.filter((entry) => entry.question.type !== "info");
   return (
     <>
       <div className="grid gap-1">
@@ -115,61 +85,17 @@ export function ReviewSteps({
         </DialogDescription>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="font-extrabold">
-          {approvedCount} of {total} approved
-        </p>
-        <span className="flex flex-wrap gap-2">
-          {checkable.length > 0 && (
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={isChecking}
-              onClick={() => check(checkable.map((entry) => entry.id))}
-            >
-              {checking.length > 1 ? (
-                <LoaderCircleIcon aria-hidden className="animate-spin" />
-              ) : (
-                <SparklesIcon aria-hidden />
-              )}
-              {checking.length > 1 ? "Checking…" : "Check all with AI"}
-            </Button>
-          )}
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={isPending}
-            onClick={() => approve(pending.map((entry) => entry.id))}
-          >
-            <CheckCheckIcon aria-hidden />
-            Approve all
-          </Button>
-        </span>
-      </div>
-      <Progress
-        aria-label="Questions approved"
-        value={approvedCount}
-        max={Math.max(total, 1)}
+      <ReviewProgress
+        pending={pending}
+        index={index}
+        approvedCount={approvedCount}
+        total={total}
+        checking={checking}
+        isPending={isPending}
+        onCheck={check}
+        onApprove={approve}
+        onJump={setPosition}
       />
-      <nav aria-label="Jump to a question" className="flex flex-wrap gap-1.5">
-        {pending.map((entry, entryIndex) => (
-          <Button
-            key={entry.id}
-            variant="ghost"
-            size="icon-sm"
-            aria-label={`Question ${entryIndex + 1}`}
-            aria-current={entryIndex === index ? "true" : undefined}
-            onClick={() => setPosition(entryIndex)}
-            className={cn(
-              "size-8 rounded-full border-2 border-ink-200 bg-white text-xs text-ink-600 hover:bg-ink-50",
-              entryIndex === index &&
-                "border-indigo-700 shadow-[0_0_0_2px_var(--indigo-100)]",
-            )}
-          >
-            {entryIndex + 1}
-          </Button>
-        ))}
-      </nav>
 
       <ReviewCard
         nightId={nightId}
