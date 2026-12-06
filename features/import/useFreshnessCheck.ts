@@ -32,18 +32,18 @@ async function requestGroup(group: Question[]): Promise<(string | null)[] | null
 }
 
 /**
- * Asks AI which questions being imported may be out of date, as soon as the review opens
- * (and again for new questions after a sheet or column change). Questions go in small groups
+ * Asks AI which questions being imported may be out of date, once enabled ("Review all with AI" on the
+ * Review step), and again for new questions after a sheet or column change. Questions go in small groups
  * at the same time, so it's quick and the progress is real. Flagged ones move to review.
  * If a group fails, the import still works: the library runs its own check after importing.
  */
-export function useFreshnessCheck(review: Review, setReview: SetReview) {
+export function useFreshnessCheck(review: Review, setReview: SetReview, isEnabled = true) {
   const [sent, setSent] = useState<Record<string, true>>({});
   const [progress, setProgress] = useState({ total: 0, checked: 0, failed: 0 });
   const isMounted = useRef(true);
   const pending = useMemo(
-    () => questionsToCheckFreshness(review).filter((question) => !sent[question.text]).slice(0, MAX_CHECKED - Object.keys(sent).length),
-    [review, sent],
+    () => (isEnabled ? questionsToCheckFreshness(review).filter((question) => !sent[question.text]).slice(0, MAX_CHECKED - Object.keys(sent).length) : []),
+    [review, sent, isEnabled],
   );
   const pendingKey = pending.map((question) => question.text).join("\n");
 

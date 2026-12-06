@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { SparklesIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { Notice } from "@/components/ui/notice";
@@ -27,8 +28,8 @@ type ReviewStepProps = { review: Review; setReview: SetReview; onRestart: () => 
 type Stage = "details" | "review" | "import" | "done";
 
 /**
- * Steps 2–4, one job per screen: confirm the quiz details while AI checks the questions,
- * decide on the questions that need a look, then import.
+ * Steps 2–4, one job per screen: confirm the quiz title and date, review the questions (with
+ * "Review all with AI": an out-of-date check, then AI fixes), then import.
  */
 export function ReviewStep({ review, setReview, onRestart, onImported, onClose }: Readonly<ReviewStepProps>) {
   const [stage, setStage] = useState<Stage>("details");
@@ -40,13 +41,27 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
   const item = attention[position];
   const blocker = quizBlocker(review);
   const confirmDiscard = useConfirmDiscard();
-  const freshnessCheck = useFreshnessCheck(review, setReview);
+  // "Review all with AI" first checks every question for out-of-date answers, then reviews the ones to look at.
+  const [hasStartedAi, setHasStartedAi] = useState(false);
+  const hasStartedAiReview = useRef(false);
+  const freshnessCheck = useFreshnessCheck(review, setReview, hasStartedAi);
   const { error, notice, isPending, fixingIndex, bulk, aiFixFor, decide, aiFixAndApprove, approveAll, undoApproveAll, applyAiFix, runImport } = useReviewActions({ review, setReview, attention, approved, onImported: () => {
     onImported();
     setStage("done");
   } });
   const aiReview = useAiReview(review, setReview, attention);
   const leftOut = items.filter((candidate) => decisionFor(candidate, review.decisions) !== "approve");
+  const startAiReview = () => setHasStartedAi(true);
+  const aiPhase = !hasStartedAi ? "idle" : freshnessCheck.isChecking ? "freshness" : "review";
+  useEffect(() => {
+    if (aiPhase !== "review" || hasStartedAiReview.current) return;
+    // Out-of-date questions have moved to review: now AI reviews and fixes them all.
+    hasStartedAiReview.current = true;
+    aiReview.start();
+    // Runs once, when the out-of-date check finishes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aiPhase]);
+  const isAiWorking = aiPhase === "freshness" || aiReview.progress.isRunning;
 
   const chooseAnotherFile = (
     <Button variant="outline" onClick={async () => (await confirmDiscard()) && onRestart()}>
@@ -63,18 +78,56 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
       <>
         <StageHeading title="Quiz details" step={2} />
         <QuizDetails review={review} setReview={setReview} questionCount={items.length} />
-        {freshnessCheck.isChecking && <FreshnessProgress checked={freshnessCheck.checked} total={freshnessCheck.total} />}
-        <FreshnessFailure failedCount={freshnessCheck.failedCount} total={freshnessCheck.total} />
         {!items.length && <Notice tone="warning">No questions were found in this sheet. Check the column matches above.</Notice>}
         <DialogFooter>
           {chooseAnotherFile}
           <Button
-            onClick={() => setStage(attention.length ? "review" : "import")}
-            disabled={!items.length || !!blocker || freshnessCheck.isChecking}
+            onClick={() => setStage("review")}
+            disabled={!items.length || !!blocker}
             title={blocker || undefined}
           >
-            {freshnessCheck.isChecking ? "Checking questions…" : "Continue"}
+            Continue
           </Button>
+        </DialogFooter>
+      </>
+    );
+  }
+
+  // While AI works, only its progress shows: first the out-of-date check, then the review.
+  if (stage === "review" && isAiWorking) {
+    return (
+      <>
+        <StageHeading title="Review with AI" step={3} />
+        {aiPhase === "freshness" ? (
+          <FreshnessProgress checked={freshnessCheck.checked} total={freshnessCheck.total} />
+        ) : (
+          <AiReviewRunning checked={aiReview.progress.checked} total={aiReview.progress.total} />
+        )}
+        <DialogFooter>
+          <Button disabled>Reviewing…</Button>
+        </DialogFooter>
+      </>
+    );
+  }
+
+  // Nothing needs a look (yet): offer the AI review, or carry on.
+  if (stage === "review" && !item) {
+    return (
+      <>
+        <StageHeading title={`Review ${plural(items.length, "question")}`} step={3} />
+        <p className="text-ink-700">{aiPhase === "idle" ? "Every question looks ready. AI can check them for out-of-date or wrong answers first." : "Every question looks ready."}</p>
+        <FreshnessFailure failedCount={freshnessCheck.failedCount} total={freshnessCheck.total} />
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setStage("details")}>
+            Back
+          </Button>
+          {aiPhase === "idle" && (
+            <Button variant="outline" onClick={startAiReview}>
+              <SparklesIcon aria-hidden />
+              Review all with AI
+            </Button>
+          )}
+          <Button onClick={() => setStage("import")}>Continue</Button>
         </DialogFooter>
       </>
     );
@@ -86,18 +139,6 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
     const autoItems = attention.filter((candidate) => isLeftOutByDefault(candidate, review.decisions));
     const autoLeftOut = { duplicates: autoItems.filter((candidate) => candidate.status === "duplicate").length, missing: autoItems.filter((candidate) => candidate.status === "missing").length };
     const cleanCount = cleanUndecided(attention, review).length;
-    // While AI reviews, only its progress shows: nothing to decide until it's done.
-    if (aiReview.progress.isRunning) {
-      return (
-        <>
-          <StageHeading title={`Review ${plural(attention.length, "question")}`} step={3} />
-          <AiReviewRunning checked={aiReview.progress.checked} total={aiReview.progress.total} />
-          <DialogFooter>
-            <Button disabled>Reviewing…</Button>
-          </DialogFooter>
-        </>
-      );
-    }
     return (
       <>
         <StageHeading title={`Review ${plural(attention.length, "question")}`} step={3} />
@@ -109,9 +150,9 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
             needLook={needLook}
             bulk={bulk}
             onUndoApproveAll={undoApproveAll}
-            reviewableCount={aiReview.reviewableCount}
+            reviewableCount={aiPhase === "idle" ? items.length : aiReview.reviewableCount}
             ai={aiReview.progress}
-            onReviewWithAi={aiReview.start}
+            onReviewWithAi={aiPhase === "idle" ? startAiReview : aiReview.start}
             onRetryAi={aiReview.retry}
           />
           <ImportCard
@@ -134,6 +175,7 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
             onApplyFix={(finding) => applyAiFix(item, finding)}
           />
         </section>
+        <FreshnessFailure failedCount={freshnessCheck.failedCount} total={freshnessCheck.total} />
         {notice && <Notice tone="warning">{notice}</Notice>}
         <FormMessage>{error}</FormMessage>
         <DialogFooter>
@@ -169,7 +211,7 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
       <FreshnessFailure failedCount={freshnessCheck.failedCount} total={freshnessCheck.total} />
       <FormMessage>{error}</FormMessage>
       <DialogFooter>
-        <Button variant="outline" onClick={() => setStage(attention.length ? "review" : "details")}>
+        <Button variant="outline" onClick={() => setStage("review")}>
           Back
         </Button>
         <Button onClick={runImport} disabled={!approved.length || undecided > 0 || !!blocker || isPending}>

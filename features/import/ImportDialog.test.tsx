@@ -70,6 +70,11 @@ function progressLine() {
   return screen.getByText((_, element) => element?.tagName === "P" && /of \d+ reviewed/.test(element.textContent ?? "")).textContent;
 }
 
+/** "Review all with AI": the out-of-date check, then AI's review. Waits until the questions are back. */
+async function reviewAllWithAi() {
+  await userEvent.click(await screen.findByRole("button", { name: "Review all with AI" }));
+}
+
 async function uploadAndReview(name?: string) {
   const dialog = await uploadFile(name);
   await toReview();
@@ -82,6 +87,7 @@ describe("ImportDialog", () => {
     listLibraryQuestionTexts.mockReset().mockResolvedValue(["Who sang “Unbwogable”?"]);
     parseFile.mockReset().mockResolvedValue([sheet]);
     checkImportFreshness.mockReset().mockImplementation(async (questions) => ({ reasons: questions.map(() => null) }));
+    reviewImportWithAi.mockReset().mockResolvedValue({ error: "AI is off in this test." } as never);
   });
 
   it("rejects files that aren't spreadsheets without reading them", async () => {
@@ -105,13 +111,21 @@ describe("ImportDialog", () => {
     expect(screen.queryByRole("article")).not.toBeInTheDocument();
   });
 
-  it("waits for the out-of-date check before moving on", async () => {
+  it("saves only the title and date on Details; the out-of-date check runs under Review all with AI", async () => {
     let finish: (value: { reasons: null[] }) => void = () => {};
     checkImportFreshness.mockImplementation(() => new Promise((resolve) => (finish = resolve)));
     await uploadFile();
-    expect(await screen.findByRole("button", { name: "Checking questions…" })).toBeDisabled();
-    await act(async () => finish({ reasons: [null, null] }));
     expect(await screen.findByRole("button", { name: "Continue" })).toBeEnabled();
+    expect(screen.queryByText("AI is checking for out-of-date answers")).not.toBeInTheDocument();
+    expect(checkImportFreshness).not.toHaveBeenCalled();
+
+    await toReview();
+    await reviewAllWithAi();
+    // Only the check's progress while it runs.
+    expect(await screen.findByText("AI is checking for out-of-date answers")).toBeInTheDocument();
+    expect(screen.queryByRole("article")).not.toBeInTheDocument();
+    await act(async () => finish({ reasons: [null, null] }));
+    await waitFor(() => expect(reviewImportWithAi).toHaveBeenCalled());
   });
 
   it("needs every question decided, then summarises and imports the approved ones", async () => {
@@ -207,6 +221,9 @@ describe("ImportDialog", () => {
     listLibraryQuestionTexts.mockResolvedValue([]);
     await uploadFile();
     await toReview();
+    // Nothing needs a look, so the Review step just says so.
+    expect(await screen.findByText(/Every question looks ready/)).toBeInTheDocument();
+    await toImport();
     await userEvent.click(await screen.findByRole("button", { name: "Import 1 question" }));
 
     expect(await screen.findByRole("region", { name: "Import result" })).toHaveTextContent("1 question imported");
@@ -221,8 +238,8 @@ describe("ImportDialog", () => {
     parseFile.mockResolvedValue([{ name: "Sheet1", rows: [["Question", "Answer", "Date"], ["Capital of Kenya?", "Nairobi", "2020-04-18"]] }]);
     listLibraryQuestionTexts.mockResolvedValue([]);
     await uploadFile();
-    // Nothing needs review, so Continue goes straight to the summary.
     await toReview();
+    await toImport();
     await userEvent.click(await screen.findByRole("button", { name: "Import 1 question" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("The quiz couldn’t be imported.");
@@ -441,6 +458,7 @@ describe("ImportDialog", () => {
         reasons: questions.map((question) => (question.text.includes("marathon") ? "Records get broken, so this may have changed." : null)),
       }));
       await uploadAndReview();
+      await reviewAllWithAi();
 
       const card = await screen.findByRole("article", { name: "Question 1 of 1" });
       expect(card).toHaveTextContent("Who holds the marathon world record?");
@@ -455,6 +473,8 @@ describe("ImportDialog", () => {
       await userEvent.click(screen.getByRole("button", { name: "Import past quizzes" }));
       const dialog = await screen.findByRole("dialog");
       await userEvent.upload(dialog.querySelector<HTMLInputElement>("input[type=file]")!, new File(["x"], "quiz.csv", { type: "text/csv" }), { applyAccept: false });
+      await toReview();
+      await reviewAllWithAi();
 
       const bar = await screen.findByRole("progressbar", { name: "Out-of-date check" }, { timeout: 3000 });
       expect(bar).toHaveAttribute("aria-valuemax", "2");
@@ -467,6 +487,8 @@ describe("ImportDialog", () => {
       try {
         checkImportFreshness.mockResolvedValue({ error: "AI is busy." });
         await uploadFile();
+        await toReview();
+        await reviewAllWithAi();
         await act(() => vi.advanceTimersByTimeAsync(15000));
         expect(await screen.findByText(/AI couldn’t check for out-of-date answers/)).toBeInTheDocument();
         expect(checkImportFreshness).toHaveBeenCalledTimes(3);
@@ -480,9 +502,11 @@ describe("ImportDialog", () => {
       try {
         checkImportFreshness.mockResolvedValueOnce({ error: "Wait a minute." });
         await uploadFile();
+        await toReview();
+        await reviewAllWithAi();
         await act(() => vi.advanceTimersByTimeAsync(4000));
         await waitFor(() => expect(checkImportFreshness).toHaveBeenCalledTimes(2));
-        expect(screen.queryByText(/AI couldn’t check/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/for out-of-date answers\./)).not.toBeInTheDocument();
       } finally {
         vi.useRealTimers();
       }
@@ -517,6 +541,7 @@ describe("ImportDialog", () => {
       listLibraryQuestionTexts.mockResolvedValue([]);
       checkImportFreshness.mockImplementation(async (questions) => ({ reasons: questions.map(() => "Miss Universe changes every year.") }));
       await uploadAndReview();
+      await reviewAllWithAi();
       return screen.findByRole("article", { name: "Question 1 of 1" });
     }
 
