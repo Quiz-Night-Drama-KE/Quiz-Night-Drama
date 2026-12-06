@@ -25,44 +25,71 @@ const titles = () =>
     .map((link) => link.textContent)
     .filter((text) => text !== "Resume");
 
+/** Picks a status in the Filters popover. */
+async function chooseStatus(label: string) {
+  await userEvent.click(screen.getByRole("button", { name: /^Filters/ }));
+  await userEvent.click(await screen.findByRole("combobox", { name: "Status" }));
+  await userEvent.click(await screen.findByRole("option", { name: label }));
+  await userEvent.keyboard("{Escape}");
+}
+
 describe("QuizNightBrowser", () => {
-  it("shows every night in one list, upcoming and past, imported ones included, newest first", () => {
+  it("shows every night in one list, drafts and past, imported ones included, newest first", () => {
     render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
-    expect(screen.getAllByRole("button", { name: /^(All|Upcoming|Past) \(/ }).map((button) => button.textContent)).toEqual(["All (4)", "Upcoming (1)", "Past (3)"]);
+    expect(screen.getByRole("status")).toHaveTextContent("4 nights");
     expect(titles()).toEqual(["Next Friday", "Last Friday", "Two weeks ago", "Old pub quiz"]);
     // No sections: one list, each night labelled with its status; an import says so.
-    expect(screen.queryByRole("heading", { name: /Upcoming|Past/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /Draft|Past/ })).not.toBeInTheDocument();
     expect(screen.getAllByText("Played")).toHaveLength(2);
     expect(screen.getAllByText("Imported")).toHaveLength(1);
     expect(screen.getByRole("link", { name: /Old pub quiz/ })).toHaveAttribute("href", expect.stringMatching(/\/i1$/));
-    // The List / Cards switch shares the filters' row, at its far end.
-    const filters = screen.getByRole("group", { name: "Show" });
-    expect(filters.parentElement).toContainElement(screen.getByRole("group", { name: "Show nights as" }));
-    expect(screen.getAllByRole("group", { name: "Show nights as" })).toHaveLength(1);
+    // Search and Filters, like Questions, with the List / Cards switch at the far end of the same row.
+    const search = screen.getByRole("search", { name: "Search and filter your nights" });
+    expect(within(search).getByRole("searchbox", { name: "Search by title" })).toBeInTheDocument();
+    expect(within(search).getByRole("button", { name: "Filters" })).toBeInTheDocument();
+    expect(within(search).getByRole("group", { name: "Show nights as" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^(All|Upcoming|Past) \(/ })).not.toBeInTheDocument();
   });
 
-  it("narrows to upcoming or past nights", async () => {
+  it("narrows to drafts or past nights from Filters, counting the filter on the button", async () => {
     render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
-    await userEvent.click(screen.getByRole("button", { name: "Upcoming (1)" }));
+    await chooseStatus("Draft");
     expect(titles()).toEqual(["Next Friday"]);
+    expect(screen.getByRole("button", { name: /^Filters/ })).toHaveTextContent("1");
     expect(screen.getByRole("button", { name: "Go live" })).toBeEnabled();
-    await userEvent.click(screen.getByRole("button", { name: "Past (3)" }));
+    await chooseStatus("Past");
     expect(titles()).toEqual(["Last Friday", "Two weeks ago", "Old pub quiz"]);
+    expect(screen.getByRole("status")).toHaveTextContent("3 nights match");
   });
 
-  it("searches by title, and the counts follow the search", async () => {
+  it("filters by date from Filters", async () => {
     render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
-    await userEvent.type(screen.getByRole("textbox", { name: "Search by title" }), "pub");
+    await userEvent.click(screen.getByRole("button", { name: /^Filters/ }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Date: All dates/ }));
+    await userEvent.click(await screen.findByRole("button", { name: "2025" }));
     expect(titles()).toEqual(["Old pub quiz"]);
-    expect(screen.getByRole("button", { name: "Past (1)" })).toBeInTheDocument();
-    await userEvent.type(screen.getByRole("textbox", { name: "Search by title" }), "zzz");
+  });
+
+  it("searches by title", async () => {
+    render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
+    await userEvent.type(screen.getByRole("searchbox", { name: "Search by title" }), "pub");
+    expect(titles()).toEqual(["Old pub quiz"]);
+    expect(screen.getByRole("status")).toHaveTextContent("1 night match");
+    await userEvent.type(screen.getByRole("searchbox", { name: "Search by title" }), "zzz");
     expect(screen.getByText(/No nights match that title/)).toBeInTheDocument();
   });
 
   it("explains an empty filter", async () => {
     render(<QuizNightBrowser nights={[nights[0]]} liveGameTitle={null} />);
-    await userEvent.click(screen.getByRole("button", { name: "Past (0)" }));
-    expect(screen.getByText(/No past nights yet/)).toBeInTheDocument();
+    await chooseStatus("Past");
+    expect(screen.getByText(/No nights match these filters/)).toBeInTheDocument();
+  });
+
+  it("lines the status chips up in one column, whether or not a row has Go live", () => {
+    render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
+    const rows = within(screen.getByRole("list", { name: "Quiz nights" })).getAllByRole("listitem");
+    // Each row ends with the same action slot, so the chip column starts at the same place.
+    for (const row of rows) expect(row.firstElementChild?.lastElementChild).toHaveClass("w-28");
   });
 });
 
@@ -71,7 +98,6 @@ describe("QuizNightBrowser with a night live", () => {
 
   it("keeps the live night at the top of the list with Resume instead of Go live, and a Live now filter", async () => {
     render(<QuizNightBrowser nights={[live, nights[0]]} liveGameTitle="Tonight" />);
-    expect(screen.getByRole("button", { name: "Live now (1)" })).toBeInTheDocument();
     expect(titles()).toEqual(["Tonight", "Next Friday"]);
     expect(screen.getByRole("link", { name: "Resume" })).toHaveAttribute("href", "/live/game");
     expect(screen.getByRole("link", { name: /Tonight/ })).toHaveAttribute("href", "/nights/l1");
@@ -81,13 +107,16 @@ describe("QuizNightBrowser with a night live", () => {
     expect(goLive).toHaveAccessibleDescription(/Tonight is live right now\. Only one night can run at a time: resume or end it first\./);
     expect(screen.getAllByText(/is live right now/)).toHaveLength(1);
 
-    await userEvent.click(screen.getByRole("button", { name: "Live now (1)" }));
+    await chooseStatus("Live now");
     expect(titles()).toEqual(["Tonight"]);
   });
 
-  it("has no Live now filter when nothing is live", () => {
+  it("has no Live now filter when nothing is live", async () => {
     render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
-    expect(screen.queryByRole("button", { name: /Live now/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /^Filters/ }));
+    await userEvent.click(await screen.findByRole("combobox", { name: "Status" }));
+    expect(await screen.findByRole("option", { name: "Draft" })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: "Live now" })).not.toBeInTheDocument();
   });
 });
 
@@ -99,27 +128,38 @@ describe("QuizNightBrowser selection and export", () => {
     expect(box("Last Friday")).toBeInTheDocument();
     expect(box("Old pub quiz")).toBeInTheDocument();
     expect(box("Next Friday")).not.toBeInTheDocument();
-    expect(screen.getByText("Only past nights have results to export.")).toBeInTheDocument();
+    // What exporting covers sits behind an info icon, not in a line of text.
+    expect(screen.queryByText("Only past nights have results to export.")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "About exporting results" }));
+    expect(await screen.findByText("Only past nights have results to export.")).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
     await userEvent.click(screen.getByRole("button", { name: "Cards" }));
     expect(box("Two weeks ago")).toBeInTheDocument();
     expect(box("Next Friday")).not.toBeInTheDocument();
   });
 
-  it("shows the bar once a night is ticked, selects all past nights in the filter, and clears", async () => {
+  it("shows the actions in the list's header once a night is ticked, selects all past nights, and clears", async () => {
     render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
     expect(screen.queryByText(/selected$/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Export" })).not.toBeInTheDocument();
     await userEvent.click(box("Last Friday")!);
     expect(screen.getByText("1 selected")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Export" })).toBeEnabled();
 
-    await userEvent.click(screen.getByRole("checkbox", { name: "Select all past nights (3)" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select all past nights" }));
     expect(screen.getByText("3 selected")).toBeInTheDocument();
     expect(box("Old pub quiz")).toBeChecked();
-    expect(screen.getByText(/browser may ask to allow several downloads/)).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Clear" }));
     expect(screen.queryByText(/selected$/)).not.toBeInTheDocument();
     expect(box("Last Friday")).not.toBeChecked();
+  });
+
+  it("selects every past night, on later pages too", async () => {
+    const many = Array.from({ length: 14 }, (_, index) => ({ ...nights[1], id: `n${index}`, title: `Night ${index}`, night_date: `2026-10-${String(index + 1).padStart(2, "0")}` }));
+    render(<QuizNightBrowser nights={many} liveGameTitle={null} />);
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select all past nights" }));
+    expect(screen.getByText("14 selected")).toBeInTheDocument();
   });
 
   it("exports the ticked nights as Excel or CSV", async () => {

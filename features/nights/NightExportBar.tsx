@@ -1,27 +1,46 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDownIcon, FileSpreadsheetIcon, LoaderCircleIcon, XIcon } from "@/components/icons";
+import { ChevronDownIcon, FileSpreadsheetIcon, InfoIcon, LoaderCircleIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Popover, PopoverContent, PopoverDescription, PopoverTrigger } from "@/components/ui/popover";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { exportNightResults } from "./exportActions";
 import { type ExportFormat, saveResults } from "./exportFiles";
+import { cn } from "@/lib/utils";
 
 /** The most nights one export takes; the server action checks the same limit. */
 export const MAX_EXPORT_NIGHTS = 50;
 
 type NightExportBarProps = {
-  /** Past nights in the current filter and search: what "Select all" ticks. */
+  /** Past nights matching the search and filters, on every page: what "Select all" ticks. */
   selectableIds: string[];
   selectedIds: string[];
   onSelectAll: (selected: boolean) => void;
   onClear: () => void;
 };
 
+/** What exporting covers, behind an info icon so the bar stays one line. */
+function ExportInfo() {
+  return (
+    <Popover>
+      <PopoverTrigger render={<Button variant="ghost" size="icon-sm" aria-label="About exporting results" />}>
+        <InfoIcon aria-hidden className="text-ink-600" />
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-72">
+        <PopoverDescription className="grid gap-2 text-ink-900">
+          <span>Only past nights have results to export.</span>
+          <span>Excel puts each night on its own sheet. CSV saves one file per night, so your browser may ask to allow several downloads.</span>
+        </PopoverDescription>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 /**
- * Above the nights: "Select all" for the past nights shown, then, once one is ticked, how many are
- * chosen with Export (Excel or CSV) and Clear.
+ * The header of the nights list, like the Questions list's: "Select all" ticks every past night that matches
+ * (on every page), then, once one is ticked, how many are chosen with Export (Excel or CSV) and Clear.
  */
 export function NightExportBar({ selectableIds, selectedIds, onSelectAll, onClear }: Readonly<NightExportBarProps>) {
   const [busy, setBusy] = useState(false);
@@ -45,23 +64,27 @@ export function NightExportBar({ selectableIds, selectedIds, onSelectAll, onClea
     }
   }
 
-  if (!selectableIds.length && !count) return null;
+  const problem = tooMany ? `Export up to ${MAX_EXPORT_NIGHTS} nights at a time. Untick ${count - MAX_EXPORT_NIGHTS} to continue.` : error;
   return (
-    <div className="grid gap-2">
-      <div className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-ink-200 bg-white px-4 py-2">
-        {selectableIds.length > 0 && (
-          <label className="flex cursor-pointer items-center gap-2.5 text-sm font-bold">
-            <Checkbox checked={allShown} indeterminate={shownSelected > 0 && !allShown} onCheckedChange={(checked) => onSelectAll(checked)} />
-            Select all past nights ({selectableIds.length})
+    <div className="grid border-b border-ink-200 bg-ink-50">
+      <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 py-2 min-[860px]:px-4">
+        <div className="flex items-center gap-1.5">
+          <label className={cn("flex items-center gap-2.5 text-sm font-medium", selectableIds.length ? "cursor-pointer" : "text-ink-600")} aria-live="polite">
+            <Checkbox
+              aria-label="Select all past nights"
+              checked={allShown}
+              indeterminate={shownSelected > 0 && !allShown}
+              disabled={!selectableIds.length}
+              onCheckedChange={(checked) => onSelectAll(checked)}
+            />
+            {count ? `${count} selected` : selectableIds.length ? `Select all past nights (${selectableIds.length})` : "No past nights to export"}
           </label>
-        )}
+          <ExportInfo />
+        </div>
         {count > 0 && (
-          <div className="ml-auto flex flex-wrap items-center gap-2 max-[640px]:ml-0 max-[640px]:w-full">
-            <span aria-live="polite" className="mr-1 text-sm font-bold text-ink-900 tabular-nums">
-              {count} selected
-            </span>
+          <div className="flex items-center gap-2">
             <DropdownMenu>
-              <DropdownMenuTrigger render={<Button size="sm" />} disabled={busy || tooMany}>
+              <DropdownMenuTrigger render={<Button size="sm" variant="outline" />} disabled={busy || tooMany}>
                 {busy ? <LoaderCircleIcon aria-hidden className="animate-spin" /> : <FileSpreadsheetIcon aria-hidden />}
                 {busy ? "Exporting" : "Export"}
                 <ChevronDownIcon aria-hidden />
@@ -75,25 +98,16 @@ export function NightExportBar({ selectableIds, selectedIds, onSelectAll, onClea
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            <Button size="sm" variant="outline" onClick={onClear} disabled={busy}>
-              <XIcon aria-hidden />
+            <Button size="sm" variant="ghost" onClick={onClear} disabled={busy}>
               Clear
             </Button>
           </div>
         )}
       </div>
-      {tooMany ? (
-        <p role="alert" className="text-sm text-danger">
-          Export up to {MAX_EXPORT_NIGHTS} nights at a time. Untick {count - MAX_EXPORT_NIGHTS} to continue.
+      {problem && (
+        <p role="alert" className="px-3 pb-2 text-sm text-danger min-[860px]:px-4">
+          {problem}
         </p>
-      ) : error ? (
-        <p role="alert" className="text-sm text-danger">
-          {error}
-        </p>
-      ) : count > 1 ? (
-        <p className="text-sm text-ink-600">Excel puts each night on its own sheet. CSV saves one file per night, so your browser may ask to allow several downloads.</p>
-      ) : (
-        <p className="text-sm text-ink-600">Only past nights have results to export.</p>
       )}
     </div>
   );

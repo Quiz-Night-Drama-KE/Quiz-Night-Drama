@@ -30,7 +30,7 @@ export function NightRow({ night, liveGameTitle, selection }: Readonly<NightCard
         <span className="truncate text-sm text-ink-600">{night.venue || "No venue"}</span>
       </div>
       {/* Status chip first, in a fixed-width slot, then the counts: the same columns on every row. */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+      <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5">
         <span className="flex w-36 shrink-0 items-center">
           <NightStatusChip night={night} />
         </span>
@@ -39,9 +39,10 @@ export function NightRow({ night, liveGameTitle, selection }: Readonly<NightCard
           {night.percentCorrect !== null && night.percentCorrect !== undefined && <Chip variant="info">{night.percentCorrect}% right</Chip>}
         </span>
       </div>
-      {(canGoLive || night.status === "live") && (
-        <div className="relative z-10 flex w-28 justify-start max-[640px]:w-full">
-          <NightAction night={night} liveGameTitle={liveGameTitle} />
+      {/* Every row keeps the action's slot, so the chips line up whether or not a row has Go live. */}
+      {(liveGameTitle !== undefined || night.status === "live") && (
+        <div className={cn("relative z-10 flex w-28 shrink-0 justify-start max-[640px]:w-full", !(canGoLive || night.status === "live") && "max-[640px]:hidden")}>
+          {(canGoLive || night.status === "live") && <NightAction night={night} liveGameTitle={liveGameTitle} />}
         </div>
       )}
     </div>

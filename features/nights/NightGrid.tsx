@@ -19,6 +19,8 @@ type NightGridProps = {
   heading?: string;
   /** Tick boxes on past nights, for export. */
   selection?: NightSelection;
+  /** The list's header bar (select all and bulk actions), inside the list's border like the Questions list's. */
+  header?: React.ReactNode;
 };
 
 /** Quiz nights as cards or a compact list, 10 at a time. */
@@ -29,6 +31,7 @@ export function NightGrid({
   showViewToggle = false,
   heading,
   selection,
+  header,
 }: Readonly<NightGridProps>) {
   const pager = usePagination(nights);
   const [view, setView] = useViewMode(viewKey);
@@ -53,18 +56,20 @@ export function NightGrid({
         </div>
       )}
       {view === "list" ? (
-        <ul
-          aria-label="Quiz nights"
-          className="divide-y divide-ink-100 overflow-hidden rounded-lg border border-ink-200 bg-white"
-        >
-          {pager.pageItems.map((night) => (
-            <li key={night.id}>
-              <NightRow night={night} liveGameTitle={liveGameTitle} selection={selection} />
-            </li>
-          ))}
-        </ul>
+        <div className="overflow-hidden rounded-md border border-ink-200 bg-white">
+          {header}
+          <ul aria-label="Quiz nights" className="divide-y divide-ink-100">
+            {pager.pageItems.map((night) => (
+              <li key={night.id}>
+                <NightRow night={night} liveGameTitle={liveGameTitle} selection={selection} />
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : (
-        <ul
+        <>
+          {header && <div className="overflow-hidden rounded-md border border-ink-200 [&>*]:border-b-0">{header}</div>}
+          <ul
           aria-label="Quiz nights"
           className="grid gap-4 min-[700px]:grid-cols-[repeat(auto-fill,minmax(310px,1fr))]"
         >
@@ -73,7 +78,8 @@ export function NightGrid({
               <NightCard night={night} liveGameTitle={liveGameTitle} selection={selection} />
             </li>
           ))}
-        </ul>
+          </ul>
+        </>
       )}
       <PaginationFor pager={pager} label="quiz nights" />
     </div>
