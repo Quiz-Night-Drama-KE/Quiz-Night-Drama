@@ -7,7 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Tooltip } from "@/components/ui/tooltip";
 import { FormMessage } from "@/features/auth/FormMessage";
+import type { ViewMode } from "@/components/ui/view-toggle";
+import { cn } from "@/lib/utils";
 import { formatLongDate } from "@/lib/nights/dates";
 import { deleteVenue, restoreVenue } from "./actions";
 import type { VenueRow } from "./queries";
@@ -21,13 +24,13 @@ function playedSummary(venue: VenueRow): string {
   return `${plural(venue.playedCount, "night")} played, last on ${formatLongDate(venue.lastPlayedOn)}`;
 }
 
-type Props = { venue: VenueRow; isSelected: boolean; onSelectedChange: (isSelected: boolean) => void };
+type Props = { venue: VenueRow; isSelected: boolean; onSelectedChange: (isSelected: boolean) => void; view?: ViewMode };
 
 /**
  * One venue as a row, like a question on the Questions page: a checkbox, its name and how often it's been
  * played, then Edit (or Restore, for a venue archived earlier) and Delete in its menu.
  */
-export function VenueItem({ venue, isSelected, onSelectedChange }: Readonly<Props>) {
+export function VenueItem({ venue, isSelected, onSelectedChange, view = "list" }: Readonly<Props>) {
   const router = useRouter();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [confirming, setConfirming] = useState<"delete" | null>(null);
@@ -49,7 +52,7 @@ export function VenueItem({ venue, isSelected, onSelectedChange }: Readonly<Prop
     });
 
   return (
-    <li className={`grid gap-2 px-3 py-3 min-[860px]:px-4 ${isArchived ? "bg-ink-50" : ""}`}>
+    <li className={cn("grid content-start gap-2", view === "cards" ? "rounded-lg border border-ink-200 p-4" : "px-3 py-3 min-[860px]:px-4", isArchived ? "bg-ink-50" : "bg-white")}>
       <div className="flex items-start gap-2">
         <Checkbox checked={isSelected} onCheckedChange={onSelectedChange} aria-label={`Select ${venue.name}`} className="mt-0.5" />
         <div className="grid min-w-0 flex-1 gap-1">
@@ -78,12 +81,20 @@ export function VenueItem({ venue, isSelected, onSelectedChange }: Readonly<Prop
                   </>
                 )}
                 {isArchived && <DropdownMenuSeparator />}
-                {/* Always offered, so it's never a mystery: disabled with the reason under it when nights use the venue. */}
-                <DropdownMenuItem variant="destructive" disabled={!!blocker} onClick={ask("delete")}>
-                  <Trash2Icon aria-hidden />
-                  Delete
-                </DropdownMenuItem>
-                {blocker && <p className="px-2 pb-1.5 text-xs text-ink-600">{blocker}</p>}
+                {/* Always offered, so it's never a mystery: disabled with the reason in a tooltip when nights use the venue. */}
+                {blocker ? (
+                  <Tooltip content={blocker} className="flex w-full">
+                    <DropdownMenuItem variant="destructive" disabled className="w-full" aria-description={blocker}>
+                      <Trash2Icon aria-hidden />
+                      Delete
+                    </DropdownMenuItem>
+                  </Tooltip>
+                ) : (
+                  <DropdownMenuItem variant="destructive" onClick={ask("delete")}>
+                    <Trash2Icon aria-hidden />
+                    Delete
+                  </DropdownMenuItem>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           )}

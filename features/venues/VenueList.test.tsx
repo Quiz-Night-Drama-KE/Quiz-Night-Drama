@@ -74,7 +74,15 @@ describe("VenueList", () => {
     expect(screen.getByText("Select all (2)")).toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: "Select Kilimani Taproom" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Actions for Westlands Pub" })).toBeInTheDocument();
-    expect(screen.queryByRole("group", { name: "Show venues as" })).not.toBeInTheDocument();
+  });
+
+  it("switches to cards, keeping the selection header", async () => {
+    localStorage.clear();
+    render(<VenueList venues={[venue({}), venue({ id: "v2", name: "Westlands Pub" })]} />);
+    await userEvent.click(screen.getByRole("button", { name: "Cards" }));
+    expect(screen.getByRole("list", { name: "Venues" }).className).toMatch(/grid-cols/);
+    expect(screen.getByRole("checkbox", { name: "Select all venues" })).toBeInTheDocument();
+    localStorage.clear();
   });
 
   it("always offers Delete, disabled with the reason when quiz nights use the venue", async () => {
@@ -83,7 +91,7 @@ describe("VenueList", () => {
     const blocked = await screen.findByRole("menuitem", { name: "Delete" });
     expect(blocked).toHaveAttribute("aria-disabled", "true");
     // A draft night counts too, even though nothing has been played there yet.
-    expect(screen.getByText("1 quiz night uses this venue, so it can’t be deleted. Archive it instead to hide it from the venue picker.")).toBeInTheDocument();
+    expect(blocked).toHaveAccessibleDescription("1 quiz night uses this venue, so it can’t be deleted.");
   });
 
   it("offers only Edit and Delete in a venue's menu", async () => {

@@ -4,5 +4,5 @@ import type { VenueRow } from "./queries";
 export function deleteBlocker(venue: Pick<VenueRow, "nightCount">): string {
   if (venue.nightCount === 0) return "";
   const nights = `${venue.nightCount} quiz night${venue.nightCount === 1 ? " uses" : "s use"}`;
-  return `${nights} this venue, so it can’t be deleted. Archive it instead to hide it from the venue picker.`;
+  return `${nights} this venue, so it can’t be deleted.`;
 }

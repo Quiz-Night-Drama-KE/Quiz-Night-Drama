@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { useViewMode, ViewToggle, type ViewMode } from "@/components/ui/view-toggle";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { EmptyState } from "@/features/shell/PageHeader";
 import { deleteVenues, restoreVenues } from "./actions";
@@ -90,7 +91,7 @@ function BulkActions({ venues, isArchived, onClear }: Readonly<{ venues: VenueRo
 }
 
 /** Venues in one bordered list, like the Questions list: a header to select them all and act on them, then a row each. */
-function VenueTable({ venues, label, isArchived = false }: Readonly<{ venues: VenueRow[]; label: string; isArchived?: boolean }>) {
+function VenueTable({ venues, label, view, isArchived = false }: Readonly<{ venues: VenueRow[]; label: string; view: ViewMode; isArchived?: boolean }>) {
   const selectAllId = useId();
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
   // Only venues still listed count, so a refresh never leaves hidden selections.
@@ -103,8 +104,7 @@ function VenueTable({ venues, label, isArchived = false }: Readonly<{ venues: Ve
       else next.delete(venueId);
       return next;
     });
-  return (
-    <div className="overflow-hidden rounded-md border border-ink-200 bg-white">
+  const header = (
       <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-ink-200 bg-ink-50 px-3 py-2 min-[860px]:px-4">
         <div className="flex items-center gap-2.5">
           <Checkbox
@@ -120,10 +120,26 @@ function VenueTable({ venues, label, isArchived = false }: Readonly<{ venues: Ve
         </div>
         {!!selected.length && <BulkActions venues={selected} isArchived={isArchived} onClear={() => setSelectedIds(new Set())} />}
       </div>
+  );
+  const items = venues.map((venue) => (
+    <VenueItem key={venue.id} venue={venue} view={view} isSelected={selectedIds.has(venue.id)} onSelectedChange={(isSelected) => toggle(venue.id, isSelected)} />
+  ));
+  // Cards: the same header in its own box, then a grid. List: header and rows in one bordered table.
+  if (view === "cards") {
+    return (
+      <div className="grid gap-3">
+        <div className="overflow-hidden rounded-md border border-ink-200 [&>*]:border-b-0">{header}</div>
+        <ul aria-label={label} className="grid gap-3 min-[700px]:grid-cols-[repeat(auto-fill,minmax(280px,1fr))]">
+          {items}
+        </ul>
+      </div>
+    );
+  }
+  return (
+    <div className="overflow-hidden rounded-md border border-ink-200 bg-white">
+      {header}
       <ul aria-label={label} className="divide-y divide-ink-100">
-        {venues.map((venue) => (
-          <VenueItem key={venue.id} venue={venue} isSelected={selectedIds.has(venue.id)} onSelectedChange={(isSelected) => toggle(venue.id, isSelected)} />
-        ))}
+        {items}
       </ul>
     </div>
   );
@@ -131,12 +147,18 @@ function VenueTable({ venues, label, isArchived = false }: Readonly<{ venues: Ve
 
 /** The organization's saved venues: add, edit and delete (and restore ones archived earlier). Archived ones wait in a collapsed section. */
 export function VenueList({ venues }: Readonly<{ venues: VenueRow[] }>) {
+  const [view, setView] = useViewMode("venues");
   const active = venues.filter((venue) => !venue.archivedAt);
   const archived = venues.filter((venue) => venue.archivedAt);
   return (
     <div className="grid gap-6">
       {active.length ? (
-        <VenueTable venues={active} label="Venues" />
+        <div className="grid gap-3">
+          <div className="flex justify-end">
+            <ViewToggle value={view} onChange={setView} label="Show venues as" />
+          </div>
+          <VenueTable venues={active} label="Venues" view={view} />
+        </div>
       ) : (
         <EmptyState title={archived.length ? "No active venues" : "No venues yet"} icon={MapPinIcon}>
           Venues are the places you run quizzes. Save each one once, then pick it when you plan a night. It also keeps questions from repeating where they were already asked.
@@ -149,7 +171,7 @@ export function VenueList({ venues }: Readonly<{ venues: VenueRow[] }>) {
             <ChevronDownIcon aria-hidden className="size-4 transition-transform group-data-panel-open:rotate-180" />
           </CollapsibleTrigger>
           <CollapsibleContent>
-            <VenueTable venues={archived} label="Archived venues" isArchived />
+            <VenueTable venues={archived} label="Archived venues" view={view} isArchived />
           </CollapsibleContent>
         </Collapsible>
       )}
