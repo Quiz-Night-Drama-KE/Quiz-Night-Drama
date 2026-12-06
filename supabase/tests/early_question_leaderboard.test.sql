@@ -32,7 +32,7 @@ select '00000000-0000-4000-8000-00000000e1d1', '00000000-0000-4000-8000-00000000
 from early_org;
 
 insert into public.teams (id, org_id, game_id, name, token_hash)
-select '00000000-0000-4000-8000-00000000e1e1', org_id, '00000000-0000-4000-8000-00000000e1d1',
+select '00000000-0000-4000-8000-00000000e1e1'::uuid, org_id, '00000000-0000-4000-8000-00000000e1d1'::uuid,
   'Brainiacs', private.hash_token('early-brainiacs')
 from early_org
 union all

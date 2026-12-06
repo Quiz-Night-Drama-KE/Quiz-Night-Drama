@@ -109,8 +109,9 @@ select throws_ok(
   '42501', null,
   'An anonymous visitor cannot create a game');
 
-select is_empty(
-  $$ update public.teams set name = 'Hacked' where id = '00000000-0000-4000-8000-00000000ae41' returning id $$,
+select throws_ok(
+  $$ update public.teams set name = 'Hacked' where id = '00000000-0000-4000-8000-00000000ae41' $$,
+  '42501', null,
   'An anonymous visitor cannot rename a team');
 
 select is_empty(
