@@ -66,21 +66,27 @@ export function ImportCard(props: Readonly<ImportCardProps>) {
   const { draft } = item;
   const hasAnswerField = !!draft.text && draft.type !== "info";
 
+  // An answer problem (none chosen, or one that doesn't fit) isn't spelled out: Keep is simply disabled until it's fixed.
+  const isAnswerIssue = (issue: Issue) => issue.kind === "problem" || (issue.kind === "missing" && !!draft.text);
+  const answerProblem = issues.find(isAnswerIssue);
+  const cannotKeep = !!answerProblem;
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (event.metaKey || event.ctrlKey || event.altKey || target?.closest("input, textarea, select, [role=combobox], [role=listbox], [contenteditable=true]")) return;
       const shortcut = SHORTCUTS[event.key.toLowerCase()];
-      if (!shortcut || isAiFixing) return;
+      if (!shortcut || isAiFixing || (shortcut === "approve" && cannotKeep)) return;
       event.preventDefault();
       onDecide(shortcut);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [onDecide, isAiFixing]);
+  }, [onDecide, isAiFixing, cannotKeep]);
 
   const canAiFix = !!aiFix && decision !== "approve" && !!onAiFixAndApprove;
-  const firstFixableIssue = issues.findIndex((issue) => issue.kind !== "duplicate");
+  const shownIssues = issues.filter((issue) => !isAnswerIssue(issue));
+  const firstFixableIssue = shownIssues.findIndex((issue) => issue.kind !== "duplicate");
 
   return (
     <article aria-label={`Question ${position + 1} of ${total}`} className="grid gap-3">
@@ -122,9 +128,9 @@ export function ImportCard(props: Readonly<ImportCardProps>) {
 
       <p className={cn("text-lg leading-snug font-bold text-balance", decision === "reject" && "text-ink-600")}>{draft.text || "(no question text)"}</p>
 
-      {issues.length > 0 && (
+      {(shownIssues.length > 0 || canAiFix) && (
         <ul aria-label="Needs a look" className="grid gap-1.5 text-[0.92rem]">
-          {issues.map((issue, issueIndex) => (
+          {shownIssues.map((issue, issueIndex) => (
             <li key={`${issue.kind}-${issue.finding?.position ?? ""}`} className="flex gap-2">
               <WarningIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" />
               <div className="grid min-w-0 gap-1">
@@ -201,7 +207,7 @@ export function ImportCard(props: Readonly<ImportCardProps>) {
         <Button variant="link" size="sm" aria-pressed={decision === "reject"} aria-keyshortcuts="L" title="Shortcut: L" disabled={isAiFixing} onClick={() => onDecide("reject")}>
           Leave out
         </Button>
-        <Button variant={decision ? "outline" : "default"} size="sm" aria-pressed={decision === "approve"} aria-keyshortcuts="K" title="Shortcut: K" disabled={isAiFixing} onClick={() => onDecide("approve")}>
+        <Button variant={decision ? "outline" : "default"} size="sm" aria-pressed={decision === "approve"} aria-keyshortcuts="K" title={answerProblem ? answerProblem.detail || "Choose the correct answer first." : "Shortcut: K"} disabled={isAiFixing || cannotKeep} onClick={() => onDecide("approve")}>
           <CheckIcon aria-hidden />
           Keep
         </Button>

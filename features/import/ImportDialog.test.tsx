@@ -176,7 +176,9 @@ describe("ImportDialog", () => {
     await uploadAndReview();
     await userEvent.click(await screen.findByRole("button", { name: "Next question" }));
     const card = screen.getByRole("article", { name: "Question 2 of 3" });
-    expect(within(card).getByRole("list", { name: "Needs a look" })).toHaveTextContent("Answer missing");
+    // No "Answer missing" line: Keep just waits until there's an answer.
+    expect(within(card).queryByText(/Answer missing|Needs fixing/)).not.toBeInTheDocument();
+    expect(within(card).getByRole("button", { name: "Keep" })).toBeDisabled();
     expect(within(card).queryByText(/^Left out/)).not.toBeInTheDocument();
 
     await userEvent.type(within(card).getByLabelText("Correct answer"), "Lake Victoria");
@@ -188,15 +190,16 @@ describe("ImportDialog", () => {
     expect(screen.getByRole("article", { name: "Question 1 of 3" })).toBeInTheDocument();
   });
 
-  it("explains why an incomplete question can't be approved", async () => {
+  it("disables Keep on an incomplete question, saying why on hover, with no Needs fixing line", async () => {
     parseFile.mockResolvedValue([{ name: "Sheet1", rows: [["Question", "Answer", "Type", "Date"], ["How tall?", "tall", "Range", "2020-04-18"]] }]);
     listLibraryQuestionTexts.mockResolvedValue([]);
     await uploadAndReview();
     const card = await screen.findByRole("article", { name: "Question 1 of 1" });
 
-    await userEvent.click(within(card).getByRole("button", { name: "Keep" }));
-
-    expect(screen.getByRole("alert")).toHaveTextContent("Set the correct number and the accepted range.");
+    const keep = within(card).getByRole("button", { name: "Keep" });
+    expect(keep).toBeDisabled();
+    expect(keep).toHaveAttribute("title", expect.stringContaining("Set the correct number and the accepted range."));
+    expect(card).not.toHaveTextContent("Needs fixing");
   });
 
   it("asks for the date when the file doesn't have one", async () => {
