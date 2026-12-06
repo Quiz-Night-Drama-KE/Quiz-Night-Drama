@@ -1,11 +1,12 @@
 "use client";
 
-import { CalendarIcon, ChevronLeftIcon, ListChecksIcon, MapPinIcon, PencilIcon, Trash2Icon } from "@/components/icons";
+import { CalendarIcon, ChevronLeftIcon, EllipsisIcon, ListChecksIcon, MapPinIcon, PencilIcon, Trash2Icon } from "@/components/icons";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { NightDetailsForm } from "@/features/nights/NightDetailsForm";
 import { formatLongDate } from "@/lib/nights/dates";
 import type { VenueOption } from "@/lib/venues/options";
@@ -18,6 +19,8 @@ type NightHeaderProps = { plan: NightPlan; venues: VenueOption[] };
 export function NightHeader({ plan, venues }: Readonly<NightHeaderProps>) {
   const [isEditing, setIsEditing] = useState(false);
   const [formKey, setFormKey] = useState(0);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const menuRef = useRef<HTMLButtonElement>(null);
   const { readiness } = plan;
   const questionTotal = plan.rounds.reduce((sum, round) => sum + round.questions.length, 0);
 
@@ -47,24 +50,37 @@ export function NightHeader({ plan, venues }: Readonly<NightHeaderProps>) {
           </span>
         </p>
       </div>
-      <div className="flex flex-wrap gap-2">
-        <Button
-          variant="outline"
-          onClick={() => {
-            setFormKey((key) => key + 1);
-            setIsEditing(true);
-          }}
-        >
-          <PencilIcon aria-hidden />
-          Edit details
-        </Button>
-        <ConfirmDialog
-          trigger={
-            <Button variant="destructive">
+      {/* One main action, Go live; editing and deleting wait behind the ⋮ menu. */}
+      <div className="flex items-center gap-2">
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button ref={menuRef} variant="ghost" size="icon" aria-label="More actions for this night" />}>
+            <EllipsisIcon aria-hidden />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-auto">
+            <DropdownMenuItem
+              onClick={() => {
+                setFormKey((key) => key + 1);
+                setIsEditing(true);
+              }}
+            >
+              <PencilIcon aria-hidden />
+              Edit details
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={() => {
+                menuRef.current?.focus();
+                setIsDeleting(true);
+              }}
+            >
               <Trash2Icon aria-hidden />
               Delete
-            </Button>
-          }
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <ConfirmDialog
+          open={isDeleting}
+          onOpenChange={setIsDeleting}
           title={`Delete “${plan.title}”?`}
           description={`This removes the quiz night and its ${questionTotal} question${questionTotal === 1 ? "" : "s"}. You can’t undo this.`}
           confirmLabel="Delete quiz night"
