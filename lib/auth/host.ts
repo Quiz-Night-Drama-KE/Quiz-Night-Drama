@@ -20,6 +20,10 @@ export type Host = {
 /** Remembers which organization a member of several is working in. Always checked against real memberships. */
 export const ACTIVE_ORG_COOKIE = "tn_org";
 
+/** How often to try loading memberships again after a failure, waiting a little longer each time on network errors. */
+const MEMBERSHIP_RETRIES = 2;
+const RETRY_DELAY_MS = 250;
+
 /**
  * The signed-in host and the organization they're working in, or null when signed out
  * or not in any organization yet (an invited person before they accept). Cached per request.
@@ -32,8 +36,11 @@ export const getHost = cache(async (): Promise<Host | null> => {
 
   const findMemberships = () => supabase.from("organization_members").select("org_id, role").eq("user_id", data.claims.sub).order("created_at");
   let { data: memberships, error } = await findMemberships();
-  if (error) {
-    // Retry once: right after a migration the API's schema cache can briefly lag behind.
+  // Retry: right after a migration the API's schema cache can briefly lag behind, and a dropped
+  // connection ("fetch failed", no code) usually comes back a moment later. Without this, one blip
+  // would make a signed-in host look signed out.
+  for (let attempt = 1; error && attempt <= MEMBERSHIP_RETRIES; attempt++) {
+    if (!error.code) await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS * attempt));
     ({ data: memberships, error } = await findMemberships());
   }
   if (error) {
