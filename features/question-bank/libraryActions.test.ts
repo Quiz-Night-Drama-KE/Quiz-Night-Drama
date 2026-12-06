@@ -8,7 +8,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/auth/host", () => ({ getHost: vi.fn() }));
 
-const { archiveLibraryQuestion, archiveLibraryQuestions, restoreLibraryQuestions, restoreLibraryQuestion, deleteLibraryQuestion, keepLibraryQuestion, updateLibraryQuestion } = await import("./libraryActions");
+const { archiveLibraryQuestion, archiveLibraryQuestions, deleteArchivedQuestions, selectAllLibraryQuestions, restoreLibraryQuestions, restoreLibraryQuestion, deleteLibraryQuestion, keepLibraryQuestion, updateLibraryQuestion } = await import("./libraryActions");
 const { revalidatePath } = await import("next/cache");
 
 const ORG = "00000000-0000-4000-8000-000000000001";
@@ -177,10 +177,10 @@ describe.each([
 ])("%s", (_name, action, word) => {
   const OTHER = "00000000-0000-4000-8000-000000000004";
 
-  it("rejects an empty list, more than 100, or anything that isn't an id, before checking the session", async () => {
+  it("rejects an empty list, more than 5,000, or anything that isn't an id, before checking the session", async () => {
     expect((await action([])).error).toMatch(/couldn’t be found/);
     expect((await action(["nope"])).error).toMatch(/couldn’t be found/);
-    const many = Array.from({ length: 101 }, (_, index) => `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`);
+    const many = Array.from({ length: 5001 }, (_, index) => `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`);
     expect((await action(many)).error).toMatch(/couldn’t be found/);
     expect(getHost).not.toHaveBeenCalled();
     expect(await action([QUESTION])).toEqual({ error: SIGNED_OUT });
@@ -253,5 +253,62 @@ describe("deleteLibraryQuestion", () => {
   it("reports a database failure", async () => {
     signInForDelete({ deleteError: true });
     expect(await deleteLibraryQuestion(QUESTION)).toEqual({ error: "The question couldn’t be deleted. Try again." });
+  });
+});
+
+describe("deleteArchivedQuestions", () => {
+  const COPY = "00000000-0000-4000-8000-000000000009";
+
+  it("validates the ids and the session", async () => {
+    expect((await deleteArchivedQuestions([])).error).toMatch(/couldn’t be found/);
+    expect(await deleteArchivedQuestions([QUESTION])).toEqual({ error: SIGNED_OUT });
+  });
+
+  it("deletes only archived questions in this organization, with their copies in past nights", async () => {
+    const { queries } = signIn((query) => {
+      if (query.action === "delete") return { data: [{ id: COPY }, { id: QUESTION }] };
+      if (query.filters.some(([method, column]) => method === "in" && column === "copied_from")) return { data: [{ id: COPY }] };
+      return { data: [{ id: QUESTION }] };
+    });
+    expect(await deleteArchivedQuestions([QUESTION])).toEqual({});
+    const lookup = queries[0];
+    expect(lookup.filters).toContainEqual(["not", "archived_at", "is", null]);
+    expect(hasEq(lookup, "org_id", ORG)).toBe(true);
+    const copies = queries[1];
+    expect(copies.filters).toContainEqual(["or", "status.eq.played,imported.eq.true", { referencedTable: "nights" }]);
+    const del = queries.find((query) => query.action === "delete")!;
+    expect(hasIn(del, "id", [COPY, QUESTION]) && hasEq(del, "org_id", ORG)).toBe(true);
+    expect(revalidatePath).toHaveBeenCalledWith("/questions");
+  });
+
+  it("deletes nothing when none of the questions is archived", async () => {
+    const { queries } = signIn(() => ({ data: [] }));
+    expect((await deleteArchivedQuestions([QUESTION])).error).toMatch(/couldn’t be found/);
+    expect(queries.some((query) => query.action === "delete")).toBe(false);
+  });
+
+  it("reports a database failure", async () => {
+    signIn((query) => (query.action === "delete" ? { error: { message: "x" } } : { data: [{ id: QUESTION }] }));
+    expect(await deleteArchivedQuestions([QUESTION])).toEqual({ error: "The questions couldn’t be deleted. Try again." });
+  });
+});
+
+describe("selectAllLibraryQuestions", () => {
+  it("needs a session", async () => {
+    expect(await selectAllLibraryQuestions({})).toEqual({ error: SIGNED_OUT });
+  });
+
+  it("returns every matching id in this organization, a page of rows at a time", async () => {
+    const firstPage = Array.from({ length: 1000 }, (_, index) => ({ id: `id-${index}` }));
+    const { queries } = signIn((query) => (query.filters.some(([method, from]) => method === "range" && from === 0) ? { data: firstPage } : { data: [{ id: "id-last" }] }));
+    const result = await selectAllLibraryQuestions({ archived: true });
+    expect(result.ids).toHaveLength(1001);
+    expect(queries).toHaveLength(2);
+    expect(hasEq(queries[0], "org_id", ORG)).toBe(true);
+    expect(queries[0].filters).toContainEqual(["not", "archived_at", "is", null]);
+  });
+
+  it("refuses filters it can't read", async () => {
+    expect((await selectAllLibraryQuestions({ type: "nope" } as never)).error).toMatch(/filters/);
   });
 });

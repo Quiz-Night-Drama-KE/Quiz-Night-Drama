@@ -5,10 +5,12 @@ import { z } from "zod";
 import { shuffled } from "@/features/night-plan/actionHelpers";
 import { type ActionResult, id, SIGNED_OUT } from "@/lib/actions/common";
 import { getHost } from "@/lib/auth/host";
+import { type BankFilters, bankFiltersSchema } from "@/lib/bank/filters";
 import { questionSchema } from "@/lib/questions/schema";
 import { toQuestionColumns } from "@/lib/questions/storage";
 import type { Question } from "@/lib/questions/types";
 import { findQuestionProblem } from "@/lib/questions/validate";
+import { listLibraryQuestionIds, MAX_SELECT_ALL } from "./queries";
 
 const NOT_FOUND = "This question couldn’t be found. Reload the page and try again.";
 
@@ -83,10 +85,30 @@ export async function keepLibraryQuestion(questionId: string): Promise<ActionRes
   return {};
 }
 
-/** The most questions one bulk archive or restore can change, so a request stays small. */
-const MAX_BULK = 100;
+/** A bulk action takes everything "Select all" can pick. */
+const bulkIds = z.array(id).min(1).max(MAX_SELECT_ALL);
 
-const bulkIds = z.array(id).min(1).max(MAX_BULK);
+/** Ids per database request, so each request's address stays short. */
+const CHUNK = 200;
+
+function chunks(ids: string[]): string[][] {
+  const out: string[][] = [];
+  for (let start = 0; start < ids.length; start += CHUNK) out.push(ids.slice(start, start + CHUNK));
+  return out;
+}
+
+/** "Select all": every question matching the Questions page's filters, across all its pages. */
+export async function selectAllLibraryQuestions(filters: BankFilters): Promise<{ ids?: string[]; error?: string }> {
+  const parsed = bankFiltersSchema.safeParse(filters);
+  if (!parsed.success) return { error: "Those filters couldn’t be read. Reload the page and try again." };
+  const host = await getHost();
+  if (!host) return { error: SIGNED_OUT };
+  try {
+    return { ids: await listLibraryQuestionIds(host, parsed.data) };
+  } catch {
+    return { error: "All the questions couldn’t be selected. Try again." };
+  }
+}
 
 /**
  * Archives a past question: it is no longer offered when picking questions for new nights, but the
@@ -101,12 +123,12 @@ export async function restoreLibraryQuestion(questionId: string): Promise<Action
   return setArchived([questionId], null, false);
 }
 
-/** Archives several past questions at once (up to 100), each as {@link archiveLibraryQuestion} would. */
+/** Archives several past questions at once, each as {@link archiveLibraryQuestion} would. */
 export async function archiveLibraryQuestions(questionIds: string[]): Promise<ActionResult> {
   return setArchived(questionIds, new Date().toISOString(), true);
 }
 
-/** Restores several archived questions at once (up to 100). */
+/** Restores several archived questions at once. */
 export async function restoreLibraryQuestions(questionIds: string[]): Promise<ActionResult> {
   return setArchived(questionIds, null, true);
 }
@@ -116,10 +138,53 @@ async function setArchived(questionIds: string[], archivedAt: string | null, isB
   if (!parsed.success) return { error: NOT_FOUND };
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };
-  const ids = [...new Set(parsed.data)];
-  const { data, error } = await host.supabase.from("questions").update({ archived_at: archivedAt }).in("id", ids).eq("org_id", host.orgId).select("id");
-  if (error) return { error: `The ${isBulk ? "questions" : "question"} couldn’t be ${archivedAt ? "archived" : "restored"}. Try again.` };
-  if (!data?.length) return { error: NOT_FOUND };
+  let changed = 0;
+  for (const chunk of chunks([...new Set(parsed.data)])) {
+    const { data, error } = await host.supabase.from("questions").update({ archived_at: archivedAt }).in("id", chunk).eq("org_id", host.orgId).select("id");
+    if (error) {
+      if (changed) revalidatePath("/questions");
+      return { error: `The ${isBulk ? "questions" : "question"} couldn’t be ${archivedAt ? "archived" : "restored"}. Try again.` };
+    }
+    changed += data?.length ?? 0;
+  }
+  if (!changed) return { error: NOT_FOUND };
+  revalidatePath("/questions");
+  return {};
+}
+
+/**
+ * Permanently deletes archived questions, and with them every trace in past nights: their answers,
+ * results and the venue record that stops them repeating. Copies reused in later played or imported
+ * nights go too, so a deleted question never comes back. Questions that aren't archived are left alone.
+ */
+export async function deleteArchivedQuestions(questionIds: string[]): Promise<ActionResult> {
+  const parsed = bulkIds.safeParse(questionIds);
+  if (!parsed.success) return { error: NOT_FOUND };
+  const host = await getHost();
+  if (!host) return { error: SIGNED_OUT };
+  const failed = (): ActionResult => {
+    revalidatePath("/questions");
+    return { error: "The questions couldn’t be deleted. Try again." };
+  };
+  let deleted = 0;
+  for (const chunk of chunks([...new Set(parsed.data)])) {
+    const { data: archived, error: lookupError } = await host.supabase.from("questions").select("id").in("id", chunk).eq("org_id", host.orgId).not("archived_at", "is", null);
+    if (lookupError) return failed();
+    const archivedIds = (archived ?? []).map((row) => row.id);
+    if (!archivedIds.length) continue;
+    const { data: copies, error: copiesError } = await host.supabase
+      .from("questions")
+      .select("id, nights!questions_night_id_fkey!inner(status, imported)")
+      .in("copied_from", archivedIds)
+      .eq("org_id", host.orgId)
+      .or("status.eq.played,imported.eq.true", { referencedTable: "nights" });
+    if (copiesError) return failed();
+    const ids = [...(copies ?? []).map((row) => row.id), ...archivedIds];
+    const { data, error } = await host.supabase.from("questions").delete().in("id", ids).eq("org_id", host.orgId).select("id");
+    if (error) return failed();
+    deleted += data?.length ?? 0;
+  }
+  if (!deleted) return { error: NOT_FOUND };
   revalidatePath("/questions");
   return {};
 }

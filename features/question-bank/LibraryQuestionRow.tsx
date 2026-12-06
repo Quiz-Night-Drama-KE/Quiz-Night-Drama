@@ -9,7 +9,7 @@ import { Chip } from "@/components/ui/badge";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { FormMessage } from "@/features/auth/FormMessage";
-import { archiveLibraryQuestion, deleteLibraryQuestion, keepLibraryQuestion, restoreLibraryQuestion } from "./libraryActions";
+import { archiveLibraryQuestion, deleteArchivedQuestions, deleteLibraryQuestion, keepLibraryQuestion, restoreLibraryQuestion } from "./libraryActions";
 import { OutOfDateChip, QuestionDetailsDialog, QuestionMeta } from "./LibraryQuestionParts";
 import type { LibraryItem } from "./types";
 
@@ -30,7 +30,7 @@ function questionStart(text: string): string {
 
 /**
  * One past question as a compact row: a checkbox to select it, its number and text, then a quiet line with its type,
- * topic and answer. Details, Edit, Mark as up to date, Archive, Restore and Delete live in the row's menu.
+ * topic and answer. Details, Edit, Mark as up to date, Archive, Restore and Delete (permanently, once archived) live in the row's menu.
  */
 export function LibraryQuestionRow({ item, number, isSelected, onSelectedChange, onEdit }: Readonly<Props>) {
   const router = useRouter();
@@ -102,12 +102,12 @@ export function LibraryQuestionRow({ item, number, isSelected, onSelectedChange,
                 </DropdownMenuItem>
               </>
             )}
-            {item.canDelete && (
+            {(item.canDelete || isArchived) && (
               <>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem variant="destructive" onClick={ask("delete")}>
                   <Trash2Icon aria-hidden />
-                  Delete
+                  {isArchived ? "Delete permanently" : "Delete"}
                 </DropdownMenuItem>
               </>
             )}
@@ -131,11 +131,15 @@ export function LibraryQuestionRow({ item, number, isSelected, onSelectedChange,
       <ConfirmDialog
         open={confirming === "delete"}
         onOpenChange={(open) => !open && setConfirming(null)}
-        title="Delete this question?"
-        description={`“${item.text}” was never part of a played or imported quiz, so deleting it loses no history. You can’t undo this.`}
-        confirmLabel="Delete question"
+        title={isArchived ? "Delete this question permanently?" : "Delete this question?"}
+        description={
+          isArchived
+            ? `“${item.text}” is removed from every past night (${item.fromTitle || "untitled"} included), with the teams’ answers and results, and it may be asked again at venues that have heard it. You can’t undo this.`
+            : `“${item.text}” was never part of a played or imported quiz, so deleting it loses no history. You can’t undo this.`
+        }
+        confirmLabel={isArchived ? "Delete permanently" : "Delete question"}
         onConfirm={async () => {
-          const result = await deleteLibraryQuestion(item.id);
+          const result = isArchived ? await deleteArchivedQuestions([item.id]) : await deleteLibraryQuestion(item.id);
           if (!result.error) router.refresh();
           return result;
         }}

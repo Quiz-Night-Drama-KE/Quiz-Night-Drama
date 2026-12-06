@@ -42,17 +42,11 @@ const page = (over: Partial<LibraryPage>): LibraryPage => ({ items: [], total: 0
 
 /** Renders the page, running its async server component inside Suspense. */
 async function renderPage(params: Record<string, string> = {}) {
-  const tree = QuestionsPage({ searchParams: Promise.resolve(params) }) as ReactElement<{ children: ReactElement[] }>;
-  // The header and tip render as they are; the Suspense part's async server component is awaited by hand.
-  const parts = tree.props.children;
-  const suspense = parts.find((part) => part.type === Suspense) as ReactElement<{ children: ReactElement<Record<string, unknown>> & { type: (props: unknown) => Promise<ReactElement> } }>;
+  // The whole page, header included, is one Suspense part whose async server component is awaited by hand.
+  const suspense = QuestionsPage({ searchParams: Promise.resolve(params) }) as ReactElement<{ children: ReactElement<Record<string, unknown>> & { type: (props: unknown) => Promise<ReactElement> } }>;
+  expect(suspense.type).toBe(Suspense);
   const inner = suspense.props.children;
-  render(
-    <>
-      {parts.filter((part) => part !== suspense)}
-      {await inner.type(inner.props)}
-    </>,
-  );
+  render(await inner.type(inner.props));
 }
 
 beforeEach(() => {
@@ -99,7 +93,7 @@ describe("Questions page", () => {
     vi.mocked(listLibraryQuestions).mockResolvedValue(page({}));
     await renderPage();
     expect(screen.getByRole("heading", { name: "No questions yet" })).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: "Import past quizzes" }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("button", { name: "Import past quizzes" })).toHaveLength(1);
     expect(screen.queryByRole("search")).not.toBeInTheDocument();
   });
 

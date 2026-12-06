@@ -26,7 +26,9 @@ async function Questions({ searchParams }: Readonly<{ searchParams: SearchParams
   // A failed load shows a calm empty state with a retry, not the error page: nothing is lost.
   if (!loaded || "error" in loaded[1]) {
     return (
-      <EmptyState
+      <>
+        <QuestionsHeader />
+        <EmptyState
         title="Your questions didn’t load"
         icon={EmptyQuestionsIcon}
         action={
@@ -36,28 +38,34 @@ async function Questions({ searchParams }: Readonly<{ searchParams: SearchParams
         }
       >
         Nothing has been lost. Try again in a moment. If it keeps happening, contact support.
-      </EmptyState>
+        </EmptyState>
+      </>
     );
   }
   const [library, overview] = loaded;
   const isFiltered = hasLibraryFilters(filters);
 
   if (!library.total && !isFiltered) {
+    // The empty state's own Import button is the only one, so the header leaves it out.
     return (
-      <EmptyState title="No questions yet" icon={EmptyQuestionsIcon} action={<ImportDialog />}>
+      <>
+        <QuestionsHeader />
+        <EmptyState title="No questions yet" icon={EmptyQuestionsIcon} action={<ImportDialog />}>
         Your questions live here once you’ve played or imported a quiz. Import past quizzes from a .csv, .xlsx or .xls file and you can search them, fix out-of-date answers, and reuse them when you plan a night.
-      </EmptyState>
+        </EmptyState>
+      </>
     );
   }
 
   return (
     <>
+      <QuestionsHeader actions={<ImportDialog variant="outline" />} />
       <LibraryNotices untagged={overview.untagged} unchecked={overview.unchecked} />
       <LibraryFilters filters={filters} topics={overview.topics} total={library.total} />
       <div className="mt-3">
         {library.items.length ? (
           <>
-            <LibraryQuestionList items={library.items} startNumber={(library.page - 1) * LIBRARY_PAGE_SIZE + 1} topics={overview.topics.map((topic) => topic.name)} />
+            <LibraryQuestionList items={library.items} startNumber={(library.page - 1) * LIBRARY_PAGE_SIZE + 1} total={library.total} filters={filters} topics={overview.topics.map((topic) => topic.name)} />
             <LibraryPager filters={filters} page={library.page} pageCount={library.pageCount} pageSize={LIBRARY_PAGE_SIZE} total={library.total} />
           </>
         ) : (
@@ -73,17 +81,21 @@ async function Questions({ searchParams }: Readonly<{ searchParams: SearchParams
   );
 }
 
+function QuestionsHeader({ actions }: Readonly<{ actions?: React.ReactNode }>) {
+  return <PageHeader title="Questions" description="Every question you’ve played or imported. Fix, tidy or archive them here." actions={actions} />;
+}
+
 export default function QuestionsPage({ searchParams }: Readonly<{ searchParams: SearchParams }>) {
   return (
-    <>
-      <PageHeader
-        title="Questions"
-        description="Every question you’ve played or imported. Fix, tidy or archive them here."
-        actions={<ImportDialog variant="outline" />}
-      />
-      <Suspense fallback={<ListSkeleton />}>
-        <Questions searchParams={searchParams} />
-      </Suspense>
-    </>
+    <Suspense
+      fallback={
+        <>
+          <QuestionsHeader />
+          <ListSkeleton />
+        </>
+      }
+    >
+      <Questions searchParams={searchParams} />
+    </Suspense>
   );
 }

@@ -62,3 +62,23 @@ export async function listLibraryQuestions(filters: BankFilters, requestedPage: 
   const last = await lastUses(host, rows.map((row) => row.id));
   return { items: rows.flatMap((row) => toItem(row, last)), total, page, pageCount };
 }
+
+/** The most questions "Select all" picks at once; bulk actions take the same number. */
+export const MAX_SELECT_ALL = 5000;
+
+/** PostgREST returns at most 1,000 rows a request, so the ids are read a page at a time. */
+const ID_PAGE = 1000;
+
+/** Every question matching the filters (up to {@link MAX_SELECT_ALL}), newest first, for "Select all". */
+export async function listLibraryQuestionIds(host: Host, filters: BankFilters): Promise<string[]> {
+  if (filters.difficulty) return (await difficultyIds(host, filters)).slice(0, MAX_SELECT_ALL);
+  const ids: string[] = [];
+  for (let from = 0; from < MAX_SELECT_ALL; from += ID_PAGE) {
+    const { data, error } = await newestFirst(applyFilters(host.supabase.from("questions").select(`id, ${NIGHT_COLUMNS}`), host, filters)).range(from, from + ID_PAGE - 1);
+    if (error) throw new Error(`Couldn't load your questions: ${error.message}`);
+    const rows = (data ?? []) as unknown as { id: string }[];
+    ids.push(...rows.map((row) => row.id));
+    if (rows.length < ID_PAGE) break;
+  }
+  return ids;
+}
