@@ -9,6 +9,7 @@ import { LibraryNotices } from "@/features/question-bank/LibraryNotices";
 import { LibraryPager } from "@/features/question-bank/LibraryPager";
 import { LibraryQuestionList } from "@/features/question-bank/LibraryQuestionList";
 import { LIBRARY_PAGE_SIZE, listLibraryQuestions } from "@/features/question-bank/queries";
+import { PageTip } from "@/features/onboarding/PageTip";
 import { EmptyState, ListSkeleton, PageHeader } from "@/features/shell/PageHeader";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
@@ -81,6 +82,9 @@ export default function QuestionsPage({ searchParams }: Readonly<{ searchParams:
         description="Every question from the quizzes you’ve played or imported. Fix, tidy or archive them here; they’re the first place to look when you fill a round."
         actions={<ImportDialog variant="outline" />}
       />
+      <PageTip id="questions" title="Your question bank">
+        Questions you play or import land here. When you fill a round, pick from them; any already asked at that night’s venue are left out.
+      </PageTip>
       <Suspense fallback={<ListSkeleton />}>
         <Questions searchParams={searchParams} />
       </Suspense>

@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { EmptyLibraryIcon } from "@/components/icons";
 import { Suspense } from "react";
 import { DemoNightButton } from "@/features/nights/DemoNightButton";
-import { SwitchingGuide } from "@/features/nights/SwitchingGuide";
 import { QuizNightBrowser } from "@/features/nights/QuizNightBrowser";
 import { getRunningGame } from "@/features/live/queries";
 import { listDraftNights, listPlayedNights, listVenues } from "@/features/nights/queries";
+import { WelcomeTour } from "@/features/onboarding/WelcomeTour";
 import { SetupChecklist } from "@/features/onboarding/SetupChecklist";
 import { getSetupProgress } from "@/features/onboarding/queries";
 import { shouldShowChecklist } from "@/features/onboarding/setup";
@@ -52,7 +52,7 @@ export default function NightsPage() {
       <Suspense>
         <Setup />
       </Suspense>
-      <SwitchingGuide />
+      <WelcomeTour />
       <Suspense fallback={<ListSkeleton />}>
         <Nights />
       </Suspense>

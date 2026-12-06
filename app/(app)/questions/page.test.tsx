@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import type { ReactElement } from "react";
+import { Suspense, type ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { LibraryItem, LibraryPage } from "@/features/question-bank/types";
 
@@ -43,11 +43,13 @@ const page = (over: Partial<LibraryPage>): LibraryPage => ({ items: [], total: 0
 /** Renders the page, running its async server component inside Suspense. */
 async function renderPage(params: Record<string, string> = {}) {
   const tree = QuestionsPage({ searchParams: Promise.resolve(params) }) as ReactElement<{ children: ReactElement[] }>;
-  const suspense = tree.props.children[1] as ReactElement<{ children: ReactElement<Record<string, unknown>> & { type: (props: unknown) => Promise<ReactElement> } }>;
+  // The header and tip render as they are; the Suspense part's async server component is awaited by hand.
+  const parts = tree.props.children;
+  const suspense = parts.find((part) => part.type === Suspense) as ReactElement<{ children: ReactElement<Record<string, unknown>> & { type: (props: unknown) => Promise<ReactElement> } }>;
   const inner = suspense.props.children;
   render(
     <>
-      {tree.props.children[0]}
+      {parts.filter((part) => part !== suspense)}
       {await inner.type(inner.props)}
     </>,
   );

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Notice } from "@/components/ui/notice";
+import { PageTip } from "@/features/onboarding/PageTip";
 import { ListSkeleton, PageHeader } from "@/features/shell/PageHeader";
 import { listVenueRows } from "@/features/venues/queries";
 import { AddVenueButton, VenueList } from "@/features/venues/VenueList";
@@ -23,6 +24,9 @@ export default function VenuesPage() {
   return (
     <>
       <PageHeader title="Venues" description="The places you run quizzes. Pick one when you plan a night, so questions already asked there aren’t repeated." actions={<AddVenueButton />} />
+      <PageTip id="venues" title="At the venue">
+        When you go live, open the venue screen on the pub’s TV. It shows the questions, the countdown and the leaderboard, and the venue remembers which questions it has already heard.
+      </PageTip>
       <Suspense fallback={<ListSkeleton />}>
         <Venues />
       </Suspense>

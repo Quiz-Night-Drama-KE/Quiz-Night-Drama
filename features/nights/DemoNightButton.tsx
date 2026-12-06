@@ -6,7 +6,10 @@ import { FormMessage } from "@/features/auth/FormMessage";
 import { createDemoNight } from "./actions";
 
 /** Makes a ready-to-go sample quiz night and opens it. */
-export function DemoNightButton({ variant = "outline" }: Readonly<{ variant?: React.ComponentProps<typeof Button>["variant"] }>) {
+export function DemoNightButton({
+  variant = "outline",
+  size,
+}: Readonly<{ variant?: React.ComponentProps<typeof Button>["variant"]; size?: React.ComponentProps<typeof Button>["size"] }>) {
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
   const make = () =>
@@ -18,7 +21,7 @@ export function DemoNightButton({ variant = "outline" }: Readonly<{ variant?: Re
     });
   return (
     <>
-      <Button variant={variant} onClick={make} disabled={isPending}>
+      <Button variant={variant} size={size} onClick={make} disabled={isPending}>
         {isPending ? "Making the demo…" : "Try a demo night"}
       </Button>
       <FormMessage>{error}</FormMessage>
