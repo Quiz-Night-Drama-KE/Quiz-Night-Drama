@@ -6,12 +6,10 @@ const runningGameTitle = vi.fn<() => Promise<string | null>>();
 vi.mock("@/features/live/queries", () => ({ runningGameTitle: () => runningGameTitle() }));
 
 describe("LiveGameLinks", () => {
-  it("leads back to the host controls and opens the venue screen in a new tab", () => {
+  it("leads back to the host controls, with no venue screen link in the navbar", () => {
     render(<LiveGameLinks title="Thursday quiz" layout="header" />);
     expect(screen.getByRole("link", { name: /Live\s*Thursday quiz: open the host controls/ })).toHaveAttribute("href", "/live/game");
-    const screenLink = screen.getByRole("link", { name: "Open the venue screen (new tab)" });
-    expect(screenLink).toHaveAttribute("href", "/screen");
-    expect(screenLink).toHaveAttribute("target", "_blank");
+    expect(screen.queryByRole("link", { name: /venue screen/ })).not.toBeInTheDocument();
   });
 });
 

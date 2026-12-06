@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { MonitorIcon } from "@/components/icons";
-import { Tooltip } from "@/components/ui/tooltip";
 import { runningGameTitle } from "@/features/live/queries";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +15,7 @@ function LiveDot() {
 }
 
 /**
- * Back to the running game from any page: the host controls, and the venue screen in a new tab.
+ * Back to the running game from any page: the host controls (the venue screen opens from there).
  * In the header from 860px; a slim strip under the header on phones.
  */
 export function LiveGameLinks({ title, layout }: LiveGameLinksProps) {
@@ -36,17 +34,6 @@ export function LiveGameLinks({ title, layout }: LiveGameLinksProps) {
         <span className={cn("truncate", isHeader && "max-w-[14rem]")}>{title}</span>
         <span className="sr-only">: open the host controls</span>
       </Link>
-      <Tooltip content="Open the venue screen">
-        <a
-          href="/screen"
-          target="_blank"
-          rel="noopener"
-          aria-label="Open the venue screen (new tab)"
-          className="grid size-9 shrink-0 place-items-center rounded-pill text-ink-600 transition-colors hover:bg-ink-100 hover:text-ink-900"
-        >
-          <MonitorIcon aria-hidden className="size-4.5" />
-        </a>
-      </Tooltip>
     </div>
   );
 }
