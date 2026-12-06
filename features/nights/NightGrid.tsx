@@ -4,6 +4,7 @@ import { PaginationFor, usePagination } from "@/components/ui/pagination";
 import { useViewMode, ViewToggle } from "@/components/ui/view-toggle";
 import { NightCard } from "./NightCard";
 import { NightRow } from "./NightRow";
+import type { NightSelection } from "./nightCardParts";
 import type { Night } from "./queries";
 
 type NightGridProps = {
@@ -16,6 +17,8 @@ type NightGridProps = {
   showViewToggle?: boolean;
   /** The list's heading, shown with its count on the left of the switch, e.g. "Drafts (3)". */
   heading?: string;
+  /** Tick boxes on past nights, for export. */
+  selection?: NightSelection;
 };
 
 /** Quiz nights as cards or a compact list, 10 at a time. */
@@ -25,6 +28,7 @@ export function NightGrid({
   viewKey,
   showViewToggle = false,
   heading,
+  selection,
 }: Readonly<NightGridProps>) {
   const pager = usePagination(nights);
   const [view, setView] = useViewMode(viewKey);
@@ -55,7 +59,7 @@ export function NightGrid({
         >
           {pager.pageItems.map((night) => (
             <li key={night.id}>
-              <NightRow night={night} liveGameTitle={liveGameTitle} />
+              <NightRow night={night} liveGameTitle={liveGameTitle} selection={selection} />
             </li>
           ))}
         </ul>
@@ -66,7 +70,7 @@ export function NightGrid({
         >
           {pager.pageItems.map((night) => (
             <li key={night.id} className="grid">
-              <NightCard night={night} liveGameTitle={liveGameTitle} />
+              <NightCard night={night} liveGameTitle={liveGameTitle} selection={selection} />
             </li>
           ))}
         </ul>

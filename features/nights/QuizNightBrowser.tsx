@@ -5,7 +5,9 @@ import { SearchIcon } from "@/components/icons";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useViewMode, ViewToggle } from "@/components/ui/view-toggle";
+import { NightExportBar } from "./NightExportBar";
 import { NightGrid } from "./NightGrid";
+import { isExportable, type NightSelection } from "./nightCardParts";
 import type { Night } from "./queries";
 
 type Filter = "all" | "live" | "draft" | "played";
@@ -30,6 +32,8 @@ export function QuizNightBrowser({
 }: Readonly<{ nights: Night[]; liveGameTitle: string | null }>) {
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
+  // Past nights ticked for export, kept across filters and pages.
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   // The switch sits beside the filters; the list below follows the same choice.
   const [view, setView] = useViewMode("plan");
   const search = query.trim().toLowerCase();
@@ -43,6 +47,13 @@ export function QuizNightBrowser({
     : filter === "draft"
       ? "Nothing coming up. Start a new quiz night from Create."
       : "No past nights yet. A night shows here once you’ve run it, or when you import a past quiz.";
+  const selectableIds = shown.filter(isExportable).map((night) => night.id);
+  const selection: NightSelection = {
+    isSelected: (nightId) => selectedIds.includes(nightId),
+    toggle: (nightId, selected) => setSelectedIds((ids) => (selected ? [...ids.filter((other) => other !== nightId), nightId] : ids.filter((other) => other !== nightId))),
+  };
+  const selectAll = (selected: boolean) =>
+    setSelectedIds((ids) => (selected ? [...new Set([...ids, ...selectableIds])] : ids.filter((nightId) => !selectableIds.includes(nightId))));
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -72,8 +83,9 @@ export function QuizNightBrowser({
           <ViewToggle value={view} onChange={setView} label="Show nights as" />
         </div>
       </div>
+      <NightExportBar selectableIds={selectableIds} selectedIds={selectedIds} onSelectAll={selectAll} onClear={() => setSelectedIds([])} />
       {shown.length ? (
-        <NightGrid nights={shown} liveGameTitle={liveGameTitle} viewKey="plan" />
+        <NightGrid nights={shown} liveGameTitle={liveGameTitle} viewKey="plan" selection={selection} />
       ) : (
         <p className="rounded-lg border-[1.5px] border-dashed border-ink-200 bg-ink-50 px-4 py-8 text-center text-ink-600">{emptyMessage}</p>
       )}

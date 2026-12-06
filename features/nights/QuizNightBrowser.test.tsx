@@ -4,6 +4,10 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/features/live/actions", () => ({ startGame: vi.fn(async () => ({})) }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+const exportNightResults = vi.fn(async (ids: string[]) => ({ sheets: ids.map((id) => ({ id, title: id, nightDate: "2026-11-20", rows: [["x"]] })) }));
+vi.mock("./exportActions", () => ({ exportNightResults: (ids: string[]) => exportNightResults(ids) }));
+const saveResults = vi.fn(async () => {});
+vi.mock("./exportFiles", () => ({ saveResults: (...args: unknown[]) => saveResults(...(args as [])) }));
 
 const { QuizNightBrowser } = await import("./QuizNightBrowser");
 
@@ -84,5 +88,60 @@ describe("QuizNightBrowser with a night live", () => {
   it("has no Live now filter when nothing is live", () => {
     render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
     expect(screen.queryByRole("button", { name: /Live now/ })).not.toBeInTheDocument();
+  });
+});
+
+describe("QuizNightBrowser selection and export", () => {
+  const box = (title: string) => screen.queryByRole("checkbox", { name: `Select ${title} for export` });
+
+  it("gives past nights a tick box in the list and on cards, and upcoming ones none", async () => {
+    render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
+    expect(box("Last Friday")).toBeInTheDocument();
+    expect(box("Old pub quiz")).toBeInTheDocument();
+    expect(box("Next Friday")).not.toBeInTheDocument();
+    expect(screen.getByText("Only past nights have results to export.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Cards" }));
+    expect(box("Two weeks ago")).toBeInTheDocument();
+    expect(box("Next Friday")).not.toBeInTheDocument();
+  });
+
+  it("shows the bar once a night is ticked, selects all past nights in the filter, and clears", async () => {
+    render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
+    expect(screen.queryByText(/selected$/)).not.toBeInTheDocument();
+    await userEvent.click(box("Last Friday")!);
+    expect(screen.getByText("1 selected")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Export" })).toBeEnabled();
+
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select all past nights (3)" }));
+    expect(screen.getByText("3 selected")).toBeInTheDocument();
+    expect(box("Old pub quiz")).toBeChecked();
+    expect(screen.getByText(/browser may ask to allow several downloads/)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(screen.queryByText(/selected$/)).not.toBeInTheDocument();
+    expect(box("Last Friday")).not.toBeChecked();
+  });
+
+  it("exports the ticked nights as Excel or CSV", async () => {
+    render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
+    await userEvent.click(box("Last Friday")!);
+    await userEvent.click(box("Old pub quiz")!);
+    await userEvent.click(screen.getByRole("button", { name: "Export" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Export as CSV" }));
+    expect(exportNightResults).toHaveBeenCalledWith(["p1", "i1"]);
+    expect(saveResults).toHaveBeenCalledWith(expect.arrayContaining([expect.objectContaining({ id: "p1" })]), "csv");
+
+    await userEvent.click(screen.getByRole("button", { name: "Export" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Export as Excel (.xlsx)" }));
+    expect(saveResults).toHaveBeenLastCalledWith(expect.any(Array), "xlsx");
+  });
+
+  it("shows why an export failed", async () => {
+    exportNightResults.mockResolvedValueOnce({ error: "The results couldn’t be loaded. Try again." } as never);
+    render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
+    await userEvent.click(box("Last Friday")!);
+    await userEvent.click(screen.getByRole("button", { name: "Export" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Export as CSV" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("The results couldn’t be loaded");
   });
 });

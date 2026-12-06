@@ -2,6 +2,8 @@ import Link from "next/link";
 import { PlayIcon } from "@/components/icons";
 import { buttonVariants } from "@/components/ui/button";
 import { Chip } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
+import { cn } from "@/lib/utils";
 import { StartNightButton } from "@/features/live/StartNightButton";
 import type { Night } from "./queries";
 
@@ -38,8 +40,30 @@ export function questionCountLabel(count: number): string {
   return `${count} question${count === 1 ? "" : "s"}`;
 }
 
+/** Which nights are ticked for export, and how to tick one. */
+export type NightSelection = { isSelected: (nightId: string) => boolean; toggle: (nightId: string, selected: boolean) => void };
+
+/** Past nights (played in the app or imported) have results to export; upcoming and live ones don't yet. */
+export function isExportable(night: Night): boolean {
+  return night.status === "played";
+}
+
+/** The tick box that picks a past night for export. Sits above the card's or row's covering link. */
+export function SelectNightBox({ night, selection, className }: Readonly<{ night: Night; selection: NightSelection; className?: string }>) {
+  return (
+    <Checkbox
+      aria-label={`Select ${night.title} for export`}
+      checked={selection.isSelected(night.id)}
+      onCheckedChange={(checked) => selection.toggle(night.id, checked)}
+      className={cn("z-10", className)}
+    />
+  );
+}
+
 export type NightCardProps = {
   night: Night;
+  /** On the Nights list: past nights get a tick box for export. */
+  selection?: NightSelection;
   /** Set on Plan: draft cards get a Go live button. "" means no game is running. */
   liveGameTitle?: string | null;
 };

@@ -3,11 +3,11 @@ import Link from "next/link";
 import { Chip } from "@/components/ui/badge";
 import { formatLongDate } from "@/lib/nights/dates";
 import { cn } from "@/lib/utils";
-import { DateTile, NightAction, NightStatusChip, type NightCardProps, nightHref } from "./nightCardParts";
+import { DateTile, isExportable, NightAction, NightStatusChip, type NightCardProps, nightHref, SelectNightBox } from "./nightCardParts";
 
 export { DateTile, goLiveBlocker } from "./nightCardParts";
 
-export function NightCard({ night, liveGameTitle }: Readonly<NightCardProps>) {
+export function NightCard({ night, liveGameTitle, selection }: Readonly<NightCardProps>) {
   const canGoLive = night.status === "draft" && liveGameTitle !== undefined;
   const titleId = `night-${night.id}-title`;
   const href = nightHref(night);
@@ -35,6 +35,7 @@ export function NightCard({ night, liveGameTitle }: Readonly<NightCardProps>) {
           </p>
           <NightStatusChip night={night} />
         </div>
+        {selection && isExportable(night) && <SelectNightBox night={night} selection={selection} className="mt-0.5" />}
       </div>
       {/* Pinned to the bottom, so cards in a row end level: Go live for upcoming nights, the counts for past ones. */}
       <div className="relative z-10 mt-auto flex min-h-14 flex-wrap items-center justify-between gap-2 border-t border-ink-100 pt-3">
