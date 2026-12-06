@@ -6,12 +6,13 @@ export const metadata: Metadata = { title: "Privacy Policy – Quiz Night Drama"
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="19 October 2026">
+    <LegalPage title="Privacy Policy" updated="6 December 2026">
       <p>
         Quiz Night Drama (“we”, “us”) is run by {OPERATOR_NAME}, Kenya. This policy explains what personal data we handle when
         hosts use Quiz Night Drama to plan and run quiz nights, and when teams play
-        on their phones. We act under the Kenya Data Protection Act, 2019 and
-        are [registered / applying to register] with the Office of the Data
+        on their phones. We act under the Kenya Data Protection Act, 2019.
+        Quiz Night Drama is not a commercial service and currently serves a
+        single host, so we are not registered with the Office of the Data
         Protection Commissioner.
       </p>
 
