@@ -9,12 +9,16 @@ const saveVenue = vi.fn<(id: string | null, input: Record<string, string>) => Pr
 const archiveVenue = vi.fn<(id: string) => Promise<{ error?: string }>>();
 const restoreVenue = vi.fn<(id: string) => Promise<{ error?: string }>>();
 const deleteVenue = vi.fn<(id: string) => Promise<{ error?: string }>>();
+const archiveVenues = vi.fn<(ids: string[]) => Promise<{ error?: string }>>();
+const restoreVenues = vi.fn<(ids: string[]) => Promise<{ error?: string }>>();
 const refresh = vi.fn();
 vi.mock("./actions", () => ({
   saveVenue: (id: string | null, input: Record<string, string>) => saveVenue(id, input),
   archiveVenue: (id: string) => archiveVenue(id),
   restoreVenue: (id: string) => restoreVenue(id),
   deleteVenue: (id: string) => deleteVenue(id),
+  archiveVenues: (ids: string[]) => archiveVenues(ids),
+  restoreVenues: (ids: string[]) => restoreVenues(ids),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh, push: vi.fn() }) }));
 
@@ -35,6 +39,12 @@ beforeEach(() => {
   restoreVenue.mockResolvedValue({});
   deleteVenue.mockResolvedValue({});
 });
+
+/** Opens a venue's ⋯ menu and picks an item. */
+async function chooseAction(name: string, item: string) {
+  await userEvent.click(screen.getByRole("button", { name: `Actions for ${name}` }));
+  await userEvent.click(await screen.findByRole("menuitem", { name: item }));
+}
 
 describe("VenueList", () => {
   it("explains what venues are for when there are none, and still offers Add venue", () => {
@@ -58,31 +68,42 @@ describe("VenueList", () => {
     expect(screen.getByRole("heading", { name: "Westlands Pub" }).closest("li")).toHaveTextContent("No nights played here yet");
   });
 
-  it("shows venues as rows by default, or as cards, keeping the choice", async () => {
-    localStorage.clear();
+  it("lists venues in one bordered table like Questions, with a checkbox and a menu per row", () => {
     render(<VenueList venues={[venue({}), venue({ id: "v2", name: "Westlands Pub" })]} />);
-    const list = () => screen.getByRole("heading", { name: "Kilimani Taproom" }).closest("ul") as HTMLElement;
-    expect(screen.getByRole("button", { name: "List" })).toHaveAttribute("aria-pressed", "true");
-    expect(list().className).not.toMatch(/grid-cols/);
-    await userEvent.click(screen.getByRole("button", { name: "Cards" }));
-    expect(list().className).toMatch(/grid-cols/);
-    // In a card, the actions sit along the bottom edge, below the name.
-    const card = screen.getByRole("heading", { name: "Kilimani Taproom" }).closest("li") as HTMLElement;
-    expect(card.className).toMatch(/flex-col/);
-    expect(localStorage.getItem("view:venues")).toBe("cards");
-    localStorage.clear();
+    expect(screen.getByRole("list", { name: "Venues" })).toBeInTheDocument();
+    expect(screen.getByText("Select all (2)")).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Select Kilimani Taproom" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Actions for Westlands Pub" })).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Show venues as" })).not.toBeInTheDocument();
   });
 
-  it("always shows Delete, disabled with the reason when quiz nights use the venue", async () => {
+  it("always offers Delete, disabled with the reason when quiz nights use the venue", async () => {
     render(<><AddVenueButton /><VenueList venues={[venue({}), venue({ id: "v2", name: "Westlands Pub", nightCount: 1 })]} /></>);
-    expect(screen.getByRole("button", { name: "Delete Kilimani Taproom" })).toBeEnabled();
-    const blocked = screen.getByRole("button", { name: "Delete Westlands Pub" });
-    expect(blocked).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "Actions for Westlands Pub" }));
+    const blocked = await screen.findByRole("menuitem", { name: "Delete" });
+    expect(blocked).toHaveAttribute("aria-disabled", "true");
     // A draft night counts too, even though nothing has been played there yet.
-    const reason = "1 quiz night uses this venue, so it can’t be deleted. Archive it instead to hide it from the venue picker.";
-    expect(blocked).toHaveAccessibleDescription(reason);
-    await userEvent.hover(blocked.parentElement as HTMLElement);
-    await waitFor(() => expect(screen.getAllByText(reason)).toHaveLength(2));
+    expect(screen.getByText("1 quiz night uses this venue, so it can’t be deleted. Archive it instead to hide it from the venue picker.")).toBeInTheDocument();
+  });
+
+  it("archives the selected venues together after one confirmation", async () => {
+    archiveVenues.mockResolvedValue({});
+    render(<VenueList venues={[venue({}), venue({ id: "v2", name: "Westlands Pub" })]} />);
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select all venues" }));
+    expect(screen.getByText("2 selected")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Archive" }));
+    await userEvent.click(within(await screen.findByRole("alertdialog", { name: "Archive 2 venues?" })).getByRole("button", { name: "Archive 2 venues" }));
+    await waitFor(() => expect(archiveVenues).toHaveBeenCalledWith(["v1", "v2"]));
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+  });
+
+  it("restores selected archived venues", async () => {
+    restoreVenues.mockResolvedValue({});
+    render(<VenueList venues={[venue({ id: "v2", name: "Old Pub", archivedAt: "2026-11-01T00:00:00Z" })]} />);
+    await userEvent.click(screen.getByRole("button", { name: /Archived \(1\)/ }));
+    await userEvent.click(await screen.findByRole("checkbox", { name: "Select all archived venues" }));
+    await userEvent.click(screen.getByRole("button", { name: "Restore" }));
+    await waitFor(() => expect(restoreVenues).toHaveBeenCalledWith(["v2"]));
   });
 
   it("adds a venue", async () => {
@@ -101,7 +122,7 @@ describe("VenueList", () => {
   it("edits a venue with its values filled in, and shows the unique-name error", async () => {
     saveVenue.mockResolvedValue({ errors: { name: "You already have a venue called “Westlands Pub”." } });
     render(<><AddVenueButton /><VenueList venues={[venue({})]} /></>);
-    await userEvent.click(screen.getByRole("button", { name: "Edit Kilimani Taproom" }));
+    await chooseAction("Kilimani Taproom", "Edit");
     const dialog = await screen.findByRole("dialog", { name: "Edit Kilimani Taproom" });
     expect(within(dialog).getByLabelText(/Name/)).toHaveValue("Kilimani Taproom");
 
@@ -116,7 +137,7 @@ describe("VenueList", () => {
 
   it("asks before discarding an edit", async () => {
     render(<><AddVenueButton /><VenueList venues={[venue({})]} /></>);
-    await userEvent.click(screen.getByRole("button", { name: "Edit Kilimani Taproom" }));
+    await chooseAction("Kilimani Taproom", "Edit");
     const dialog = await screen.findByRole("dialog");
     await userEvent.type(within(dialog).getByLabelText(/Name/), " East");
     await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
@@ -128,7 +149,7 @@ describe("VenueList", () => {
 
   it("archives after confirming", async () => {
     render(<><AddVenueButton /><VenueList venues={[venue({})]} /></>);
-    await userEvent.click(screen.getByRole("button", { name: "Archive Kilimani Taproom" }));
+    await chooseAction("Kilimani Taproom", "Archive");
     expect(await screen.findByRole("alertdialog", { name: "Archive Kilimani Taproom?" })).toBeInTheDocument();
     expect(archiveVenue).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole("button", { name: "Archive venue" }));
@@ -143,14 +164,14 @@ describe("VenueList", () => {
 
     await userEvent.click(toggle);
     expect(await screen.findByText("Old Pub")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Restore Old Pub" }));
+    await chooseAction("Old Pub", "Restore");
     await waitFor(() => expect(restoreVenue).toHaveBeenCalledWith("v2"));
     await waitFor(() => expect(refresh).toHaveBeenCalled());
   });
 
   it("deletes an unused venue after confirming", async () => {
     render(<><AddVenueButton /><VenueList venues={[venue({})]} /></>);
-    await userEvent.click(screen.getByRole("button", { name: "Delete Kilimani Taproom" }));
+    await chooseAction("Kilimani Taproom", "Delete");
     await userEvent.click(await screen.findByRole("button", { name: "Delete venue" }));
     await waitFor(() => expect(deleteVenue).toHaveBeenCalledWith("v1"));
   });

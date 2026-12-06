@@ -8,7 +8,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/auth/host", () => ({ getHost: vi.fn() }));
 
-const { saveVenue, archiveVenue, restoreVenue, deleteVenue } = await import("./actions");
+const { saveVenue, archiveVenue, archiveVenues, restoreVenue, restoreVenues, deleteVenue } = await import("./actions");
 const { ensureVenue } = await import("@/lib/venues/ensureVenue");
 
 const ORG = "00000000-0000-4000-8000-000000000001";
@@ -96,7 +96,8 @@ describe("archiveVenue and restoreVenue", () => {
     expect(await archiveVenue(VENUE)).toEqual({});
     const update = writes(queries, "update")[0];
     expect((update.payload as { archived_at: string }).archived_at).toMatch(/^\d{4}-/);
-    expect(hasEq(update, "id", VENUE) && hasEq(update, "org_id", ORG)).toBe(true);
+    expect(update.filters).toContainEqual(["in", "id", [VENUE]]);
+    expect(hasEq(update, "org_id", ORG)).toBe(true);
   });
 
   it("restores by clearing the timestamp", async () => {
@@ -108,6 +109,25 @@ describe("archiveVenue and restoreVenue", () => {
   it("reports a venue that isn't theirs", async () => {
     signIn();
     expect(await archiveVenue(VENUE)).toEqual({ error: "That venue couldn’t be found." });
+  });
+});
+
+describe("archiveVenues and restoreVenues", () => {
+  const OTHER = "00000000-0000-4000-8000-0000000000aa";
+
+  it("reject an empty list or a bad id before checking the session", async () => {
+    expect(await archiveVenues([])).toEqual({ error: "That venue couldn’t be found." });
+    expect(await restoreVenues(["nope"])).toEqual({ error: "That venue couldn’t be found." });
+  });
+
+  it("change every venue in one query, within the organization", async () => {
+    const { queries } = signIn((query) => (query.action === "update" ? { data: [{ id: VENUE }, { id: OTHER }] } : undefined));
+    expect(await archiveVenues([VENUE, OTHER, VENUE])).toEqual({});
+    const update = writes(queries, "update")[0];
+    expect(update.filters).toContainEqual(["in", "id", [VENUE, OTHER]]);
+    expect(hasEq(update, "org_id", ORG)).toBe(true);
+    signIn((query) => (query.action === "update" ? { error: { message: "x" } } : undefined));
+    expect(await restoreVenues([VENUE])).toEqual({ error: "The venues couldn’t be restored. Try again." });
   });
 });
 

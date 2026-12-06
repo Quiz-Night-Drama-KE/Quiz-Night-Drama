@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { type ActionResult, id, SIGNED_OUT, UNIQUE_VIOLATION } from "@/lib/actions/common";
 import { getHost } from "@/lib/auth/host";
 import { type VenueField, type VenueInput, type VenueResult, venueSchema } from "./schema";
@@ -54,11 +55,15 @@ export async function saveVenue(venueId: string | null, input: VenueInput): Prom
   return {};
 }
 
-async function setArchived(venueId: string, archivedAt: string | null, failure: string): Promise<ActionResult> {
-  if (!id.safeParse(venueId).success) return { error: NOT_FOUND };
+/** The most venues one bulk archive or restore changes. */
+const MAX_BULK_VENUES = 200;
+
+async function setArchived(venueIds: string[], archivedAt: string | null, failure: string): Promise<ActionResult> {
+  const parsed = z.array(id).min(1).max(MAX_BULK_VENUES).safeParse(venueIds);
+  if (!parsed.success) return { error: NOT_FOUND };
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };
-  const { data, error } = await host.supabase.from("venues").update({ archived_at: archivedAt }).eq("id", venueId).eq("org_id", host.orgId).select("id");
+  const { data, error } = await host.supabase.from("venues").update({ archived_at: archivedAt }).in("id", [...new Set(parsed.data)]).eq("org_id", host.orgId).select("id");
   if (error) return { error: failure };
   if (!data?.length) return { error: NOT_FOUND };
   refresh();
@@ -67,11 +72,21 @@ async function setArchived(venueId: string, archivedAt: string | null, failure: 
 
 /** Hides a venue from the pickers. Its nights and history stay. */
 export async function archiveVenue(venueId: string): Promise<ActionResult> {
-  return setArchived(venueId, new Date().toISOString(), "The venue couldn’t be archived. Try again.");
+  return setArchived([venueId], new Date().toISOString(), "The venue couldn’t be archived. Try again.");
 }
 
 export async function restoreVenue(venueId: string): Promise<ActionResult> {
-  return setArchived(venueId, null, "The venue couldn’t be restored. Try again.");
+  return setArchived([venueId], null, "The venue couldn’t be restored. Try again.");
+}
+
+/** Archives several venues at once, each as {@link archiveVenue} would. */
+export async function archiveVenues(venueIds: string[]): Promise<ActionResult> {
+  return setArchived(venueIds, new Date().toISOString(), "The venues couldn’t be archived. Try again.");
+}
+
+/** Restores several archived venues at once. */
+export async function restoreVenues(venueIds: string[]): Promise<ActionResult> {
+  return setArchived(venueIds, null, "The venues couldn’t be restored. Try again.");
 }
 
 /** Deletes a venue that no night has used. One with nights is archived instead, so history keeps its name. */
