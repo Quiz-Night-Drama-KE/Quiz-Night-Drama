@@ -1,10 +1,11 @@
 "use client";
 
-import { ExternalLinkIcon, MonitorIcon } from "@/components/icons";
+import { EllipsisIcon, ExternalLinkIcon, MonitorIcon } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { FormMessage } from "@/features/auth/FormMessage";
 import type { HostStep } from "@/lib/live/state";
 import { abandonGame, advance } from "./actions";
@@ -23,6 +24,7 @@ export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinU
   const router = useRouter();
   const notify = useGameEvents(game.id, () => router.refresh());
   const [error, setError] = useState("");
+  const [isEndDialogOpen, setIsEndDialogOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   const run = (action: () => Promise<{ error?: string }>) =>
@@ -62,12 +64,19 @@ export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinU
             Open the venue screen
             <ExternalLinkIcon aria-hidden className="size-3.5" />
           </a>
-          <ConfirmDialog
-            trigger={
-              <Button variant="destructive" size="sm">
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button variant="outline" size="sm" aria-label="Game options" />}>
+              <EllipsisIcon aria-hidden />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem variant="destructive" onClick={() => setIsEndDialogOpen(true)}>
                 End without saving
-              </Button>
-            }
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <ConfirmDialog
+            open={isEndDialogOpen}
+            onOpenChange={setIsEndDialogOpen}
             title="End this quiz without saving?"
             description="Scores are deleted and questions won’t be marked as used. The quiz goes back to Quiz nights as a draft."
             confirmLabel="End quiz"

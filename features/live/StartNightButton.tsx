@@ -1,6 +1,7 @@
 "use client";
 
 import { PlayIcon } from "@/components/icons";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
@@ -22,10 +23,12 @@ type StartNightButtonProps = {
   blocker?: string;
   /** Where the reason shows: under the button (cards and rows), or in a tooltip on hover (the night's page). */
   showReason?: "text" | "tooltip";
+  /** Where to fix the blocker, when there is a page for it: shown as a link beside the reason (text mode). */
+  fixHref?: string | null;
   size?: "sm" | "default";
 };
 
-export function StartNightButton({ nightId, blocker = "", showReason = "text", size = "sm" }: Readonly<StartNightButtonProps>) {
+export function StartNightButton({ nightId, blocker = "", showReason = "text", fixHref = null, size = "sm" }: Readonly<StartNightButtonProps>) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [playersPerTeam, setPlayersPerTeam] = useState("");
@@ -63,6 +66,14 @@ export function StartNightButton({ nightId, blocker = "", showReason = "text", s
       {blocker && showReason === "text" && (
         <p id={`${nightId}-blocker`} className="text-sm text-ink-600">
           {blocker}
+          {fixHref && (
+            <>
+              {" "}
+              <Link href={fixHref} className="font-bold text-link underline decoration-indigo-200 underline-offset-3 hover:decoration-2">
+                Fix it
+              </Link>
+            </>
+          )}
         </p>
       )}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>

@@ -203,12 +203,22 @@ describe("HostControls", () => {
 
   it("only ends without saving once the host types to confirm", async () => {
     render(<HostControls game={base} joinUrl="" />);
-    await userEvent.click(screen.getByRole("button", { name: "End without saving" }));
+    await userEvent.click(screen.getByRole("button", { name: "Game options" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "End without saving" }));
     const confirm = screen.getByRole("button", { name: "End quiz" });
     expect(confirm).toBeDisabled();
     await userEvent.type(screen.getByLabelText(/to confirm/), "end quiz");
     await userEvent.click(confirm);
     await waitFor(() => expect(actions.abandonGame).toHaveBeenCalledWith("g"));
+  });
+
+  it("keeps the destructive End without saving out of the header until Game options is opened", async () => {
+    render(<HostControls game={base} joinUrl="" />);
+    expect(screen.queryByRole("button", { name: "End without saving" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "End without saving" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Game options" }));
+    expect(await screen.findByRole("menuitem", { name: "End without saving" })).toBeInTheDocument();
+    expect(actions.abandonGame).not.toHaveBeenCalled();
   });
 
   it("shows the round's answers first, and its rankings on a tab of their own", async () => {
@@ -307,6 +317,28 @@ describe("HostControls", () => {
       await userEvent.click(screen.getByRole("button", { name: "Reveal 2nd runner-up" }));
       await waitFor(() => expect(actions.revealPlace).toHaveBeenCalledWith("g", 3));
       expect(screen.getByRole("button", { name: "End the quiz" })).toBeEnabled();
+    });
+
+    it("asks before ending the quiz, naming the leader, and offers the results first", async () => {
+      render(<HostControls game={final} joinUrl="" />);
+      await userEvent.click(screen.getByRole("button", { name: "End the quiz" }));
+      const dialog = await screen.findByRole("alertdialog", { name: "End the quiz for everyone?" });
+      expect(actions.closeGame).not.toHaveBeenCalled();
+      expect(dialog).toHaveTextContent("Phones and the venue screen will show the quiz is over");
+      expect(dialog).toHaveTextContent("Kilimani Taproom");
+      expect(dialog).toHaveTextContent("Brainiacs leads with");
+      expect(within(dialog).getByRole("button", { name: "Download results first" })).toBeInTheDocument();
+      await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+      expect(actions.closeGame).not.toHaveBeenCalled();
+    });
+
+    it("ends the quiz only after confirming", async () => {
+      actions.closeGame.mockResolvedValue({});
+      render(<HostControls game={final} joinUrl="" />);
+      await userEvent.click(screen.getByRole("button", { name: "End the quiz" }));
+      const dialog = await screen.findByRole("alertdialog");
+      await userEvent.click(within(dialog).getByRole("button", { name: "End the quiz" }));
+      await waitFor(() => expect(actions.closeGame).toHaveBeenCalledWith("g"));
     });
 
     it("moves on to the next place once one is on screen", async () => {

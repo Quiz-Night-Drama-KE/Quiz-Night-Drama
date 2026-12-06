@@ -31,6 +31,11 @@ export function PlayerHeader({ view, isSoundOn, toggleSound }: Readonly<Props>) 
         <div className="min-w-0">
           <h1 className="truncate font-display text-[1.5rem] leading-tight font-extrabold">{view.team.name}</h1>
           <p className="truncate text-sm text-ink-600">{view.title}</p>
+          {view.team.code && (
+            <p className="truncate text-sm text-ink-600">
+              Team code <code className="font-mono font-bold tracking-[0.1em] text-ink-900">{view.team.code}</code>
+            </p>
+          )}
         </div>
       </div>
       <div className="flex items-center gap-1">

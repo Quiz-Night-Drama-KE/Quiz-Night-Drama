@@ -9,8 +9,8 @@ describe("ScreenContent with no game running", () => {
     expect(screen.getByText("Waiting for the host")).toBeInTheDocument();
     const steps = screen.getAllByRole("listitem");
     expect(steps.map((step) => step.textContent)).toEqual([
-      "1On your phone or laptop, open Go live",
-      "2Start tonight’s night",
+      "1On your laptop, open Nights",
+      "2Press Go live on tonight’s quiz",
       "3The QR code and PIN appear here for teams to join",
     ]);
   });

@@ -73,3 +73,18 @@ describe("StartNightButton reason in a tooltip", () => {
     expect(await screen.findByRole("dialog", { name: "Before you go live" })).toBeInTheDocument();
   });
 });
+
+describe("StartNightButton blocker", () => {
+  it("shows why Go live is disabled as visible text, with a link to fix it", () => {
+    render(<StartNightButton nightId="n1" blocker="2 questions to review." fixHref="/somewhere/n1" />);
+    expect(screen.getByRole("button", { name: "Go live" })).toBeDisabled();
+    expect(screen.getByText(/2 questions to review\./)).toBeVisible();
+    expect(screen.getByRole("link", { name: "Fix it" })).toHaveAttribute("href", "/somewhere/n1");
+  });
+
+  it("shows no link when there is nowhere to fix it", () => {
+    render(<StartNightButton nightId="n1" blocker="Another night is live." />);
+    expect(screen.getByText("Another night is live.")).toBeVisible();
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
+});

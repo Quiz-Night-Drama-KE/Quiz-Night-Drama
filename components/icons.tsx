@@ -31,6 +31,7 @@ import {
   CopyIcon as Copy,
   CursorClickIcon as CursorClick,
   DotsSixVerticalIcon as DotsSixVertical,
+  DotsThreeIcon as DotsThree,
   EnvelopeSimpleIcon as EnvelopeSimple,
   EyeIcon as Eye,
   EyeSlashIcon as EyeSlash,
@@ -158,6 +159,7 @@ export const MusicIcon = bold(MusicNotes, "MusicIcon");
 export const LockIcon = bold(LockSimple, "LockIcon");
 export const CardsViewIcon = bold(SquaresFour, "CardsViewIcon");
 export const DragHandleIcon = bold(DotsSixVertical, "DragHandleIcon");
+export const EllipsisIcon = bold(DotsThree, "EllipsisIcon");
 export const BoldIcon = bold(TextB, "BoldIcon");
 export const ItalicIcon = bold(TextItalic, "ItalicIcon");
 export const BulletListIcon = bold(ListBullets, "BulletListIcon");

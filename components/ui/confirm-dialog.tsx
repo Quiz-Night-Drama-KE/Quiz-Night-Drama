@@ -8,8 +8,15 @@ import { Input } from "@/components/ui/input"
 import { Notice } from "@/components/ui/notice"
 
 type ConfirmDialogProps = {
-  /** The button that opens the dialog. */
-  trigger: React.ReactElement
+  /** The button that opens the dialog. Leave out when opening it from elsewhere (e.g. a menu item) with open/onOpenChange. */
+  trigger?: React.ReactElement
+  /** Controlled open state, for dialogs opened from a menu (whose popup unmounts when it closes). */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  /** Extra content under the description, e.g. a way to export data first. */
+  extra?: React.ReactNode
+  /** Shown on the confirm button while working. Default: "Deleting…". */
+  pendingLabel?: string
   title: string
   /** Name the thing and the consequence, e.g. "This removes the round and its 8 questions. You can’t undo this." */
   description: string
@@ -41,8 +48,13 @@ function CopyButton({ text }: Readonly<{ text: string }>) {
 }
 
 /** Every delete asks first (design.md, section 5). Cancel has focus when it opens. */
-function ConfirmDialog({ trigger, title, description, confirmLabel, onConfirm, typeToConfirm }: Readonly<ConfirmDialogProps>) {
-  const [isOpen, setIsOpen] = React.useState(false)
+function ConfirmDialog({ trigger, open, onOpenChange, extra, pendingLabel = "Deleting…", title, description, confirmLabel, onConfirm, typeToConfirm }: Readonly<ConfirmDialogProps>) {
+  const [internalOpen, setInternalOpen] = React.useState(false)
+  const isOpen = open ?? internalOpen
+  const setIsOpen = (next: boolean) => {
+    setInternalOpen(next)
+    onOpenChange?.(next)
+  }
   const [typed, setTyped] = React.useState("")
   const confirmFieldId = React.useId()
   const isConfirmed = !typeToConfirm || typed.trim().toLowerCase() === typeToConfirm.trim().toLowerCase()
@@ -71,7 +83,7 @@ function ConfirmDialog({ trigger, title, description, confirmLabel, onConfirm, t
         }
       }}
     >
-      <AlertDialog.Trigger render={trigger} />
+      {trigger && <AlertDialog.Trigger render={trigger} />}
       <AlertDialog.Portal>
         <AlertDialog.Backdrop className="fixed inset-0 z-50 bg-ink-900/40 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
         <AlertDialog.Popup
@@ -83,6 +95,7 @@ function ConfirmDialog({ trigger, title, description, confirmLabel, onConfirm, t
           </span>
           <AlertDialog.Title className="font-display text-2xl leading-tight font-extrabold">{title}</AlertDialog.Title>
           <AlertDialog.Description className="text-ink-600">{description}</AlertDialog.Description>
+          {extra}
           {typeToConfirm && (
             <div className="grid gap-1.5">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -104,7 +117,7 @@ function ConfirmDialog({ trigger, title, description, confirmLabel, onConfirm, t
           <div className="flex flex-col-reverse gap-2 border-t border-ink-200 pt-3 min-[460px]:flex-row min-[460px]:justify-end [&>*]:w-full min-[460px]:[&>*]:w-auto">
             <AlertDialog.Close render={<Button ref={cancelRef} variant="outline" />}>Cancel</AlertDialog.Close>
             <Button variant="destructive-solid" onClick={confirm} disabled={isPending || !isConfirmed}>
-              {isPending ? "Deleting…" : confirmLabel}
+              {isPending ? pendingLabel : confirmLabel}
             </Button>
           </div>
         </AlertDialog.Popup>

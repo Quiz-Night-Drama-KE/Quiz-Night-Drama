@@ -36,18 +36,22 @@ describe("NightCard Go live", () => {
     render(<NightCard night={draft("Add a round to get started.")} liveGameTitle={null} />);
     const goLive = screen.getByRole("button", { name: "Go live" });
     expect(goLive).toBeDisabled();
-    expect(goLive).toHaveAccessibleDescription("Add a round to get started.");
-    // The reason is in a tooltip, not printed on the card (the one copy is for screen readers).
-    expect(screen.getAllByText("Add a round to get started.")).toHaveLength(1);
-    expect(screen.getByText("Add a round to get started.")).toHaveClass("sr-only");
+    expect(goLive).toHaveAccessibleDescription(/^Add a round to get started\./);
+    // The reason is printed under the button, with a link to the night to fix it.
+    const reason = screen.getByText(/Add a round to get started\./);
+    expect(reason).toBeVisible();
+    expect(reason).not.toHaveClass("sr-only");
+    const nightPage = screen.getByRole("link", { name: /Friday quiz/ }).getAttribute("href");
+    expect(screen.getByRole("link", { name: "Fix it" })).toHaveAttribute("href", nightPage);
   });
 
   it("disables Go live while another night is live", () => {
     render(<NightCard night={draft("")} liveGameTitle="Thursday quiz" />);
     const goLive = screen.getByRole("button", { name: "Go live" });
     expect(goLive).toBeDisabled();
-    // Why is in a tooltip (and read to screen readers), not printed under the button.
-    expect(goLive).toHaveAccessibleDescription("Thursday quiz is live right now. Only one night can run at a time: resume or end it first.");
+    expect(goLive).toHaveAccessibleDescription(/Thursday quiz is live right now\. Only one night can run at a time: resume or end it first\./);
+    expect(screen.getByText(/Thursday quiz is live right now/)).toBeVisible();
+    expect(screen.getByRole("link", { name: "Fix it" })).toHaveAttribute("href", "/live/game");
   });
 
   it("has no Go live outside Plan", () => {

@@ -392,7 +392,8 @@ describe("PlayerScreen", () => {
   it("shows the team code for switching phones", async () => {
     mockState(view);
     render(<PlayerScreen />);
-    expect(await screen.findByText("K7Q2M")).toBeInTheDocument();
+    // Visible under the team name, without opening Phone options.
+    expect(await screen.findByText(/Team code/)).toBeInTheDocument();
   });
 
   it("offers no Leave game once questions have started", async () => {

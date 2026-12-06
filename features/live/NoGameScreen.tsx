@@ -3,8 +3,8 @@ import { cn } from "@/lib/utils";
 import { big } from "./venueStyles";
 
 const STEPS = [
-  { id: "open", content: <>On your phone or laptop, open <b className="text-(--color-screen-fg)">Go live</b></> },
-  { id: "start", content: <>Start tonight’s night</> },
+  { id: "open", content: <>On your laptop, open <b className="text-(--color-screen-fg)">Nights</b></> },
+  { id: "start", content: <>Press <b className="text-(--color-screen-fg)">Go live</b> on tonight’s quiz</> },
   { id: "join", content: <>The QR code and PIN appear here for teams to join</> },
 ];
 

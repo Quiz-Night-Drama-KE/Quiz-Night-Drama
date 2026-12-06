@@ -39,7 +39,7 @@ export function goLiveBlocker(night: Night, liveGameTitle: string | null | undef
 
 /**
  * The live night: Resume, back to the host controls (there's nothing to start). A draft: Go live. When
- * another night is live, Go live is disabled with why in a tooltip; otherwise the reason shows underneath.
+ * Go live is blocked, the reason shows underneath the button, with a link to fix it.
  */
 export function NightAction({ night, liveGameTitle }: Readonly<NightCardProps>) {
   if (night.status === "live") {
@@ -50,5 +50,5 @@ export function NightAction({ night, liveGameTitle }: Readonly<NightCardProps>) 
       </Link>
     );
   }
-  return <StartNightButton nightId={night.id} blocker={goLiveBlocker(night, liveGameTitle)} showReason="tooltip" />;
+  return <StartNightButton nightId={night.id} blocker={goLiveBlocker(night, liveGameTitle)} showReason="text" fixHref={liveGameTitle ? "/live/game" : nightHref(night)} />;
 }

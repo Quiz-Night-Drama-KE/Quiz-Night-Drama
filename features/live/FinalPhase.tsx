@@ -2,6 +2,7 @@
 
 import { CheckIcon, TrophyTileIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
 import { downloadResultsCsv } from "@/lib/live/resultsCsv";
 import { podium, type PodiumPlace } from "@/lib/live/scoring";
@@ -43,6 +44,10 @@ export function FinalPhase({ game, isPending, run }: Readonly<{ game: HostGame; 
   const podiumOrder = [...places].reverse();
   const nextPlace = game.revealStep === null ? places.at(-1) : places.find((place) => place.place === (game.revealStep ?? 0) - 1);
   const isRevealedOnScreen = (place: PodiumPlace) => game.revealStep !== null && place.place >= game.revealStep;
+
+  const leader = places.at(0);
+  const leaderLine = leader && game.standings.length ? ` ${leader.teams.join(" & ")} ${leader.teams.length > 1 ? "lead" : "leads"} with ${leader.score} point${plural(leader.score)}.` : "";
+  const endDescription = `Phones and the venue screen will show the quiz is over, and tonight’s questions are marked as used at ${game.venue}.${leaderLine} You can’t undo this.`;
 
   return (
     <section aria-labelledby="final-heading" className="grid gap-4 rounded-lg border border-ink-200 bg-white p-4">
@@ -97,9 +102,25 @@ export function FinalPhase({ game, isPending, run }: Readonly<{ game: HostGame; 
           </div>
         </>
       )}
-      <Button className="justify-self-start" disabled={!!openDisputes.length || isPending} onClick={() => run(() => closeGame(game.id))}>
-        End the quiz
-      </Button>
+      <ConfirmDialog
+        trigger={
+          <Button className="justify-self-start" disabled={!!openDisputes.length || isPending}>
+            End the quiz
+          </Button>
+        }
+        title="End the quiz for everyone?"
+        description={endDescription}
+        confirmLabel="End the quiz"
+        pendingLabel="Ending…"
+        extra={
+          <Button type="button" variant="outline" className="justify-self-start" onClick={() => downloadResultsCsv(game.title, game.standings, game.roundResults)}>
+            Download results first
+          </Button>
+        }
+        onConfirm={async () => {
+          run(() => closeGame(game.id));
+        }}
+      />
       <p className="text-sm text-ink-600">Ends the game for everyone: phones and the venue screen show it’s over. Tonight’s questions are marked as used at {game.venue}, so they won’t come up there again.</p>
     </section>
   );
