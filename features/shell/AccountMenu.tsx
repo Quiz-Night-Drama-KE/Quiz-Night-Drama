@@ -17,7 +17,7 @@ import { useConfirmLeave } from "@/components/ui/unsaved-changes";
 import { signOut } from "@/features/auth/actions";
 import type { OrganizationChoice } from "@/features/organizations/types";
 import { initialsFor, ROLE_LABELS, type Role } from "@/lib/account/identity";
-import { whatsAppSupportUrl } from "@/lib/site/contact";
+import { replayTour } from "@/features/onboarding/WelcomeTour";
 import { OrganizationSwitcher } from "./OrganizationSwitcher";
 
 const SIGN_OUT_FORM_ID = "sign-out-form";
@@ -40,7 +40,7 @@ function Avatar({ label, size }: Readonly<{ label: string; size: "sm" | "md" }>)
 type AccountMenuProps = { email: string; name?: string; organizationName?: string; role?: Role; organizations?: OrganizationChoice[]; activeOrgId?: string };
 
 /**
- * The avatar (no organization name beside it while there's only one organization) opens who's signed in, their organization and role, account settings, Team, Help (a WhatsApp chat with support)
+ * The avatar (no organization name beside it while there's only one organization) opens who's signed in, their organization and role, account settings, Team, Take the tour (replays the welcome tour; support is the floating WhatsApp button)
  * and Sign out. Sign out submits a real form, so its server action's redirect to /login
  * runs as a form submission; the form sits outside the menu, which unmounts on choosing.
  */
@@ -110,9 +110,9 @@ export function AccountMenu({ email, name, organizationName, role, organizations
               <UsersIcon aria-hidden className="size-4.5 text-ink-600" />
               Team
             </DropdownMenuItem>
-            <DropdownMenuItem render={<a href={whatsAppSupportUrl()} target="_blank" rel="noopener noreferrer" />}>
+            <DropdownMenuItem onClick={replayTour}>
               <CircleHelpIcon aria-hidden className="size-4.5 text-ink-600" />
-              Help on WhatsApp
+              Take the tour
             </DropdownMenuItem>
           </div>
           <DropdownMenuSeparator className="mx-0 my-0" />

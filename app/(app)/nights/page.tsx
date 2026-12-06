@@ -5,7 +5,6 @@ import { DemoNightButton } from "@/features/nights/DemoNightButton";
 import { QuizNightBrowser } from "@/features/nights/QuizNightBrowser";
 import { getRunningGame } from "@/features/live/queries";
 import { listDraftNights, listPlayedNights, listVenues } from "@/features/nights/queries";
-import { WelcomeTour } from "@/features/onboarding/WelcomeTour";
 import { SetupChecklist } from "@/features/onboarding/SetupChecklist";
 import { getSetupProgress } from "@/features/onboarding/queries";
 import { shouldShowChecklist } from "@/features/onboarding/setup";
@@ -52,7 +51,6 @@ export default function NightsPage() {
       <Suspense>
         <Setup />
       </Suspense>
-      <WelcomeTour />
       <Suspense fallback={<ListSkeleton />}>
         <Nights />
       </Suspense>

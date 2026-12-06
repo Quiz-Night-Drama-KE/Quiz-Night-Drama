@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { JoinForm } from "@/features/play/JoinForm";
+import { WhatsAppButton } from "@/features/shell/WhatsAppButton";
 
 export const metadata: Metadata = { title: "Join the quiz – Quiz Night Drama" };
 
@@ -20,6 +21,7 @@ export default function JoinPage() {
       >
         <JoinForm />
       </Suspense>
+      <WhatsAppButton />
     </>
   );
 }

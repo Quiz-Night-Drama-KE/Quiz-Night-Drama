@@ -6,6 +6,8 @@ import { InvitationsBanner } from "@/features/organizations/InvitationsBanner";
 import { CurrentCreateMenu } from "@/features/shell/CurrentCreateMenu";
 import { CurrentAccount } from "@/features/shell/CurrentAccount";
 import { SiteFooter } from "@/features/shell/SiteFooter";
+import { WhatsAppButton } from "@/features/shell/WhatsAppButton";
+import { WelcomeTour } from "@/features/onboarding/WelcomeTour";
 import { LiveGameStatus } from "@/features/shell/LiveGameStatus";
 import { TabBar, TabBarLinks, TopNav, TopNavLinks } from "@/features/shell/MainNav";
 
@@ -48,6 +50,8 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
       </main>
       {/* On phones the fixed tab bar and Create button cover the bottom of the screen, so the footer clears them; laptops have neither. */}
       <SiteFooter className="px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] min-[860px]:pb-2" />
+      <WhatsAppButton className="max-[859px]:bottom-[calc(5.4rem+env(safe-area-inset-bottom))] max-[859px]:group-has-[[data-slot=primary-fab]]:bottom-[calc(9.4rem+env(safe-area-inset-bottom))]" />
+      <WelcomeTour />
       <Suspense fallback={null}>
         <CurrentCreateMenu variant="fab" />
       </Suspense>

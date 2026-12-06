@@ -6,9 +6,9 @@ vi.mock("@/features/play/JoinForm", () => ({ JoinForm: () => <form aria-label="J
 const JoinPage = (await import("./page")).default;
 
 describe("Join page", () => {
-  it("shows the join form without the floating WhatsApp support button", () => {
+  it("shows the join form with the floating WhatsApp support button", () => {
     render(<JoinPage />);
     expect(screen.getByRole("form", { name: "Join" })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /WhatsApp/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Chat with support on WhatsApp" })).toBeInTheDocument();
   });
 });
