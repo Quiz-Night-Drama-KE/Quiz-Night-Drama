@@ -72,9 +72,17 @@ export function effectiveItems(review: Review): ImportItem[] {
     if (item.status === "missing" && item.draft.text && isNowComplete) {
       return { ...item, draft: edit, status: "review", reason: "You added the answer." };
     }
+    // The file's problem ("… Fix it before approving.") is fixed now, so its note goes; other notes stay.
+    if (isNowComplete && item.reason.includes(FIX_BEFORE_APPROVING)) {
+      const reason = item.reason.replace(/^.*?Fix it before approving\.\s*/, "");
+      return { ...item, draft: edit, reason: reason || "You added the answer." };
+    }
     return { ...item, draft: edit };
   });
 }
+
+/** How the file check ends a problem it found, e.g. "Pick the correct option. Fix it before approving." */
+const FIX_BEFORE_APPROVING = "Fix it before approving.";
 
 export const OUT_OF_DATE_PREFIX = "May be out of date:";
 

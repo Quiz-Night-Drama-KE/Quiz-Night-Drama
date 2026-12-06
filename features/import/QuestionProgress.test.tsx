@@ -4,19 +4,15 @@ import { describe, expect, it, vi } from "vitest";
 import { QuestionProgress } from "./QuestionProgress";
 import type { AiReviewProgress } from "./useAiReview";
 
-const idle: AiReviewProgress = { isRunning: false, checked: 0, total: 0, failed: [], error: "" };
+const idle: AiReviewProgress = { isRunning: false, hasRun: false, steps: [], failed: 0, error: "" };
 
 function renderProgress(overrides: Partial<React.ComponentProps<typeof QuestionProgress>> = {}) {
   const props = {
     total: 50,
     reviewed: 12,
     needLook: 3,
-    bulk: null,
-    onUndoApproveAll: vi.fn(),
-    reviewableCount: 38,
     ai: idle,
     onReviewWithAi: vi.fn(),
-    onRetryAi: vi.fn(),
     ...overrides,
   };
   render(<QuestionProgress {...props} />);
@@ -30,25 +26,16 @@ describe("QuestionProgress", () => {
     expect(screen.getByRole("progressbar", { name: "Questions reviewed" })).toHaveAttribute("aria-valuenow", "12");
   });
 
-  it("shows AI's progress while it checks", () => {
-    renderProgress({ ai: { ...idle, isRunning: true, checked: 15, total: 38 } });
-    expect(screen.getByRole("status")).toHaveTextContent("AI is checking 38 questions: 15 done…");
+  it("offers Review all with AI until it has run, then says it's done", async () => {
+    const props = renderProgress();
+    await userEvent.click(screen.getByRole("button", { name: "Review all with AI" }));
+    expect(props.onReviewWithAi).toHaveBeenCalled();
+  });
+
+  it("says AI filled in every answer once it has run, with no button", () => {
+    renderProgress({ ai: { ...idle, hasRun: true } });
+    expect(screen.getByRole("status")).toHaveTextContent("AI reviewed every question and filled in the answers.");
     expect(screen.queryByRole("button", { name: "Review all with AI" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Approve all/ })).not.toBeInTheDocument();
-  });
-
-  it("reports Approve all with undo", async () => {
-    const props = renderProgress({ bulk: { approved: Array.from({ length: 38 }, (_, index) => index), needLook: 12 } });
-    expect(screen.getByRole("status")).toHaveTextContent("38 approved. 12 need a look.");
-    await userEvent.click(screen.getByRole("button", { name: "Undo" }));
-    expect(props.onUndoApproveAll).toHaveBeenCalled();
-  });
-
-  it("offers a retry when AI couldn't check some questions", async () => {
-    const props = renderProgress({ ai: { ...idle, checked: 30, total: 30, failed: [1, 2], error: "AI is busy right now." } });
-    expect(screen.getByText(/AI couldn’t check 2 questions\. AI is busy right now\./)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
-    expect(props.onRetryAi).toHaveBeenCalled();
   });
 
   it("says what was left out automatically, apart from what the host reviewed", () => {
@@ -62,8 +49,8 @@ describe("QuestionProgress", () => {
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
   });
 
-  it("hides the bulk actions once everything is decided", () => {
+  it("hides Review all with AI once everything is decided", () => {
     renderProgress({ reviewed: 50, needLook: 0 });
-    expect(screen.queryByRole("button", { name: "Approve all" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Review all with AI" })).not.toBeInTheDocument();
   });
 });

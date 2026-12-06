@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { SparklesIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { DialogFooter, DialogTitle } from "@/components/ui/dialog";
@@ -12,12 +12,10 @@ import { ImportedSummary } from "./ImportedSummary";
 import { LeftOutList } from "./ImportSummary";
 import { QuestionProgress } from "./QuestionProgress";
 import { QuizDetails } from "./QuizDetails";
-import { FreshnessFailure } from "./FreshnessFailure";
-import { FreshnessProgress } from "./FreshnessProgress";
+import { AiFailure } from "./AiFailure";
 import { decisionFor, effectiveItems, isLeftOutByDefault, plural, type Review, type SetReview } from "./review";
 import { quizBlocker, withEditedDraft } from "./reviewEdits";
 import { StageHeading, Steps } from "./Steps";
-import { useFreshnessCheck } from "./useFreshnessCheck";
 import { useReviewActions } from "./useReviewActions";
 import { useAiReview } from "./useAiReview";
 import { cleanUndecided, itemIssues, undecidedItems } from "./issues";
@@ -41,27 +39,14 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
   const item = attention[position];
   const blocker = quizBlocker(review);
   const confirmDiscard = useConfirmDiscard();
-  // "Review all with AI" first checks every question for out-of-date answers, then reviews the ones to look at.
-  const [hasStartedAi, setHasStartedAi] = useState(false);
-  const hasStartedAiReview = useRef(false);
-  const freshnessCheck = useFreshnessCheck(review, setReview, hasStartedAi);
-  const { error, notice, isPending, fixingIndex, bulk, aiFixFor, decide, aiFixAndApprove, approveAll, undoApproveAll, applyAiFix, runImport } = useReviewActions({ review, setReview, attention, approved, onImported: () => {
+  const { error, notice, isPending, fixingIndex, aiFixFor, decide, aiFixAndApprove, approveAll, applyAiFix, runImport } = useReviewActions({ review, setReview, attention, approved, onImported: () => {
     onImported();
     setStage("done");
   } });
-  const aiReview = useAiReview(review, setReview, attention);
+  // "Review all with AI": one job, watched as a checklist, after which every question is filled in.
+  const aiReview = useAiReview(review, setReview);
   const leftOut = items.filter((candidate) => decisionFor(candidate, review.decisions) !== "approve");
-  const startAiReview = () => setHasStartedAi(true);
-  const aiPhase = !hasStartedAi ? "idle" : freshnessCheck.isChecking ? "freshness" : "review";
-  useEffect(() => {
-    if (aiPhase !== "review" || hasStartedAiReview.current) return;
-    // Out-of-date questions have moved to review: now AI reviews and fixes them all.
-    hasStartedAiReview.current = true;
-    aiReview.start();
-    // Runs once, when the out-of-date check finishes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [aiPhase]);
-  const isAiWorking = aiPhase === "freshness" || aiReview.progress.isRunning;
+  const ai = aiReview.progress;
 
   const chooseAnotherFile = (
     <Button variant="outline" onClick={async () => (await confirmDiscard()) && onRestart()}>
@@ -93,16 +78,12 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
     );
   }
 
-  // While AI works, only its progress shows: first the out-of-date check, then the review.
-  if (stage === "review" && isAiWorking) {
+  // While AI works, only its checklist shows: nothing to decide until every question is done.
+  if (stage === "review" && ai.isRunning) {
     return (
       <>
         <StageHeading title="Review with AI" step={3} />
-        {aiPhase === "freshness" ? (
-          <FreshnessProgress checked={freshnessCheck.checked} total={freshnessCheck.total} />
-        ) : (
-          <AiReviewRunning checked={aiReview.progress.checked} total={aiReview.progress.total} />
-        )}
+        <AiReviewRunning steps={ai.steps} />
         <DialogFooter>
           <Button disabled>Reviewing…</Button>
         </DialogFooter>
@@ -115,14 +96,14 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
     return (
       <>
         <StageHeading title={`Review ${plural(items.length, "question")}`} step={3} />
-        <p className="text-ink-700">{aiPhase === "idle" ? "Every question looks ready. AI can check them for out-of-date or wrong answers first." : "Every question looks ready."}</p>
-        <FreshnessFailure failedCount={freshnessCheck.failedCount} total={freshnessCheck.total} />
+        <p className="text-ink-700">{ai.hasRun ? "AI checked every question. They all look ready." : "Every question looks ready. AI can check them for out-of-date or wrong answers first."}</p>
+        <AiFailure ai={ai} onRetry={aiReview.start} />
         <DialogFooter>
           <Button variant="outline" onClick={() => setStage("details")}>
             Back
           </Button>
-          {aiPhase === "idle" && (
-            <Button variant="outline" onClick={startAiReview}>
+          {!ai.hasRun && (
+            <Button variant="outline" onClick={aiReview.start}>
               <SparklesIcon aria-hidden />
               Review all with AI
             </Button>
@@ -148,12 +129,8 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
             reviewed={attention.length - autoItems.length - undecided}
             autoLeftOut={autoLeftOut}
             needLook={needLook}
-            bulk={bulk}
-            onUndoApproveAll={undoApproveAll}
-            reviewableCount={aiPhase === "idle" ? items.length : aiReview.reviewableCount}
-            ai={aiReview.progress}
-            onReviewWithAi={aiPhase === "idle" ? startAiReview : aiReview.start}
-            onRetryAi={aiReview.retry}
+            ai={ai}
+            onReviewWithAi={aiReview.start}
           />
           <ImportCard
             key={item.index}
@@ -175,20 +152,22 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
             onApplyFix={(finding) => applyAiFix(item, finding)}
           />
         </section>
-        <FreshnessFailure failedCount={freshnessCheck.failedCount} total={freshnessCheck.total} />
+        <AiFailure ai={ai} onRetry={aiReview.start} />
         {notice && <Notice tone="warning">{notice}</Notice>}
         <FormMessage>{error}</FormMessage>
         <DialogFooter>
           <Button variant="outline" onClick={() => setStage("details")}>
             Back
           </Button>
-          {!isAllDecided && cleanCount > 0 && (
-            <Button variant="outline" onClick={approveAll}>
-              Approve all ({cleanCount})
-            </Button>
-          )}
-          <Button variant={isAllDecided ? "default" : "outline"} onClick={() => setStage("import")} disabled={!isAllDecided}>
-            {isAllDecided ? "Continue" : `${undecided} left to review`}
+          {/* Approving is moving on: every question with nothing open is approved on the way to Import. */}
+          <Button
+            onClick={() => {
+              if (!isAllDecided) approveAll();
+              setStage("import");
+            }}
+            disabled={!isAllDecided && cleanCount < undecided}
+          >
+            {isAllDecided ? "Continue" : cleanCount < undecided ? `${plural(undecided - cleanCount, "question")} to check` : `Approve ${cleanCount} and continue`}
           </Button>
         </DialogFooter>
       </>
@@ -208,7 +187,6 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
         </p>
         <LeftOutList leftOut={leftOut} />
       </div>
-      <FreshnessFailure failedCount={freshnessCheck.failedCount} total={freshnessCheck.total} />
       <FormMessage>{error}</FormMessage>
       <DialogFooter>
         <Button variant="outline" onClick={() => setStage("review")}>

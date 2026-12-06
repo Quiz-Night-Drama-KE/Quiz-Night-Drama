@@ -200,7 +200,7 @@ export function ImportCard(props: Readonly<ImportCardProps>) {
             Correct answer
           </label>
           {ANSWER_HINT[draft.type] && <p className="-mt-1 text-sm text-ink-600">{ANSWER_HINT[draft.type]}</p>}
-          <AnswerEditor id={answerId} draft={draft} onChange={onEdit} canTypeNewAnswer={isOutOfDate(item)} />
+          <AnswerEditor id={answerId} draft={draft} onChange={onEdit} canTypeNewAnswer={isOutOfDate(item) && !aiChange && !isAiChecked} />
         </div>
       )}
 
