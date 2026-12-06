@@ -73,10 +73,12 @@ type QuestionFieldsProps = {
   suggest?: SuggestOptions;
   /** Shown under the question, for questions that have answers: where AI can fill the rest in. */
   afterQuestion?: React.ReactNode;
+  /** A field to sit next to the type picker (stacked under it on phones), e.g. Topic. */
+  besideType?: React.ReactNode;
 };
 
 /** The parts every question editor shares: type, question, answers (or an info slide's fields), and what changed on a type switch. */
-export function QuestionFields({ ids, editor, aiFor, types = QUESTION_KINDS, orgId, onTypeChosen, suggest, afterQuestion }: Readonly<QuestionFieldsProps>) {
+export function QuestionFields({ ids, editor, aiFor, types = QUESTION_KINDS, orgId, onTypeChosen, suggest, afterQuestion, besideType }: Readonly<QuestionFieldsProps>) {
   const { draft, update, attention } = editor;
   const type = draft.type;
   const kind = kindOfDraft(draft);
@@ -84,15 +86,19 @@ export function QuestionFields({ ids, editor, aiFor, types = QUESTION_KINDS, org
   const AnswerFields = type === "info" ? null : kind === "truefalse" ? TrueFalseFields : ANSWER_FIELDS[type];
   return (
     <>
-      <QuestionTypePicker
-        labelId={`${ids}-types`}
-        value={kind}
-        types={types}
-        onChange={(chosen) => {
-          editor.changeKind(chosen);
-          onTypeChosen?.(chosen);
-        }}
-      />
+      <div className={besideType ? "grid items-start gap-3 min-[560px]:grid-cols-2" : undefined}>
+        <QuestionTypePicker
+          labelId={`${ids}-types`}
+          value={kind}
+          types={types}
+          stacked={!!besideType}
+          onChange={(chosen) => {
+            editor.changeKind(chosen);
+            onTypeChosen?.(chosen);
+          }}
+        />
+        {besideType}
+      </div>
       <SwitchNotice editor={editor} suggest={suggest} />
 
       <QuestionPart tone="question" label={type === "info" && !isPoll ? "Title" : "Question"} labelFor={`${ids}-text`} ai={aiFor("question")}>

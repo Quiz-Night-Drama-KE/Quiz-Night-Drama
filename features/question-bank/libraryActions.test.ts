@@ -8,7 +8,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/auth/host", () => ({ getHost: vi.fn() }));
 
-const { archiveLibraryQuestion, restoreLibraryQuestion, deleteLibraryQuestion, keepLibraryQuestion, updateLibraryQuestion } = await import("./libraryActions");
+const { archiveLibraryQuestion, archiveLibraryQuestions, restoreLibraryQuestions, restoreLibraryQuestion, deleteLibraryQuestion, keepLibraryQuestion, updateLibraryQuestion } = await import("./libraryActions");
 const { revalidatePath } = await import("next/cache");
 
 const ORG = "00000000-0000-4000-8000-000000000001";
@@ -19,6 +19,9 @@ function signIn(respond?: Parameters<typeof fakeSupabase>[0]) {
   vi.mocked(getHost).mockResolvedValue({ supabase: fake.supabase, orgId: ORG, userId: "user-1" } as never);
   return fake;
 }
+
+const hasIn = (query: { filters: [string, ...unknown[]][] }, column: string, values: unknown[]) =>
+  query.filters.some(([method, col, val]) => method === "in" && col === column && JSON.stringify(val) === JSON.stringify(values));
 
 const typeAnswer: Question = { type: "typeanswer", text: "Capital of Kenya?", answer: "Nairobi", alts: [] };
 
@@ -141,7 +144,7 @@ describe.each([
     const { queries } = signIn();
     expect(await action(QUESTION)).toEqual({});
     expect(queries[0].action).toBe("update");
-    expect(hasEq(queries[0], "org_id", ORG) && hasEq(queries[0], "id", QUESTION)).toBe(true);
+    expect(hasEq(queries[0], "org_id", ORG) && hasIn(queries[0], "id", [QUESTION])).toBe(true);
     expect(revalidatePath).toHaveBeenCalledWith("/questions");
   });
 
@@ -165,6 +168,46 @@ describe("archive and restore values", () => {
     const restore = signIn();
     await restoreLibraryQuestion(QUESTION);
     expect(restore.queries[0].payload).toEqual({ archived_at: null });
+  });
+});
+
+describe.each([
+  ["archiveLibraryQuestions", archiveLibraryQuestions, "archived"],
+  ["restoreLibraryQuestions", restoreLibraryQuestions, "restored"],
+])("%s", (_name, action, word) => {
+  const OTHER = "00000000-0000-4000-8000-000000000004";
+
+  it("rejects an empty list, more than 100, or anything that isn't an id, before checking the session", async () => {
+    expect((await action([])).error).toMatch(/couldn’t be found/);
+    expect((await action(["nope"])).error).toMatch(/couldn’t be found/);
+    const many = Array.from({ length: 101 }, (_, index) => `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`);
+    expect((await action(many)).error).toMatch(/couldn’t be found/);
+    expect(getHost).not.toHaveBeenCalled();
+    expect(await action([QUESTION])).toEqual({ error: SIGNED_OUT });
+  });
+
+  it("changes all the ids in one query, only in this organization, and refreshes the page", async () => {
+    const { queries } = signIn();
+    expect(await action([QUESTION, OTHER, QUESTION])).toEqual({});
+    expect(queries).toHaveLength(1);
+    expect(queries[0].action).toBe("update");
+    expect(hasIn(queries[0], "id", [QUESTION, OTHER]) && hasEq(queries[0], "org_id", ORG)).toBe(true);
+    expect(revalidatePath).toHaveBeenCalledWith("/questions");
+  });
+
+  it("says so when no row changed, and reports a database failure in the plural", async () => {
+    signIn(() => ({ data: [] }));
+    expect((await action([QUESTION])).error).toMatch(/couldn’t be found/);
+    signIn(() => ({ error: { message: "x" } }));
+    expect(await action([QUESTION])).toEqual({ error: `The questions couldn’t be ${word}. Try again.` });
+  });
+
+  it("archives with a timestamp and restores with null", async () => {
+    const fake = signIn();
+    await action([QUESTION]);
+    const payload = (fake.queries[0].payload as { archived_at: string | null }).archived_at;
+    if (word === "archived") expect(payload).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    else expect(payload).toBeNull();
   });
 });
 

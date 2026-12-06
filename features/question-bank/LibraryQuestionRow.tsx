@@ -2,18 +2,24 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
-import { ArchiveIcon, EllipsisIcon, PencilIcon, RestoreIcon, Trash2Icon } from "@/components/icons";
+import { ArchiveIcon, CircleCheckIcon, EllipsisIcon, InfoIcon, PencilIcon, RestoreIcon, Trash2Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Chip } from "@/components/ui/badge";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { FormMessage } from "@/features/auth/FormMessage";
-import { QUESTION_TYPE_INFO } from "@/features/questions/questionTypes";
-import { archiveLibraryQuestion, deleteLibraryQuestion, restoreLibraryQuestion } from "./libraryActions";
-import { ResolveFlag } from "./LibraryQuestionParts";
+import { archiveLibraryQuestion, deleteLibraryQuestion, keepLibraryQuestion, restoreLibraryQuestion } from "./libraryActions";
+import { OutOfDateChip, QuestionDetailsDialog, QuestionMeta } from "./LibraryQuestionParts";
 import type { LibraryItem } from "./types";
 
-type Props = { item: LibraryItem; number: number; onEdit: () => void };
+type Props = {
+  item: LibraryItem;
+  number: number;
+  isSelected: boolean;
+  onSelectedChange: (isSelected: boolean) => void;
+  onEdit: () => void;
+};
 
 const MENU_LABEL_LENGTH = 40;
 
@@ -23,35 +29,34 @@ function questionStart(text: string): string {
 }
 
 /**
- * One past question as a compact row: its number and text, then a quiet line with its type, topic and answer.
- * Edit, Archive, Restore and Delete live in the row's menu.
+ * One past question as a compact row: a checkbox to select it, its number and text, then a quiet line with its type,
+ * topic and answer. Details, Edit, Mark as up to date, Archive, Restore and Delete live in the row's menu.
  */
-export function LibraryQuestionRow({ item, number, onEdit }: Readonly<Props>) {
+export function LibraryQuestionRow({ item, number, isSelected, onSelectedChange, onEdit }: Readonly<Props>) {
   const router = useRouter();
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const [confirming, setConfirming] = useState<"archive" | "delete" | null>(null);
+  const [confirming, setConfirming] = useState<"archive" | "delete" | "details" | null>(null);
   const [problem, setProblem] = useState("");
-  const [isRestoring, startRestore] = useTransition();
+  const [isWorking, startWork] = useTransition();
   const isArchived = !!item.archivedAt;
-  const { icon: TypeIcon, label: typeLabel } = QUESTION_TYPE_INFO[item.type];
 
   /** Focus returns to the menu button first, so closing a dialog doesn't land on an item that has gone. */
-  const ask = (which: "archive" | "delete") => () => {
+  const ask = (which: "archive" | "delete" | "details") => () => {
     triggerRef.current?.focus();
     setConfirming(which);
   };
-  const restore = () =>
-    startRestore(async () => {
-      const result = await restoreLibraryQuestion(item.id);
+  const run = (action: () => Promise<{ error?: string }>) =>
+    startWork(async () => {
+      const result = await action();
       if (result.error) return setProblem(result.error);
       setProblem("");
       router.refresh();
     });
-
   return (
     <li className="grid gap-2 px-3 py-3 min-[860px]:px-4">
-      <div className="flex items-start gap-2.5">
-        <span className="w-7 shrink-0 pt-px text-right text-sm font-medium text-ink-600 tabular-nums">{number}.</span>
+      <div className="flex items-start gap-2">
+        <Checkbox checked={isSelected} onCheckedChange={onSelectedChange} aria-label={`Select “${questionStart(item.text)}”`} className="mt-0.5" />
+        <span className="w-6 shrink-0 pt-px text-right text-sm font-medium text-ink-600 tabular-nums">{number}.</span>
         <div className="grid min-w-0 flex-1 gap-1">
           <p className="line-clamp-2 font-semibold break-words">{item.text}</p>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-600">
@@ -61,22 +66,21 @@ export function LibraryQuestionRow({ item, number, onEdit }: Readonly<Props>) {
                 Archived
               </Chip>
             )}
-            {item.outOfDate && !isArchived && <Chip variant="warning">May be out of date</Chip>}
-            <span className="inline-flex items-center gap-1">
-              <TypeIcon aria-hidden className="size-4" />
-              {typeLabel}
-            </span>
-            <span>{item.topic ?? "No topic"}</span>
-            <span className="min-w-0 truncate">Answer: {item.answer}</span>
+            {item.outOfDate && !isArchived && <OutOfDateChip reason={item.outOfDate} />}
+            <QuestionMeta item={item} />
           </p>
         </div>
         <DropdownMenu>
-          <DropdownMenuTrigger render={<Button ref={triggerRef} variant="ghost" size="icon-sm" aria-label={`Actions for “${questionStart(item.text)}”`} disabled={isRestoring} />}>
+          <DropdownMenuTrigger render={<Button ref={triggerRef} variant="ghost" size="icon-sm" aria-label={`Actions for “${questionStart(item.text)}”`} disabled={isWorking} />}>
             <EllipsisIcon aria-hidden />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-auto">
+            <DropdownMenuItem onClick={ask("details")}>
+              <InfoIcon aria-hidden />
+              Details
+            </DropdownMenuItem>
             {isArchived ? (
-              <DropdownMenuItem onClick={restore}>
+              <DropdownMenuItem onClick={() => run(() => restoreLibraryQuestion(item.id))}>
                 <RestoreIcon aria-hidden />
                 Restore
               </DropdownMenuItem>
@@ -86,6 +90,12 @@ export function LibraryQuestionRow({ item, number, onEdit }: Readonly<Props>) {
                   <PencilIcon aria-hidden />
                   Edit
                 </DropdownMenuItem>
+                {item.outOfDate && (
+                  <DropdownMenuItem onClick={() => run(() => keepLibraryQuestion(item.id))}>
+                    <CircleCheckIcon aria-hidden />
+                    Mark as up to date
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem variant="destructive" onClick={ask("archive")}>
                   <ArchiveIcon aria-hidden />
                   Archive
@@ -105,7 +115,7 @@ export function LibraryQuestionRow({ item, number, onEdit }: Readonly<Props>) {
         </DropdownMenu>
       </div>
       <FormMessage>{problem}</FormMessage>
-      {item.outOfDate && !isArchived && <ResolveFlag item={item} onEdit={onEdit} />}
+      <QuestionDetailsDialog item={item} open={confirming === "details"} onOpenChange={(open) => !open && setConfirming(null)} />
       <ConfirmDialog
         open={confirming === "archive"}
         onOpenChange={(open) => !open && setConfirming(null)}

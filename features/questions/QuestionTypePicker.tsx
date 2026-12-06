@@ -29,17 +29,17 @@ function TypeOption({ type }: Readonly<{ type: QuestionKind }>) {
   );
 }
 
-type QuestionTypePickerProps = { labelId: string; value: QuestionKind; onChange: (type: QuestionKind) => void; types?: readonly QuestionKind[] };
+type QuestionTypePickerProps = { labelId: string; value: QuestionKind; onChange: (type: QuestionKind) => void; types?: readonly QuestionKind[]; /** Label above a full-width dropdown, to sit in a grid beside another field. */ stacked?: boolean };
 
 /** One compact dropdown for the question type: most questions stay "Button", so the tiles were mostly noise. */
-export function QuestionTypePicker({ labelId, value, onChange, types = QUESTION_KINDS }: Readonly<QuestionTypePickerProps>) {
+export function QuestionTypePicker({ labelId, value, onChange, types = QUESTION_KINDS, stacked = false }: Readonly<QuestionTypePickerProps>) {
   return (
-    <div className="flex items-center gap-3">
+    <div className={stacked ? "grid gap-1" : "flex items-center gap-3"}>
       <label id={labelId} htmlFor={`${labelId}-trigger`} className="text-sm font-bold">
         Question type
       </label>
       <Select value={value} onValueChange={(type) => type && onChange(type as QuestionKind)}>
-        <SelectTrigger id={`${labelId}-trigger`} aria-labelledby={labelId} className="w-auto min-w-48">
+        <SelectTrigger id={`${labelId}-trigger`} aria-labelledby={labelId} className={stacked ? "w-full" : "w-auto min-w-48"}>
           <SelectValue>{(type: QuestionKind) => <TypeOption type={type} />}</SelectValue>
         </SelectTrigger>
         <SelectContent alignItemWithTrigger={false}>

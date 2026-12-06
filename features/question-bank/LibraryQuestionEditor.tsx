@@ -78,18 +78,20 @@ function EditorBody({ item, topics, onDone }: Readonly<EditorBodyProps>) {
         editor={editing}
         aiFor={noAi}
         types={LIBRARY_TYPES}
+        besideType={
+          <div className="grid gap-1">
+            <label htmlFor={`${ids}-topic`} className="text-sm font-bold">
+              Topic
+            </label>
+            <Input id={`${ids}-topic`} list={`${ids}-topics`} maxLength={80} value={topic} placeholder="e.g. Geography" onChange={(event) => setTopic(event.target.value)} />
+            <datalist id={`${ids}-topics`}>
+              {topics.map((name) => (
+                <option key={name} value={name} />
+              ))}
+            </datalist>
+          </div>
+        }
       />
-      <div className="grid gap-1">
-        <label htmlFor={`${ids}-topic`} className="text-sm font-bold">
-          Topic
-        </label>
-        <Input id={`${ids}-topic`} list={`${ids}-topics`} maxLength={80} value={topic} placeholder="e.g. Geography" onChange={(event) => setTopic(event.target.value)} />
-        <datalist id={`${ids}-topics`}>
-          {topics.map((name) => (
-            <option key={name} value={name} />
-          ))}
-        </datalist>
-      </div>
       <FormMessage>{problem}</FormMessage>
       <DialogFooter>
         <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>

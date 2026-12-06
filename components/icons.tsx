@@ -65,6 +65,7 @@ import {
   SpeakerSlashIcon as SpeakerSlash,
   SquareIcon as Square,
   SunIcon as Sun,
+  TagIcon as Tag,
   TextBIcon as TextB,
   TextItalicIcon as TextItalic,
   TextboxIcon as Textbox,
@@ -161,6 +162,7 @@ export const LockIcon = bold(LockSimple, "LockIcon");
 export const CardsViewIcon = bold(SquaresFour, "CardsViewIcon");
 export const DragHandleIcon = bold(DotsSixVertical, "DragHandleIcon");
 export const FiltersIcon = bold(SlidersHorizontal, "FiltersIcon");
+export const TagIcon = bold(Tag, "TagIcon");
 export const EllipsisIcon = bold(DotsThree, "EllipsisIcon");
 export const BoldIcon = bold(TextB, "BoldIcon");
 export const ItalicIcon = bold(TextItalic, "ItalicIcon");

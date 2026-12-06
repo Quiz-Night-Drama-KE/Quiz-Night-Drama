@@ -83,31 +83,42 @@ export async function keepLibraryQuestion(questionId: string): Promise<ActionRes
   return {};
 }
 
+/** The most questions one bulk archive or restore can change, so a request stays small. */
+const MAX_BULK = 100;
+
+const bulkIds = z.array(id).min(1).max(MAX_BULK);
+
 /**
  * Archives a past question: it is no longer offered when picking questions for new nights, but the
  * past quiz it was asked in and its history are kept. It can be restored.
  */
 export async function archiveLibraryQuestion(questionId: string): Promise<ActionResult> {
-  return setArchived(questionId, new Date().toISOString());
+  return setArchived([questionId], new Date().toISOString(), false);
 }
 
 /** Restores an archived question so it is offered for new nights again. */
 export async function restoreLibraryQuestion(questionId: string): Promise<ActionResult> {
-  return setArchived(questionId, null);
+  return setArchived([questionId], null, false);
 }
 
-async function setArchived(questionId: string, archivedAt: string | null): Promise<ActionResult> {
-  const parsed = id.safeParse(questionId);
+/** Archives several past questions at once (up to 100), each as {@link archiveLibraryQuestion} would. */
+export async function archiveLibraryQuestions(questionIds: string[]): Promise<ActionResult> {
+  return setArchived(questionIds, new Date().toISOString(), true);
+}
+
+/** Restores several archived questions at once (up to 100). */
+export async function restoreLibraryQuestions(questionIds: string[]): Promise<ActionResult> {
+  return setArchived(questionIds, null, true);
+}
+
+async function setArchived(questionIds: string[], archivedAt: string | null, isBulk: boolean): Promise<ActionResult> {
+  const parsed = bulkIds.safeParse(questionIds);
   if (!parsed.success) return { error: NOT_FOUND };
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };
-  const { data, error } = await host.supabase
-    .from("questions")
-    .update({ archived_at: archivedAt })
-    .eq("id", parsed.data)
-    .eq("org_id", host.orgId)
-    .select("id");
-  if (error) return { error: `The question couldn’t be ${archivedAt ? "archived" : "restored"}. Try again.` };
+  const ids = [...new Set(parsed.data)];
+  const { data, error } = await host.supabase.from("questions").update({ archived_at: archivedAt }).in("id", ids).eq("org_id", host.orgId).select("id");
+  if (error) return { error: `The ${isBulk ? "questions" : "question"} couldn’t be ${archivedAt ? "archived" : "restored"}. Try again.` };
   if (!data?.length) return { error: NOT_FOUND };
   revalidatePath("/questions");
   return {};
