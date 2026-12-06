@@ -57,6 +57,7 @@ import {
   QuestionIcon as Question,
   RulerIcon as Ruler,
   ShuffleIcon as Shuffle,
+  SlidersHorizontalIcon as SlidersHorizontal,
   ShieldCheckIcon as ShieldCheck,
   SignOutIcon as SignOut,
   SparkleIcon as Sparkle,
@@ -159,6 +160,7 @@ export const MusicIcon = bold(MusicNotes, "MusicIcon");
 export const LockIcon = bold(LockSimple, "LockIcon");
 export const CardsViewIcon = bold(SquaresFour, "CardsViewIcon");
 export const DragHandleIcon = bold(DotsSixVertical, "DragHandleIcon");
+export const FiltersIcon = bold(SlidersHorizontal, "FiltersIcon");
 export const EllipsisIcon = bold(DotsThree, "EllipsisIcon");
 export const BoldIcon = bold(TextB, "BoldIcon");
 export const ItalicIcon = bold(TextItalic, "ItalicIcon");

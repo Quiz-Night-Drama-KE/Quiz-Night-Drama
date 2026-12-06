@@ -70,6 +70,15 @@ describe("Questions page", () => {
     expect(screen.getByRole("navigation", { name: "Pages of questions" })).toBeInTheDocument();
   });
 
+  it("numbers questions on from the earlier pages and drops the bank tip", async () => {
+    vi.mocked(listLibraryQuestions).mockResolvedValue(page({ items: [item("a"), item("b")], total: 45, page: 2, pageCount: 3 }));
+    await renderPage({ page: "2" });
+    const rows = screen.getAllByRole("listitem").filter((row) => row.textContent?.includes("Question "));
+    expect(rows[0]).toHaveTextContent("21.Question a");
+    expect(rows[1]).toHaveTextContent("22.Question b");
+    expect(screen.queryByText("Your question bank")).not.toBeInTheDocument();
+  });
+
   it("reads the filters and page from the address", async () => {
     vi.mocked(listLibraryQuestions).mockResolvedValue(page({ items: [item("a")], total: 1 }));
     await renderPage({ q: "nairobi", outdated: "1", page: "2" });

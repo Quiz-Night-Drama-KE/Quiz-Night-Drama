@@ -173,7 +173,7 @@ describe("BankDialog search", () => {
     );
     expect(within(dialog).getByLabelText("Venue")).toBeInTheDocument();
     await userEvent.type(
-      within(dialog).getByLabelText("Words in the question or answer"),
+      within(dialog).getByLabelText("Search words in the question or answer"),
       "Nairobi",
     );
     await waitFor(() =>
