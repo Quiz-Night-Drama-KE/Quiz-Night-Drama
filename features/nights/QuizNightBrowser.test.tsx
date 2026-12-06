@@ -18,7 +18,6 @@ const nights = [
 const titles = () =>
   within(screen.getByRole("list", { name: "Quiz nights" }))
     .getAllByRole("link")
-    .filter((link) => link.textContent !== "Fix it")
     .map((link) => link.textContent)
     .filter((text) => text !== "Resume");
 
@@ -29,7 +28,7 @@ describe("QuizNightBrowser", () => {
     expect(titles()).toEqual(["Next Friday", "Last Friday", "Two weeks ago", "Old pub quiz"]);
     // No sections: one list, each night labelled with its status; an import says so.
     expect(screen.queryByRole("heading", { name: /Upcoming|Past/ })).not.toBeInTheDocument();
-    expect(screen.getAllByText("Past quiz")).toHaveLength(2);
+    expect(screen.getAllByText("Played")).toHaveLength(2);
     expect(screen.getAllByText("Imported")).toHaveLength(1);
     expect(screen.getByRole("link", { name: /Old pub quiz/ })).toHaveAttribute("href", expect.stringMatching(/\/i1$/));
     // The List / Cards switch shares the filters' row, at its far end.

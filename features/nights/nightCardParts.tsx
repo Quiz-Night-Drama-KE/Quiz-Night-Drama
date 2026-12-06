@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PlayIcon } from "@/components/icons";
 import { buttonVariants } from "@/components/ui/button";
+import { Chip } from "@/components/ui/badge";
 import { StartNightButton } from "@/features/live/StartNightButton";
 import type { Night } from "./queries";
 
@@ -25,6 +26,18 @@ export function nightHref(night: Night): string | null {
 
 export const CHIP_TONE = { neutral: "default", warning: "warning", success: "success" } as const;
 
+/** The one status chip every night shows, in the same place: progress for drafts, "Live now", "Played" or "Imported". */
+export function NightStatusChip({ night }: Readonly<{ night: Night }>) {
+  if (night.status === "live") return <Chip variant="warning">Live now</Chip>;
+  if (night.status === "played") return night.imported ? <Chip variant="outline">Imported</Chip> : <Chip>Played</Chip>;
+  if (night.readiness) return <Chip variant={CHIP_TONE[night.readiness.labelTone]}>{night.readiness.label}</Chip>;
+  return <Chip>Draft</Chip>;
+}
+
+export function questionCountLabel(count: number): string {
+  return `${count} question${count === 1 ? "" : "s"}`;
+}
+
 export type NightCardProps = {
   night: Night;
   /** Set on Plan: draft cards get a Go live button. "" means no game is running. */
@@ -39,7 +52,7 @@ export function goLiveBlocker(night: Night, liveGameTitle: string | null | undef
 
 /**
  * The live night: Resume, back to the host controls (there's nothing to start). A draft: Go live. When
- * Go live is blocked, the reason shows underneath the button, with a link to fix it.
+ * Go live is blocked, the reason is in a tooltip and the button's accessible description.
  */
 export function NightAction({ night, liveGameTitle }: Readonly<NightCardProps>) {
   if (night.status === "live") {
@@ -50,5 +63,5 @@ export function NightAction({ night, liveGameTitle }: Readonly<NightCardProps>) 
       </Link>
     );
   }
-  return <StartNightButton nightId={night.id} blocker={goLiveBlocker(night, liveGameTitle)} showReason="text" fixHref={liveGameTitle ? "/live/game" : nightHref(night)} />;
+  return <StartNightButton nightId={night.id} blocker={goLiveBlocker(night, liveGameTitle)} showReason="tooltip" />;
 }

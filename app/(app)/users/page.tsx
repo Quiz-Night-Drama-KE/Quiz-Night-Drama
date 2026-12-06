@@ -51,7 +51,7 @@ export default function UsersPage() {
     <>
       <PageHeader
         title="Team"
-        description="Everyone in your organization. The owner invites and removes people; everyone they invite joins as an admin."
+        description="Your organization’s people. The owner invites them as admins."
         actions={
           <Suspense>
             <InviteAction />

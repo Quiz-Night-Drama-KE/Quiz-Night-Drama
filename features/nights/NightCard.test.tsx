@@ -37,12 +37,9 @@ describe("NightCard Go live", () => {
     const goLive = screen.getByRole("button", { name: "Go live" });
     expect(goLive).toBeDisabled();
     expect(goLive).toHaveAccessibleDescription(/^Add a round to get started\./);
-    // The reason is printed under the button, with a link to the night to fix it.
-    const reason = screen.getByText(/Add a round to get started\./);
-    expect(reason).toBeVisible();
-    expect(reason).not.toHaveClass("sr-only");
-    const nightPage = screen.getByRole("link", { name: /Friday quiz/ }).getAttribute("href");
-    expect(screen.getByRole("link", { name: "Fix it" })).toHaveAttribute("href", nightPage);
+    // The reason is no longer printed on the card: the status chip says it, the button describes it.
+    expect(screen.getByText("Add a round to get started.")).toHaveClass("sr-only");
+    expect(screen.queryByRole("link", { name: "Fix it" })).not.toBeInTheDocument();
   });
 
   it("disables Go live while another night is live", () => {
@@ -50,13 +47,31 @@ describe("NightCard Go live", () => {
     const goLive = screen.getByRole("button", { name: "Go live" });
     expect(goLive).toBeDisabled();
     expect(goLive).toHaveAccessibleDescription(/Thursday quiz is live right now\. Only one night can run at a time: resume or end it first\./);
-    expect(screen.getByText(/Thursday quiz is live right now/)).toBeVisible();
-    expect(screen.getByRole("link", { name: "Fix it" })).toHaveAttribute("href", "/live/game");
+    expect(screen.queryByRole("link", { name: "Fix it" })).not.toBeInTheDocument();
   });
 
   it("has no Go live outside Plan", () => {
     render(<NightCard night={draft("")} />);
     expect(screen.queryByRole("button", { name: "Go live" })).not.toBeInTheDocument();
+  });
+});
+
+describe("NightCard shared structure", () => {
+  const base = { id: "x1", title: "Friday quiz", venue: "Kilimani", night_date: "2026-11-01", status: "played" as const };
+
+  it("always shows a venue line, a single status chip, and a footer", () => {
+    const { container, rerender } = render(<NightCard night={{ ...base, venue: "", imported: false, questionCount: 20, percentCorrect: 40 }} />);
+    expect(screen.getByText("No venue")).toBeInTheDocument();
+    expect(screen.getByText("Played")).toBeInTheDocument();
+    expect(screen.getByText("20")).toBeInTheDocument();
+    expect(screen.getByText("40% answered right")).toBeInTheDocument();
+    rerender(<NightCard night={{ ...base, imported: true, questionCount: 50, percentCorrect: 54 }} />);
+    expect(screen.getByText("Imported")).toBeInTheDocument();
+    expect(screen.queryByText("Played")).not.toBeInTheDocument();
+    // The Imported chip sits with the status, above the footer divider.
+    const footer = container.querySelector(".border-t");
+    expect(footer).not.toHaveTextContent("Imported");
+    expect(footer).toHaveTextContent("50questions");
   });
 });
 

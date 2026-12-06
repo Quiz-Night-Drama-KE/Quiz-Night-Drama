@@ -46,7 +46,7 @@ export default function NightsPage() {
     <>
       <PageHeader
         title="Nights"
-        description="Every quiz night: the ones coming up, the one that’s live and the ones you’ve run or imported. When one is ready, go live from its card."
+        description="Every quiz night: coming up, live and past."
       />
       <Suspense>
         <Setup />

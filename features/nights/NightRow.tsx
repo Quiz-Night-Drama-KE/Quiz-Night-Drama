@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Chip } from "@/components/ui/badge";
 import { formatLongDate } from "@/lib/nights/dates";
 import { cn } from "@/lib/utils";
-import { CHIP_TONE, NightAction, type NightCardProps, nightHref } from "./nightCardParts";
+import { NightAction, NightStatusChip, questionCountLabel, type NightCardProps, nightHref } from "./nightCardParts";
 
 /** The same night as a compact row, for the List view: date, title, venue, status and Go live on Plan. */
 export function NightRow({ night, liveGameTitle }: Readonly<NightCardProps>) {
@@ -25,22 +25,20 @@ export function NightRow({ night, liveGameTitle }: Readonly<NightCardProps>) {
             night.title
           )}
         </span>
-        {night.venue && <span className="truncate text-sm text-ink-600">{night.venue}</span>}
+        <span className="truncate text-sm text-ink-600">{night.venue || "No venue"}</span>
       </div>
-      <span className="flex flex-wrap items-center gap-1.5">
-        {night.status === "draft" && night.readiness && <Chip variant={CHIP_TONE[night.readiness.labelTone]}>{night.readiness.label}</Chip>}
-        {night.status === "live" && <Chip variant="warning">Live now</Chip>}
-        {night.status === "played" && !night.imported && <Chip>Past quiz</Chip>}
-        {night.imported && <Chip variant="outline">Imported</Chip>}
-        {night.questionCount !== undefined && (
-          <Chip>
-            {night.questionCount} question{night.questionCount === 1 ? "" : "s"}
-          </Chip>
-        )}
-        {night.percentCorrect !== null && night.percentCorrect !== undefined && <Chip variant="info">{night.percentCorrect}% right</Chip>}
-      </span>
+      {/* Status chip first, in a fixed-width slot, then the counts: the same columns on every row. */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <span className="flex w-36 shrink-0 items-center">
+          <NightStatusChip night={night} />
+        </span>
+        <span className="flex min-w-44 flex-wrap items-center gap-1.5">
+          {night.questionCount !== undefined && <Chip>{questionCountLabel(night.questionCount)}</Chip>}
+          {night.percentCorrect !== null && night.percentCorrect !== undefined && <Chip variant="info">{night.percentCorrect}% right</Chip>}
+        </span>
+      </div>
       {(canGoLive || night.status === "live") && (
-        <div className="relative z-10 grid justify-items-start gap-1 max-[640px]:w-full">
+        <div className="relative z-10 flex w-28 justify-start max-[640px]:w-full">
           <NightAction night={night} liveGameTitle={liveGameTitle} />
         </div>
       )}

@@ -65,7 +65,7 @@ export function NightGrid({
           className="grid gap-4 min-[700px]:grid-cols-[repeat(auto-fill,minmax(310px,1fr))]"
         >
           {pager.pageItems.map((night) => (
-            <li key={night.id}>
+            <li key={night.id} className="grid">
               <NightCard night={night} liveGameTitle={liveGameTitle} />
             </li>
           ))}
