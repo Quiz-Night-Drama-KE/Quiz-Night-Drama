@@ -110,7 +110,7 @@ jobs:
     environment: e2e
     env:
       SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       E2E_HOST_EMAIL: ${{ secrets.E2E_HOST_EMAIL }}
       E2E_HOST_PASSWORD: ${{ secrets.E2E_HOST_PASSWORD }}
     steps:

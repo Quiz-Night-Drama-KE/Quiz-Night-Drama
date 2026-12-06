@@ -57,7 +57,7 @@ The app is hosted in two places:
 1. **Supabase project**: use the Pro plan, because free projects pause when inactive. Pick the same region as the Vercel functions (Vercel → Settings → Functions → Region), so queries don't add cross-region latency.
 2. **Email**: the built-in Supabase mailer is rate-limited and for development only. Set up custom SMTP (for example Resend, Postmark or SES) in Supabase → Authentication → SMTP Settings, and upload the templates in `supabase/templates/`.
 3. **Auth URLs**: in Supabase → Authentication → URL Configuration, set the production Site URL and add the redirect URLs, including `/auth/confirm`. Add the Google client ID and secret under Providers → Google.
-4. **Vercel environment variables**: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_HCAPTCHA_SITE_KEY`, `SUPABASE_SECRET_KEY`, `OPENAI_API_KEY`, `OPENAI_MODEL`. Never prefix the secret key or the OpenAI key with `NEXT_PUBLIC_`.
+4. **Vercel environment variables**: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_HCAPTCHA_SITE_KEY`, `SUPABASE_SECRET_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL`. Never prefix the secret key or the Gemini key with `NEXT_PUBLIC_`.
 5. **Sign-up protection** (Supabase → Authentication):
    - Attack Protection → enable hCaptcha and paste the hCaptcha **secret** key. Sign-in, sign-up, password reset and the password change in Account settings then need a valid check.
    - Providers → Email → confirm email on, minimum password length 8, password requirements "letters and digits" (matching the app's rules), leaked-password protection on.
@@ -84,7 +84,7 @@ Dependabot (`.github/dependabot.yml`) opens pull requests for security fixes and
 1. **Secrets** (Settings → Secrets and variables → Actions → New repository secret):
    - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 2. **Environment `e2e`** (Settings → Environments → New environment), with these secrets:
-   - `SUPABASE_SECRET_KEY`, `OPENAI_API_KEY`
+   - `SUPABASE_SECRET_KEY`, `GEMINI_API_KEY`
    - `E2E_HOST_EMAIL`, `E2E_HOST_PASSWORD`: a **dedicated test account** that owns its **own test organization**, never a real host. The full-game test creates and deletes quiz nights in that account's organization.
    - Optionally add a required reviewer, so the full-game run waits for approval.
 3. **Branch protection** (Settings → Branches → Add rule for `main`):

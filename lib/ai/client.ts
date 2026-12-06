@@ -1,29 +1,30 @@
 import "server-only";
 
-import OpenAI from "openai";
-import { zodTextFormat } from "openai/helpers/zod";
-import type { z } from "zod";
+import { ApiError, GoogleGenAI, ThinkingLevel, type GroundingChunk } from "@google/genai";
+import { z } from "zod";
 import { SYSTEM_PROMPT } from "./prompts";
 
-/** Set OPENAI_MODEL in .env to use a different model. */
-export const MODEL = process.env.OPENAI_MODEL ?? "gpt-5.5";
+/** Set GEMINI_MODEL in .env to use a different model. */
+export const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 
 /**
  * Model tiers: "standard" writes whole rounds; "fast" handles short tasks (one field in the
- * editor, checking answers). Set OPENAI_FAST_MODEL to a cheaper model to cut costs; until
+ * editor, checking answers). Set GEMINI_FAST_MODEL to a cheaper model to cut costs; until
  * then both tiers use MODEL.
  */
 export type AiTier = "standard" | "fast";
-const TIERS: Record<AiTier, { model: string; effort: "low" | "medium" }> = {
-  standard: { model: MODEL, effort: "medium" },
-  fast: { model: process.env.OPENAI_FAST_MODEL || MODEL, effort: "low" },
+const TIERS: Record<AiTier, { model: string; thinkingLevel: ThinkingLevel }> = {
+  standard: { model: MODEL, thinkingLevel: ThinkingLevel.MEDIUM },
+  fast: { model: process.env.GEMINI_FAST_MODEL || MODEL, thinkingLevel: ThinkingLevel.LOW },
 };
 
-// The key comes from OPENAI_API_KEY on the server; it never reaches the browser. Created on
+// The key comes from GEMINI_API_KEY on the server; it never reaches the browser. Created on
 // first use, so importing this module (e.g. during `next build`) doesn't need the key.
-let client: OpenAI | undefined;
-function getClient(): OpenAI {
-  client ??= new OpenAI({ maxRetries: 2, timeout: 120_000 });
+let client: GoogleGenAI | undefined;
+function getClient(): GoogleGenAI {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) throw new Error("GEMINI_API_KEY is not set");
+  client ??= new GoogleGenAI({ apiKey, httpOptions: { timeout: 120_000 } });
   return client;
 }
 
@@ -40,20 +41,16 @@ export type AskOptions = {
   webSearch?: boolean;
 };
 
-/** The pages a web-searching answer cited, without duplicates. */
-function citedSources(output: OpenAI.Responses.ResponseOutputItem[]): AiSource[] {
+/** The pages a web-searching answer drew on, without duplicates. */
+function citedSources(chunks: GroundingChunk[] = []): AiSource[] {
   const sources = new Map<string, AiSource>();
-  for (const item of output) {
-    if (item.type !== "message") continue;
-    for (const part of item.content) {
-      if (part.type !== "output_text") continue;
-      for (const note of part.annotations) {
-        if (note.type === "url_citation" && /^https?:\/\//.test(note.url)) sources.set(note.url, { title: note.title || note.url, url: note.url });
-      }
-    }
+  for (const { web } of chunks) {
+    if (web?.uri && /^https?:\/\//.test(web.uri)) sources.set(web.uri, { title: web.title || web.uri, url: web.uri });
   }
   return [...sources.values()];
 }
+
+const BLOCKED = new Set(["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION"]);
 
 /**
  * Asks the model for JSON matching the schema (structured outputs), validated before
@@ -65,45 +62,52 @@ export async function askForJson<Schema extends z.ZodType>(
   tier: AiTier = "standard",
   options: AskOptions = {},
 ): Promise<AiResult<z.infer<Schema>>> {
-  const { model, effort } = TIERS[tier];
+  const { model, thinkingLevel } = TIERS[tier];
   try {
-    const response = await getClient().responses.parse({
+    const response = await getClient().models.generateContent({
       model,
-      instructions: SYSTEM_PROMPT,
-      input: prompt,
-      reasoning: { effort },
-      text: { format: zodTextFormat(schema, "result") },
-      ...(options.webSearch ? { tools: [{ type: "web_search" as const }] } : {}),
+      contents: prompt,
+      config: {
+        systemInstruction: SYSTEM_PROMPT,
+        thinkingConfig: { thinkingLevel },
+        responseMimeType: "application/json",
+        responseJsonSchema: z.toJSONSchema(schema),
+        ...(options.webSearch ? { tools: [{ googleSearch: {} }] } : {}),
+      },
     });
 
     const usage: AiUsage = {
-      model: response.model,
-      inputTokens: response.usage?.input_tokens ?? 0,
-      outputTokens: response.usage?.output_tokens ?? 0,
+      model: response.modelVersion ?? model,
+      inputTokens: response.usageMetadata?.promptTokenCount ?? 0,
+      outputTokens: (response.usageMetadata?.candidatesTokenCount ?? 0) + (response.usageMetadata?.thoughtsTokenCount ?? 0),
     };
-    const refused = response.output.some(
-      (item) => item.type === "message" && item.content.some((part) => part.type === "refusal"),
-    );
-    if (refused) {
+    const candidate = response.candidates?.[0];
+    if (response.promptFeedback?.blockReason || (candidate?.finishReason && BLOCKED.has(candidate.finishReason))) {
       return { error: "AI couldn’t help with this one. Try rewording it, or write it yourself.", usage };
     }
-    if (response.status === "incomplete" || !response.output_parsed) {
+    let parsed: z.ZodSafeParseResult<z.infer<Schema>> | undefined;
+    try {
+      parsed = response.text ? schema.safeParse(JSON.parse(response.text)) : undefined;
+    } catch {
+      parsed = undefined;
+    }
+    if (!parsed?.success) {
       return { error: "AI didn’t return a usable answer. Try again.", usage };
     }
-    const sources = options.webSearch ? citedSources(response.output) : [];
-    return { data: response.output_parsed as z.infer<Schema>, usage, ...(sources.length ? { sources } : {}) };
+    const sources = options.webSearch ? citedSources(candidate?.groundingMetadata?.groundingChunks) : [];
+    return { data: parsed.data, usage, ...(sources.length ? { sources } : {}) };
   } catch (error) {
-    if (error instanceof OpenAI.RateLimitError) {
+    if (error instanceof ApiError && error.status === 429) {
       // 429 also covers an exhausted quota or billing limit.
-      console.error("OpenAI rate limit or quota", error.code, error.message);
+      console.error("Gemini rate limit or quota", error.message);
       return { error: "AI is busy right now. Wait a minute and try again." };
     }
-    if (error instanceof OpenAI.AuthenticationError || error instanceof OpenAI.PermissionDeniedError) {
-      console.error("OpenAI credentials were rejected", error.status);
+    if (error instanceof ApiError && (error.status === 401 || error.status === 403 || (error.status === 400 && /API key/i.test(error.message)))) {
+      console.error("Gemini credentials were rejected", error.status);
       return { error: "AI isn’t set up correctly. Ask whoever runs Quiz Night Drama to check the API key." };
     }
-    if (error instanceof OpenAI.APIError) {
-      console.error("OpenAI API error", error.status, error.message);
+    if (error instanceof ApiError) {
+      console.error("Gemini API error", error.status, error.message);
       return { error: "AI isn’t available right now. Try again, or carry on by hand." };
     }
     console.error("AI request failed", error);
