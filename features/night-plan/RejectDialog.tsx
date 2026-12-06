@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { XIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { TextareaField } from "@/components/ui/form-fields";
@@ -13,7 +12,7 @@ import { rejectQuestion } from "./questionActions";
 
 type RejectDialogProps = { nightId: string; questionId: string; questionText: string; topic: string };
 
-/** Rejects a question, asking why so AI writes better questions on this topic next time. */
+/** Leaves a question out (deletes it from the night), asking why so AI writes better questions on this topic next time. */
 export function RejectDialog({ nightId, questionId, questionText, topic }: Readonly<RejectDialogProps>) {
   const [isOpen, setIsOpen] = useState(false);
   const [reasons, setReasons] = useState<RejectionReason[]>([]);
@@ -40,14 +39,11 @@ export function RejectDialog({ nightId, questionId, questionText, topic }: Reado
         }
       }}
     >
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
-        <XIcon aria-hidden />
-        Reject
-      </DialogTrigger>
+      <DialogTrigger render={<Button variant="link" size="sm" />}>Leave out this question</DialogTrigger>
       <DialogContent className="min-[860px]:w-[min(560px,calc(100vw-1.5rem))]">
         <UnsavedChanges isDirty={reasons.length > 0 || note.trim() !== ""} />
         <div className="grid gap-1">
-          <DialogTitle>Reject this question?</DialogTitle>
+          <DialogTitle>Leave out this question?</DialogTitle>
           <DialogDescription>“{questionText}” will be removed from this night.</DialogDescription>
         </div>
         <div className="grid gap-2">
@@ -89,7 +85,7 @@ export function RejectDialog({ nightId, questionId, questionText, topic }: Reado
         <DialogFooter>
           <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
           <Button variant="destructive-solid" disabled={isPending} onClick={reject}>
-            {isPending ? "Rejecting…" : "Reject question"}
+            {isPending ? "Leaving out…" : "Leave out"}
           </Button>
         </DialogFooter>
       </DialogContent>

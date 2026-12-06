@@ -1,15 +1,13 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import {
-  applyAiSuggestion,
-  checkAnswersWithAi,
-} from "@/features/ai/checkActions";
-import { DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
+import { applyAiSuggestion } from "@/features/ai/checkActions";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { approveQuestions } from "./questionActions";
 import { ReviewCard } from "./ReviewCard";
-import { ReviewEmpty, ReviewProgress } from "./ReviewProgress";
+import { ReviewEmpty } from "./ReviewProgress";
 import type { PlannedQuestion, PlannedRound } from "./queries";
 
 type ReviewStepsProps = {
@@ -19,31 +17,27 @@ type ReviewStepsProps = {
   onDone: () => void;
 };
 
-/** The window's contents: progress, one question to decide, and Approve all. */
-export function ReviewSteps({
-  nightId,
-  pending,
-  rounds,
-  onDone,
-}: Readonly<ReviewStepsProps>) {
+const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
+
+/**
+ * The window's contents: one question at a time for the host to read (AI wrote them, so the review is
+ * the host's), with "Leave out this question" on each. Approving is moving on: the footer approves every
+ * question still here and adds them to the night.
+ */
+export function ReviewSteps({ nightId, pending, rounds, onDone }: Readonly<ReviewStepsProps>) {
   const [position, setPosition] = useState(0);
   const [reviewedCount, setReviewedCount] = useState(0);
-  // Only approvals count towards progress; a rejected question moves you on without counting.
-  const [approvedCount, setApprovedCount] = useState(0);
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
-  const [checking, setChecking] = useState<string[]>([]);
-  const total = pending.length + reviewedCount;
+  const [isApproving, startApproving] = useTransition();
   const index = Math.min(position, Math.max(0, pending.length - 1));
   const item = pending[index];
-  const topicOf = (roundId: string | null) =>
-    rounds.find((round) => round.id === roundId)?.topic ?? "";
+  const topicOf = (roundId: string | null) => rounds.find((round) => round.id === roundId)?.topic ?? "";
 
-  // Each approved or rejected question leaves the list; the next one slides into its place.
+  // Each rejected question leaves the list; the next one slides into its place.
   const [lastCount, setLastCount] = useState(pending.length);
   if (pending.length !== lastCount) {
-    if (pending.length < lastCount)
-      setReviewedCount((count) => count + (lastCount - pending.length));
+    if (pending.length < lastCount) setReviewedCount((count) => count + (lastCount - pending.length));
     setLastCount(pending.length);
   }
   useEffect(() => {
@@ -53,66 +47,50 @@ export function ReviewSteps({
     }
   }, [pending.length, reviewedCount, onDone]);
 
-  const approve = (ids: string[]) =>
-    startTransition(async () => {
-      const result = await approveQuestions(nightId, ids);
+  const approveAll = () =>
+    startApproving(async () => {
+      const result = await approveQuestions(nightId, pending.map((entry) => entry.id));
       setError(result.error ?? "");
-      if (!result.error) setApprovedCount((count) => count + ids.length);
+      if (!result.error) onDone();
     });
-  const check = async (ids: string[]) => {
-    setChecking(ids);
-    setError("");
-    const result = await checkAnswersWithAi(nightId, ids);
-    setChecking([]);
-    setError(result.error ?? "");
-  };
   const applySuggestion = (questionId: string) =>
     startTransition(async () => {
       const result = await applyAiSuggestion(nightId, questionId);
       setError(result.error ?? "");
     });
 
+  const heading = (
+    <div className="grid gap-1">
+      <DialogTitle>Review questions</DialogTitle>
+      {item && (
+        <DialogDescription>
+          {plural(pending.length, "question")} to review{topicOf(item.roundId) && `, ${topicOf(item.roundId)}`}
+        </DialogDescription>
+      )}
+    </div>
+  );
+
   if (!item) return <ReviewEmpty hasReviewed={reviewedCount > 0} onDone={onDone} />;
 
-  const { id, roundId } = item;
   return (
     <>
-      <div className="grid gap-1">
-        <DialogTitle>Review questions</DialogTitle>
-        <DialogDescription>
-          Question {index + 1} of {pending.length} to decide
-          {topicOf(roundId) && `, ${topicOf(roundId)}`}
-        </DialogDescription>
-      </div>
-
-      <ReviewProgress
-        pending={pending}
-        index={index}
-        approvedCount={approvedCount}
-        total={total}
-        checking={checking}
-        isPending={isPending}
-        onCheck={check}
-        onApprove={approve}
-        onJump={setPosition}
-      />
-
+      {heading}
       <ReviewCard
         nightId={nightId}
         item={item}
         index={index}
         total={pending.length}
-        topic={topicOf(roundId)}
+        topic={topicOf(item.roundId)}
         isPending={isPending}
-        checking={checking.includes(id)}
-        wasChecked={item.aiCheck?.by === "checker"}
-        onCheck={() => check([id])}
-        onApprove={() => approve([id])}
-        onApplySuggestion={() => applySuggestion(id)}
+        onApplySuggestion={() => applySuggestion(item.id)}
         onMove={(step) => setPosition(index + step)}
       />
       <FormMessage>{error}</FormMessage>
+      <DialogFooter>
+        <Button disabled={isApproving || isPending} onClick={approveAll}>
+          {isApproving ? "Approving…" : `Approve and add ${plural(pending.length, "question")}`}
+        </Button>
+      </DialogFooter>
     </>
   );
 }
-

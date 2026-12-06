@@ -1,11 +1,8 @@
 "use client";
 
 import {
-  CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-  LoaderCircleIcon,
-  SparklesIcon,
 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { AiNote } from "@/features/ai/AiNote";
@@ -15,11 +12,6 @@ import { describeAnswer } from "@/lib/questions/storage";
 import { RejectDialog } from "./RejectDialog";
 import type { PlannedQuestion } from "./queries";
 
-function checkLabel(isChecking: boolean, wasChecked: boolean): string {
-  if (isChecking) return "Checking…";
-  return wasChecked ? "Check again" : "Check with AI";
-}
-
 type ReviewCardProps = {
   nightId: string;
   item: PlannedQuestion;
@@ -27,17 +19,11 @@ type ReviewCardProps = {
   total: number;
   topic: string;
   isPending: boolean;
-  /** Whether this exact question's AI check is running. */
-  checking: boolean;
-  /** Whether the AI already checked this question once. */
-  wasChecked: boolean;
-  onCheck: () => void;
-  onApprove: () => void;
   onApplySuggestion: () => void;
   onMove: (step: number) => void;
 };
 
-/** One question waiting to be decided: its text, answer, any AI check, and Reject/Approve. */
+/** One question waiting to be decided: its text, answer and any AI check. Approving is moving on, so only "Leave out this question" is here. */
 export function ReviewCard({
   nightId,
   item,
@@ -45,10 +31,6 @@ export function ReviewCard({
   total,
   topic,
   isPending,
-  checking,
-  wasChecked,
-  onCheck,
-  onApprove,
   onApplySuggestion,
   onMove,
 }: Readonly<ReviewCardProps>) {
@@ -56,10 +38,15 @@ export function ReviewCard({
   return (
     <article
       aria-label={`Question ${index + 1} of ${total}`}
-      className="grid gap-2.5 rounded-md border border-ink-200 bg-white px-4 py-4"
+      className="grid gap-3 rounded-lg bg-ink-50 p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <QuestionTypeChip type={question.type} kind={kindOfQuestion(question)} />
+        <span className="flex flex-wrap items-center gap-1.5">
+          <span className="text-sm font-bold text-ink-600 tabular-nums">
+            Question {index + 1} of {total}
+          </span>
+          <QuestionTypeChip type={question.type} kind={kindOfQuestion(question)} />
+        </span>
         <span className="flex items-center gap-1">
           <Button
             variant="ghost"
@@ -81,7 +68,7 @@ export function ReviewCard({
           </Button>
         </span>
       </div>
-      <p className="text-lg font-bold">{question.text}</p>
+      <p className="text-lg leading-snug font-bold text-pretty">{question.text}</p>
       {(question.type === "button" || question.type === "checkbox") && (
         <p className="text-sm text-ink-600">
           Options: {question.options.join(", ")}
@@ -110,32 +97,12 @@ export function ReviewCard({
         </AiNote>
       )}
       <div className="flex flex-wrap items-center justify-end gap-2 border-t border-ink-200 pt-3">
-        {question.type !== "info" && (
-          <Button
-            variant="outline"
-            size="sm"
-            className="mr-auto"
-            disabled={checking}
-            onClick={onCheck}
-          >
-            {checking ? (
-              <LoaderCircleIcon aria-hidden className="animate-spin" />
-            ) : (
-              <SparklesIcon aria-hidden />
-            )}
-            {checkLabel(checking, wasChecked)}
-          </Button>
-        )}
         <RejectDialog
           nightId={nightId}
           questionId={id}
           questionText={question.text}
           topic={topic}
         />
-        <Button size="sm" disabled={isPending} onClick={onApprove}>
-          <CheckIcon aria-hidden />
-          Approve
-        </Button>
       </div>
     </article>
   );
