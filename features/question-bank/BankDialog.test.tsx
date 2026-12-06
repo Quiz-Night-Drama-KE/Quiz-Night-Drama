@@ -11,8 +11,12 @@ const actions = {
   addFromBank: vi.fn(),
 };
 vi.mock("./actions", () => ({
-  getBankOverview: () => actions.getBankOverview(),
   searchBank: (...args: unknown[]) => actions.searchBank(...args),
+}));
+vi.mock("./overviewActions", () => ({
+  getBankOverview: () => actions.getBankOverview(),
+}));
+vi.mock("./addFromBankAction", () => ({
   addFromBank: (...args: unknown[]) => actions.addFromBank(...args),
 }));
 

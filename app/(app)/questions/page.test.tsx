@@ -6,13 +6,13 @@ import type { LibraryItem, LibraryPage } from "@/features/question-bank/types";
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), replace: vi.fn() }), usePathname: () => "/questions" }));
 vi.mock("@/features/question-bank/queries", () => ({ LIBRARY_PAGE_SIZE: 20, listLibraryQuestions: vi.fn() }));
-vi.mock("@/features/question-bank/actions", () => ({ getBankOverview: vi.fn() }));
+vi.mock("@/features/question-bank/overviewActions", () => ({ getBankOverview: vi.fn() }));
 vi.mock("@/features/question-bank/libraryActions", () => ({ updateLibraryQuestion: vi.fn(), keepLibraryQuestion: vi.fn(), deleteLibraryQuestion: vi.fn() }));
 vi.mock("@/features/night-plan/questionActions", () => ({ applyTimelessRewrite: vi.fn() }));
 vi.mock("@/features/import/ImportDialog", () => ({ ImportDialog: () => <button type="button">Import past quizzes</button> }));
 
 const { listLibraryQuestions } = await import("@/features/question-bank/queries");
-const { getBankOverview } = await import("@/features/question-bank/actions");
+const { getBankOverview } = await import("@/features/question-bank/overviewActions");
 const QuestionsPage = (await import("./page")).default;
 
 const overview = { topics: [{ name: "Geography", count: 3 }], untagged: 0, unchecked: 0, venues: [], hasNoVenue: false, years: [] };

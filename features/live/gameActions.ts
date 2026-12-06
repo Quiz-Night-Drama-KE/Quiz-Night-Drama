@@ -4,8 +4,6 @@ import { getHost } from "@/lib/auth/host";
 import { advanceGame, type GamePhase, type HostStep, revealError, type RevealStep } from "@/lib/live/state";
 import { id, loadGame, markRound, refresh, SIGNED_OUT, type ActionResult } from "./liveActionHelpers";
 
-export { addTime, showLeaderboard } from "./leaderboardActions";
-
 const STEPS = ["startRound", "revealNext", "endRound", "nextRound", "finish"] as const;
 
 /** Moves the game one step on. Ending a round marks every answer in it automatically. */

@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { BankFilters } from "@/lib/bank/filters";
-import { getBankOverview, searchBank } from "./actions";
+import { searchBank } from "./actions";
+import { getBankOverview } from "./overviewActions";
 import type { BankItem, BankOverview } from "./types";
 
 /** Loads the topic list once, then the matching past questions whenever the filters change (typing waits a moment). */

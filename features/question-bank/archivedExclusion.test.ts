@@ -8,7 +8,9 @@ vi.mock("@/features/night-plan/actionHelpers", () => ({ refresh: vi.fn() }));
 vi.mock("@/features/night-plan/venueHistory", () => ({ questionsUsedAtVenue: vi.fn(async () => []) }));
 vi.mock("./topicTagging", () => ({ countUnchecked: vi.fn(async () => 0) }));
 
-const { addFromBank, getBankOverview, searchBank } = await import("./actions");
+const { searchBank } = await import("./actions");
+const { addFromBank } = await import("./addFromBankAction");
+const { getBankOverview } = await import("./overviewActions");
 
 const ORG = "00000000-0000-4000-8000-000000000001";
 const NIGHT = "00000000-0000-4000-8000-000000000002";

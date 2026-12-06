@@ -11,7 +11,8 @@ const getRunningGame = vi.fn();
 vi.mock("./queries", () => ({ getRunningGame: () => getRunningGame() }));
 
 const { startGame, newPin, removeTeam } = await import("./startActions");
-const { addTime, advance, abandonGame, revealPlace, showLeaderboard } = await import("./gameActions");
+const { advance, abandonGame, revealPlace } = await import("./gameActions");
+const { addTime, showLeaderboard } = await import("./leaderboardActions");
 const { setMark, setPoints, settleDispute } = await import("./markActions");
 const { closeGame } = await import("./closeActions");
 

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { EmptyQuestionsIcon } from "@/components/icons";
 import { Suspense } from "react";
 import { ImportDialog } from "@/features/import/ImportDialog";
-import { getBankOverview } from "@/features/question-bank/actions";
+import { getBankOverview } from "@/features/question-bank/overviewActions";
 import { hasLibraryFilters, libraryHref, parseLibraryParams } from "@/features/question-bank/libraryParams";
 import { LibraryFilters } from "@/features/question-bank/LibraryFilters";
 import { LibraryNotices } from "@/features/question-bank/LibraryNotices";

@@ -9,7 +9,7 @@ import { useUnsavedChanges } from "@/components/ui/unsaved-changes";
 import { FormMessage } from "@/features/auth/FormMessage";
 import type { BankFilters as Filters } from "@/lib/bank/filters";
 import { pickQuestions } from "@/lib/bank/pick";
-import { addFromBank } from "./actions";
+import { addFromBank } from "./addFromBankAction";
 import { BankFilters } from "./BankFilters";
 import { BankResults } from "./BankResults";
 import { useBankSearch } from "./useBankSearch";
