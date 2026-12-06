@@ -6,7 +6,7 @@ describe("signUpErrorMessage", () => {
     expect(signUpErrorMessage({ status: 500, message: "Error sending confirmation email" })).toContain("couldn’t send the confirmation email");
   });
 
-  it("asks for the hCaptcha check when Supabase rejects the token", () => {
+  it("asks for the captcha check when Supabase rejects the token", () => {
     expect(signUpErrorMessage({ status: 400, code: "captcha_failed", message: "captcha protection: request disallowed" })).toBe("Complete the “I am human” check, then try again.");
   });
 

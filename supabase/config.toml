@@ -212,12 +212,12 @@ token_verifications = 30
 web3 = 30
 
 # Configure one of the supported captcha providers: `hcaptcha`, `turnstile`.
-# Off locally (no NEXT_PUBLIC_HCAPTCHA_SITE_KEY, so the forms show no widget). In production it's
-# turned on in the dashboard: Authentication > Attack Protection > hCaptcha, with the secret key.
+# Off locally (no NEXT_PUBLIC_TURNSTILE_SITE_KEY, so the forms show no widget). In production it's
+# turned on in the dashboard: Authentication > Attack Protection > Turnstile, with the secret key.
 # [auth.captcha]
 # enabled = true
-# provider = "hcaptcha"
-# secret = "env(HCAPTCHA_SECRET)"
+# provider = "turnstile"
+# secret = "env(TURNSTILE_SECRET)"
 
 [auth.email]
 # Allow/disallow new user signups via email to your project.

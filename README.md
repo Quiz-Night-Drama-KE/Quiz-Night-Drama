@@ -57,9 +57,9 @@ The app is hosted in two places:
 1. **Supabase project**: use the Pro plan, because free projects pause when inactive. Pick the same region as the Vercel functions (Vercel → Settings → Functions → Region), so queries don't add cross-region latency.
 2. **Email**: the built-in Supabase mailer is rate-limited and for development only. Set up custom SMTP (for example Resend, Postmark or SES) in Supabase → Authentication → SMTP Settings, and upload the templates in `supabase/templates/`.
 3. **Auth URLs**: in Supabase → Authentication → URL Configuration, set the production Site URL and add the redirect URLs, including `/auth/confirm`. Add the Google client ID and secret under Providers → Google.
-4. **Vercel environment variables**: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_HCAPTCHA_SITE_KEY`, `SUPABASE_SECRET_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL`. Never prefix the secret key or the Gemini key with `NEXT_PUBLIC_`.
+4. **Vercel environment variables**: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `SUPABASE_SECRET_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL`. Never prefix the secret key or the Gemini key with `NEXT_PUBLIC_`.
 5. **Sign-up protection** (Supabase → Authentication):
-   - Attack Protection → enable hCaptcha and paste the hCaptcha **secret** key. Sign-in, sign-up, password reset and the password change in Account settings then need a valid check.
+   - Attack Protection → choose Cloudflare Turnstile and paste the Turnstile **secret** key. Sign-in, sign-up, password reset and the password change in Account settings then need a valid check.
    - Providers → Email → confirm email on, minimum password length 8, password requirements "letters and digits" (matching the app's rules), leaked-password protection on.
 6. **Security Advisor**: Supabase → Advisors → Security Advisor → Rerun linter after every production migration, and fix anything it lists as an error.
 7. **Preview deployments**: point Preview at a separate staging Supabase project, not at production data.

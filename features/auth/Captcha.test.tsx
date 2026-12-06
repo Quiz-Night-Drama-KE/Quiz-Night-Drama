@@ -10,32 +10,32 @@ async function loadCaptcha() {
 describe("Captcha", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
-    delete window.hcaptcha;
-    document.head.querySelectorAll("script[src*='hcaptcha']").forEach((script) => script.remove());
+    delete window.turnstile;
+    document.head.querySelectorAll("script[src*='turnstile']").forEach((script) => script.remove());
   });
 
   it("renders nothing and loads no script without a site key (local development and tests)", async () => {
-    vi.stubEnv("NEXT_PUBLIC_HCAPTCHA_SITE_KEY", "");
+    vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "");
     const Captcha = await loadCaptcha();
     const { container } = render(<Captcha resetOn={{}} />);
     expect(container).toBeEmptyDOMElement();
-    expect(document.head.querySelector("script[src*='hcaptcha']")).toBeNull();
+    expect(document.head.querySelector("script[src*='turnstile']")).toBeNull();
   });
 
   describe("with a site key", () => {
     const api = { render: vi.fn(() => "widget-1"), reset: vi.fn(), remove: vi.fn() };
 
     beforeEach(() => {
-      vi.stubEnv("NEXT_PUBLIC_HCAPTCHA_SITE_KEY", "site-key");
+      vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "site-key");
       Object.values(api).forEach((mock) => mock.mockClear());
     });
 
     async function renderLoaded(resetOn: unknown) {
       const Captcha = await loadCaptcha();
       const view = render(<Captcha resetOn={resetOn} />);
-      const script = document.head.querySelector<HTMLScriptElement>("script[src*='hcaptcha']")!;
-      expect(script.src).toBe("https://js.hcaptcha.com/1/api.js?render=explicit&recaptchacompat=off");
-      window.hcaptcha = api;
+      const script = document.head.querySelector<HTMLScriptElement>("script[src*='turnstile']")!;
+      expect(script.src).toBe("https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit");
+      window.turnstile = api;
       script.onload?.(new Event("load"));
       await vi.waitFor(() => expect(api.render).toHaveBeenCalled());
       return { ...view, Captcha };
@@ -68,10 +68,10 @@ describe("Captcha", () => {
 });
 
 describe("captchaToken", () => {
-  it("reads the token hCaptcha adds to the form, or undefined when there isn't one", () => {
+  it("reads the token Turnstile adds to the form, or undefined when there isn't one", () => {
     const formData = new FormData();
     expect(captchaToken(formData)).toBeUndefined();
-    formData.set("h-captcha-response", "token-123");
+    formData.set("cf-turnstile-response", "token-123");
     expect(captchaToken(formData)).toBe("token-123");
   });
 });
