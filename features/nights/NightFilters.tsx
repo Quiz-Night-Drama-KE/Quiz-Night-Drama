@@ -12,15 +12,19 @@ import type { Night } from "./queries";
 
 export type NightStatusFilter = "live" | "draft" | "played";
 
-export type NightFilterState = { query: string; status?: NightStatusFilter; dates: DateRange };
+export type NightFilterState = { query: string; status?: NightStatusFilter; venue?: string; dates: DateRange };
+
+/** The venue filter's value for nights with no venue (imports often have none). */
+export const NO_VENUE = "__none";
 
 export const NO_NIGHT_FILTERS: NightFilterState = { query: "", dates: {} };
 
 /** Whether a night passes the search, status and date filters. */
-export function matchesNightFilters(night: Night, { query, status, dates }: NightFilterState): boolean {
+export function matchesNightFilters(night: Night, { query, status, venue, dates }: NightFilterState): boolean {
   const search = query.trim().toLowerCase();
   if (search && !night.title.toLowerCase().includes(search)) return false;
   if (status && night.status !== status) return false;
+  if (venue && (venue === NO_VENUE ? !!night.venue : night.venue !== venue)) return false;
   if (dates.from && night.night_date < dates.from) return false;
   if (dates.to && night.night_date > dates.to) return false;
   return true;
@@ -34,7 +38,7 @@ type Props = {
 };
 
 /**
- * Search and filters for Nights, laid out like Questions: search stays in view, status and dates sit
+ * Search and filters for Nights, laid out like Questions: search stays in view, status, venue and dates sit
  * behind one Filters button that shows how many are on, then the Cards / List switch.
  */
 export function NightFilters({ nights, filters, onChange, shownCount }: Readonly<Props>) {
@@ -44,8 +48,10 @@ export function NightFilters({ nights, filters, onChange, shownCount }: Readonly
     ["draft", "Draft"],
     ["played", "Past"],
   ];
+  const venueNames = [...new Set(nights.flatMap((night) => (night.venue ? [night.venue] : [])))].sort((a, b) => a.localeCompare(b));
+  const venues: [string, string][] = [...venueNames.map((name): [string, string] => [name, name]), ...(nights.some((night) => !night.venue) ? [[NO_VENUE, "No venue"] as [string, string]] : [])];
   const years = [...new Set(nights.map((night) => night.night_date.slice(0, 4)))].sort().reverse();
-  const activeCount = [filters.status, filters.dates.from || filters.dates.to].filter(Boolean).length;
+  const activeCount = [filters.status, filters.venue, filters.dates.from || filters.dates.to].filter(Boolean).length;
   const isFiltered = activeCount > 0 || !!filters.query.trim();
   return (
     <div role="search" aria-label="Search and filter your nights" className="grid gap-2">
@@ -71,6 +77,7 @@ export function NightFilters({ nights, filters, onChange, shownCount }: Readonly
           </PopoverTrigger>
           <PopoverContent align="end" className="w-[min(20rem,calc(100vw-1.5rem))] gap-3 p-3">
             <FilterSelect id="nights-status" label="Status" value={filters.status} options={statuses} onChange={(status) => onChange({ ...filters, status: status as NightStatusFilter | undefined })} />
+            <FilterSelect id="nights-venue" label="Venue" value={filters.venue} options={venues} onChange={(venue) => onChange({ ...filters, venue })} />
             <div className="grid gap-1">
               <span className="text-sm font-bold">Date</span>
               <DateRangePicker label="Date" value={filters.dates} years={years} onValueChange={(dates) => onChange({ ...filters, dates })} />

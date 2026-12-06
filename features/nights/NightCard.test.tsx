@@ -85,7 +85,8 @@ describe("NightGrid list view", () => {
     await userEvent.click(screen.getByRole("button", { name: "List" }));
     const row = screen.getByRole("list", { name: "Quiz nights" });
     expect(row).toHaveTextContent("4 Dec 2026");
-    expect(row).toHaveTextContent("Ready to go live");
+    expect(row).toHaveTextContent("Draft");
+    expect(row).toHaveTextContent("10 questions");
     expect(screen.getByRole("link", { name: /Friday quiz/ })).toHaveAttribute("href", "/nights/d1");
     expect(screen.getByRole("button", { name: "Go live" })).toBeEnabled();
     localStorage.clear();

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDownIcon, FileSpreadsheetIcon, InfoIcon, LoaderCircleIcon } from "@/components/icons";
+import { ChevronDownIcon, DownloadIcon, InfoIcon, LoaderCircleIcon, XIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverDescription, PopoverTrigger } from "@/components/ui/popover";
@@ -85,7 +85,7 @@ export function NightExportBar({ selectableIds, selectedIds, onSelectAll, onClea
           <div className="flex items-center gap-2">
             <DropdownMenu>
               <DropdownMenuTrigger render={<Button size="sm" variant="outline" />} disabled={busy || tooMany}>
-                {busy ? <LoaderCircleIcon aria-hidden className="animate-spin" /> : <FileSpreadsheetIcon aria-hidden />}
+                {busy ? <LoaderCircleIcon aria-hidden className="animate-spin" /> : <DownloadIcon aria-hidden />}
                 {busy ? "Exporting" : "Export"}
                 <ChevronDownIcon aria-hidden />
               </DropdownMenuTrigger>
@@ -99,6 +99,7 @@ export function NightExportBar({ selectableIds, selectedIds, onSelectAll, onClea
               </DropdownMenuContent>
             </DropdownMenu>
             <Button size="sm" variant="ghost" onClick={onClear} disabled={busy}>
+              <XIcon aria-hidden />
               Clear
             </Button>
           </div>

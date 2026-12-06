@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Chip } from "@/components/ui/badge";
 import { formatLongDate } from "@/lib/nights/dates";
 import { cn } from "@/lib/utils";
-import { isExportable, NightAction, NightStatusChip, questionCountLabel, type NightCardProps, nightHref, SelectNightBox } from "./nightCardParts";
+import { isExportable, NightAction, nightQuestionCount, NightStatusChip, questionCountLabel, type NightCardProps, nightHref, SelectNightBox } from "./nightCardParts";
 
 /** The same night as a compact row, for the List view: date, title, venue, status and Go live on Plan. */
 export function NightRow({ night, liveGameTitle, selection }: Readonly<NightCardProps>) {
@@ -34,14 +34,14 @@ export function NightRow({ night, liveGameTitle, selection }: Readonly<NightCard
         <span className="flex w-36 shrink-0 items-center">
           <NightStatusChip night={night} />
         </span>
-        <span className="flex min-w-44 flex-wrap items-center gap-1.5">
-          {night.questionCount !== undefined && <Chip>{questionCountLabel(night.questionCount)}</Chip>}
+        <span className="flex w-52 shrink-0 items-center gap-1.5 whitespace-nowrap">
+          <Chip>{questionCountLabel(nightQuestionCount(night))}</Chip>
           {night.percentCorrect !== null && night.percentCorrect !== undefined && <Chip variant="info">{night.percentCorrect}% right</Chip>}
         </span>
       </div>
       {/* Every row keeps the action's slot, so the chips line up whether or not a row has Go live. */}
       {(liveGameTitle !== undefined || night.status === "live") && (
-        <div className={cn("relative z-10 flex w-28 shrink-0 justify-start max-[640px]:w-full", !(canGoLive || night.status === "live") && "max-[640px]:hidden")}>
+        <div className={cn("relative z-10 flex w-28 shrink-0 justify-end max-[640px]:w-full max-[640px]:justify-start", !(canGoLive || night.status === "live") && "max-[640px]:hidden")}>
           {(canGoLive || night.status === "live") && <NightAction night={night} liveGameTitle={liveGameTitle} />}
         </div>
       )}

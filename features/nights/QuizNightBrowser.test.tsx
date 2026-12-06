@@ -93,6 +93,23 @@ describe("QuizNightBrowser", () => {
   });
 });
 
+describe("QuizNightBrowser drafts and venues", () => {
+  it("tags every draft Draft and shows 0 questions for an empty one", () => {
+    render(<QuizNightBrowser nights={[{ id: "e1", title: "Empty night", venue: "Ballpoint", night_date: "2026-12-10", status: "draft" as const }, ...nights]} liveGameTitle={null} />);
+    const row = screen.getByRole("link", { name: /Empty night/ }).closest("li") as HTMLElement;
+    expect(row).toHaveTextContent("Draft");
+    expect(row).toHaveTextContent("0 questions");
+  });
+
+  it("filters by venue, including nights with none", async () => {
+    render(<QuizNightBrowser nights={[{ ...nights[1], id: "b1", title: "At Ballpoint", venue: "Ballpoint" }, ...nights]} liveGameTitle={null} />);
+    await userEvent.click(screen.getByRole("button", { name: /^Filters/ }));
+    await userEvent.click(await screen.findByRole("combobox", { name: "Venue" }));
+    await userEvent.click(await screen.findByRole("option", { name: "Ballpoint" }));
+    expect(titles()).toEqual(["At Ballpoint"]);
+  });
+});
+
 describe("QuizNightBrowser with a night live", () => {
   const live = { id: "l1", title: "Tonight", venue: "", night_date: "2026-11-25", status: "live" as const, readiness };
 

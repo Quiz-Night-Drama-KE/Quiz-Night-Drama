@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { XIcon } from "@/components/icons";
 import { useId, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -70,6 +71,7 @@ function BulkActions({ ids, isArchivedView, onClear }: Readonly<BulkBarProps>) {
           </Button>
         )}
         <Button size="sm" variant="ghost" onClick={onClear}>
+          <XIcon aria-hidden />
           Clear
         </Button>
       </div>

@@ -26,14 +26,16 @@ export function nightHref(night: Night): string | null {
   return null;
 }
 
-export const CHIP_TONE = { neutral: "default", warning: "warning", success: "success" } as const;
-
-/** The one status chip every night shows, in the same place: progress for drafts, "Live now", "Played" or "Imported". */
+/** The one status chip every night shows, in the same place: "Draft", "Live now", "Played" or "Imported". */
 export function NightStatusChip({ night }: Readonly<{ night: Night }>) {
   if (night.status === "live") return <Chip variant="warning">Live now</Chip>;
   if (night.status === "played") return night.imported ? <Chip variant="outline">Imported</Chip> : <Chip>Played</Chip>;
-  if (night.readiness) return <Chip variant={CHIP_TONE[night.readiness.labelTone]}>{night.readiness.label}</Chip>;
   return <Chip>Draft</Chip>;
+}
+
+/** How many questions a night has: asked on a past night, planned on a draft (0 when it has none yet). */
+export function nightQuestionCount(night: Night): number {
+  return night.questionCount ?? night.readiness?.questionCount ?? 0;
 }
 
 export function questionCountLabel(count: number): string {

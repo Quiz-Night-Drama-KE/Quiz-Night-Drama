@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Chip } from "@/components/ui/badge";
 import { formatLongDate } from "@/lib/nights/dates";
 import { cn } from "@/lib/utils";
-import { DateTile, isExportable, NightAction, NightStatusChip, type NightCardProps, nightHref, SelectNightBox } from "./nightCardParts";
+import { DateTile, isExportable, NightAction, nightQuestionCount, NightStatusChip, type NightCardProps, nightHref, SelectNightBox } from "./nightCardParts";
 
 export { DateTile, goLiveBlocker } from "./nightCardParts";
 
@@ -13,6 +13,7 @@ export function NightCard({ night, liveGameTitle, selection }: Readonly<NightCar
   const href = nightHref(night);
   const label = `${night.title}, ${formatLongDate(night.night_date)}`;
   const hasAction = canGoLive || night.status === "live";
+  const count = nightQuestionCount(night);
   const content = (
     <>
       <div className="flex items-start gap-3.5">
@@ -37,19 +38,17 @@ export function NightCard({ night, liveGameTitle, selection }: Readonly<NightCar
         </div>
         {selection && isExportable(night) && <SelectNightBox night={night} selection={selection} className="mt-0.5" />}
       </div>
-      {/* Pinned to the bottom, so cards in a row end level: Go live for upcoming nights, the counts for past ones. */}
+      {/* Pinned to the bottom, so cards in a row end level: the question count, then Go live on drafts or % right on past nights. */}
       <div className="relative z-10 mt-auto flex min-h-14 flex-wrap items-center justify-between gap-2 border-t border-ink-100 pt-3">
+        <p className="flex items-baseline gap-1.5">
+          <b className="font-display text-[2rem] leading-none font-extrabold text-indigo-700 tabular-nums">{count}</b>
+          <span className="text-[0.9rem] text-ink-600">question{count === 1 ? "" : "s"}</span>
+        </p>
         {hasAction ? (
           <NightAction night={night} liveGameTitle={liveGameTitle} />
-        ) : night.questionCount !== undefined ? (
-          <>
-            <p className="flex items-baseline gap-1.5">
-              <b className="font-display text-[2rem] leading-none font-extrabold text-indigo-700 tabular-nums">{night.questionCount}</b>
-              <span className="text-[0.9rem] text-ink-600">question{night.questionCount === 1 ? "" : "s"}</span>
-            </p>
-            {night.percentCorrect !== null && night.percentCorrect !== undefined && <Chip variant="info">{night.percentCorrect}% answered right</Chip>}
-          </>
-        ) : null}
+        ) : (
+          night.percentCorrect !== null && night.percentCorrect !== undefined && <Chip variant="info">{night.percentCorrect}% answered right</Chip>
+        )}
       </div>
     </>
   );
@@ -57,7 +56,7 @@ export function NightCard({ night, liveGameTitle, selection }: Readonly<NightCar
     <article
       aria-labelledby={titleId}
       className={cn(
-        "relative grid h-full min-w-0 content-start gap-3.5 rounded-lg border border-ink-200 bg-white p-4.5",
+        "relative flex h-full min-w-0 flex-col gap-3.5 rounded-lg border border-ink-200 bg-white p-4.5",
         href && "transition-[border-color,box-shadow,translate] duration-(--duration-fast) hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-raised",
       )}
     >

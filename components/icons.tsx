@@ -31,7 +31,8 @@ import {
   CopyIcon as Copy,
   CursorClickIcon as CursorClick,
   DotsSixVerticalIcon as DotsSixVertical,
-  DotsThreeIcon as DotsThree,
+  DotsThreeVerticalIcon as DotsThreeVertical,
+  DownloadSimpleIcon as DownloadSimple,
   EnvelopeSimpleIcon as EnvelopeSimple,
   EyeIcon as Eye,
   EyeSlashIcon as EyeSlash,
@@ -163,7 +164,9 @@ export const CardsViewIcon = bold(SquaresFour, "CardsViewIcon");
 export const DragHandleIcon = bold(DotsSixVertical, "DragHandleIcon");
 export const FiltersIcon = bold(SlidersHorizontal, "FiltersIcon");
 export const TagIcon = bold(Tag, "TagIcon");
-export const EllipsisIcon = bold(DotsThree, "EllipsisIcon");
+/** Row and item menus: three vertical dots. */
+export const EllipsisIcon = bold(DotsThreeVertical, "EllipsisIcon");
+export const DownloadIcon = bold(DownloadSimple, "DownloadIcon");
 export const BoldIcon = bold(TextB, "BoldIcon");
 export const ItalicIcon = bold(TextItalic, "ItalicIcon");
 export const BulletListIcon = bold(ListBullets, "BulletListIcon");
