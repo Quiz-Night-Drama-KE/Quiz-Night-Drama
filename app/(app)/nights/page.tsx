@@ -6,8 +6,8 @@ import { QuizNightBrowser } from "@/features/nights/QuizNightBrowser";
 import { getRunningGame } from "@/features/live/queries";
 import { listDraftNights, listPlayedNights, listVenues } from "@/features/nights/queries";
 import { SetupChecklist } from "@/features/onboarding/SetupChecklist";
-import { getSetupProgress } from "@/features/onboarding/queries";
-import { shouldShowChecklist } from "@/features/onboarding/setup";
+import { getSetupProgress, rememberSetupComplete } from "@/features/onboarding/queries";
+import { isSetupComplete, shouldShowChecklist } from "@/features/onboarding/setup";
 import { manageableRoles } from "@/lib/account/members";
 import { getHost } from "@/lib/auth/host";
 import { EmptyState, ListSkeleton, PageHeader } from "@/features/shell/PageHeader";
@@ -37,7 +37,13 @@ async function Nights() {
 /** The setup checklist, until every step is done or the host hides it. */
 async function Setup() {
   const [progress, host] = await Promise.all([getSetupProgress(), getHost()]);
-  if (!progress || !host || !shouldShowChecklist(progress)) return null;
+  if (!progress || !host) return null;
+  // All four done: remember it, so the new-user guide never comes back.
+  if (isSetupComplete(progress.state)) {
+    if (!progress.isDismissed) await rememberSetupComplete().catch(() => undefined);
+    return null;
+  }
+  if (!shouldShowChecklist(progress)) return null;
   return <SetupChecklist state={progress.state} venues={await listVenues()} canInvite={manageableRoles(host.role).length > 0} />;
 }
 

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 vi.mock("next/server", () => ({ connection: async () => undefined }));
 
-type Counts = { venues: number; imports: number; nights: number; members: number; invitations: number };
+type Counts = { venues: number; imports: number; played?: number; nights: number; members: number; invitations: number };
 let counts: Counts;
 let dismissedAt: string | null;
 const rpc = vi.fn();
@@ -16,7 +16,7 @@ function countQuery(table: string) {
     is: () => builder,
     gt: () => builder,
     then: (resolve: (value: unknown) => void) => {
-      const count = table === "venues" ? counts.venues : table === "organization_members" ? counts.members : table === "invitations" ? counts.invitations : filters.includes("imported") ? counts.imports : counts.nights;
+      const count = table === "venues" ? counts.venues : table === "organization_members" ? counts.members : table === "invitations" ? counts.invitations : filters.includes("imported") ? counts.imports : filters.includes("status") ? (counts.played ?? 0) : counts.nights;
       resolve({ count, error: null });
     },
   };
@@ -36,7 +36,7 @@ vi.mock("@/lib/auth/host", () => ({
   }),
 }));
 
-const { getSetupProgress } = await import("./queries");
+const { getSetupProgress, rememberSetupComplete } = await import("./queries");
 
 describe("getSetupProgress", () => {
   beforeEach(() => {
@@ -54,6 +54,16 @@ describe("getSetupProgress", () => {
     expect((await getSetupProgress())?.state).toEqual({ hasVenue: true, hasImport: false, hasTeam: false, hasNight: true });
     counts = { venues: 0, imports: 2, nights: 2, members: 1, invitations: 0 };
     expect((await getSetupProgress())?.state).toMatchObject({ hasImport: true, hasNight: true });
+  });
+
+  it("counts a night played in the app as having past questions, so importing isn't needed", async () => {
+    counts = { ...counts, played: 1 };
+    expect((await getSetupProgress())?.state.hasImport).toBe(true);
+  });
+
+  it("hides the checklist for good once asked to remember it's complete", async () => {
+    await rememberSetupComplete();
+    expect(rpc).toHaveBeenCalledWith("dismiss_setup_checklist", { target_org_id: "org-1" });
   });
 
   it("counts a second member or a pending invitation as the team", async () => {

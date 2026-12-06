@@ -1,7 +1,9 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { SetupChecklist } from "./SetupChecklist";
+import { resetDismissalsForTests } from "./dismissals";
+import { SETUP_LATER_KEY, SetupChecklist } from "./SetupChecklist";
+import { TOUR_DISMISSED_KEY } from "./WelcomeTour";
 import type { SetupState } from "./setup";
 
 vi.mock("@/features/nights/actions", () => ({ createNight: vi.fn() }));
@@ -19,11 +21,18 @@ const NOTHING_DONE: SetupState = { hasVenue: false, hasImport: false, hasTeam: f
 const stepNamed = (title: string) => screen.getByRole("heading", { name: title }).closest("li")!;
 
 describe("SetupChecklist", () => {
-  beforeEach(() => dismissSetupChecklist.mockReset().mockResolvedValue({}));
+  beforeEach(() => {
+    dismissSetupChecklist.mockReset().mockResolvedValue({});
+    localStorage.clear();
+    sessionStorage.clear();
+    resetDismissalsForTests();
+    // The checklist waits until the welcome tour has been closed.
+    localStorage.setItem(TOUR_DISMISSED_KEY, "1");
+  });
 
   it("lists the four steps in order, each with its action", () => {
     render(<SetupChecklist state={NOTHING_DONE} venues={[]} canInvite />);
-    const steps = within(screen.getByRole("list")).getAllByRole("heading").map((heading) => heading.textContent);
+    const steps = within(screen.getAllByRole("list")[0]).getAllByRole("heading").map((heading) => heading.textContent);
     expect(steps).toEqual(["Add your venues", "Import past quizzes", "Invite your team", "Plan your first night"]);
     for (const name of ["Add venue", "Import quizzes", "Invite teammate", "Plan a night"]) {
       expect(screen.getByRole("button", { name })).toBeInTheDocument();
@@ -48,7 +57,30 @@ describe("SetupChecklist", () => {
     expect(screen.getByText(/2 of 4 done/)).toBeInTheDocument();
   });
 
-  it("opens each step's dialog in place", async () => {
+  it("is a pop-up, not a section of the page", () => {
+    render(<SetupChecklist state={NOTHING_DONE} venues={[]} canInvite />);
+    expect(screen.getByRole("dialog", { name: "Get set up" })).toBeInTheDocument();
+  });
+
+  it("waits for the welcome tour to be closed", () => {
+    localStorage.clear();
+    resetDismissalsForTests();
+    render(<SetupChecklist state={NOTHING_DONE} venues={[]} canInvite />);
+    expect(screen.queryByRole("dialog", { name: "Get set up" })).not.toBeInTheDocument();
+  });
+
+  it("Later closes it until the next visit, without hiding it for the organization", async () => {
+    const { unmount } = render(<SetupChecklist state={NOTHING_DONE} venues={[]} canInvite />);
+    await userEvent.click(screen.getByRole("button", { name: "Later" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Get set up" })).not.toBeInTheDocument());
+    expect(sessionStorage.getItem(SETUP_LATER_KEY)).toBe("1");
+    expect(dismissSetupChecklist).not.toHaveBeenCalled();
+    unmount();
+    render(<SetupChecklist state={NOTHING_DONE} venues={[]} canInvite />);
+    expect(screen.queryByRole("dialog", { name: "Get set up" })).not.toBeInTheDocument();
+  });
+
+  it("opens each step's dialog from the pop-up", async () => {
     render(<SetupChecklist state={NOTHING_DONE} venues={[]} canInvite />);
     for (const [button, dialog] of [
       ["Add venue", "Add a venue"],
@@ -59,7 +91,8 @@ describe("SetupChecklist", () => {
       await userEvent.click(screen.getByRole("button", { name: button }));
       expect(await screen.findByRole("dialog", { name: dialog })).toBeInTheDocument();
       await userEvent.keyboard("{Escape}");
-      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+      await waitFor(() => expect(screen.queryByRole("dialog", { name: dialog })).not.toBeInTheDocument());
+      expect(screen.getByRole("dialog", { name: "Get set up" })).toBeInTheDocument();
     }
   });
 
@@ -72,7 +105,7 @@ describe("SetupChecklist", () => {
   it("hides for the organization when the host dismisses it", async () => {
     render(<SetupChecklist state={NOTHING_DONE} venues={[]} canInvite />);
     await userEvent.click(screen.getByRole("button", { name: "Hide checklist" }));
-    await waitFor(() => expect(screen.queryByRole("region", { name: "Get set up" })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Get set up" })).not.toBeInTheDocument());
     expect(dismissSetupChecklist).toHaveBeenCalledTimes(1);
   });
 
@@ -81,6 +114,6 @@ describe("SetupChecklist", () => {
     render(<SetupChecklist state={NOTHING_DONE} venues={[]} canInvite />);
     await userEvent.click(screen.getByRole("button", { name: "Hide checklist" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("couldn’t be hidden");
-    expect(screen.getByRole("region", { name: "Get set up" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Get set up" })).toBeInTheDocument();
   });
 });

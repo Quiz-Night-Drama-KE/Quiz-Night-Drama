@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { ImportDialog } from "@/features/import/ImportDialog";
 import { NewNightDialog } from "@/features/nights/NewNightDialog";
@@ -10,7 +11,29 @@ import { VenueDialog } from "@/features/venues/VenueDialog";
 import type { VenueOption } from "@/lib/venues/options";
 import { dismissSetupChecklist } from "./actions";
 import { SetupStep } from "./SetupStep";
+import { dismiss, useIsDismissed } from "./dismissals";
 import { doneCount, SETUP_STEP_COUNT, type SetupState } from "./setup";
+import { TOUR_DISMISSED_KEY } from "./WelcomeTour";
+
+/** "Later" closes the checklist until the next visit (this browser tab's session). */
+export const SETUP_LATER_KEY = "qnd:setup-checklist-later";
+
+function closeForSession() {
+  try {
+    sessionStorage.setItem(SETUP_LATER_KEY, "1");
+  } catch {
+    // Blocked storage: it just closes for this page view.
+  }
+  dismiss(SETUP_LATER_KEY);
+}
+
+function wasClosedThisSession(): boolean {
+  try {
+    return sessionStorage.getItem(SETUP_LATER_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 type SetupChecklistProps = {
   state: SetupState;
@@ -19,12 +42,17 @@ type SetupChecklistProps = {
   canInvite: boolean;
 };
 
-/** What a new organization sees on Plan until it's set up: venues, past quizzes, the team, a first night. */
+/**
+ * A pop-up for a new organization on Nights until it's set up: venues, past quizzes, the team, a first night.
+ * It waits for the welcome tour to be closed. "Later" closes it until the next visit; "Hide checklist" for good.
+ */
 export function SetupChecklist({ state, venues, canInvite }: Readonly<SetupChecklistProps>) {
+  const isTourOpen = !useIsDismissed(TOUR_DISMISSED_KEY);
+  const isLater = useIsDismissed(SETUP_LATER_KEY) || (typeof window !== "undefined" && wasClosedThisSession());
   const [isHidden, setIsHidden] = useState(false);
   const [error, setError] = useState<string>();
   const [isPending, startTransition] = useTransition();
-  if (isHidden) return null;
+  if (isHidden || isTourOpen) return null;
 
   const hide = () =>
     startTransition(async () => {
@@ -35,13 +63,12 @@ export function SetupChecklist({ state, venues, canInvite }: Readonly<SetupCheck
 
   const done = doneCount(state);
   return (
-    <section aria-labelledby="setup-heading" className="mb-6 grid gap-4 rounded-lg border border-ink-200 bg-white p-4 min-[860px]:p-5">
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+    <Dialog open={!isLater} onOpenChange={(open) => !open && closeForSession()}>
+      <DialogContent className="grid gap-4 min-[860px]:w-[min(640px,calc(100vw-1.5rem))]">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 pe-8">
         <div className="grid gap-1">
-          <h2 id="setup-heading" className="font-display text-xl font-extrabold">
-            Get set up
-          </h2>
-          <p className="text-ink-600">Four quick steps to be ready for your first quiz night.</p>
+          <DialogTitle>Get set up</DialogTitle>
+          <DialogDescription>Four quick steps to be ready for your first quiz night.</DialogDescription>
         </div>
         <p className="font-bold text-ink-900">
           <span className="sr-only">Progress: </span>
@@ -111,11 +138,13 @@ export function SetupChecklist({ state, venues, canInvite }: Readonly<SetupCheck
         />
       </ol>
       <FormMessage>{error}</FormMessage>
-      <div>
-        <Button variant="outline" size="sm" onClick={hide} disabled={isPending}>
+      <div className="flex flex-wrap gap-2">
+        <Button onClick={closeForSession}>Later</Button>
+        <Button variant="ghost" onClick={hide} disabled={isPending}>
           Hide checklist
         </Button>
       </div>
-    </section>
+      </DialogContent>
+    </Dialog>
   );
 }
