@@ -9,23 +9,25 @@ import { BankPicker, type BankPickerProps } from "./BankPicker";
 
 /** "Pick from your questions": fill a round from earlier quizzes, by hand or by shuffle, without AI. */
 export function BankDialog(
-  props: Readonly<BankPickerProps & { disabled?: boolean }>,
+  props: Readonly<BankPickerProps & { disabled?: boolean; renderTrigger?: (open: () => void) => React.ReactNode }>,
 ) {
   const [isOpen, setIsOpen] = useState(false);
   const [openCount, setOpenCount] = useState(0);
+  const open = () => {
+    setOpenCount((count) => count + 1);
+    setIsOpen(true);
+  };
+  const { renderTrigger, ...pickerProps } = props;
   return (
     <>
-      <Button
-        size="sm"
-        disabled={props.disabled}
-        onClick={() => {
-          setOpenCount((count) => count + 1);
-          setIsOpen(true);
-        }}
-      >
-        <LibraryIcon aria-hidden />
-        Pick from your questions
-      </Button>
+      {renderTrigger ? (
+        renderTrigger(open)
+      ) : (
+        <Button size="sm" disabled={props.disabled} onClick={open}>
+          <LibraryIcon aria-hidden />
+          Pick from your questions
+        </Button>
+      )}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent className="min-[860px]:w-[min(760px,calc(100vw-1.5rem))]">
           <DialogTitle>Pick from your questions</DialogTitle>
@@ -37,7 +39,7 @@ export function BankDialog(
           </DialogDescription>
           <BankPicker
             key={openCount}
-            {...props}
+            {...pickerProps}
             onDone={() => setIsOpen(false)}
           />
         </DialogContent>

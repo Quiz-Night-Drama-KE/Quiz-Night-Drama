@@ -1,8 +1,9 @@
 "use client";
 
-import { LoaderCircleIcon, PlusIcon, SparklesIcon, Trash2Icon } from "@/components/icons";
+import { ChevronDownIcon, LibraryIcon, LoaderCircleIcon, PencilIcon, PlusIcon, SparklesIcon, Trash2Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { BankDialog } from "@/features/question-bank/BankDialog";
 import { removeRound } from "./actions";
 import type { PlannedRound } from "./queries";
@@ -18,48 +19,46 @@ type RoundActionsProps = {
   onAddQuestion: () => void;
 };
 
-/** A round's buttons: pick from the database, autofill with AI, add a question, remove the round. */
+/** A round's buttons: Add questions (with AI, by hand, or from your library) and remove the round. */
 export function RoundActions({ nightId, round, roundNumber, left, fillingRoundId, onFillWithAi, onAddQuestion }: Readonly<RoundActionsProps>) {
   const have = round.questions.length;
+  const isFilling = fillingRoundId === round.id;
   return (
     <div className="flex flex-wrap items-center gap-2">
+      {/* One way in: Add questions, then how. While AI writes, the button shows its progress. */}
       {left > 0 && (
         <BankDialog
           nightId={nightId}
           roundId={round.id}
           topic={round.topic}
           room={left}
-          disabled={fillingRoundId === round.id}
-        />
-      )}
-      {left > 0 && (
-        // Stays an outline button while AI writes, with a spinner and the progress in its label.
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={!!fillingRoundId}
-          aria-busy={fillingRoundId === round.id}
-          onClick={onFillWithAi}
-        >
-          {fillingRoundId === round.id ? (
-            <LoaderCircleIcon aria-hidden className="animate-spin" />
-          ) : (
-            <SparklesIcon aria-hidden />
+          renderTrigger={(openLibrary) => (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={<Button size="sm" aria-busy={isFilling} />}
+                disabled={isFilling}
+              >
+                {isFilling ? <LoaderCircleIcon aria-hidden className="animate-spin" /> : <PlusIcon aria-hidden />}
+                {isFilling ? "Writing questions…" : "Add questions"}
+                {!isFilling && <ChevronDownIcon aria-hidden />}
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-auto">
+                <DropdownMenuItem disabled={!!fillingRoundId} onClick={onFillWithAi}>
+                  <SparklesIcon aria-hidden />
+                  With AI
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={onAddQuestion}>
+                  <PencilIcon aria-hidden />
+                  Create myself
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={openLibrary}>
+                  <LibraryIcon aria-hidden />
+                  Pick from your library
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           )}
-          {fillingRoundId === round.id
-            ? "Writing questions…"
-            : "Autofill with AI"}
-        </Button>
-      )}
-      {left > 0 && (
-        <Button
-          size="sm"
-          disabled={fillingRoundId === round.id}
-          onClick={onAddQuestion}
-        >
-          <PlusIcon aria-hidden />
-          Add question
-        </Button>
+        />
       )}
       <ConfirmDialog
         trigger={

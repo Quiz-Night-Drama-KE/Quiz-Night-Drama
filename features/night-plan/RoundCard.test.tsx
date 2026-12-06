@@ -5,7 +5,10 @@ import type { PlannedRound } from "./queries";
 import { RoundCard } from "./RoundCard";
 
 vi.mock("./actions", () => ({ removeRound: vi.fn() }));
-vi.mock("@/features/question-bank/BankDialog", () => ({ BankDialog: () => <button type="button">Pick from your questions</button> }));
+const openLibrary = vi.fn();
+vi.mock("@/features/question-bank/BankDialog", () => ({
+  BankDialog: ({ renderTrigger }: { renderTrigger: (open: () => void) => React.ReactNode }) => renderTrigger(openLibrary),
+}));
 vi.mock("./RoundQuestions", () => ({
   RoundQuestions: ({ defaultOpen }: { defaultOpen?: boolean }) => <p>Question list {defaultOpen ? "open" : "closed"}</p>,
 }));
@@ -14,6 +17,7 @@ const round = { id: "r1", topic: "Sport", plannedCount: 10, questions: [] } as u
 
 function renderCard(props: Partial<React.ComponentProps<typeof RoundCard>> = {}) {
   const onFillWithAi = vi.fn();
+  const onAddQuestion = vi.fn();
   render(
     <RoundCard
       nightId="n1"
@@ -23,35 +27,43 @@ function renderCard(props: Partial<React.ComponentProps<typeof RoundCard>> = {})
       fillingRoundId={null}
       aiMessage={null}
       onFillWithAi={onFillWithAi}
-      onAddQuestion={vi.fn()}
+      onAddQuestion={onAddQuestion}
       onEditQuestion={vi.fn()}
       {...props}
     />,
   );
-  return { onFillWithAi };
+  return { onFillWithAi, onAddQuestion };
 }
 
 describe("RoundCard", () => {
-  it("offers your past questions first and AI second, to fill the gaps", async () => {
-    const { onFillWithAi } = renderCard();
-    const buttons = screen.getAllByRole("button").map((button) => button.textContent);
-    expect(buttons.indexOf("Pick from your questions")).toBeLessThan(buttons.indexOf("Autofill with AI"));
-    await userEvent.click(screen.getByRole("button", { name: "Autofill with AI" }));
+  it("has one Add questions button, with AI, by hand or from the library nested under it", async () => {
+    const { onFillWithAi, onAddQuestion } = renderCard();
+    expect(screen.queryByRole("button", { name: /Pick from your questions|Autofill with AI|^Add question$/ })).not.toBeInTheDocument();
+    const add = screen.getByRole("button", { name: "Add questions" });
+
+    await userEvent.click(add);
+    await userEvent.click(await screen.findByRole("menuitem", { name: "With AI" }));
     expect(onFillWithAi).toHaveBeenCalled();
+
+    await userEvent.click(add);
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Create myself" }));
+    expect(onAddQuestion).toHaveBeenCalled();
+
+    await userEvent.click(add);
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Pick from your library" }));
+    expect(openLibrary).toHaveBeenCalled();
   });
 
-  it("always offers the picker while the round has room, whatever its topic, with no topic-based hint", () => {
-    renderCard();
-    expect(screen.getByRole("button", { name: "Pick from your questions" })).toBeInTheDocument();
-    expect(screen.queryByText(/Your database has/)).not.toBeInTheDocument();
-  });
-
-  it("keeps Autofill an outline button while AI writes, with a spinner and progress label", () => {
+  it("shows AI's progress on the button while it writes, and the menu waits", () => {
     renderCard({ fillingRoundId: "r1" });
     const button = screen.getByRole("button", { name: "Writing questions…" });
     expect(button).toBeDisabled();
     expect(button).toHaveAttribute("aria-busy", "true");
-    expect(button.className).toContain("bg-white");
+  });
+
+  it("offers nothing to add once the round is full", () => {
+    renderCard({ round: { ...round, plannedCount: 1, questions: [{ id: "q1", status: "approved" }] } as unknown as PlannedRound });
+    expect(screen.queryByRole("button", { name: "Add questions" })).not.toBeInTheDocument();
   });
 
   it("opens the round's list after AI fills it, without an extra message", () => {
