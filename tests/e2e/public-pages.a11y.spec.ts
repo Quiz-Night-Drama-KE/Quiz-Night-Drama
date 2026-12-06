@@ -126,7 +126,7 @@ test.describe("on a small phone (360px)", () => {
 });
 
 test("old section addresses redirect to the renamed ones", async ({ request }) => {
-  for (const [from, to] of [["/library", "/plan"], ["/quizzes/abc", "/past-quizzes/abc"]]) {
+  for (const [from, to] of [["/plan", "/nights"], ["/plan/abc", "/nights/abc"], ["/past-quizzes/abc", "/nights/abc"], ["/library", "/nights"], ["/quizzes/abc", "/nights/abc"], ["/live", "/nights"]]) {
     const response = await request.get(from, { maxRedirects: 0 });
     expect(response.status()).toBe(308);
     expect(response.headers().location).toBe(to);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPublicPath } from "./routes";
+import { HOME_PATH, isPublicPath } from "./routes";
 
 describe("isPublicPath", () => {
   it("lets signed-out visitors reach the sign-in pages, the auth callback and the player pages", () => {
@@ -9,7 +9,7 @@ describe("isPublicPath", () => {
   });
 
   it("protects the app and the reset-password page", () => {
-    for (const path of ["/", "/past-quizzes", "/plan", "/live", "/reset-password"]) {
+    for (const path of ["/", "/nights", "/questions", "/live/game", "/reset-password"]) {
       expect(isPublicPath(path)).toBe(false);
     }
   });
@@ -17,5 +17,11 @@ describe("isPublicPath", () => {
   it("doesn't match paths that only start with the same letters", () => {
     expect(isPublicPath("/login-help")).toBe(false);
     expect(isPublicPath("/authors")).toBe(false);
+  });
+});
+
+describe("HOME_PATH", () => {
+  it("lands signed-in hosts on Nights", () => {
+    expect(HOME_PATH).toBe("/nights");
   });
 });

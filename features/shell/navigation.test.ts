@@ -3,19 +3,22 @@ import { isCurrentSection, NAV_ITEMS } from "./navigation";
 
 describe("isCurrentSection", () => {
   it("matches the section and the pages inside it", () => {
-    expect(isCurrentSection("/plan", "/plan")).toBe(true);
-    expect(isCurrentSection("/plan/abc", "/plan")).toBe(true);
+    expect(isCurrentSection("/nights", "/nights")).toBe(true);
+    expect(isCurrentSection("/nights/abc", "/nights")).toBe(true);
   });
 
   it("doesn't match other sections", () => {
-    expect(isCurrentSection("/live", "/plan")).toBe(false);
-    expect(isCurrentSection("/planx", "/plan")).toBe(false);
+    expect(isCurrentSection("/live", "/nights")).toBe(false);
+    expect(isCurrentSection("/nightsx", "/nights")).toBe(false);
   });
 });
 
 describe("NAV_ITEMS", () => {
-  it("lists the three destinations in the order hosts use them (going live happens from a quiz night's card)", () => {
-    expect(NAV_ITEMS.map((item) => item.label)).toEqual(["Quiz nights", "Venues", "Library"]);
-    expect(NAV_ITEMS.find((item) => item.label === "Venues")?.href).toBe("/venues");
+  it("lists Nights, Questions and Venues, each label matching its URL", () => {
+    expect(NAV_ITEMS.map(({ label, href }) => [label, href])).toEqual([
+      ["Nights", "/nights"],
+      ["Questions", "/questions"],
+      ["Venues", "/venues"],
+    ]);
   });
 });

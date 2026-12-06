@@ -31,6 +31,7 @@ export function NightRow({ night, liveGameTitle }: Readonly<NightCardProps>) {
         {night.status === "draft" && night.readiness && <Chip variant={CHIP_TONE[night.readiness.labelTone]}>{night.readiness.label}</Chip>}
         {night.status === "live" && <Chip variant="warning">Live now</Chip>}
         {night.status === "played" && !night.imported && <Chip>Past quiz</Chip>}
+        {night.imported && <Chip variant="outline">Imported</Chip>}
         {night.questionCount !== undefined && (
           <Chip>
             {night.questionCount} question{night.questionCount === 1 ? "" : "s"}

@@ -8,8 +8,8 @@ export default function HostError({ error, retry }: Readonly<{ error: unknown; r
     <ErrorState
       error={error}
       retry={retry}
-      message="This page didn’t load. Everything you’ve saved is safe, and a running game keeps going for the teams. Try again, or go back to Quiz nights."
-      home={{ href: "/plan", label: "Go to Quiz nights" }}
+      message="This page didn’t load. Everything you’ve saved is safe, and a running game keeps going for the teams. Try again, or go back to Nights."
+      home={{ href: "/nights", label: "Go to Nights" }}
     />
   );
 }

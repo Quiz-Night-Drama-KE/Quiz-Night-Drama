@@ -6,7 +6,6 @@ import { InvitationsBanner } from "@/features/organizations/InvitationsBanner";
 import { CurrentCreateMenu } from "@/features/shell/CurrentCreateMenu";
 import { CurrentAccount } from "@/features/shell/CurrentAccount";
 import { SiteFooter } from "@/features/shell/SiteFooter";
-import { WhatsAppButton } from "@/features/shell/WhatsAppButton";
 import { LiveGameStatus } from "@/features/shell/LiveGameStatus";
 import { TabBar, TabBarLinks, TopNav, TopNavLinks } from "@/features/shell/MainNav";
 
@@ -18,7 +17,7 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
     <div className="group flex min-h-dvh flex-col">
       {/* From 860px: logo left, tabs in the true centre of the page, Create and the avatar right. Phones put the tabs at the bottom. */}
       <header className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b border-ink-200 bg-white px-4 py-2 min-[860px]:grid min-[860px]:grid-cols-[1fr_auto_1fr] min-[860px]:gap-4 min-[860px]:px-5 min-[860px]:py-2.5">
-        <Link href="/plan" aria-label="Quiz Night Drama, home" className="inline-flex min-h-11 items-center justify-self-start rounded-sm">
+        <Link href="/nights" aria-label="Quiz Night Drama, home" className="inline-flex min-h-11 items-center justify-self-start rounded-sm">
           <Wordmark size="sm" />
         </Link>
         {/* Reading the URL needs a Suspense boundary on dynamic routes; the fallback is the same links. */}
@@ -52,7 +51,6 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
       <Suspense fallback={null}>
         <CurrentCreateMenu variant="fab" />
       </Suspense>
-      <WhatsAppButton className="max-[859px]:bottom-[calc(5.4rem+env(safe-area-inset-bottom))] max-[859px]:group-has-[[data-slot=primary-fab]]:bottom-[calc(9.4rem+env(safe-area-inset-bottom))]" />
       <Suspense fallback={<TabBarLinks pathname="" />}>
         <TabBar />
       </Suspense>

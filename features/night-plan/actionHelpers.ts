@@ -7,8 +7,8 @@ export { id, SIGNED_OUT, UNIQUE_VIOLATION } from "@/lib/actions/common";
 export type { ActionResult } from "@/lib/actions/common";
 
 export function refresh(nightId: string) {
-  revalidatePath(`/plan/${nightId}`);
-  revalidatePath("/plan");
+  revalidatePath(`/nights/${nightId}`);
+  revalidatePath("/nights");
 }
 
 export function shuffled<T>(items: T[]): T[] {

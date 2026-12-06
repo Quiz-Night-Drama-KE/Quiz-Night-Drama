@@ -8,8 +8,8 @@ import { DemoNightButton } from "./DemoNightButton";
 export const GUIDE_DISMISSED_KEY = "qnd:switching-guide-dismissed";
 
 const WHERE_THINGS_ARE = [
-  ["Quiz nights", "your quizzes. Plan one here, then go live from its card."],
-  ["Library", "your imported and past questions, ready to reuse."],
+  ["Nights", "every quiz night, coming up or past (imports too). Plan one, then go live from its card."],
+  ["Questions", "every question you’ve played or imported, ready to fix and reuse."],
   ["Venue screen", "the big screen. Open it on the TV at the venue."],
   ["Game PIN", "teams join on their phones with it. No app to install."],
   ["Leaderboard", "shown after every question. Ties are split by answer time."],

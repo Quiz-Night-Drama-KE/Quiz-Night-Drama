@@ -84,7 +84,7 @@ export async function importQuiz(
   // Sorts this import and any older leftovers into topics, then checks them for out-of-date answers.
   after(() => catchUpQuestions(host));
 
-  revalidatePath("/past-quizzes");
-  revalidatePath("/plan");
+  revalidatePath("/nights");
+  revalidatePath("/questions");
   return {};
 }

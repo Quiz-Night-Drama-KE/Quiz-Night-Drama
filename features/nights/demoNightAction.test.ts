@@ -42,7 +42,7 @@ describe("createDemoNight", () => {
 
   it("makes a night with approved questions in two rounds, then opens it", async () => {
     const { queries } = signIn(happy);
-    await expect(createDemoNight()).rejects.toThrow(`redirect:/plan/${NIGHT}`);
+    await expect(createDemoNight()).rejects.toThrow(`redirect:/nights/${NIGHT}`);
 
     const night = queries.find((query) => query.table === "nights")!.payload as Record<string, unknown>;
     expect(night).toMatchObject({ org_id: ORG, owner_id: "user-1", question_seconds: 20 });

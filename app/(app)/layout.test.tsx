@@ -5,9 +5,8 @@ vi.mock("@/features/organizations/InvitationsBanner", () => ({ InvitationsBanner
 vi.mock("@/features/shell/CurrentCreateMenu", () => ({ CurrentCreateMenu: () => <button type="button">Create</button> }));
 vi.mock("@/features/shell/CurrentAccount", () => ({ CurrentAccount: () => <button type="button">Account</button> }));
 vi.mock("@/features/shell/SiteFooter", () => ({ SiteFooter: () => null }));
-vi.mock("@/features/shell/WhatsAppButton", () => ({ WhatsAppButton: () => null }));
 vi.mock("@/features/shell/LiveGameStatus", () => ({ LiveGameStatus: () => null }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/plan" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/nights" }));
 
 const AppLayout = (await import("./layout")).default;
 
@@ -24,5 +23,15 @@ describe("App header", () => {
     const right = children[2] as HTMLElement;
     expect(right.className).toContain("min-[860px]:col-start-3");
     expect(right).toHaveTextContent("CreateAccount");
+  });
+
+  it("has no floating support button: help lives in the account menu, so phones keep only the Create button", () => {
+    render(<AppLayout>page</AppLayout>);
+    expect(screen.queryByRole("link", { name: /WhatsApp/ })).not.toBeInTheDocument();
+  });
+
+  it("links the logo home to Nights", () => {
+    render(<AppLayout>page</AppLayout>);
+    expect(screen.getByRole("link", { name: "Quiz Night Drama, home" })).toHaveAttribute("href", "/nights");
   });
 });

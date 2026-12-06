@@ -6,4 +6,4 @@ export function isPublicPath(pathname: string): boolean {
 }
 
 /** Where people land after signing in. */
-export const HOME_PATH = "/plan";
+export const HOME_PATH = "/nights";

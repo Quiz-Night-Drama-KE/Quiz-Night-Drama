@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { EmptyLibraryIcon } from "@/components/icons";
 import { Suspense } from "react";
-import { ImportDialog } from "@/features/import/ImportDialog";
-import { NewNightDialog } from "@/features/nights/NewNightDialog";
 import { DemoNightButton } from "@/features/nights/DemoNightButton";
 import { SwitchingGuide } from "@/features/nights/SwitchingGuide";
 import { QuizNightBrowser } from "@/features/nights/QuizNightBrowser";
@@ -15,17 +13,17 @@ import { manageableRoles } from "@/lib/account/members";
 import { getHost } from "@/lib/auth/host";
 import { EmptyState, ListSkeleton, PageHeader } from "@/features/shell/PageHeader";
 
-export const metadata: Metadata = { title: "Quiz nights – Quiz Night Drama" };
+export const metadata: Metadata = { title: "Nights – Quiz Night Drama" };
 
-/** Every quiz night made in the app (drafts and played) in one list, with a filter. */
+/** Every quiz night in one list: upcoming (drafts), live and past, whether run in the app or imported. */
 async function Nights() {
-  const [drafts, played, game] = await Promise.all([listDraftNights(), listPlayedNights({ imported: false }), getRunningGame()]);
+  const [drafts, played, game] = await Promise.all([listDraftNights(), listPlayedNights(), getRunningGame()]);
   const nights = [...drafts, ...played];
   if (!nights.length) {
     return (
       <>
         <EmptyState title="No quiz nights yet" icon={EmptyLibraryIcon} action={<DemoNightButton />}>
-          Start a new quiz night: add its details, build rounds from your past questions (or with AI), review them, then go live from its card.
+          Start a new quiz night from Create: add its details, build rounds from your past questions (or with AI), review them, then go live from its card.
         </EmptyState>
       </>
     );
@@ -44,24 +42,12 @@ async function Setup() {
   return <SetupChecklist state={progress.state} venues={await listVenues()} canInvite={manageableRoles(host.role).length > 0} />;
 }
 
-async function NewNightButton() {
-  return <NewNightDialog venues={await listVenues()} />;
-}
-
-export default function LibraryPage() {
+export default function NightsPage() {
   return (
     <>
       <PageHeader
-        title="Quiz nights"
-        description="Quiz nights you’re preparing, and the ones you’ve run. When one is ready, go live from its card."
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <ImportDialog variant="outline" />
-            <Suspense>
-              <NewNightButton />
-            </Suspense>
-          </div>
-        }
+        title="Nights"
+        description="Every quiz night: the ones coming up, the one that’s live and the ones you’ve run or imported. When one is ready, go live from its card."
       />
       <Suspense>
         <Setup />

@@ -3,9 +3,8 @@ import { cn } from "@/lib/utils";
 import { whatsAppSupportUrl } from "@/lib/site/contact";
 
 /**
- * The floating "chat with us on WhatsApp" button, bottom right.
- * On phones in the host app it sits above the tab bar, and above the page's own floating
- * button when there is one (the layout's `group` sees it via data-slot="primary-fab").
+ * The floating "chat with us on WhatsApp" button, bottom right, on the legal pages only.
+ * The host app offers support from the account menu instead, and player and venue-screen pages never show it.
  */
 export function WhatsAppButton({ className }: Readonly<{ className?: string }>) {
   return (

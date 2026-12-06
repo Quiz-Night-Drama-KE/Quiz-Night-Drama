@@ -19,10 +19,10 @@ export type Night = Pick<Database["public"]["Tables"]["nights"]["Row"], "id" | "
 const NIGHT_COLUMNS = "id, title, venue, night_date, status";
 
 /**
- * Played nights, newest first: imported quizzes (the Past quizzes library) or nights run in the app
- * (kept in Plan). RLS limits these to the signed-in host's own nights.
+ * Played nights, newest first: nights run in the app and imported quizzes alike (each carries `imported`).
+ * RLS limits these to the signed-in host's own nights.
  */
-export async function listPlayedNights({ imported }: { imported: boolean }): Promise<Night[]> {
+export async function listPlayedNights(): Promise<Night[]> {
   await connection();
   const host = await getHost();
   if (!host) return [];
@@ -31,9 +31,8 @@ export async function listPlayedNights({ imported }: { imported: boolean }): Pro
     .select(`${NIGHT_COLUMNS}, imported, questions!questions_night_id_fkey(times_played, times_correct)`)
     .eq("org_id", host.orgId)
     .eq("status", "played")
-    .eq("imported", imported)
     .order("night_date", { ascending: false });
-  if (error) throw new Error(`Couldn't load the library: ${error.message}`);
+  if (error) throw new Error(`Couldn't load past nights: ${error.message}`);
   return data.map(({ questions, ...night }) => {
     const played = questions.reduce((sum, question) => sum + question.times_played, 0);
     const correct = questions.reduce((sum, question) => sum + question.times_correct, 0);

@@ -10,9 +10,9 @@ const night = { id: "n1", title: "Friday quiz", venue: "Kilimani", night_date: "
 describe("NightCard links", () => {
   it("opens a night run in the app in Plan, and an imported quiz in Past quizzes", () => {
     const { rerender } = render(<NightCard night={{ ...night, imported: false }} />);
-    expect(screen.getByRole("link")).toHaveAttribute("href", "/plan/n1");
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/nights/n1");
     rerender(<NightCard night={{ ...night, imported: true }} />);
-    expect(screen.getByRole("link")).toHaveAttribute("href", "/past-quizzes/n1");
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/nights/n1");
   });
 });
 
@@ -29,7 +29,7 @@ describe("NightCard Go live", () => {
   it("lets a ready night go live from its card, and the card still opens the plan", () => {
     render(<NightCard night={draft("")} liveGameTitle={null} />);
     expect(screen.getByRole("button", { name: "Go live" })).toBeEnabled();
-    expect(screen.getByRole("link", { name: /Friday quiz/ })).toHaveAttribute("href", "/plan/d1");
+    expect(screen.getByRole("link", { name: /Friday quiz/ })).toHaveAttribute("href", "/nights/d1");
   });
 
   it("disables Go live with the reason when the night has no rounds or questions", () => {
@@ -71,7 +71,7 @@ describe("NightGrid list view", () => {
     const row = screen.getByRole("list", { name: "Quiz nights" });
     expect(row).toHaveTextContent("4 Dec 2026");
     expect(row).toHaveTextContent("Ready to go live");
-    expect(screen.getByRole("link", { name: /Friday quiz/ })).toHaveAttribute("href", "/plan/d1");
+    expect(screen.getByRole("link", { name: /Friday quiz/ })).toHaveAttribute("href", "/nights/d1");
     expect(screen.getByRole("button", { name: "Go live" })).toBeEnabled();
     localStorage.clear();
   });

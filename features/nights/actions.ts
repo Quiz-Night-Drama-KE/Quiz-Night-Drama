@@ -49,7 +49,7 @@ export async function createNight(previous: NewNightState, formData: FormData): 
   }
 
   await ensureVenue(host, venue);
-  revalidatePath("/plan");
+  revalidatePath("/nights");
   revalidatePath("/venues");
   return { savedCount: (previous.savedCount ?? 0) + 1 };
 }
@@ -106,6 +106,6 @@ export async function createDemoNight(): Promise<{ error: string }> {
     return failed;
   }
 
-  revalidatePath("/plan");
-  redirect(`/plan/${nightId}`);
+  revalidatePath("/nights");
+  redirect(`/nights/${nightId}`);
 }

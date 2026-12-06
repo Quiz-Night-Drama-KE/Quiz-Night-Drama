@@ -9,7 +9,7 @@ const NOT_FOUND = "That venue couldn’t be found.";
 
 function refresh() {
   revalidatePath("/venues");
-  revalidatePath("/plan");
+  revalidatePath("/nights");
 }
 
 function nameTaken(name: string): string {

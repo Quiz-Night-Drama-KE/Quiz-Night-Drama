@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { whatsAppSupportUrl } from "@/lib/site/contact";
 import { AccountMenu } from "./AccountMenu";
 
 const signOut = vi.fn<() => Promise<void>>();
@@ -31,6 +32,11 @@ describe("AccountMenu", () => {
     expect(screen.getByRole("menu")).toHaveTextContent("Organization: Quiz Night Drama");
     expect(screen.getByRole("menuitem", { name: "Account settings" })).toHaveAttribute("href", "/account");
     expect(screen.getByRole("menuitem", { name: "Team" })).toHaveAttribute("href", "/users");
+    // Support is a menu item, not a floating button: a WhatsApp chat in a new tab.
+    const help = screen.getByRole("menuitem", { name: "Help on WhatsApp" });
+    expect(help).toHaveAttribute("href", whatsAppSupportUrl());
+    expect(help).toHaveAttribute("target", "_blank");
+    expect(help).toHaveAttribute("rel", "noopener noreferrer");
     // Venues moved to the main navigation.
     expect(screen.queryByRole("menuitem", { name: "Venues" })).not.toBeInTheDocument();
   });

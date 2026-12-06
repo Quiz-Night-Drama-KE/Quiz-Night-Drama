@@ -34,13 +34,15 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     await host.getByLabel("Email").fill(email!);
     await host.getByLabel("Password", { exact: true }).fill(password!);
     await host.getByRole("button", { name: "Login", exact: true }).click();
-    await expect(host).toHaveURL(/\/plan$/);
-    await expectNoAxeViolations(host, "plan");
+    await expect(host).toHaveURL(/\/nights$/);
+    await expectNoAxeViolations(host, "nights");
   });
 
   await test.step("plan a night with one round of two questions", async () => {
-    await host.goto("/plan");
-    await host.getByRole("button", { name: "New quiz night" }).first().click();
+    await host.goto("/nights");
+    // New quiz night lives in the one Create menu (header button on wide screens).
+    await host.getByRole("button", { name: "Create" }).first().click();
+    await host.getByRole("menuitem", { name: "New quiz night" }).click();
     const dialog = host.getByRole("dialog", { name: "New quiz night" });
     await dialog.getByLabel("Venue").fill(venue);
     // Close the venue suggestions, as a host would by moving on to the next field.
@@ -83,7 +85,7 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
 
   let pin = "";
   await test.step("start the night", async () => {
-    await host.goto("/live");
+    await host.goto("/nights");
     // A failed earlier run can leave its test game running; end it (only ever an "E2E Pub" game).
     await host.getByRole("heading", { level: 1 }).first().waitFor();
     const leftover = host.getByRole("heading", { level: 1, name: /^E2E Pub / });
@@ -170,12 +172,12 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     await expectNoAxeViolations(brainiacs, "phone after the game");
   });
 
-  await test.step("the night is in Quizzes; delete it to clean up", async () => {
-    await host.goto("/past-quizzes");
+  await test.step("the night is in Nights; delete it to clean up", async () => {
+    await host.goto("/nights");
     await host.getByRole("link", { name: new RegExp(`${venue}|Geography`) }).first().click();
     await expect(host.getByText("What is the capital of Kenya?")).toBeVisible();
     await host.getByRole("button", { name: "Delete quiz" }).click();
     await host.getByRole("alertdialog").getByRole("button", { name: "Delete quiz" }).click();
-    await expect(host).toHaveURL(/\/past-quizzes$/);
+    await expect(host).toHaveURL(/\/nights$/);
   });
 });

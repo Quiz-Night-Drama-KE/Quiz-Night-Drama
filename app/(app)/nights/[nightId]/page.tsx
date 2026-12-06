@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 import { AiAllowance } from "@/features/ai/AiAllowance";
@@ -28,10 +28,9 @@ async function NightPlanPage({ params }: Readonly<{ params: Params }>) {
   if (!plan) notFound();
   if (plan.status === "live") return <LiveNightView plan={plan} />;
   if (plan.status === "played") {
-    // A night run in the app stays in Plan, showing its questions and results; imported ones live in Past quizzes.
+    // Played nights (run in the app or imported) show their questions and results.
     const quiz = await getPastQuiz(nightId);
     if (!quiz) notFound();
-    if (quiz.imported) redirect(`/past-quizzes/${nightId}`);
     return <PastQuizView quiz={quiz} />;
   }
 

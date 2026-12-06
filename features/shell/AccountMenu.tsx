@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef } from "react";
-import { ChevronDownIcon, LogOutIcon, OrganizationIcon, SettingsIcon, UsersIcon } from "@/components/icons";
+import { ChevronDownIcon, CircleHelpIcon, LogOutIcon, OrganizationIcon, SettingsIcon, UsersIcon } from "@/components/icons";
 import { Chip } from "@/components/ui/badge";
 import {
   DropdownMenu,
@@ -17,6 +17,7 @@ import { useConfirmLeave } from "@/components/ui/unsaved-changes";
 import { signOut } from "@/features/auth/actions";
 import type { OrganizationChoice } from "@/features/organizations/types";
 import { initialsFor, ROLE_LABELS, type Role } from "@/lib/account/identity";
+import { whatsAppSupportUrl } from "@/lib/site/contact";
 import { OrganizationSwitcher } from "./OrganizationSwitcher";
 
 const SIGN_OUT_FORM_ID = "sign-out-form";
@@ -39,7 +40,7 @@ function Avatar({ label, size }: Readonly<{ label: string; size: "sm" | "md" }>)
 type AccountMenuProps = { email: string; name?: string; organizationName?: string; role?: Role; organizations?: OrganizationChoice[]; activeOrgId?: string };
 
 /**
- * The avatar (no organization name beside it while there's only one organization) opens who's signed in, their organization and role, account settings,
+ * The avatar (no organization name beside it while there's only one organization) opens who's signed in, their organization and role, account settings, Team, Help (a WhatsApp chat with support)
  * and Sign out. Sign out submits a real form, so its server action's redirect to /login
  * runs as a form submission; the form sits outside the menu, which unmounts on choosing.
  */
@@ -108,6 +109,10 @@ export function AccountMenu({ email, name, organizationName, role, organizations
             <DropdownMenuItem render={<Link href="/users" />}>
               <UsersIcon aria-hidden className="size-4.5 text-ink-600" />
               Team
+            </DropdownMenuItem>
+            <DropdownMenuItem render={<a href={whatsAppSupportUrl()} target="_blank" rel="noopener noreferrer" />}>
+              <CircleHelpIcon aria-hidden className="size-4.5 text-ink-600" />
+              Help on WhatsApp
             </DropdownMenuItem>
           </div>
           <DropdownMenuSeparator className="mx-0 my-0" />

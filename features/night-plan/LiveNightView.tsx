@@ -15,9 +15,9 @@ import type { NightPlan } from "./queries";
 export function LiveNightView({ plan }: Readonly<{ plan: NightPlan }>) {
   return (
     <>
-      <Link href="/plan" className="-ml-2 mb-2 inline-flex min-h-11 w-fit items-center gap-1 rounded-pill px-2 text-sm font-bold hover:bg-ink-100">
+      <Link href="/nights" className="-ml-2 mb-2 inline-flex min-h-11 w-fit items-center gap-1 rounded-pill px-2 text-sm font-bold hover:bg-ink-100">
         <ChevronLeftIcon aria-hidden className="size-4" />
-        Quiz nights
+        Nights
       </Link>
       <div className="mb-4 grid gap-1">
         <h1 className="font-display text-[clamp(1.8rem,4vw,2.4rem)] leading-tight font-extrabold">{plan.title}</h1>

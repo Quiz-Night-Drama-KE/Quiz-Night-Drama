@@ -15,11 +15,11 @@ export function DateTile({ dateIso }: Readonly<{ dateIso: string }>) {
   );
 }
 
-/** Drafts, the live night and nights run in the app open on Quiz nights; imports in the Library. */
+/** Every night opens under Nights: drafts, the live one (read-only), and played nights, run in the app or imported. */
 export function nightHref(night: Night): string | null {
   // A live night opens its read-only page (its plan is locked until the game ends).
-  if (night.status === "draft" || night.status === "live") return `/plan/${night.id}`;
-  if (night.status === "played") return night.imported ? `/past-quizzes/${night.id}` : `/plan/${night.id}`;
+  if (night.status === "draft" || night.status === "live") return `/nights/${night.id}`;
+  if (night.status === "played") return `/nights/${night.id}`;
   return null;
 }
 

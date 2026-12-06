@@ -40,9 +40,7 @@ export async function updateAnswer(nightId: string, questionId: string, edited: 
 
   const { error } = await supabase.from("questions").update({ answer: toQuestionColumns(updated).answer }).eq("id", questionId);
   if (error) return { error: "The answer couldn’t be saved. Try again." };
-  // The same night shows under Past quizzes (imported) or Plan (run in the app).
-  revalidatePath(`/past-quizzes/${nightId}`);
-  revalidatePath(`/plan/${nightId}`);
+  revalidatePath(`/nights/${nightId}`);
   return {};
 }
 
@@ -50,12 +48,9 @@ export async function deletePastQuiz(nightId: string): Promise<{ error?: string 
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };
   const { supabase } = host;
-  const { data: night } = await supabase.from("nights").select("imported").eq("id", id.parse(nightId)).maybeSingle();
   // Its questions go with it (on delete cascade).
   const { error } = await supabase.from("nights").delete().eq("id", id.parse(nightId)).eq("status", "played");
   if (error) return { error: "The quiz couldn’t be deleted. Try again." };
-  // Back to where it was listed: Past quizzes for an import, Plan for a night run in the app.
-  const home = night?.imported === false ? "/plan" : "/past-quizzes";
-  revalidatePath(home);
-  redirect(home);
+  revalidatePath("/nights");
+  redirect("/nights");
 }

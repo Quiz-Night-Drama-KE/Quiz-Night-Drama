@@ -72,7 +72,7 @@ describe("startGame", () => {
     expect(writes(queries, "games", "insert")[0].payload).toMatchObject({ org_id: ORG, night_id: NIGHT, pin: expect.stringMatching(/^\d{6}$/) });
     expect(writes(queries, "game_questions", "insert")[0].payload).toEqual([{ game_id: GAME, question_id: QUESTION, org_id: ORG, round_number: 0, round_topic: "Kenya", position: 0, points_multiplier: 1 }]);
     expect(writes(queries, "nights", "update")[0].payload).toEqual({ status: "live" });
-    expect(revalidatePath).toHaveBeenCalledWith("/plan");
+    expect(revalidatePath).toHaveBeenCalledWith("/nights");
   });
 
   it("doubles the night's last scored question when the host turned on the final bonus", async () => {

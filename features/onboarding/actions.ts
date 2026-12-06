@@ -9,6 +9,6 @@ export async function dismissSetupChecklist(): Promise<{ error?: string }> {
   if (!host) return { error: "You’ve been signed out. Log in again." };
   const { error } = await host.supabase.rpc("dismiss_setup_checklist", { target_org_id: host.orgId });
   if (error) return { error: "The checklist couldn’t be hidden. Try again." };
-  revalidatePath("/plan");
+  revalidatePath("/nights");
   return {};
 }

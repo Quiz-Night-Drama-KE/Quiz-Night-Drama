@@ -70,7 +70,7 @@ export async function checkAnswersWithAi(nightId: string, questionIds: string[])
     if ("error" in result) return checked ? { checked, error: `Checked ${checked}. ${result.error}` } : { error: result.error };
     checked += result.stored;
   }
-  revalidatePath(`/plan/${nightId}`);
+  revalidatePath(`/nights/${nightId}`);
   return { checked };
 }
 
@@ -98,6 +98,6 @@ export async function applyAiSuggestion(nightId: string, questionId: string): Pr
     .update({ answer: toQuestionColumns(updated).answer, ai_check: { ...aiCheck, applied: true } })
     .eq("id", questionId);
   if (error) return { error: "The answer couldn’t be saved. Try again." };
-  revalidatePath(`/plan/${nightId}`);
+  revalidatePath(`/nights/${nightId}`);
   return {};
 }
