@@ -9,7 +9,8 @@ import { ensureVenue } from "@/lib/venues/ensureVenue";
 import { DEMO_QUESTION_SECONDS, DEMO_ROUNDS, DEMO_TITLE, DEMO_VENUE } from "./demoNight";
 import { type NewNightField, type NewNightState, newNightSchema } from "./schema";
 
-import { UNIQUE_VIOLATION } from "@/lib/actions/common";
+import { type ActionResult, SIGNED_OUT, UNIQUE_VIOLATION } from "@/lib/actions/common";
+import { z } from "zod";
 
 export async function createNight(previous: NewNightState, formData: FormData): Promise<NewNightState> {
   const parsed = newNightSchema.safeParse({
@@ -108,4 +109,22 @@ export async function createDemoNight(): Promise<{ error: string }> {
 
   revalidatePath("/nights");
   redirect(`/nights/${nightId}`);
+}
+
+const nightIds = z.array(z.uuid()).min(1).max(500);
+
+/**
+ * Deletes quiz nights and, with them, their rounds and questions (on delete cascade). The live night
+ * is never deleted: end the game first. Copies of its questions used in other nights stay there.
+ */
+export async function deleteNights(ids: string[]): Promise<ActionResult> {
+  const parsed = nightIds.safeParse(ids);
+  if (!parsed.success) return { error: "Those nights couldn’t be found. Reload the page and try again." };
+  const host = await getHost();
+  if (!host) return { error: SIGNED_OUT };
+  const { error } = await host.supabase.from("nights").delete().in("id", parsed.data).eq("org_id", host.orgId).neq("status", "live");
+  revalidatePath("/nights");
+  revalidatePath("/questions");
+  if (error) return { error: "The nights couldn’t be deleted. Try again." };
+  return {};
 }

@@ -1,0 +1,53 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
+import { EllipsisIcon, Trash2Icon } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { deleteNights } from "./actions";
+import { nightQuestionCount, questionCountLabel } from "./nightCardParts";
+import type { Night } from "./queries";
+
+/** A night's ⋮ menu: Delete, which takes its rounds and questions with it. The live night has none. */
+export function NightMenu({ night }: Readonly<{ night: Night }>) {
+  const router = useRouter();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const [isConfirming, setIsConfirming] = useState(false);
+  if (night.status === "live") return null;
+  const count = nightQuestionCount(night);
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger render={<Button ref={triggerRef} variant="ghost" size="icon-sm" aria-label={`Actions for ${night.title}`} className="relative z-10" />}>
+          <EllipsisIcon aria-hidden />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-auto">
+          <DropdownMenuItem
+            variant="destructive"
+            onClick={() => {
+              triggerRef.current?.focus();
+              setIsConfirming(true);
+            }}
+          >
+            <Trash2Icon aria-hidden />
+            Delete
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <ConfirmDialog
+        open={isConfirming}
+        onOpenChange={setIsConfirming}
+        title={`Delete “${night.title}”?`}
+        description={`This removes the night and its ${questionCountLabel(count)}${night.status === "played" ? ", with their results" : ""}. You can’t undo this.`}
+        confirmLabel="Delete night"
+        onConfirm={async () => {
+          const result = await deleteNights([night.id]);
+          if (!result.error) router.refresh();
+          return result;
+        }}
+      />
+    </>
+  );
+}

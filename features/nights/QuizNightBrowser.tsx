@@ -4,16 +4,16 @@ import { useState } from "react";
 import { NightExportBar } from "./NightExportBar";
 import { matchesNightFilters, NightFilters, NO_NIGHT_FILTERS, type NightFilterState } from "./NightFilters";
 import { NightGrid } from "./NightGrid";
-import { isExportable, type NightSelection } from "./nightCardParts";
+import { isExportable, isSelectable, type NightSelection } from "./nightCardParts";
 import type { Night } from "./queries";
 
 /**
- * Every quiz night in one list: the live one first, then newest first. Drafts and past nights, whether run
- * in the app or imported (imports carry an Imported chip), narrowed by a title search and the Filters button.
+ * Every quiz night in one list: the live one first, then newest first. Drafts and past nights run
+ * in the app, narrowed by a title search and the Filters button.
  */
 export function QuizNightBrowser({ nights, liveGameTitle }: Readonly<{ nights: Night[]; liveGameTitle: string | null }>) {
   const [filters, setFilters] = useState<NightFilterState>(NO_NIGHT_FILTERS);
-  // Past nights ticked for export, kept across filters and pages.
+  // Nights ticked to export or delete, kept across filters and pages.
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const shown = nights
     .filter((night) => matchesNightFilters(night, filters))
@@ -25,8 +25,10 @@ export function QuizNightBrowser({ nights, liveGameTitle }: Readonly<{ nights: N
     : isFiltered
       ? "No nights match these filters. Try fewer filters."
       : "No nights yet. Start a new quiz night from Create.";
-  // Every past night that matches, on every page: "Select all" means all of them.
-  const selectableIds = shown.filter(isExportable).map((night) => night.id);
+  // Every night that matches, on every page: "Select all" means all of them. Only past ones export.
+  const selectableIds = shown.filter(isSelectable).map((night) => night.id);
+  const pastIds = new Set(nights.filter(isExportable).map((night) => night.id));
+  const exportableIds = selectedIds.filter((nightId) => pastIds.has(nightId));
   const selection: NightSelection = {
     isSelected: (nightId) => selectedIds.includes(nightId),
     toggle: (nightId, selected) => setSelectedIds((ids) => (selected ? [...ids.filter((other) => other !== nightId), nightId] : ids.filter((other) => other !== nightId))),
@@ -42,7 +44,7 @@ export function QuizNightBrowser({ nights, liveGameTitle }: Readonly<{ nights: N
           liveGameTitle={liveGameTitle}
           viewKey="plan"
           selection={selection}
-          header={<NightExportBar selectableIds={selectableIds} selectedIds={selectedIds} onSelectAll={selectAll} onClear={() => setSelectedIds([])} />}
+          header={<NightExportBar selectableIds={selectableIds} selectedIds={selectedIds} exportableIds={exportableIds} onSelectAll={selectAll} onClear={() => setSelectedIds([])} />}
         />
       ) : (
         <p className="grid justify-items-center gap-2 rounded-md bg-ink-50 px-4 py-8 text-center text-ink-600">{emptyMessage}</p>

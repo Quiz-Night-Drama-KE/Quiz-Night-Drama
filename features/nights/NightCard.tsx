@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Chip } from "@/components/ui/badge";
 import { formatLongDate } from "@/lib/nights/dates";
 import { cn } from "@/lib/utils";
-import { DateTile, isExportable, NightAction, nightQuestionCount, NightStatusChip, type NightCardProps, nightHref, SelectNightBox } from "./nightCardParts";
+import { NightMenu } from "./NightMenu";
+import { DateTile, isSelectable, NightAction, nightQuestionCount, NightStatusChip, type NightCardProps, nightHref, SelectNightBox } from "./nightCardParts";
 
 export { DateTile, goLiveBlocker } from "./nightCardParts";
 
@@ -36,7 +37,12 @@ export function NightCard({ night, liveGameTitle, selection }: Readonly<NightCar
           </p>
           <NightStatusChip night={night} />
         </div>
-        {selection && isExportable(night) && <SelectNightBox night={night} selection={selection} className="mt-0.5" />}
+        {selection && isSelectable(night) && (
+          <div className="relative z-10 flex items-center gap-1">
+            <SelectNightBox night={night} selection={selection} />
+            <NightMenu night={night} />
+          </div>
+        )}
       </div>
       {/* Pinned to the bottom, so cards in a row end level: the question count, then Go live on drafts or % right on past nights. */}
       <div className="relative z-10 mt-auto flex min-h-14 flex-wrap items-center justify-between gap-2 border-t border-ink-100 pt-3">

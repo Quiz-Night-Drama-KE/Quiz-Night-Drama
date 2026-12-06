@@ -42,7 +42,7 @@ export function questionCountLabel(count: number): string {
   return `${count} question${count === 1 ? "" : "s"}`;
 }
 
-/** Which nights are ticked for export, and how to tick one. */
+/** Which nights are ticked (to export or delete), and how to tick one. */
 export type NightSelection = { isSelected: (nightId: string) => boolean; toggle: (nightId: string, selected: boolean) => void };
 
 /** Past nights (played in the app or imported) have results to export; upcoming and live ones don't yet. */
@@ -50,11 +50,16 @@ export function isExportable(night: Night): boolean {
   return night.status === "played";
 }
 
-/** The tick box that picks a past night for export. Sits above the card's or row's covering link. */
+/** Any night but the live one can be ticked: to delete, and past ones to export too. */
+export function isSelectable(night: Night): boolean {
+  return night.status !== "live";
+}
+
+/** The tick box that picks a night. Sits above the card's or row's covering link. */
 export function SelectNightBox({ night, selection, className }: Readonly<{ night: Night; selection: NightSelection; className?: string }>) {
   return (
     <Checkbox
-      aria-label={`Select ${night.title} for export`}
+      aria-label={`Select ${night.title}`}
       checked={selection.isSelected(night.id)}
       onCheckedChange={(checked) => selection.toggle(night.id, checked)}
       className={cn("z-10", className)}
@@ -64,7 +69,7 @@ export function SelectNightBox({ night, selection, className }: Readonly<{ night
 
 export type NightCardProps = {
   night: Night;
-  /** On the Nights list: past nights get a tick box for export. */
+  /** On the Nights list: every night but the live one gets a tick box and a ⋮ menu. */
   selection?: NightSelection;
   /** Set on Plan: draft cards get a Go live button. "" means no game is running. */
   liveGameTitle?: string | null;
