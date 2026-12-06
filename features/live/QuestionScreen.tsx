@@ -25,7 +25,7 @@ export function QuestionScreen({
   // Once time is up on a put-in-order question, the tiles sort into the right order, numbered.
   const isOrderRevealed = !!question.answerOrder;
   return (
-    <div className="grid gap-[clamp(1rem,3vh,2rem)]">
+    <div className="grid gap-[clamp(0.6rem,2.2vh,1.6rem)]">
       <div className="flex flex-wrap items-center gap-4">
         {question.number !== null && (
           <span
@@ -45,7 +45,7 @@ export function QuestionScreen({
           <QuestionClock secondsLeft={view.secondsLeft} questionId={`${question.number}:${question.text}`} total={view.questionSeconds} size="lg" className="ms-auto" />
         )}
       </div>
-      <h1 className={cn(big, "max-w-[30ch] text-[clamp(1.9rem,min(4vw,6.4vh),3.8rem)]")}>
+      <h1 className={cn(big, "max-w-[40ch] text-[clamp(1.5rem,min(3.4vw,5.2vh),3.4rem)] text-pretty")}>
         {question.text}
       </h1>
       {question.optionCounts && <AnswerBars counts={question.optionCounts} isPoll={question.type === "info"} />}
@@ -59,7 +59,7 @@ export function QuestionScreen({
               key={tile}
               style={isOrderRevealed ? { animationDelay: `${index * 120}ms` } : undefined}
               className={cn(
-                "flex items-center gap-4 rounded-lg border-2 border-(--color-screen-line) bg-(--color-screen-surface) px-[clamp(0.9rem,min(1.5vw,2.4vh),1.4rem)] py-[clamp(0.7rem,1.3vh,1.1rem)] text-[clamp(1.2rem,min(2.2vw,3.52vh),2rem)] font-bold",
+                "flex items-center gap-4 rounded-lg border-2 border-(--color-screen-line) bg-(--color-screen-surface) px-[clamp(0.9rem,min(1.5vw,2.4vh),1.4rem)] py-[clamp(0.5rem,1.1vh,1rem)] text-[clamp(1.1rem,min(2vw,3.2vh),1.85rem)] font-bold",
                 // The right order slides in one by one, numbered in mint.
                 isOrderRevealed &&
                   "border-mint-400 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-left-4 motion-safe:fill-mode-both motion-safe:duration-500",
@@ -106,7 +106,7 @@ export function QuestionScreen({
         <img
           src={question.imageUrl}
           alt=""
-          className="max-h-[30vh] max-w-full justify-self-start rounded-lg object-contain"
+          className="max-h-[25vh] max-w-full justify-self-start rounded-lg object-contain"
         />
       )}
       {question.body && (

@@ -46,6 +46,8 @@ describe("QuestionScreen", () => {
     const bars = screen.getByRole("list", { name: "How the room answered" });
     expect(bars).toHaveTextContent("A. Mombasa2 teams");
     expect(bars).toHaveTextContent("B. Nairobi (right answer)5 teams");
+    // Two per row on a TV, so four options fit without scrolling.
+    expect(bars).toHaveClass("min-[700px]:grid-cols-2");
   });
 
   it("shows a poll's results live, with nothing marked right", () => {

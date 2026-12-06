@@ -11,7 +11,7 @@ const LETTERS = "ABCDEFGH";
 export function AnswerBars({ counts, isPoll }: Readonly<{ counts: NonNullable<VenueQuestion["optionCounts"]>; isPoll: boolean }>) {
   const most = Math.max(1, ...counts.map((entry) => entry.count));
   return (
-    <ol aria-label={isPoll ? "Poll results" : "How the room answered"} className="grid gap-[clamp(0.4rem,1.2vh,0.75rem)]">
+    <ol aria-label={isPoll ? "Poll results" : "How the room answered"} className="grid gap-[clamp(0.4rem,1.2vh,0.75rem)] min-[700px]:grid-cols-2">
       {counts.map((entry, index) => (
         <li
           key={entry.option}
@@ -37,7 +37,7 @@ export function AnswerBars({ counts, isPoll }: Readonly<{ counts: NonNullable<Ve
           >
             {entry.isCorrect ? <CheckIcon className="size-[0.9em]" /> : LETTERS[index]}
           </span>
-          <span className="relative min-w-0 flex-1">
+          <span className="relative min-w-0 flex-1 break-words">
             <span className="sr-only">{LETTERS[index]}. </span>
             {entry.option}
             {entry.isCorrect && <span className="sr-only"> (right answer)</span>}

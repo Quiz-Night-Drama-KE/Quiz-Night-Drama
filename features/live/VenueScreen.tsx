@@ -66,7 +66,8 @@ export function VenueScreen() {
         {view && (
           <p className="hidden min-w-0 flex-1 truncate text-center font-display text-[clamp(1rem,min(1.4vw,2.24vh),1.25rem)] font-semibold text-(--color-screen-muted) min-[700px]:block">
             {view.title}
-            {view.venue && `, ${view.venue}`}
+            {/* Titles often already name the venue ("Ballpoint, Fri 27 Nov"): don't say it twice. */}
+            {view.venue && !view.title.includes(view.venue) && `, ${view.venue}`}
           </p>
         )}
         <Toggle
@@ -98,7 +99,7 @@ export function VenueScreen() {
       </header>
 
       <main
-        className="mx-auto grid min-h-0 w-full max-w-375 flex-1 content-center overflow-hidden px-[clamp(1rem,min(4vw,6.4vh),4rem)] py-[clamp(0.75rem,3vh,3rem)]"
+        className="mx-auto grid min-h-0 w-full max-w-375 flex-1 [align-content:safe_center] overflow-hidden px-[clamp(1rem,min(4vw,6.4vh),4rem)] py-[clamp(0.75rem,3vh,3rem)]"
         aria-live="polite"
       >
         <ScreenContent view={view} />

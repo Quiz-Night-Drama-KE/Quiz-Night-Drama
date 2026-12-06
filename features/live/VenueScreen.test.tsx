@@ -43,3 +43,13 @@ describe("VenueScreen sound toggle", () => {
     expect(screen.getByRole("button", { name: "Sound off" })).toBeInTheDocument();
   });
 });
+
+describe("VenueScreen header", () => {
+  it("doesn't repeat the venue when the night's title already names it", async () => {
+    const view = { title: "Ballpoint, Fri 27 Nov 2026", venue: "Ballpoint", phase: "question", pin: "123456", joinAddress: "x/join", teams: [], secondsLeft: null, question: null };
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => view })));
+    render(<VenueScreen />);
+    expect(await screen.findByText("Ballpoint, Fri 27 Nov 2026")).toBeInTheDocument();
+    expect(screen.queryByText(/Ballpoint, Fri 27 Nov 2026, Ballpoint/)).not.toBeInTheDocument();
+  });
+});
