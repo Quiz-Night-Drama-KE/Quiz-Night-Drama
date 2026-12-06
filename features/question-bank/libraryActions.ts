@@ -156,9 +156,9 @@ async function setArchived(questionIds: string[], archivedAt: string | null, isB
  * An imported night is only its questions, so once its last question is deleted it goes too
  * (Nights would otherwise list an empty import). Nights run in the app stay: they have games.
  */
-async function deleteEmptyImportedNights(host: NonNullable<Awaited<ReturnType<typeof getHost>>>, nightIds: string[]): Promise<void> {
+async function deleteEmptyPastNights(host: NonNullable<Awaited<ReturnType<typeof getHost>>>, nightIds: string[]): Promise<void> {
   for (const chunk of chunks(nightIds)) {
-    const { data: nights } = await host.supabase.from("nights").select("id, questions!questions_night_id_fkey(count)").in("id", chunk).eq("org_id", host.orgId).eq("imported", true);
+    const { data: nights } = await host.supabase.from("nights").select("id, questions!questions_night_id_fkey(count)").in("id", chunk).eq("org_id", host.orgId).or("status.eq.played,imported.eq.true");
     const empty = (nights ?? []).filter((night) => !(night.questions as unknown as { count: number }[])?.[0]?.count).map((night) => night.id);
     if (empty.length) await host.supabase.from("nights").delete().in("id", empty).eq("org_id", host.orgId);
   }
@@ -168,7 +168,7 @@ async function deleteEmptyImportedNights(host: NonNullable<Awaited<ReturnType<ty
 /**
  * Permanently deletes archived questions, and with them every trace in past nights: their answers,
  * results and the venue record that stops them repeating. Copies reused in later played or imported
- * nights go too, so a deleted question never comes back. Imported nights left with no questions are deleted too.
+ * nights go too, so a deleted question never comes back. Past nights (played or imported) left with no questions are deleted too.
  * Questions that aren't archived are left alone.
  */
 export async function deleteArchivedQuestions(questionIds: string[]): Promise<ActionResult> {
@@ -200,7 +200,7 @@ export async function deleteArchivedQuestions(questionIds: string[]): Promise<Ac
     deleted += data?.length ?? 0;
     for (const row of data ?? []) if (row.night_id) touchedNights.add(row.night_id);
   }
-  await deleteEmptyImportedNights(host, [...touchedNights]);
+  await deleteEmptyPastNights(host, [...touchedNights]);
   if (!deleted) return { error: NOT_FOUND };
   revalidatePath("/questions");
   return {};
