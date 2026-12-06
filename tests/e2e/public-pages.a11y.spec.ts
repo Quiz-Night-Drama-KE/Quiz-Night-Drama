@@ -36,7 +36,10 @@ test("sign-in and sign-up link to the legal pages", async ({ page }) => {
 for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 }]) {
   test(`the floating WhatsApp button clears footer links at ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport);
-    await page.goto("/join");
+    // Players joining a game get no WhatsApp button; the legal pages keep it.
+    await page.goto("/privacy");
+    // A legal page is long: check the button at the very bottom, where the footer links are.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
 
     const button = await page.getByRole("link", { name: "Chat with support on WhatsApp" }).boundingBox();
     const footer = await page.getByRole("navigation", { name: "Legal and support" }).boundingBox();
