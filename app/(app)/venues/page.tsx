@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { Notice } from "@/components/ui/notice";
 import { ListSkeleton, PageHeader } from "@/features/shell/PageHeader";
 import { listVenueRows } from "@/features/venues/queries";
-import { AddVenueButton, VenueList } from "@/features/venues/VenueList";
+import { VenueHeaderActions, VenueList } from "@/features/venues/VenueList";
 import { getHost } from "@/lib/auth/host";
 
 export const metadata: Metadata = { title: "Venues – Quiz Night Drama" };
@@ -22,7 +22,7 @@ async function Venues() {
 export default function VenuesPage() {
   return (
     <>
-      <PageHeader title="Venues" description="The places you run quizzes, so questions aren’t repeated there." actions={<AddVenueButton />} />
+      <PageHeader title="Venues" description="The places you run quizzes, so questions aren’t repeated there." actions={<VenueHeaderActions />} />
       <Suspense fallback={<ListSkeleton />}>
         <Venues />
       </Suspense>

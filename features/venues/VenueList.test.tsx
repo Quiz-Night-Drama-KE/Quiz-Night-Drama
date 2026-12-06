@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { VenueResult } from "./schema";
 import type { VenueRow } from "./queries";
-import { AddVenueButton, VenueList } from "./VenueList";
+import { AddVenueButton, VenueHeaderActions, VenueList } from "./VenueList";
 
 const saveVenue = vi.fn<(id: string | null, input: Record<string, string>) => Promise<VenueResult>>();
 const archiveVenue = vi.fn<(id: string) => Promise<{ error?: string }>>();
@@ -78,7 +78,9 @@ describe("VenueList", () => {
 
   it("switches to cards, keeping the selection header", async () => {
     localStorage.clear();
-    render(<VenueList venues={[venue({}), venue({ id: "v2", name: "Westlands Pub" })]} />);
+    render(<><VenueHeaderActions /><VenueList venues={[venue({}), venue({ id: "v2", name: "Westlands Pub" })]} /></>);
+    // The switch sits beside Add venue in the header.
+    expect(screen.getByRole("group", { name: "Show venues as" }).parentElement).toContainElement(screen.getByRole("button", { name: "Add venue" }));
     await userEvent.click(screen.getByRole("button", { name: "Cards" }));
     expect(screen.getByRole("list", { name: "Venues" }).className).toMatch(/grid-cols/);
     expect(screen.getByRole("checkbox", { name: "Select all venues" })).toBeInTheDocument();

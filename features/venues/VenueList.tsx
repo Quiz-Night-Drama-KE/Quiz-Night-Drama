@@ -32,6 +32,17 @@ export function AddVenueButton() {
   );
 }
 
+/** The page header's actions: the List / Cards switch beside Add venue, on one line. */
+export function VenueHeaderActions() {
+  const [view, setView] = useViewMode("venues");
+  return (
+    <div className="flex items-center gap-3">
+      <ViewToggle value={view} onChange={setView} label="Show venues as" />
+      <AddVenueButton />
+    </div>
+  );
+}
+
 const venueCount = (count: number) => `${count} venue${count === 1 ? "" : "s"}`;
 
 /** Delete (after one confirmation) for the selected venues, or Restore for archived ones, then Clear. */
@@ -147,18 +158,13 @@ function VenueTable({ venues, label, view, isArchived = false }: Readonly<{ venu
 
 /** The organization's saved venues: add, edit and delete (and restore ones archived earlier). Archived ones wait in a collapsed section. */
 export function VenueList({ venues }: Readonly<{ venues: VenueRow[] }>) {
-  const [view, setView] = useViewMode("venues");
+  const [view] = useViewMode("venues");
   const active = venues.filter((venue) => !venue.archivedAt);
   const archived = venues.filter((venue) => venue.archivedAt);
   return (
     <div className="grid gap-6">
       {active.length ? (
-        <div className="grid gap-3">
-          <div className="flex justify-end">
-            <ViewToggle value={view} onChange={setView} label="Show venues as" />
-          </div>
-          <VenueTable venues={active} label="Venues" view={view} />
-        </div>
+        <VenueTable venues={active} label="Venues" view={view} />
       ) : (
         <EmptyState title={archived.length ? "No active venues" : "No venues yet"} icon={MapPinIcon}>
           Venues are the places you run quizzes. Save each one once, then pick it when you plan a night. It also keeps questions from repeating where they were already asked.
