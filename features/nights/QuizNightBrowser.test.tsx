@@ -189,7 +189,7 @@ describe("QuizNightBrowser selection and export", () => {
     expect(saveResults).toHaveBeenCalledWith(expect.arrayContaining([expect.objectContaining({ id: "p1" })]), "csv");
 
     await userEvent.click(screen.getByRole("button", { name: "Export" }));
-    await userEvent.click(await screen.findByRole("menuitem", { name: "Export as Excel (.xlsx)" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Export as Excel" }));
     expect(saveResults).toHaveBeenLastCalledWith(expect.any(Array), "xlsx");
   });
 
