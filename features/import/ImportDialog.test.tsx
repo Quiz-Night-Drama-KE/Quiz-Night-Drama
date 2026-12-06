@@ -166,7 +166,7 @@ describe("ImportDialog", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Next question" }));
     const card = screen.getByRole("article", { name: "Question 2 of 3" });
     expect(within(card).getByRole("list", { name: "Needs a look" })).toHaveTextContent("Answer missing");
-    expect(within(card).getByText("Left out: no answer")).toBeInTheDocument();
+    expect(within(card).queryByText(/^Left out/)).not.toBeInTheDocument();
 
     await userEvent.type(within(card).getByLabelText("Correct answer"), "Lake Victoria");
     expect(within(card).queryByRole("list", { name: "Needs a look" })).not.toBeInTheDocument();

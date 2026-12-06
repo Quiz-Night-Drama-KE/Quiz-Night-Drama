@@ -13,14 +13,13 @@ import { AnswerEditor } from "./AnswerEditor";
 import type { Issue } from "./issues";
 import { type AiChange, type Decision, isOutOfDate } from "./review";
 
-const DEFAULT_LEFT_OUT_REASON: Partial<Record<ImportItem["status"], string>> = { duplicate: "already in your library", missing: "no answer" };
 
 type ImportCardProps = {
   item: ImportItem;
   position: number;
   total: number;
   decision: Decision | undefined;
-  /** Left out automatically (not by the host), so the chip says why. */
+  /** Left out automatically (not by the host): no chip, its issue line says why. */
   isLeftOutByDefault?: boolean;
   /** What's open on this question: shown as quiet lines under it. */
   issues: Issue[];
@@ -104,10 +103,11 @@ export function ImportCard(props: Readonly<ImportCardProps>) {
               Kept
             </Chip>
           )}
-          {decision === "reject" && (
+          {/* Left out automatically: the line under the question already says why, so no chip. */}
+          {decision === "reject" && !isLeftOutByDefault && (
             <Chip>
               <XIcon aria-hidden />
-              {isLeftOutByDefault && DEFAULT_LEFT_OUT_REASON[item.status] ? `Left out: ${DEFAULT_LEFT_OUT_REASON[item.status]}` : "Left out"}
+              Left out
             </Chip>
           )}
         </div>

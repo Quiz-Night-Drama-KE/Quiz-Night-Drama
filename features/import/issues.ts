@@ -33,7 +33,7 @@ export function itemIssues(item: ImportItem, review: Pick<Review, "aiReview">): 
   const issues: Issue[] = [];
   if (item.status === "duplicate") {
     const match = /“(.+)”$/.exec(item.reason)?.[1];
-    issues.push({ kind: "duplicate", label: "Likely duplicate", detail: match ?? item.reason });
+    issues.push({ kind: "duplicate", label: "Already in your library", detail: match ?? item.reason });
   }
   const problem = draft.type === "info" ? null : findQuestionProblem(draft);
   if (problem) issues.push({ kind: problem && item.status === "missing" ? "missing" : "problem", label: item.status === "missing" ? "Answer missing" : "Needs fixing", detail: problem });
