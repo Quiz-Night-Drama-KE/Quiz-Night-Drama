@@ -18,10 +18,10 @@ export function ReorderAnswer({ question, onSave, disabled = false }: Readonly<A
         {order.map((item, index) => (
           <li
             key={item}
-            className="flex items-center gap-2 rounded-md bg-type-reorder-bg px-2.5 py-1.5 font-bold text-type-reorder-fg"
+            className="flex min-w-0 items-center gap-2 rounded-md bg-type-reorder-bg px-2.5 py-1.5 font-bold text-type-reorder-fg"
           >
-            <span aria-hidden>{index + 1}</span>
-            <span className="flex-1 text-ink-900">{item}</span>
+            <span aria-hidden className="shrink-0">{index + 1}</span>
+            <span className="min-w-0 flex-1 break-words text-ink-900">{item}</span>
             <Button
               variant="ghost"
               size="icon-sm"

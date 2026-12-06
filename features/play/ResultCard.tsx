@@ -64,7 +64,7 @@ export function ResultCard({ result }: Readonly<{ result: PlayerResult }>) {
         +{result.points} point{result.points === 1 ? "" : "s"}
       </p>
       <p className="text-sm text-ink-600">
-        Answer: <b className="text-ink-900">{result.answer}</b>
+        Answer: <b className="break-words text-ink-900">{result.answer}</b>
       </p>
       <p className="rounded-pill bg-indigo-50 px-3 py-1.5 font-bold text-indigo-700">
         You’re {ordinal(result.rank)} of {result.teamCount} with {result.score} point{result.score === 1 ? "" : "s"}

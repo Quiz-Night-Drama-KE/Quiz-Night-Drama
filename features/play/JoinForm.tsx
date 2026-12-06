@@ -47,7 +47,7 @@ export function JoinForm() {
           setPin(event.target.value.replace(/\D/g, "").slice(0, 6))
         }
         error={pinError}
-        className="h-17 rounded-pill border-3 border-ink-900 text-center font-display text-[2rem] font-extrabold tracking-[0.12em] tabular-nums shadow-[inset_0_5px_0_var(--ink-100)]"
+        className="h-17 rounded-pill border-3 px-2 min-[360px]:px-3.5 border-ink-900 text-center font-display text-[2rem] font-extrabold tracking-[0.12em] tabular-nums shadow-[inset_0_5px_0_var(--ink-100)]"
       />
       {isRejoin ? (
         <TextField

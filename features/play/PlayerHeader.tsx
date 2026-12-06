@@ -25,20 +25,20 @@ export function PlayerHeader({ view, isSoundOn, toggleSound }: Readonly<Props>) 
   };
 
   return (
-    <div className="flex items-center justify-between gap-3">
-      <div className="flex min-w-0 items-center gap-3">
-        <TeamAvatar avatar={view.team.avatar} colour={view.team.colour} className="size-12" />
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+      <div className="flex min-w-0 flex-1 basis-44 items-center gap-3">
+        <TeamAvatar avatar={view.team.avatar} colour={view.team.colour} className="size-10 shrink-0 min-[360px]:size-12" />
         <div className="min-w-0">
-          <h1 className="truncate font-display text-[1.5rem] leading-tight font-extrabold">{view.team.name}</h1>
-          <p className="truncate text-sm text-ink-600">{view.title}</p>
+          <h1 className="line-clamp-2 font-display text-[1.5rem] break-words leading-tight font-extrabold">{view.team.name}</h1>
+          <p className="line-clamp-2 text-sm break-words text-ink-600">{view.title}</p>
           {view.team.code && (
-            <p className="truncate text-sm text-ink-600">
+            <p className="text-sm text-ink-600">
               Team code <code className="font-mono font-bold tracking-[0.1em] text-ink-900">{view.team.code}</code>
             </p>
           )}
         </div>
       </div>
-      <div className="flex items-center gap-1">
+      <div className="ml-auto flex shrink-0 items-center gap-1">
         <Toggle pressed={isSoundOn} onPressedChange={toggleSound} size="sm" aria-label={isSoundOn ? "Turn the new-question sound off" : "Turn the new-question sound on"} className="size-11 justify-center px-0 data-pressed:bg-indigo-100 data-pressed:text-indigo-700">
           {isSoundOn ? <Volume2Icon aria-hidden /> : <VolumeXIcon aria-hidden />}
         </Toggle>
@@ -49,7 +49,7 @@ export function PlayerHeader({ view, isSoundOn, toggleSound }: Readonly<Props>) 
           <summary aria-label="Phone options" className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full text-ink-700 hover:bg-ink-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700">
             <SettingsIcon aria-hidden />
           </summary>
-          <div className="absolute right-0 top-full z-20 mt-2 grid w-72 max-w-[calc(100vw-2rem)] gap-3 rounded-lg border border-ink-200 bg-white p-3 shadow-lg">
+          <div className="absolute right-0 top-full z-20 mt-2 grid max-h-[calc(100dvh-8rem)] w-72 max-w-[calc(100vw-2rem)] gap-3 overflow-y-auto rounded-lg border border-ink-200 bg-white p-3 shadow-lg">
             <p className="font-bold">Phone options</p>
             {wakeLock.supported && (
               <div className="grid gap-1">

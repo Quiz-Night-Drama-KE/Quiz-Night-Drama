@@ -17,11 +17,11 @@ export function ButtonAnswer({ question, onSave, disabled = false }: Readonly<An
         return (
           <Toggle key={option} variant="option" size="lg" disabled={disabled} pressed={isChosen} onPressedChange={() => setChosen(option)}>
             {isChosen ? <CircleCheckIcon aria-hidden /> : <CircleIcon aria-hidden />}
-            {LETTERS[index]}. {option}
+            <span className="min-w-0 break-words">{LETTERS[index]}. {option}</span>
           </Toggle>
         );
       })}
-      {chosen !== null && <p className="text-sm font-bold">Selected: {LETTERS[selectedIndex]}. {chosen}</p>}
+      {chosen !== null && <p className="text-sm font-bold break-words">Selected: {LETTERS[selectedIndex]}. {chosen}</p>}
       <Button className="w-full" disabled={disabled || chosen === null} onClick={() => chosen !== null && onSave(chosen)}>
         Lock in answer
       </Button>
@@ -61,7 +61,7 @@ export function CheckboxAnswer({ question, onSave, disabled = false }: Readonly<
             ) : (
               <SquareIcon aria-hidden />
             )}
-            {LETTERS[index]}. {option}
+            <span className="min-w-0 break-words">{LETTERS[index]}. {option}</span>
           </Toggle>
         );
       })}

@@ -9,14 +9,14 @@ export function InfoSlideAnswer({ question, onSave, disabled = false }: Readonly
     <div className="grid gap-2.5">
       {question.imageUrl && (
         // eslint-disable-next-line @next/next/no-img-element -- a host upload from Supabase Storage, already resized
-        <img src={question.imageUrl} alt="" className="max-h-60 w-full rounded-md bg-ink-50 object-contain" />
+        <img src={question.imageUrl} alt="" className="max-h-60 landscape:max-h-[40dvh] w-full rounded-md bg-ink-50 object-contain" />
       )}
       {question.body && <SlideText text={question.body} className="text-[0.95rem]" />}
       {question.checkinOptions && (
         <div className="grid gap-2">
           {question.checkinOptions.map((option) => (
             <Toggle key={option} variant="option" size="lg" disabled={disabled} pressed={saved === option} onPressedChange={() => onSave(option)} className="data-pressed:bg-type-info-bg data-pressed:text-type-info-fg">
-              {option}
+              <span className="min-w-0 break-words">{option}</span>
             </Toggle>
           ))}
           {saved && <p className="text-sm text-ink-600">Thanks!</p>}

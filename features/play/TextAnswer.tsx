@@ -15,7 +15,7 @@ export function TextAnswer({ question, onSave, disabled = false }: Readonly<Answ
   const [text, setText] = useState("");
   return (
     <form
-      className="flex gap-2"
+      className="grid gap-2 min-[400px]:flex"
       onSubmit={(event) => {
         event.preventDefault();
         if (!disabled && text.trim()) onSave(text.trim());
@@ -28,10 +28,16 @@ export function TextAnswer({ question, onSave, disabled = false }: Readonly<Answ
         value={text}
         maxLength={100}
         enterKeyHint="done"
+        className="scroll-mb-24"
+        onFocus={(event) => {
+          // Keep the box and Submit above the phone keyboard once it opens.
+          const field = event.currentTarget;
+          setTimeout(() => field.scrollIntoView?.({ block: "center", behavior: "smooth" }), 300);
+        }}
         disabled={disabled}
         onChange={(event) => setText(event.target.value)}
       />
-      <Button type="submit" disabled={disabled}>Submit answer</Button>
+      <Button type="submit" disabled={disabled} className="w-full min-[400px]:w-auto">Submit answer</Button>
     </form>
   );
 }

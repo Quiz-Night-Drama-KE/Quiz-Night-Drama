@@ -52,7 +52,7 @@ export function QuestionCard({ question, isNewest, isOpen, clock, status, onSave
       className={cn("grid gap-2.5 rounded-md border border-ink-200 bg-white px-3.5 py-3", isNewest && "border-indigo-700 shadow-[inset_0_0_0_1px_var(--indigo-700)]")}
     >
       {(isNewest || (isOpen && remaining !== null)) && (
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
           {isNewest && (
             <Chip variant="button" className="animate-in fade-in-0 zoom-in-95">
               New question
@@ -62,7 +62,7 @@ export function QuestionCard({ question, isNewest, isOpen, clock, status, onSave
         </div>
       )}
       {question.isBonus && <Chip variant="warning" className="justify-self-start">Double points!</Chip>}
-      <p className="font-bold">
+      <p className="font-bold break-words">
         {question.number ? `${question.number}. ` : ""}
         {question.text}
       </p>
@@ -75,7 +75,7 @@ export function QuestionCard({ question, isNewest, isOpen, clock, status, onSave
         <>
           <p className="flex items-center gap-2 text-sm text-ink-600">
             <LockIcon aria-hidden className="size-4 shrink-0" />
-            <span>
+            <span className="min-w-0 break-words">
               {isLockedIn ? "Locked in. " : isOpen ? "Time’s up. " : "Locked. "}Your answer: <b className="text-ink-900">{describe(isLockedIn ? answer : question.myAnswer)}</b>
             </span>
           </p>

@@ -25,7 +25,7 @@ export function CheckinCard({ gameId, roundNumber, choice, refresh }: Readonly<P
       <div className="grid gap-2">
         {checkin.answers.map((answer, index) => (
           <Toggle key={answer} variant="option" pressed={picked === index} onPressedChange={() => void pick(index)} className="data-pressed:bg-type-info-bg data-pressed:text-type-info-fg">
-            {answer}
+            <span className="min-w-0 break-words">{answer}</span>
           </Toggle>
         ))}
       </div>

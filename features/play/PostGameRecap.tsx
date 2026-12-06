@@ -24,7 +24,7 @@ export function PostGameRecap({ view }: Readonly<{ view: PlayerView }>) {
           <li key={round.number}>
             <details className="rounded-md border border-ink-200 bg-white">
               <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 p-3 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring)">
-                <span className="min-w-0">
+                <span className="min-w-0 break-words">
                   Round {round.number + 1}
                   {round.topic && `: ${round.topic}`}
                 </span>
