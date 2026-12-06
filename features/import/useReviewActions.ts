@@ -6,15 +6,17 @@ import type { QuestionDraft } from "@/lib/questions/types";
 import { findQuestionProblem } from "@/lib/questions/validate";
 import { importQuiz } from "./importQuiz";
 import { suggestCurrentAnswer } from "./suggestions";
+import { withAiFix } from "@/lib/import/aiReview";
 import { fillMissingAnswers } from "./fillMissingAnswers";
+import { cleanUndecided, nextNeedingLook, undecidedItems } from "./issues";
+import { withEditedDraft } from "./reviewEdits";
 import { type AiChange, type Decision, decisionFor, isOutOfDate, type Review, type SetReview } from "./review";
 
 type ReviewActionsInput = { review: Review; setReview: SetReview; attention: ImportItem[]; approved: ImportItem[]; onImported: () => void };
 
-/** Deciding questions, approving the rest (with AI-filled answers) and running the import. */
+/** Deciding questions, approving the clean ones in bulk, applying AI fixes and running the import. */
 export function useReviewActions({ review, setReview, attention, approved, onImported }: ReviewActionsInput) {
   const [error, setError] = useState("");
-  const [isFilling, setIsFilling] = useState(false);
   const [fixingIndex, setFixingIndex] = useState<number | null>(null);
   /** Not an error: AI couldn't confirm today's answer, so it's the host's call. */
   const [notice, setNotice] = useState("");
@@ -36,32 +38,45 @@ export function useReviewActions({ review, setReview, attention, approved, onImp
     });
   };
 
-  /** Approves every undecided question, the one on screen included, filling missing answers with AI first. */
-  const toDecide = attention.filter((candidate) => !decisionFor(candidate, review.decisions));
-  const needsAnswer = toDecide.filter((candidate) => candidate.draft.text && candidate.draft.type !== "info" && findQuestionProblem(candidate.draft));
-  /** Whether "approve all" will ask AI for missing answers, so the button can say so. */
-  const willFillWithAi = needsAnswer.length > 0;
+  /** The last "Approve all": what it approved, so it can be undone, and what's left needing a look. */
+  const [bulk, setBulk] = useState<{ approved: number[]; needLook: number } | null>(null);
 
-  const approveRemaining = async () => {
-    let filled: Record<number, QuestionDraft> = {};
+  /** Approves every undecided question with nothing open; the ones that need a look stay for the host. */
+  const approveAll = () => {
     setError("");
-    if (needsAnswer.length) {
-      setIsFilling(true);
-      const result = await fillMissingAnswers(needsAnswer);
-      setIsFilling(false);
-      if (result.error) setError(`${result.error} Questions that already had answers were still approved.`);
-      filled = result.filled;
-    }
-    const draftOf = (candidate: ImportItem) => filled[candidate.index] ?? candidate.draft;
-    const approvable = toDecide.filter((candidate) => draftOf(candidate).text && !findQuestionProblem(draftOf(candidate)));
-    const skipped = toDecide.length - approvable.length;
-    setReview((current) => ({
-      ...current,
-      edits: { ...current.edits, ...filled },
-      aiFilled: { ...current.aiFilled, ...Object.fromEntries(Object.keys(filled).map((index) => [index, "answer" as const])) },
-      decisions: { ...current.decisions, ...Object.fromEntries(approvable.map((candidate) => [candidate.index, "approve" as const])) },
-    }));
-    if (skipped) setError((previous) => previous || `${skipped} couldn’t be approved. Add their answers by hand.`);
+    const clean = cleanUndecided(attention, review).map((candidate) => candidate.index);
+    const needLook = undecidedItems(attention, review).length - clean.length;
+    setReview((current) => {
+      const decisions = { ...current.decisions, ...Object.fromEntries(clean.map((index) => [index, "approve" as const])) };
+      const next = nextNeedingLook(attention, { ...current, decisions }, -1);
+      return { ...current, decisions, current: next === -1 ? current.current : next };
+    });
+    setBulk({ approved: clean, needLook });
+  };
+
+  /** Takes back the last "Approve all", leaving decisions made since untouched. */
+  const undoApproveAll = () => {
+    if (!bulk) return;
+    setReview((current) => {
+      const decisions = { ...current.decisions };
+      bulk.approved.forEach((index) => {
+        if (decisions[index] === "approve") delete decisions[index];
+      });
+      return { ...current, decisions };
+    });
+    setBulk(null);
+  };
+
+  /** Applies AI's suggested fix to a question and drops that finding; the host still decides. */
+  const applyAiFix = (target: ImportItem, position: number) => {
+    const finding = review.aiReview[target.index]?.findings[position];
+    const draft = finding?.fix && withAiFix(target.draft, finding.fix);
+    if (!finding || !draft) return;
+    setReview((current) => {
+      const edited = withEditedDraft(current, target.index, draft);
+      const findings = (current.aiReview[target.index]?.findings ?? []).filter((_, index) => index !== position);
+      return { ...edited, aiReview: { ...current.aiReview, [target.index]: { findings } } };
+    });
   };
 
   /** Which one-click AI fix this question gets, if any: fill its missing answer, or update an out-of-date one to today's. */
@@ -104,7 +119,7 @@ export function useReviewActions({ review, setReview, attention, approved, onImp
       else onImported();
     });
 
-  return { error, notice, isFilling, isPending, willFillWithAi, fixingIndex, aiFixFor, decide, aiFixAndApprove, approveRemaining, runImport };
+  return { error, notice, isPending, fixingIndex, bulk, aiFixFor, decide, aiFixAndApprove, approveAll, undoApproveAll, applyAiFix, runImport };
 }
 
 async function filledDraft(target: ImportItem): Promise<{ draft: QuestionDraft } | { error: string }> {

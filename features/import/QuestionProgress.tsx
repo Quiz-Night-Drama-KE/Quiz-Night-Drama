@@ -1,105 +1,83 @@
-import {
-  CheckCheckIcon,
-  LoaderCircleIcon,
-  SparklesIcon,
-} from "@/components/icons";
+import { CheckCheckIcon, LoaderCircleIcon, SparklesIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { Progress } from "@/components/ui/progress";
-import type { ImportItem } from "@/lib/import/items";
-import { cn } from "@/lib/utils";
-import { type Decision, decisionFor, type Review } from "./review";
-
-const DECISION_LABEL: Record<Decision | "none", string> = {
-  approve: "approved",
-  reject: "rejected",
-  none: "to decide",
-};
+import { plural } from "./review";
+import type { AiReviewProgress } from "./useAiReview";
 
 type QuestionProgressProps = {
-  attention: ImportItem[];
-  undecided: number;
-  position: number;
-  decisions: Review["decisions"];
-  isFilling: boolean;
-  /** Some undecided questions lack answers, so approving all asks AI to fill them first. */
-  willFillWithAi: boolean;
-  onApproveRemaining: () => void;
-  onJump: (index: number) => void;
+  total: number;
+  reviewed: number;
+  /** Undecided questions with an open issue. */
+  needLook: number;
+  /** Undecided questions with nothing open, which "Approve all" would approve. */
+  cleanCount: number;
+  onApproveAll: () => void;
+  /** Feedback from the last "Approve all", with undo. */
+  bulk: { approved: number[]; needLook: number } | null;
+  onUndoApproveAll: () => void;
+  /** Questions "Review with AI" would check. */
+  reviewableCount: number;
+  ai: AiReviewProgress;
+  onReviewWithAi: () => void;
+  onRetryAi: () => void;
 };
 
-/** How many questions are approved, and a button per question to jump to it. */
+/** One line of progress, plus the two bulk actions: approve what's clean, and an AI pass over the rest. */
 export function QuestionProgress(props: Readonly<QuestionProgressProps>) {
-  const {
-    attention,
-    undecided,
-    position,
-    decisions,
-    isFilling,
-    willFillWithAi,
-    onApproveRemaining,
-    onJump,
-  } = props;
-  // Only approvals count: questions rejected (by you, or automatically as duplicates or missing answers) don't.
-  const approved = attention.filter((candidate) => decisionFor(candidate, decisions) === "approve").length;
+  const { total, reviewed, needLook, cleanCount, onApproveAll, bulk, onUndoApproveAll, reviewableCount, ai, onReviewWithAi, onRetryAi } = props;
+  const isDone = reviewed >= total;
   return (
-    <>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="grid gap-1.5">
-          <h3 className="font-extrabold">
-            {approved} of {attention.length} approved
-          </h3>
-        </div>
-        {undecided > 0 && (
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={isFilling}
-            onClick={onApproveRemaining}
-          >
-            {isFilling ? (
-              <LoaderCircleIcon aria-hidden className="animate-spin" />
-            ) : willFillWithAi ? (
-              <SparklesIcon aria-hidden />
-            ) : (
-              <CheckCheckIcon aria-hidden />
+    <div className="grid gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <p className="font-bold tabular-nums">
+          {reviewed} of {total} reviewed
+          {needLook > 0 && <span className="font-normal text-ink-600">, {needLook} need{needLook === 1 ? "s" : ""} a look</span>}
+        </p>
+        {!isDone && (
+          <div className="flex flex-wrap gap-2">
+            {(reviewableCount > 0 || ai.isRunning) && (
+              <Button variant="outline" size="sm" disabled={ai.isRunning} onClick={onReviewWithAi}>
+                {ai.isRunning ? <LoaderCircleIcon aria-hidden className="animate-spin" /> : <SparklesIcon aria-hidden />}
+                Review with AI
+              </Button>
             )}
-            {isFilling
-              ? "AI is filling answers…"
-              : "AI-fill & approve all answers"}
-          </Button>
+            <Button variant="outline" size="sm" disabled={!cleanCount || ai.isRunning} onClick={onApproveAll} title={cleanCount ? undefined : "Every question left needs a look first."}>
+              <CheckCheckIcon aria-hidden />
+              Approve all
+            </Button>
+          </div>
         )}
       </div>
-      <Progress
-        aria-label="Questions approved"
-        value={approved}
-        max={attention.length}
-      />
-      <nav aria-label="Jump to a question" className="flex flex-wrap gap-1.5">
-        {attention.map((candidate, index) => {
-          const decision = decisionFor(candidate, decisions);
-          return (
-            <Button
-              key={candidate.index}
-              variant="ghost"
-              size="icon-sm"
-              aria-label={`Question ${index + 1}: ${DECISION_LABEL[decision ?? "none"]}`}
-              aria-current={index === position ? "true" : undefined}
-              onClick={() => onJump(index)}
-              className={cn(
-                "size-8 rounded-full border-2 border-ink-200 bg-white text-xs text-ink-600 hover:bg-ink-50",
-                decision === "approve" &&
-                  "border-mint-400 bg-success-bg text-success",
-                decision === "reject" &&
-                  "border-danger/30 bg-danger-bg text-danger",
-                index === position &&
-                  "border-indigo-700 shadow-[0_0_0_2px_var(--indigo-100)]",
-              )}
-            >
-              {index + 1}
+      <Progress aria-label="Questions reviewed" value={reviewed} max={Math.max(total, 1)} />
+      <div role="status" className="min-h-0 text-sm text-ink-700 empty:hidden">
+        {ai.isRunning ? (
+          <span className="tabular-nums">
+            AI is checking {plural(ai.total, "question")}: {ai.checked} done…
+          </span>
+        ) : bulk ? (
+          <span>
+            {bulk.approved.length} approved.{bulk.needLook > 0 && ` ${bulk.needLook} need${bulk.needLook === 1 ? "s" : ""} a look.`}{" "}
+            <Button variant="link" size="sm" onClick={onUndoApproveAll}>
+              Undo
             </Button>
-          );
-        })}
-      </nav>
-    </>
+          </span>
+        ) : ai.total > 0 && !ai.failed.length ? (
+          <span>AI checked {plural(ai.total, "question")}. Its findings are on each one; nothing was approved.</span>
+        ) : null}
+      </div>
+      {!ai.isRunning && ai.failed.length > 0 && (
+        <Notice
+          tone="warning"
+          action={
+            <Button variant="outline" size="sm" onClick={onRetryAi}>
+              Try again
+            </Button>
+          }
+        >
+          AI couldn’t check {plural(ai.failed.length, "question")}. {ai.error || "It skipped them."} You can still review them yourself.
+        </Notice>
+      )}
+    </div>
   );
 }

@@ -8,6 +8,7 @@ import {
   mostCommonDate,
 } from "@/lib/import/items";
 import { parseMyQuizExport } from "@/lib/import/my-quiz";
+import type { AiReviewResult } from "@/lib/import/aiReview";
 import type { Sheet } from "@/lib/import/spreadsheet";
 import { type ColumnMap, findHeaderRow, guessColumnMap } from "@/lib/import/table";
 import { describeAnswer } from "@/lib/questions/storage";
@@ -35,6 +36,8 @@ export type Review = {
   aiSources: Record<number, { title: string; url: string }>;
   /** AI's out-of-date check, by question text: a reason, or null when it looks timeless. */
   freshness: Record<string, string | null>;
+  /** "Review with AI" findings per item; an empty list means AI found nothing ("AI checked"). */
+  aiReview: Record<number, AiReviewResult>;
   current: number;
 };
 
@@ -54,7 +57,7 @@ export function startReview(fileName: string, sheets: Sheet[], sheetIndex: numbe
   const sheet = readSheet(sheets[sheetIndex]);
   const map = sheet.kind === "table" ? guessColumnMap(sheet.headers) : guessColumnMap([]);
   const date = sheet.kind === "myquiz" ? sheet.myQuiz.date : mostCommonDate(sheet.rows, map);
-  return { fileName, sheets, sheetIndex, library, map, title: defaultQuizTitle(date), isTitleTouched: false, date, decisions: {}, edits: {}, aiFilled: {}, aiSources: {}, freshness: {}, current: 0 };
+  return { fileName, sheets, sheetIndex, library, map, title: defaultQuizTitle(date), isTitleTouched: false, date, decisions: {}, edits: {}, aiFilled: {}, aiSources: {}, freshness: {}, aiReview: {}, current: 0 };
 }
 
 /** Items with the host's answer edits applied. A missing answer that's been added moves to review. */

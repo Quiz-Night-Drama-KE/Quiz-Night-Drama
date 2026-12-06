@@ -1,29 +1,33 @@
-import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, LoaderCircleIcon, SparklesIcon, XIcon } from "@/components/icons";
-import { useId } from "react";
+import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, LoaderCircleIcon, SparklesIcon, WarningIcon, XIcon } from "@/components/icons";
+import { useEffect, useId } from "react";
 import { Chip } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Notice } from "@/components/ui/notice";
 import { QuestionTypeChip } from "@/features/questions/questionTypes";
+import { canApplyFix } from "@/lib/import/aiReview";
 import type { ImportItem } from "@/lib/import/items";
 import type { QuestionDraft } from "@/lib/questions/types";
 import { cn } from "@/lib/utils";
-import { AnswerPanel } from "./AnswerPanel";
+import { AnswerEditor } from "./AnswerEditor";
+import type { Issue } from "./issues";
 import { type AiChange, type Decision, isOutOfDate } from "./review";
-
-const STATUS_CHIP = {
-  review: { label: "To review", variant: "warning" },
-  duplicate: { label: "Likely duplicate", variant: "warning" },
-  missing: { label: "Missing", variant: "destructive" },
-} as const;
 
 type ImportCardProps = {
   item: ImportItem;
   position: number;
   total: number;
   decision: Decision | undefined;
+  /** What's open on this question: shown as quiet lines under it. */
+  issues: Issue[];
+  /** AI reviewed it and found nothing. */
+  isAiChecked: boolean;
   onMove: (step: number) => void;
+  /** Jumps to the next undecided question that needs a look; absent when there's none. */
+  onNextNeedingLook?: () => void;
   onEdit: (draft: QuestionDraft) => void;
   onDecide: (decision: Decision) => void;
+  onApplyFix: (position: number) => void;
   /** What AI changed on this question, if anything. */
   aiChange?: AiChange;
   /** Where AI found today's answer, for an updated out-of-date question. */
@@ -36,35 +40,79 @@ type ImportCardProps = {
 
 const AI_FIX_LABEL: Record<AiChange, string> = { answer: "AI-fill & approve", update: "AI-update & approve" };
 
-const AI_CHANGE_NOTICE: Record<AiChange, { title: string; body: string }> = {
-  answer: { title: "Answer filled in by AI", body: "Check it’s right before you import. Change it below if it isn’t." },
-  update: { title: "Answer updated by AI to today’s", body: "AI looked it up online. Check it’s right before you import; if it wasn’t one of the options, it replaced a wrong one." },
+const AI_CHANGE_NOTE: Record<AiChange, string> = {
+  answer: "Answer filled in by AI. Check it’s right.",
+  update: "Answer updated by AI to today’s. Check it’s right.",
 };
 
-/** One question that needs a look: its answer, any warnings, and approve or reject. */
-export function ImportCard({ item, position, total, decision, onMove, onEdit, onDecide, aiChange, aiSource, aiFix, isAiFixing = false, onAiFixAndApprove }: Readonly<ImportCardProps>) {
+const ANSWER_HINT: Record<QuestionDraft["type"], string> = {
+  button: "Choose the correct option.",
+  checkbox: "Tick every option that’s correct.",
+  range: "The correct number and the range you’ll accept.",
+  typeanswer: "",
+  reorder: "The items’ order in the file is the correct order.",
+  music: "",
+  info: "",
+};
+
+/** Keys that decide on the question on screen, unless the host is typing. */
+const SHORTCUTS: Record<string, Decision> = { k: "approve", l: "reject" };
+
+/** One question to review: its text, anything open on it, its answer, and keep or leave out. */
+export function ImportCard(props: Readonly<ImportCardProps>) {
+  const { item, position, total, decision, issues, isAiChecked, onMove, onNextNeedingLook, onEdit, onDecide, onApplyFix, aiChange, aiSource, aiFix, isAiFixing = false, onAiFixAndApprove } = props;
   const answerId = useId();
-  const chip = item.status === "ready" ? null : STATUS_CHIP[item.status];
   const { draft } = item;
-  const hasAnswerPanel = !!draft.text && draft.type !== "info";
+  const hasAnswerField = !!draft.text && draft.type !== "info";
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (event.metaKey || event.ctrlKey || event.altKey || target?.closest("input, textarea, select, [role=combobox], [role=listbox], [contenteditable=true]")) return;
+      const shortcut = SHORTCUTS[event.key.toLowerCase()];
+      if (!shortcut || isAiFixing) return;
+      event.preventDefault();
+      onDecide(shortcut);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onDecide, isAiFixing]);
+
+  const canAiFix = !!aiFix && decision !== "approve" && !!onAiFixAndApprove;
+
   return (
-    <article
-      aria-label={`Question ${position + 1} of ${total}`}
-      className={cn(
-        "grid gap-2.5 rounded-md border border-ink-200 bg-white px-4 py-4",
-        decision === "approve" && "border-mint-400 bg-mint-50",
-        decision === "reject" && "bg-ink-50",
-      )}
-    >
+    <article aria-label={`Question ${position + 1} of ${total}`} className="grid gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
-          {chip && <Chip variant={chip.variant}>{chip.label}</Chip>}
-          <QuestionTypeChip type={draft.type} />
-        </div>
-        <div className="flex items-center gap-1">
-          <span className="text-sm text-ink-600">
+          <span className="text-sm font-bold text-ink-600 tabular-nums">
             Question {position + 1} of {total}
           </span>
+          <QuestionTypeChip type={draft.type} />
+          {isAiChecked && (
+            <Chip variant="info">
+              <SparklesIcon aria-hidden />
+              AI checked
+            </Chip>
+          )}
+          {decision === "approve" && (
+            <Chip variant="success">
+              <CheckIcon aria-hidden />
+              Kept
+            </Chip>
+          )}
+          {decision === "reject" && (
+            <Chip>
+              <XIcon aria-hidden />
+              Left out
+            </Chip>
+          )}
+        </div>
+        <div className="flex items-center gap-1">
+          {onNextNeedingLook && (
+            <Button variant="ghost" size="sm" onClick={onNextNeedingLook}>
+              Next that needs a look
+            </Button>
+          )}
           <Button variant="ghost" size="icon-sm" aria-label="Previous question" disabled={position === 0} onClick={() => onMove(-1)}>
             <ChevronLeftIcon aria-hidden />
           </Button>
@@ -73,15 +121,49 @@ export function ImportCard({ item, position, total, decision, onMove, onEdit, on
           </Button>
         </div>
       </div>
-      <p className={cn("text-lg font-bold", decision === "reject" && "opacity-60")}>{draft.text || "(no question text)"}</p>
-      {item.reason && decision !== "approve" && (
-        <Notice tone="warning" title="Needs a look">
-          {item.reason}
-        </Notice>
+
+      <p className={cn("text-lg leading-snug font-bold text-balance", decision === "reject" && "text-ink-600")}>{draft.text || "(no question text)"}</p>
+
+      {issues.length > 0 && (
+        <ul aria-label="Needs a look" className="grid gap-1.5 text-[0.92rem]">
+          {issues.map((issue) => (
+            <li key={`${issue.kind}-${issue.finding?.position ?? ""}`} className="flex gap-2">
+              <WarningIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" />
+              <div className="grid min-w-0 gap-1">
+                <p className="text-ink-700">
+                  <b className="text-ink-900">{issue.label}</b>
+                  {issue.detail && issue.kind !== "duplicate" && <>: {issue.detail}</>}
+                  {issue.finding?.fix?.text && <> Suggested wording: “{issue.finding.fix.text}”.</>}
+                  {issue.finding?.fix?.answer && <> Suggested answer: “{issue.finding.fix.answer}”.</>}
+                </p>
+                {issue.kind === "duplicate" && issue.detail && (
+                  <Collapsible>
+                    <CollapsibleTrigger render={<Button variant="link" size="sm" />}>Show the question it matches</CollapsibleTrigger>
+                    <CollapsibleContent className="pt-1 text-ink-700">“{issue.detail}”</CollapsibleContent>
+                  </Collapsible>
+                )}
+                {issue.finding && canApplyFix(draft, issue.finding) && (
+                  <Button variant="link" size="sm" className="justify-self-start" onClick={() => onApplyFix(issue.finding!.position)}>
+                    Use suggestion
+                  </Button>
+                )}
+              </div>
+            </li>
+          ))}
+          {canAiFix && (
+            <li className="pl-6">
+              <Button variant="link" size="sm" disabled={isAiFixing} onClick={onAiFixAndApprove}>
+                {isAiFixing ? <LoaderCircleIcon aria-hidden className="animate-spin" /> : <SparklesIcon aria-hidden />}
+                {isAiFixing ? "AI is working…" : AI_FIX_LABEL[aiFix]}
+              </Button>
+            </li>
+          )}
+        </ul>
       )}
+
       {aiChange && (
-        <Notice tone="info" title={AI_CHANGE_NOTICE[aiChange].title}>
-          {AI_CHANGE_NOTICE[aiChange].body}
+        <Notice tone="info">
+          {AI_CHANGE_NOTE[aiChange]}
           {aiSource && (
             <>
               {" "}
@@ -93,30 +175,25 @@ export function ImportCard({ item, position, total, decision, onMove, onEdit, on
           )}
         </Notice>
       )}
-      {hasAnswerPanel && <AnswerPanel id={answerId} draft={draft} onChange={onEdit} canTypeNewAnswer={isOutOfDate(item)} />}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink-200 pt-3">
-        <p className="text-sm font-bold text-ink-600">
-          <span aria-hidden className="mr-1.5 inline-grid size-5 place-items-center rounded-full bg-ink-100 text-xs text-ink-900">
-            {hasAnswerPanel ? 2 : 1}
-          </span>
-          Keep this question?
-        </p>
-        <div role="group" aria-label="Decision" className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" aria-pressed={decision === "reject"} onClick={() => onDecide("reject")} className="aria-pressed:bg-danger-bg aria-pressed:text-danger">
-            <XIcon aria-hidden />
-            {decision === "reject" ? "Rejected" : "Reject"}
-          </Button>
-          {aiFix && decision !== "approve" && onAiFixAndApprove && (
-            <Button variant="outline" size="sm" disabled={isAiFixing} onClick={onAiFixAndApprove}>
-              {isAiFixing ? <LoaderCircleIcon aria-hidden className="animate-spin" /> : <SparklesIcon aria-hidden />}
-              {isAiFixing ? "AI is working…" : AI_FIX_LABEL[aiFix]}
-            </Button>
-          )}
-          <Button size="sm" aria-pressed={decision === "approve"} disabled={isAiFixing} onClick={() => onDecide("approve")}>
-            <CheckIcon aria-hidden />
-            {decision === "approve" ? "Approved" : "Approve"}
-          </Button>
+
+      {hasAnswerField && (
+        <div className="grid gap-1.5">
+          <label htmlFor={answerId} className="text-sm font-bold text-ink-700">
+            Correct answer
+          </label>
+          {ANSWER_HINT[draft.type] && <p className="-mt-1 text-sm text-ink-600">{ANSWER_HINT[draft.type]}</p>}
+          <AnswerEditor id={answerId} draft={draft} onChange={onEdit} canTypeNewAnswer={isOutOfDate(item)} />
         </div>
+      )}
+
+      <div role="group" aria-label="Decision" className="flex flex-wrap justify-end gap-2 border-t border-ink-200 pt-3">
+        <Button variant="outline" size="sm" aria-pressed={decision === "reject"} aria-keyshortcuts="L" title="Shortcut: L" disabled={isAiFixing} onClick={() => onDecide("reject")}>
+          Leave out
+        </Button>
+        <Button variant={decision ? "outline" : "default"} size="sm" aria-pressed={decision === "approve"} aria-keyshortcuts="K" title="Shortcut: K" disabled={isAiFixing} onClick={() => onDecide("approve")}>
+          <CheckIcon aria-hidden />
+          Keep
+        </Button>
       </div>
     </article>
   );

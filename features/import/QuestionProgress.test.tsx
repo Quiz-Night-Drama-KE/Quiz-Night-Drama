@@ -1,30 +1,60 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import { QuestionProgress } from "./QuestionProgress";
+import type { AiReviewProgress } from "./useAiReview";
 
-function renderProgress(willFillWithAi: boolean, isFilling = false) {
-  render(
-    <QuestionProgress
-      attention={[]}
-      undecided={1}
-      position={0}
-      decisions={{}}
-      isFilling={isFilling}
-      willFillWithAi={willFillWithAi}
-      onApproveRemaining={() => {}}
-      onJump={() => {}}
-    />,
-  );
+const idle: AiReviewProgress = { isRunning: false, checked: 0, total: 0, failed: [], error: "" };
+
+function renderProgress(overrides: Partial<React.ComponentProps<typeof QuestionProgress>> = {}) {
+  const props = {
+    total: 50,
+    reviewed: 12,
+    needLook: 3,
+    cleanCount: 35,
+    onApproveAll: vi.fn(),
+    bulk: null,
+    onUndoApproveAll: vi.fn(),
+    reviewableCount: 38,
+    ai: idle,
+    onReviewWithAi: vi.fn(),
+    onRetryAi: vi.fn(),
+    ...overrides,
+  };
+  render(<QuestionProgress {...props} />);
+  return props;
 }
 
-describe("QuestionProgress approve-all button", () => {
-  it("offers to fill and approve all answers", () => {
-    renderProgress(true);
-    expect(screen.getByRole("button", { name: "AI-fill & approve all answers" })).toBeInTheDocument();
+describe("QuestionProgress", () => {
+  it("sums up the review in one line", () => {
+    renderProgress();
+    expect(screen.getByText(/12 of 50 reviewed/)).toHaveTextContent("12 of 50 reviewed, 3 need a look");
+    expect(screen.getByRole("progressbar", { name: "Questions reviewed" })).toHaveAttribute("aria-valuenow", "12");
   });
 
-  it("shows AI working while it fills", () => {
-    renderProgress(true, true);
-    expect(screen.getByRole("button", { name: "AI is filling answers…" })).toBeDisabled();
+  it("shows AI's progress while it checks", () => {
+    renderProgress({ ai: { ...idle, isRunning: true, checked: 15, total: 38 } });
+    expect(screen.getByRole("status")).toHaveTextContent("AI is checking 38 questions: 15 done…");
+    expect(screen.getByRole("button", { name: "Review with AI" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Approve all" })).toBeDisabled();
+  });
+
+  it("reports Approve all with undo", async () => {
+    const props = renderProgress({ bulk: { approved: Array.from({ length: 38 }, (_, index) => index), needLook: 12 } });
+    expect(screen.getByRole("status")).toHaveTextContent("38 approved. 12 need a look.");
+    await userEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(props.onUndoApproveAll).toHaveBeenCalled();
+  });
+
+  it("offers a retry when AI couldn't check some questions", async () => {
+    const props = renderProgress({ ai: { ...idle, checked: 30, total: 30, failed: [1, 2], error: "AI is busy right now." } });
+    expect(screen.getByText(/AI couldn’t check 2 questions\. AI is busy right now\./)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(props.onRetryAi).toHaveBeenCalled();
+  });
+
+  it("hides the bulk actions once everything is decided", () => {
+    renderProgress({ reviewed: 50, needLook: 0 });
+    expect(screen.queryByRole("button", { name: "Approve all" })).not.toBeInTheDocument();
   });
 });

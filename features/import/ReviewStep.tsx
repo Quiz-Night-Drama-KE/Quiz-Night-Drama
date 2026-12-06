@@ -2,11 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { DialogFooter } from "@/components/ui/dialog";
+import { DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { Notice } from "@/components/ui/notice";
 import { useConfirmDiscard } from "@/components/ui/unsaved-changes";
 import { FormMessage } from "@/features/auth/FormMessage";
-import type { ImportItem, ImportStatus } from "@/lib/import/items";
 import { ImportCard } from "./ImportCard";
 import { ImportedSummary } from "./ImportedSummary";
 import { ImportSummary } from "./ImportSummary";
@@ -16,9 +15,11 @@ import { FreshnessFailure } from "./FreshnessFailure";
 import { FreshnessProgress } from "./FreshnessProgress";
 import { decisionFor, effectiveItems, plural, type Review, type SetReview } from "./review";
 import { quizBlocker, withEditedDraft } from "./reviewEdits";
-import { StageHeading } from "./Steps";
+import { StageHeading, Steps } from "./Steps";
 import { useFreshnessCheck } from "./useFreshnessCheck";
 import { useReviewActions } from "./useReviewActions";
+import { useAiReview } from "./useAiReview";
+import { cleanUndecided, itemIssues, nextNeedingLook, undecidedItems } from "./issues";
 
 type ReviewStepProps = { review: Review; setReview: SetReview; onRestart: () => void; onImported: () => void; onClose: () => void };
 
@@ -31,8 +32,6 @@ type Stage = "details" | "review" | "import" | "done";
 export function ReviewStep({ review, setReview, onRestart, onImported, onClose }: Readonly<ReviewStepProps>) {
   const [stage, setStage] = useState<Stage>("details");
   const items = useMemo(() => effectiveItems(review), [review]);
-  const counts: Record<ImportStatus, number> = { ready: 0, review: 0, duplicate: 0, missing: 0 };
-  items.forEach((item) => counts[item.status]++);
   const attention = items.filter((item) => item.status !== "ready");
   const undecided = attention.filter((item) => !decisionFor(item, review.decisions)).length;
   const approved = items.filter((item) => decisionFor(item, review.decisions) === "approve");
@@ -41,10 +40,12 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
   const blocker = quizBlocker(review);
   const confirmDiscard = useConfirmDiscard();
   const freshnessCheck = useFreshnessCheck(review, setReview);
-  const { error, notice, isFilling, isPending, willFillWithAi, fixingIndex, aiFixFor, decide, aiFixAndApprove, approveRemaining, runImport } = useReviewActions({ review, setReview, attention, approved, onImported: () => {
+  const { error, notice, isPending, fixingIndex, bulk, aiFixFor, decide, aiFixAndApprove, approveAll, undoApproveAll, applyAiFix, runImport } = useReviewActions({ review, setReview, attention, approved, onImported: () => {
     onImported();
     setStage("done");
   } });
+  const aiReview = useAiReview(review, setReview, attention);
+  const leftOut = items.filter((candidate) => decisionFor(candidate, review.decisions) !== "approve");
 
   const chooseAnotherFile = (
     <Button variant="outline" onClick={async () => (await confirmDiscard()) && onRestart()}>
@@ -53,7 +54,6 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
   );
 
   if (stage === "done") {
-    const leftOut = items.filter((candidate) => decisionFor(candidate, review.decisions) !== "approve");
     return <ImportedSummary title={review.title} importedCount={approved.length} leftOut={leftOut} onClose={onClose} />;
   }
 
@@ -80,19 +80,25 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
   }
 
   if (stage === "review" && item) {
+    const needLook = undecidedItems(attention, review).filter((candidate) => itemIssues(candidate, review).length > 0).length;
+    const nextLook = nextNeedingLook(attention, review, position);
+    const isAllDecided = undecided === 0;
     return (
       <>
         <StageHeading title={`Review ${plural(attention.length, "question")}`} step={3} />
-        <section aria-label="Questions" className="grid gap-3">
+        <section aria-label="Questions" className="grid gap-4">
           <QuestionProgress
-            attention={attention}
-            undecided={undecided}
-            position={position}
-            decisions={review.decisions}
-            isFilling={isFilling}
-            willFillWithAi={willFillWithAi}
-            onApproveRemaining={() => void approveRemaining()}
-            onJump={(index) => setReview((current) => ({ ...current, current: index }))}
+            total={attention.length}
+            reviewed={attention.length - undecided}
+            needLook={needLook}
+            cleanCount={cleanUndecided(attention, review).length}
+            onApproveAll={approveAll}
+            bulk={bulk}
+            onUndoApproveAll={undoApproveAll}
+            reviewableCount={aiReview.reviewableCount}
+            ai={aiReview.progress}
+            onReviewWithAi={aiReview.start}
+            onRetryAi={aiReview.retry}
           />
           <ImportCard
             key={item.index}
@@ -100,7 +106,10 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
             position={position}
             total={attention.length}
             decision={decisionFor(item, review.decisions)}
+            issues={itemIssues(item, review)}
+            isAiChecked={review.aiReview[item.index]?.findings.length === 0}
             onMove={(step) => setReview((current) => ({ ...current, current: position + step }))}
+            onNextNeedingLook={nextLook !== -1 && nextLook !== position ? () => setReview((current) => ({ ...current, current: nextLook })) : undefined}
             aiChange={review.aiFilled[item.index]}
             aiSource={review.aiSources[item.index]}
             aiFix={aiFixFor(item)}
@@ -108,6 +117,7 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
             onAiFixAndApprove={() => void aiFixAndApprove(item)}
             onEdit={(draft) => setReview((current) => withEditedDraft(current, item.index, draft))}
             onDecide={(decision) => decide(item, decision)}
+            onApplyFix={(finding) => applyAiFix(item, finding)}
           />
         </section>
         {notice && <Notice tone="warning">{notice}</Notice>}
@@ -116,8 +126,8 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
           <Button variant="outline" onClick={() => setStage("details")}>
             Back
           </Button>
-          <Button onClick={() => setStage("import")} disabled={undecided > 0}>
-            {undecided > 0 ? `${undecided} to decide` : "Continue"}
+          <Button variant={isAllDecided ? "default" : "outline"} onClick={() => setStage("import")} disabled={!isAllDecided}>
+            {isAllDecided ? "Continue" : `${undecided} left to review`}
           </Button>
         </DialogFooter>
       </>
@@ -125,16 +135,17 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
   }
 
   const reviewedApproved = approved.filter((candidate) => candidate.status !== "ready").length;
+  const readyApproved = approved.length - reviewedApproved;
   return (
     <>
-      <StageHeading title="Import" step={4} />
-      <ImportSummary
-        title={review.title}
-        counts={counts}
-        approvedCount={approved.length}
-        reviewedApproved={reviewedApproved}
-        leftOut={items.length - approved.length}
-      />
+      <div className="grid gap-2.5">
+        <DialogTitle>{approved.length ? `Import ${plural(approved.length, "question")}` : "Nothing to import"}</DialogTitle>
+        <Steps step={4} />
+      </div>
+      <p className="-mt-1 text-ink-700">
+        {approved.length ? <>Into “{review.title}”.</> : "Every question is left out. Go back and keep the ones you want."}
+      </p>
+      <ImportSummary readyCount={readyApproved} reviewedApproved={reviewedApproved} leftOut={leftOut} />
       <FreshnessFailure failedCount={freshnessCheck.failedCount} total={freshnessCheck.total} />
       <FormMessage>{error}</FormMessage>
       <DialogFooter>
