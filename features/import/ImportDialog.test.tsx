@@ -528,11 +528,13 @@ describe("ImportDialog", () => {
       const card = await screen.findByRole("article", { name: "Question 1 of 1" });
       // Typing an answer that isn't an option is only for out-of-date questions.
       expect(within(card).queryByRole("button", { name: "Answer not in the list?" })).not.toBeInTheDocument();
-      await userEvent.click(within(card).getByRole("button", { name: "Review with AI & approve" }));
+      await userEvent.click(within(card).getByRole("button", { name: "Review with AI" }));
 
-      expect(await within(card).findByRole("button", { name: "Keep" })).toHaveAttribute("aria-pressed", "true");
-      expect(card).toHaveTextContent("Answer filled in by AI");
-      expect(within(card).queryByRole("button", { name: "Review with AI & approve" })).not.toBeInTheDocument();
+      expect(await within(card).findByText(/Answer filled in by AI/)).toBeInTheDocument();
+      // Filled, not approved: the host keeps it.
+      expect(within(card).getByRole("button", { name: "Keep" })).toHaveAttribute("aria-pressed", "false");
+      expect(within(card).getByRole("button", { name: "Keep" })).toBeEnabled();
+      expect(within(card).queryByRole("button", { name: "Review with AI" })).not.toBeInTheDocument();
     });
 
     const missUniverse = [
@@ -548,16 +550,17 @@ describe("ImportDialog", () => {
       return screen.findByRole("article", { name: "Question 1 of 1" });
     }
 
-    it("updates an out-of-date answer to today's, swaps it into the options, and approves in one click", async () => {
+    it("updates an out-of-date answer to today's and swaps it into the options, leaving the decision to the host", async () => {
       suggestCurrentAnswer.mockResolvedValue({ answer: "Victoria Kjær Theilvig", source: { title: "Miss Universe 2024", url: "https://example.org/miss-universe" } });
       const card = await openOutOfDate();
-      await userEvent.click(await within(card).findByRole("button", { name: "AI-update & approve" }));
+      await userEvent.click(await within(card).findByRole("button", { name: "Review with AI" }));
 
-      await waitFor(() => expect(within(card).getByRole("button", { name: "Keep" })).toHaveAttribute("aria-pressed", "true"));
-      expect(card).toHaveTextContent("Answer updated by AI to today’s");
+      expect(await within(card).findByText(/Answer updated by AI to today’s/)).toBeInTheDocument();
+      expect(within(card).getByRole("button", { name: "Keep" })).toHaveAttribute("aria-pressed", "false");
       expect(within(card).getByRole("link", { name: "Miss Universe 2024" })).toHaveAttribute("href", "https://example.org/miss-universe");
       expect(within(card).getByRole("combobox")).toHaveTextContent("Victoria Kjær Theilvig");
       expect(suggestCurrentAnswer).toHaveBeenCalledWith(expect.objectContaining({ text: "Who is the reigning Miss Universe?", answer: "Zozibini Tunzi", playedOn: "2020-04-18" }));
+      await userEvent.click(within(card).getByRole("button", { name: "Keep" }));
       await toImport();
       await userEvent.click(screen.getByRole("button", { name: "Import 1 question" }));
       // The old winner stays as a distractor; the last wrong option made way.
@@ -572,7 +575,7 @@ describe("ImportDialog", () => {
     it("leaves the question undecided when AI can't confirm today's answer online", async () => {
       suggestCurrentAnswer.mockResolvedValue({ answer: null });
       const card = await openOutOfDate();
-      await userEvent.click(await within(card).findByRole("button", { name: "AI-update & approve" }));
+      await userEvent.click(await within(card).findByRole("button", { name: "Review with AI" }));
 
       // A warning, not an error: nothing broke, it's the host's call.
       const notice = await screen.findByText(/AI couldn’t confirm today’s answer online/);

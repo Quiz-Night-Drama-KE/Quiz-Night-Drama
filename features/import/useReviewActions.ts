@@ -86,7 +86,7 @@ export function useReviewActions({ review, setReview, attention, approved, onImp
     return isOutOfDate(target) && (target.draft.type === "button" || target.draft.type === "typeanswer") ? "update" : null;
   };
 
-  /** Lets AI fix one question, then approves it in the same click, like "approve all" does for the rest. */
+  /** Lets AI fix one question. It isn't approved: the host keeps it, or approves it when moving on. */
   const aiFixAndApprove = async (target: ImportItem) => {
     const fix = aiFixFor(target);
     if (!fix) return;
@@ -104,8 +104,9 @@ export function useReviewActions({ review, setReview, attention, approved, onImp
       edits: { ...current.edits, [target.index]: draft.draft },
       aiFilled: { ...current.aiFilled, [target.index]: fix },
       aiSources: source ? { ...current.aiSources, [target.index]: source } : current.aiSources,
+      // Reviewed: the out-of-date flag is dealt with.
+      aiReview: { ...current.aiReview, [target.index]: { findings: [] } },
     }));
-    decide({ ...target, draft: draft.draft }, "approve");
   };
 
   const runImport = () =>

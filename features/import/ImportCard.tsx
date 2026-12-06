@@ -39,7 +39,7 @@ type ImportCardProps = {
   onAiFixAndApprove?: () => void;
 };
 
-const AI_FIX_LABEL: Record<AiChange, string> = { answer: "Review with AI & approve", update: "AI-update & approve" };
+const AI_FIX_LABEL: Record<AiChange, string> = { answer: "Review with AI", update: "Review with AI" };
 
 const AI_CHANGE_NOTE: Record<AiChange, string> = {
   answer: "Answer filled in by AI. Check it’s right.",
@@ -84,7 +84,8 @@ export function ImportCard(props: Readonly<ImportCardProps>) {
     return () => document.removeEventListener("keydown", onKey);
   }, [onDecide, isAiFixing, cannotKeep]);
 
-  const canAiFix = !!aiFix && decision !== "approve" && !!onAiFixAndApprove;
+  // Once AI has changed the answer, there's nothing left for it to do here.
+  const canAiFix = !!aiFix && !aiChange && decision !== "approve" && !!onAiFixAndApprove;
   const shownIssues = issues.filter((issue) => !isAnswerIssue(issue));
   const firstFixableIssue = shownIssues.findIndex((issue) => issue.kind !== "duplicate");
 
