@@ -89,6 +89,15 @@ describe("Questions page", () => {
     consoleError.mockRestore();
   });
 
+  it("keeps a way to the archived questions when every question is archived", async () => {
+    vi.mocked(listLibraryQuestions).mockImplementation(async (filters) => (filters.archived ? page({ items: [item("a")], total: 7 }) : page({})));
+    await renderPage();
+    expect(screen.queryByRole("heading", { name: "No questions yet" })).not.toBeInTheDocument();
+    expect(screen.getByRole("search")).toBeInTheDocument();
+    expect(screen.getByText(/All your questions are archived \(7\)/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Show archived questions" })).toHaveAttribute("href", expect.stringContaining("archived"));
+  });
+
   it("explains an empty library and links to importing past quizzes", async () => {
     vi.mocked(listLibraryQuestions).mockResolvedValue(page({}));
     await renderPage();

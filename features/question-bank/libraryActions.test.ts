@@ -281,6 +281,30 @@ describe("deleteArchivedQuestions", () => {
     expect(revalidatePath).toHaveBeenCalledWith("/questions");
   });
 
+  it("deletes an imported night once its last question is gone", async () => {
+    const NIGHT = "00000000-0000-4000-8000-0000000000bb";
+    const { queries } = signIn((query) => {
+      if (query.table === "nights") return query.action === "delete" ? { data: [] } : { data: [{ id: NIGHT, questions: [{ count: 0 }] }] };
+      if (query.action === "delete") return { data: [{ id: QUESTION, night_id: NIGHT }] };
+      return { data: [{ id: QUESTION }] };
+    });
+    expect(await deleteArchivedQuestions([QUESTION])).toEqual({});
+    const lookup = queries.find((query) => query.table === "nights" && query.action === "select")!;
+    expect(hasEq(lookup, "imported", true) && hasEq(lookup, "org_id", ORG)).toBe(true);
+    const nightDelete = queries.find((query) => query.table === "nights" && query.action === "delete")!;
+    expect(hasIn(nightDelete, "id", [NIGHT])).toBe(true);
+  });
+
+  it("keeps an imported night that still has questions", async () => {
+    const { queries } = signIn((query) => {
+      if (query.table === "nights") return { data: [{ id: "n", questions: [{ count: 3 }] }] };
+      if (query.action === "delete") return { data: [{ id: QUESTION, night_id: "n" }] };
+      return { data: [{ id: QUESTION }] };
+    });
+    await deleteArchivedQuestions([QUESTION]);
+    expect(queries.some((query) => query.table === "nights" && query.action === "delete")).toBe(false);
+  });
+
   it("deletes nothing when none of the questions is archived", async () => {
     const { queries } = signIn(() => ({ data: [] }));
     expect((await deleteArchivedQuestions([QUESTION])).error).toMatch(/couldn’t be found/);

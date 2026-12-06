@@ -45,7 +45,9 @@ async function Questions({ searchParams }: Readonly<{ searchParams: SearchParams
   const [library, overview] = loaded;
   const isFiltered = hasLibraryFilters(filters);
 
-  if (!library.total && !isFiltered) {
+  // With every question archived, the page still shows the filters, so "Show archived" can bring them back.
+  const archivedCount = !library.total && !isFiltered ? (await listLibraryQuestions({ archived: true }, 1).catch(() => null))?.total ?? 0 : 0;
+  if (!library.total && !isFiltered && !archivedCount) {
     // The empty state's own Import button is the only one, so the header leaves it out.
     return (
       <>
@@ -70,9 +72,13 @@ async function Questions({ searchParams }: Readonly<{ searchParams: SearchParams
           </>
         ) : (
           <p className="grid justify-items-center gap-2 rounded-md bg-ink-50 px-4 py-8 text-center text-ink-600">
-            {filters.archived ? "No archived questions match. Try other words or fewer filters." : "No questions match. Try other words or fewer filters."}
-            <Link href={libraryHref({})} className={buttonVariants({ variant: "outline", size: "sm" })}>
-              Clear filters
+            {archivedCount
+              ? `All your questions are archived (${archivedCount}). Open them to restore or delete them for good.`
+              : filters.archived
+                ? "No archived questions match. Try other words or fewer filters."
+                : "No questions match. Try other words or fewer filters."}
+            <Link href={libraryHref(archivedCount ? { archived: true } : {})} className={buttonVariants({ variant: "outline", size: "sm" })}>
+              {archivedCount ? "Show archived questions" : "Clear filters"}
             </Link>
           </p>
         )}
