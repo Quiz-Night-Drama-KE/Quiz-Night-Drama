@@ -9,7 +9,7 @@ const saveVenue = vi.fn<(id: string | null, input: Record<string, string>) => Pr
 const archiveVenue = vi.fn<(id: string) => Promise<{ error?: string }>>();
 const restoreVenue = vi.fn<(id: string) => Promise<{ error?: string }>>();
 const deleteVenue = vi.fn<(id: string) => Promise<{ error?: string }>>();
-const archiveVenues = vi.fn<(ids: string[]) => Promise<{ error?: string }>>();
+const deleteVenues = vi.fn<(ids: string[]) => Promise<{ error?: string }>>();
 const restoreVenues = vi.fn<(ids: string[]) => Promise<{ error?: string }>>();
 const refresh = vi.fn();
 vi.mock("./actions", () => ({
@@ -17,7 +17,7 @@ vi.mock("./actions", () => ({
   archiveVenue: (id: string) => archiveVenue(id),
   restoreVenue: (id: string) => restoreVenue(id),
   deleteVenue: (id: string) => deleteVenue(id),
-  archiveVenues: (ids: string[]) => archiveVenues(ids),
+  deleteVenues: (ids: string[]) => deleteVenues(ids),
   restoreVenues: (ids: string[]) => restoreVenues(ids),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh, push: vi.fn() }) }));
@@ -86,14 +86,23 @@ describe("VenueList", () => {
     expect(screen.getByText("1 quiz night uses this venue, so it can’t be deleted. Archive it instead to hide it from the venue picker.")).toBeInTheDocument();
   });
 
-  it("archives the selected venues together after one confirmation", async () => {
-    archiveVenues.mockResolvedValue({});
-    render(<VenueList venues={[venue({}), venue({ id: "v2", name: "Westlands Pub" })]} />);
+  it("offers only Edit and Delete in a venue's menu", async () => {
+    render(<VenueList venues={[venue({})]} />);
+    await userEvent.click(screen.getByRole("button", { name: "Actions for Kilimani Taproom" }));
+    const items = (await screen.findAllByRole("menuitem")).map((item) => item.textContent);
+    expect(items).toEqual(["Edit", "Delete"]);
+  });
+
+  it("deletes the selected venues together after one confirmation, saying which stay", async () => {
+    deleteVenues.mockResolvedValue({});
+    render(<VenueList venues={[venue({}), venue({ id: "v2", name: "Westlands Pub", nightCount: 2 })]} />);
     await userEvent.click(screen.getByRole("checkbox", { name: "Select all venues" }));
     expect(screen.getByText("2 selected")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Archive" }));
-    await userEvent.click(within(await screen.findByRole("alertdialog", { name: "Archive 2 venues?" })).getByRole("button", { name: "Archive 2 venues" }));
-    await waitFor(() => expect(archiveVenues).toHaveBeenCalledWith(["v1", "v2"]));
+    await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Delete 2 venues?" });
+    expect(dialog).toHaveTextContent("1 venue is used by quiz nights");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Delete 2 venues" }));
+    await waitFor(() => expect(deleteVenues).toHaveBeenCalledWith(["v1", "v2"]));
     await waitFor(() => expect(refresh).toHaveBeenCalled());
   });
 
@@ -145,15 +154,6 @@ describe("VenueList", () => {
     expect(await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Keep editing" }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
-  });
-
-  it("archives after confirming", async () => {
-    render(<><AddVenueButton /><VenueList venues={[venue({})]} /></>);
-    await chooseAction("Kilimani Taproom", "Archive");
-    expect(await screen.findByRole("alertdialog", { name: "Archive Kilimani Taproom?" })).toBeInTheDocument();
-    expect(archiveVenue).not.toHaveBeenCalled();
-    await userEvent.click(screen.getByRole("button", { name: "Archive venue" }));
-    await waitFor(() => expect(archiveVenue).toHaveBeenCalledWith("v1"));
   });
 
   it("keeps archived venues in a collapsed section and restores them", async () => {

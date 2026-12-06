@@ -108,3 +108,29 @@ export async function deleteVenue(venueId: string): Promise<ActionResult> {
   refresh();
   return {};
 }
+
+/**
+ * Deletes several venues at once. Venues that quiz nights use are skipped (their history keeps the name),
+ * and the result says how many were.
+ */
+export async function deleteVenues(venueIds: string[]): Promise<ActionResult & { skipped?: number }> {
+  const parsed = z.array(id).min(1).max(MAX_BULK_VENUES).safeParse(venueIds);
+  if (!parsed.success) return { error: NOT_FOUND };
+  const host = await getHost();
+  if (!host) return { error: SIGNED_OUT };
+  const failure = { error: "The venues couldn’t be deleted. Try again." };
+  const { data: venues, error: lookupError } = await host.supabase.from("venues").select("id, name").in("id", [...new Set(parsed.data)]).eq("org_id", host.orgId);
+  if (lookupError) return failure;
+  if (!venues?.length) return { error: NOT_FOUND };
+  const keys = venues.map((venue) => venue.name.trim().toLowerCase());
+  const { data: used, error: usedError } = await host.supabase.from("nights").select("venue_key").eq("org_id", host.orgId).in("venue_key", keys);
+  if (usedError) return failure;
+  const usedKeys = new Set((used ?? []).map((night) => night.venue_key));
+  const deletable = venues.filter((venue) => !usedKeys.has(venue.name.trim().toLowerCase())).map((venue) => venue.id);
+  const skipped = venues.length - deletable.length;
+  if (!deletable.length) return { error: `Quiz nights use ${skipped === 1 ? "this venue" : "these venues"}, so ${skipped === 1 ? "it" : "they"} can’t be deleted.` };
+  const { error } = await host.supabase.from("venues").delete().in("id", deletable).eq("org_id", host.orgId);
+  if (error) return failure;
+  refresh();
+  return skipped ? { skipped } : {};
+}

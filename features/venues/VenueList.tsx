@@ -2,14 +2,15 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
-import { ChevronDownIcon, MapPinIcon, PlusIcon } from "@/components/icons";
+import { ChevronDownIcon, MapPinIcon, PlusIcon, Trash2Icon, XIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { EmptyState } from "@/features/shell/PageHeader";
-import { archiveVenues, restoreVenues } from "./actions";
+import { deleteVenues, restoreVenues } from "./actions";
+import { deleteBlocker } from "./VenueDeleteButton";
 import type { VenueRow } from "./queries";
 import { VenueDialog } from "./VenueDialog";
 import { VenueItem } from "./VenueItems";
@@ -32,12 +33,14 @@ export function AddVenueButton() {
 
 const venueCount = (count: number) => `${count} venue${count === 1 ? "" : "s"}`;
 
-/** Archive (after one confirmation) or Restore for the selected venues, then Clear. */
-function BulkActions({ ids, isArchived, onClear }: Readonly<{ ids: string[]; isArchived: boolean; onClear: () => void }>) {
+/** Delete (after one confirmation) for the selected venues, or Restore for archived ones, then Clear. */
+function BulkActions({ venues, isArchived, onClear }: Readonly<{ venues: VenueRow[]; isArchived: boolean; onClear: () => void }>) {
   const router = useRouter();
   const [isConfirming, setIsConfirming] = useState(false);
   const [problem, setProblem] = useState("");
   const [isRestoring, startRestore] = useTransition();
+  const ids = venues.map((venue) => venue.id);
+  const inUse = venues.filter((venue) => deleteBlocker(venue)).length;
   const count = venueCount(ids.length);
   const done = (result: { error?: string }) => {
     if (!result.error) {
@@ -55,16 +58,17 @@ function BulkActions({ ids, isArchived, onClear }: Readonly<{ ids: string[]; isA
   return (
     <>
       <div className="flex items-center gap-2">
-        {isArchived ? (
+        {isArchived && (
           <Button size="sm" variant="outline" disabled={isRestoring} onClick={restore}>
             Restore
           </Button>
-        ) : (
-          <Button size="sm" variant="outline" onClick={() => setIsConfirming(true)}>
-            Archive
-          </Button>
         )}
+        <Button size="sm" variant="destructive" onClick={() => setIsConfirming(true)}>
+          <Trash2Icon aria-hidden />
+          Delete
+        </Button>
         <Button size="sm" variant="ghost" onClick={onClear}>
+          <XIcon aria-hidden />
           Clear
         </Button>
       </div>
@@ -72,10 +76,14 @@ function BulkActions({ ids, isArchived, onClear }: Readonly<{ ids: string[]; isA
       <ConfirmDialog
         open={isConfirming}
         onOpenChange={setIsConfirming}
-        title={`Archive ${count}?`}
-        description={`${ids.length === 1 ? "It disappears" : "They disappear"} from the venue picker, but quiz nights and question history stay. You can restore ${ids.length === 1 ? "it" : "them"} any time.`}
-        confirmLabel={`Archive ${count}`}
-        onConfirm={async () => done(await archiveVenues(ids))}
+        title={`Delete ${count}?`}
+        description={
+          inUse
+            ? `${venueCount(inUse)} ${inUse === 1 ? "is" : "are"} used by quiz nights, so ${inUse === 1 ? "it stays" : "they stay"}. The rest are deleted. You can’t undo this.`
+            : "No quiz night has used them, so nothing else changes. You can’t undo this."
+        }
+        confirmLabel={`Delete ${count}`}
+        onConfirm={async () => done(await deleteVenues(ids))}
       />
     </>
   );
@@ -110,7 +118,7 @@ function VenueTable({ venues, label, isArchived = false }: Readonly<{ venues: Ve
             {selected.length ? `${selected.length} selected` : `Select all (${venues.length})`}
           </label>
         </div>
-        {!!selected.length && <BulkActions ids={selected.map((venue) => venue.id)} isArchived={isArchived} onClear={() => setSelectedIds(new Set())} />}
+        {!!selected.length && <BulkActions venues={selected} isArchived={isArchived} onClear={() => setSelectedIds(new Set())} />}
       </div>
       <ul aria-label={label} className="divide-y divide-ink-100">
         {venues.map((venue) => (
@@ -121,7 +129,7 @@ function VenueTable({ venues, label, isArchived = false }: Readonly<{ venues: Ve
   );
 }
 
-/** The organization's saved venues: add, edit, archive and restore. Archived ones wait in a collapsed section. */
+/** The organization's saved venues: add, edit and delete (and restore ones archived earlier). Archived ones wait in a collapsed section. */
 export function VenueList({ venues }: Readonly<{ venues: VenueRow[] }>) {
   const active = venues.filter((venue) => !venue.archivedAt);
   const archived = venues.filter((venue) => venue.archivedAt);

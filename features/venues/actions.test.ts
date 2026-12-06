@@ -8,7 +8,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/auth/host", () => ({ getHost: vi.fn() }));
 
-const { saveVenue, archiveVenue, archiveVenues, restoreVenue, restoreVenues, deleteVenue } = await import("./actions");
+const { saveVenue, archiveVenue, archiveVenues, restoreVenue, restoreVenues, deleteVenue, deleteVenues } = await import("./actions");
 const { ensureVenue } = await import("@/lib/venues/ensureVenue");
 
 const ORG = "00000000-0000-4000-8000-000000000001";
@@ -128,6 +128,28 @@ describe("archiveVenues and restoreVenues", () => {
     expect(hasEq(update, "org_id", ORG)).toBe(true);
     signIn((query) => (query.action === "update" ? { error: { message: "x" } } : undefined));
     expect(await restoreVenues([VENUE])).toEqual({ error: "The venues couldn’t be restored. Try again." });
+  });
+});
+
+describe("deleteVenues", () => {
+  const OTHER = "00000000-0000-4000-8000-0000000000aa";
+
+  it("deletes the unused venues and skips the ones nights use", async () => {
+    const { queries } = signIn((query) => {
+      if (query.table === "venues" && query.action === "select") return { data: [{ id: VENUE, name: "The Pub" }, { id: OTHER, name: "Busy Bar" }] };
+      if (query.table === "nights") return { data: [{ venue_key: "busy bar" }] };
+      return undefined;
+    });
+    expect(await deleteVenues([VENUE, OTHER])).toEqual({ skipped: 1 });
+    const del = writes(queries, "delete")[0];
+    expect(del.filters).toContainEqual(["in", "id", [VENUE]]);
+    expect(hasEq(del, "org_id", ORG)).toBe(true);
+  });
+
+  it("deletes nothing when every venue is in use", async () => {
+    const { queries } = signIn((query) => (query.table === "venues" ? { data: [{ id: VENUE, name: "The Pub" }] } : { data: [{ venue_key: "the pub" }] }));
+    expect((await deleteVenues([VENUE])).error).toMatch(/can’t be deleted/);
+    expect(writes(queries, "delete")).toHaveLength(0);
   });
 });
 

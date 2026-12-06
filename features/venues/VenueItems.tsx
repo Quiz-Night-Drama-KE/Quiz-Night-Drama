@@ -2,14 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
-import { ArchiveIcon, EllipsisIcon, PencilIcon, RestoreIcon, Trash2Icon } from "@/components/icons";
+import { EllipsisIcon, PencilIcon, RestoreIcon, Trash2Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { formatLongDate } from "@/lib/nights/dates";
-import { archiveVenue, deleteVenue, restoreVenue } from "./actions";
+import { deleteVenue, restoreVenue } from "./actions";
 import type { VenueRow } from "./queries";
 import { deleteBlocker } from "./VenueDeleteButton";
 import { VenueDialog } from "./VenueDialog";
@@ -25,19 +25,19 @@ type Props = { venue: VenueRow; isSelected: boolean; onSelectedChange: (isSelect
 
 /**
  * One venue as a row, like a question on the Questions page: a checkbox, its name and how often it's been
- * played, then Edit, Archive or Restore, and Delete in its menu.
+ * played, then Edit (or Restore, for a venue archived earlier) and Delete in its menu.
  */
 export function VenueItem({ venue, isSelected, onSelectedChange }: Readonly<Props>) {
   const router = useRouter();
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const [confirming, setConfirming] = useState<"archive" | "delete" | null>(null);
+  const [confirming, setConfirming] = useState<"delete" | null>(null);
   const [problem, setProblem] = useState("");
   const [isWorking, startWork] = useTransition();
   const isArchived = !!venue.archivedAt;
   const blocker = deleteBlocker(venue);
 
   /** Focus returns to the menu button first, so closing a dialog doesn't land on an item that has gone. */
-  const ask = (which: "archive" | "delete") => () => {
+  const ask = (which: "delete") => () => {
     triggerRef.current?.focus();
     setConfirming(which);
   };
@@ -75,13 +75,9 @@ export function VenueItem({ venue, isSelected, onSelectedChange }: Readonly<Prop
                       <PencilIcon aria-hidden />
                       Edit
                     </DropdownMenuItem>
-                    <DropdownMenuItem variant="destructive" onClick={ask("archive")}>
-                      <ArchiveIcon aria-hidden />
-                      Archive
-                    </DropdownMenuItem>
                   </>
                 )}
-                <DropdownMenuSeparator />
+                {isArchived && <DropdownMenuSeparator />}
                 {/* Always offered, so it's never a mystery: disabled with the reason under it when nights use the venue. */}
                 <DropdownMenuItem variant="destructive" disabled={!!blocker} onClick={ask("delete")}>
                   <Trash2Icon aria-hidden />
@@ -94,14 +90,6 @@ export function VenueItem({ venue, isSelected, onSelectedChange }: Readonly<Prop
         />
       </div>
       <FormMessage>{problem}</FormMessage>
-      <ConfirmDialog
-        open={confirming === "archive"}
-        onOpenChange={(open) => !open && setConfirming(null)}
-        title={`Archive ${venue.name}?`}
-        description="It disappears from the venue picker, but its quiz nights and question history stay. You can restore it any time."
-        confirmLabel="Archive venue"
-        onConfirm={() => archiveVenue(venue.id)}
-      />
       <ConfirmDialog
         open={confirming === "delete"}
         onOpenChange={(open) => !open && setConfirming(null)}
