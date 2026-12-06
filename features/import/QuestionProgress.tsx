@@ -1,5 +1,6 @@
 import { SparklesIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { Progress } from "@/components/ui/progress";
 import type { AiReviewProgress } from "./useAiReview";
 
@@ -15,7 +16,7 @@ type QuestionProgressProps = {
   onReviewWithAi: () => void;
 };
 
-/** One line of progress, "Review all with AI" until it has run, then one line saying it's done. */
+/** Progress and "Review all with AI" until it has run; then only a line saying it's done. */
 export function QuestionProgress(props: Readonly<QuestionProgressProps>) {
   const { total, reviewed, autoLeftOut = { duplicates: 0, missing: 0 }, needLook, ai, onReviewWithAi } = props;
   const isDone = reviewed >= total;
@@ -25,6 +26,15 @@ export function QuestionProgress(props: Readonly<QuestionProgressProps>) {
     autoLeftOut.missing > 0 && `${autoLeftOut.missing} with no answer`,
   ].filter(Boolean);
   const isAllAuto = total === 0 && autoCount > 0;
+  // After the AI review, a "reviewed" count and bar read as if AI were still going: just say it's done.
+  if (ai.hasRun && !ai.isRunning && !ai.error) {
+    return (
+      <Notice role="status" tone="success">
+        <p>AI reviewed every question and filled in the answers. Check them, then approve and continue.</p>
+        {autoCount > 0 && <p className="text-sm text-ink-600">{autoReasons.join(", ")}, left out automatically.</p>}
+      </Notice>
+    );
+  }
   return (
     <div className="grid gap-2">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
@@ -47,9 +57,6 @@ export function QuestionProgress(props: Readonly<QuestionProgressProps>) {
         )}
       </div>
       {!isAllAuto && <Progress aria-label="Questions reviewed" value={reviewed} max={Math.max(total, 1)} />}
-      <div role="status" className="min-h-0 text-sm text-ink-700 empty:hidden">
-        {ai.hasRun && !ai.isRunning ? <span>AI reviewed every question and filled in the answers. Check them, then approve and continue.</span> : null}
-      </div>
     </div>
   );
 }

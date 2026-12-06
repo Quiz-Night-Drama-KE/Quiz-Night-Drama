@@ -3,19 +3,18 @@
 import { useMemo, useState } from "react";
 import { SparklesIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { DialogFooter, DialogTitle } from "@/components/ui/dialog";
+import { DialogFooter } from "@/components/ui/dialog";
 import { Notice } from "@/components/ui/notice";
 import { useConfirmDiscard } from "@/components/ui/unsaved-changes";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { ImportCard } from "./ImportCard";
 import { ImportedSummary } from "./ImportedSummary";
-import { LeftOutList } from "./ImportSummary";
 import { QuestionProgress } from "./QuestionProgress";
 import { QuizDetails } from "./QuizDetails";
 import { AiFailure } from "./AiFailure";
 import { decisionFor, effectiveItems, isLeftOutByDefault, plural, type Review, type SetReview } from "./review";
 import { quizBlocker, withEditedDraft } from "./reviewEdits";
-import { StageHeading, Steps } from "./Steps";
+import { StageHeading } from "./Steps";
 import { useReviewActions } from "./useReviewActions";
 import { useAiReview } from "./useAiReview";
 import { cleanUndecided, itemIssues, undecidedItems } from "./issues";
@@ -23,11 +22,11 @@ import { AiReviewRunning } from "./AiReviewRunning";
 
 type ReviewStepProps = { review: Review; setReview: SetReview; onRestart: () => void; onImported: () => void; onClose: () => void };
 
-type Stage = "details" | "review" | "import" | "done";
+type Stage = "details" | "review" | "done";
 
 /**
- * Steps 2–4, one job per screen: confirm the quiz title and date, review the questions (with
- * "Review all with AI": an out-of-date check, then AI fixes), then import.
+ * Steps 2–3, one job per screen: confirm the quiz title and date, review the questions (with
+ * "Review all with AI": an out-of-date check, then AI fixes). Approving imports them.
  */
 export function ReviewStep({ review, setReview, onRestart, onImported, onClose }: Readonly<ReviewStepProps>) {
   const [stage, setStage] = useState<Stage>("details");
@@ -47,6 +46,14 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
   const aiReview = useAiReview(review, setReview);
   const leftOut = items.filter((candidate) => decisionFor(candidate, review.decisions) !== "approve");
   const ai = aiReview.progress;
+  // Approving is importing: what's approved, plus every undecided question that can be kept.
+  const cleanItems = cleanUndecided(attention, review);
+  const toImport = [...approved, ...cleanItems];
+  const importLabel = isPending ? "Importing…" : toImport.length ? `Approve and import ${plural(toImport.length, "question")}` : "Nothing to import";
+  const approveAndImport = () => {
+    if (cleanItems.length) approveAll();
+    runImport(toImport);
+  };
 
   const chooseAnotherFile = (
     <Button variant="outline" onClick={async () => (await confirmDiscard()) && onRestart()}>
@@ -98,6 +105,7 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
         <StageHeading title={`Review ${plural(items.length, "question")}`} step={3} />
         <p className="text-ink-700">{ai.hasRun ? "AI checked every question. They all look ready." : "Every question looks ready. AI can check them for out-of-date or wrong answers first."}</p>
         <AiFailure ai={ai} onRetry={aiReview.start} />
+        <FormMessage>{error}</FormMessage>
         <DialogFooter>
           <Button variant="outline" onClick={() => setStage("details")}>
             Back
@@ -108,7 +116,9 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
               Review all with AI
             </Button>
           )}
-          <Button onClick={() => setStage("import")}>Continue</Button>
+          <Button onClick={approveAndImport} disabled={!toImport.length || !!blocker || isPending}>
+            {importLabel}
+          </Button>
         </DialogFooter>
       </>
     );
@@ -116,7 +126,6 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
 
   if (stage === "review" && item) {
     const needLook = undecidedItems(attention, review).filter((candidate) => itemIssues(candidate, review).length > 0).length;
-    const isAllDecided = undecided === 0;
     const autoItems = attention.filter((candidate) => isLeftOutByDefault(candidate, review.decisions));
     const autoLeftOut = { duplicates: autoItems.filter((candidate) => candidate.status === "duplicate").length, missing: autoItems.filter((candidate) => candidate.status === "missing").length };
     const cleanCount = cleanUndecided(attention, review).length;
@@ -159,43 +168,14 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
           <Button variant="outline" onClick={() => setStage("details")}>
             Back
           </Button>
-          {/* Approving is moving on: every question with nothing open is approved on the way to Import. */}
-          <Button
-            onClick={() => {
-              if (!isAllDecided) approveAll();
-              setStage("import");
-            }}
-            disabled={!isAllDecided && cleanCount < undecided}
-          >
-            {isAllDecided ? "Continue" : cleanCount < undecided ? `${plural(undecided - cleanCount, "question")} to check` : `Approve ${cleanCount} and continue`}
+          {/* Approving is importing: every question with an answer goes in; one without holds it up. */}
+          <Button onClick={approveAndImport} disabled={cleanCount < undecided || !toImport.length || !!blocker || isPending}>
+            {cleanCount < undecided ? `${plural(undecided - cleanCount, "question")} to check` : importLabel}
           </Button>
         </DialogFooter>
       </>
     );
   }
 
-  return (
-    <>
-      <div className="grid gap-2.5">
-        <DialogTitle>{approved.length ? `Import ${plural(approved.length, "question")}` : "Nothing to import"}</DialogTitle>
-        <Steps step={4} />
-      </div>
-      {/* One calm sentence, then the left-out questions behind a link. */}
-      <div className="grid gap-1">
-        <p className="text-ink-700">
-          {approved.length ? <>They go into “{review.title}”.{leftOut.length > 0 && ` ${leftOut.length} left out.`}</> : "Every question is left out. Go back and keep the ones you want."}
-        </p>
-        <LeftOutList leftOut={leftOut} />
-      </div>
-      <FormMessage>{error}</FormMessage>
-      <DialogFooter>
-        <Button variant="outline" onClick={() => setStage("review")}>
-          Back
-        </Button>
-        <Button onClick={runImport} disabled={!approved.length || undecided > 0 || !!blocker || isPending}>
-          {isPending ? "Importing…" : `Import ${plural(approved.length, "question")}`}
-        </Button>
-      </DialogFooter>
-    </>
-  );
+  return null;
 }

@@ -2,10 +2,10 @@ import { CheckIcon } from "@/components/icons";
 import { DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
-const STEP_LABELS = ["Upload", "Details", "Review", "Import"];
+const STEP_LABELS = ["Upload", "Details", "Review"];
 
-/** Where the host is in the import: upload, quiz details, review, import. */
-export function Steps({ step }: Readonly<{ step: 1 | 2 | 3 | 4 }>) {
+/** Where the host is in the import: upload, quiz details, then review, where approving imports. */
+export function Steps({ step }: Readonly<{ step: 1 | 2 | 3 }>) {
   return (
     <ol aria-label="Import progress" className="flex flex-wrap items-center gap-2 text-[0.85rem] font-bold text-ink-600">
       {STEP_LABELS.map((label, index) => {
@@ -33,7 +33,7 @@ export function Steps({ step }: Readonly<{ step: 1 | 2 | 3 | 4 }>) {
   );
 }
 
-export function StageHeading({ title, step }: Readonly<{ title: string; step: 2 | 3 | 4 }>) {
+export function StageHeading({ title, step }: Readonly<{ title: string; step: 2 | 3 }>) {
   return (
     <div className="grid gap-2.5">
       <DialogTitle>{title}</DialogTitle>

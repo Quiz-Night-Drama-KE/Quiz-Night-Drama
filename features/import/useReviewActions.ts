@@ -109,9 +109,10 @@ export function useReviewActions({ review, setReview, attention, approved, onImp
     }));
   };
 
-  const runImport = () =>
+  /** Imports the given questions (by default, the approved ones) into the quiz. */
+  const runImport = (toImport: ImportItem[] = approved) =>
     startTransition(async () => {
-      const questions = approved.flatMap((candidate) => {
+      const questions = toImport.flatMap((candidate) => {
         const question = completeQuestion(candidate.draft);
         return question ? [{ question, ...(candidate.stats ? { stats: candidate.stats } : {}) }] : [];
       });

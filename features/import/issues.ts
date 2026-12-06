@@ -54,9 +54,15 @@ export function itemIssues(item: ImportItem, review: Pick<Review, "aiReview">): 
 /** Questions the host hasn't decided on yet (duplicates and missing answers start out left out). */
 export const undecidedItems = (attention: ImportItem[], review: Review) => attention.filter((item) => !decisionFor(item, review.decisions));
 
-/** Undecided questions with nothing open: what "Approve all" approves. */
+/** Whether an issue blocks keeping the question: no text, or an answer that's missing or doesn't fit. */
+export const isBlockingIssue = (issue: Issue) => issue.kind === "missing" || issue.kind === "problem";
+
+/**
+ * Undecided questions that can be kept: what "Approve N and continue" approves. Notes and AI findings
+ * show on the card for the host to read; only a missing or broken answer holds a question back.
+ */
 export const cleanUndecided = (attention: ImportItem[], review: Review) =>
-  undecidedItems(attention, review).filter((item) => itemIssues(item, review).length === 0);
+  undecidedItems(attention, review).filter((item) => !itemIssues(item, review).some(isBlockingIssue));
 
 /** The next undecided question with an open issue after `position`, wrapping around; -1 when there's none. */
 export function nextNeedingLook(attention: ImportItem[], review: Review, position: number): number {

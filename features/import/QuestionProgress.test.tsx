@@ -32,8 +32,10 @@ describe("QuestionProgress", () => {
     expect(props.onReviewWithAi).toHaveBeenCalled();
   });
 
-  it("says AI filled in every answer once it has run, with no button", () => {
+  it("says AI filled in every answer once it has run, with no button, count or bar", () => {
     renderProgress({ ai: { ...idle, hasRun: true } });
+    expect(screen.queryByText(/reviewed$|of 50 reviewed/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("AI reviewed every question and filled in the answers.");
     expect(screen.queryByRole("button", { name: "Review all with AI" })).not.toBeInTheDocument();
   });
