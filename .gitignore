@@ -56,3 +56,6 @@ next-env.d.ts
 .idea/
 
 AGENTS.md
+
+# Impeccable design-check cache (local only; config.json is shared)
+.impeccable/hook.cache.json

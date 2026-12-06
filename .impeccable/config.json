@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "features/auth/LiveStagePreview.tsx"
+        ],
+        "createdAt": "2026-12-06T07:05:36.599Z",
+        "reason": "Claude triage: brand indigo-700 text on a pink icon tile from the design system tokens, no gradient or cyan-on-dark; earlier critique scan judged it a false positive"
+      }
+    ]
+  }
+}
