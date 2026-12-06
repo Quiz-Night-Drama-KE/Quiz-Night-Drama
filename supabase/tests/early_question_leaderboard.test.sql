@@ -52,7 +52,7 @@ select is(
   public.host_show_leaderboard_early(
     '00000000-0000-4000-8000-00000000e1d1',
     '00000000-0000-4000-8000-00000000e1c1',
-    1,
+    1::smallint,
     '{"team":"result"}'
   ),
   true,
@@ -81,7 +81,7 @@ select is(
   public.host_show_leaderboard_early(
     '00000000-0000-4000-8000-00000000e1d1',
     '00000000-0000-4000-8000-00000000e1c1',
-    1,
+    1::smallint,
     '{}'
   ),
   false,
@@ -102,7 +102,7 @@ select is(
   public.host_show_leaderboard_early(
     '00000000-0000-4000-8000-00000000e1d1',
     '00000000-0000-4000-8000-00000000e1c1',
-    1,
+    1::smallint,
     '{}'
   ),
   false,
@@ -114,7 +114,7 @@ select throws_ok(
   $$ select public.host_show_leaderboard_early(
     '00000000-0000-4000-8000-00000000e1d1',
     '00000000-0000-4000-8000-00000000e1c1',
-    1,
+    1::smallint,
     '{}'
   ) $$,
   '42501',
