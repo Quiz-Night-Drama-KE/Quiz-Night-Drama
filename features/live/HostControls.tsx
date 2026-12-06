@@ -1,11 +1,10 @@
 "use client";
 
-import { EllipsisIcon, ExternalLinkIcon, MonitorIcon } from "@/components/icons";
+import { ExternalLinkIcon, MonitorIcon } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { FormMessage } from "@/features/auth/FormMessage";
 import type { HostStep } from "@/lib/live/state";
 import { abandonGame, advance } from "./actions";
@@ -17,7 +16,6 @@ import { MarkingPhase } from "./MarkingPhase";
 import { QuestionPhase } from "./QuestionPhase";
 import type { HostGame } from "./queries";
 import { useGameEvents } from "./useGameEvents";
-import { VenuePreview } from "./VenuePreview";
 
 /** The host's controls for the running game. Every change also tells the venue screen and phones to refresh. */
 export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinUrl: string }>) {
@@ -54,26 +52,14 @@ export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinU
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <a
-            href="/screen"
-            target="_blank"
-            rel="noopener"
-            className="inline-flex items-center gap-1.5 rounded-pill px-3 py-2 text-sm font-bold text-link underline decoration-indigo-200 underline-offset-3 hover:decoration-2"
-          >
-            <MonitorIcon aria-hidden className="size-4" />
-            Open the venue screen
-            <ExternalLinkIcon aria-hidden className="size-3.5" />
-          </a>
-          <DropdownMenu>
-            <DropdownMenuTrigger render={<Button variant="outline" size="sm" aria-label="Game options" />}>
-              <EllipsisIcon aria-hidden />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem variant="destructive" onClick={() => setIsEndDialogOpen(true)}>
-                End without saving
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          {/* The lobby has its own step 1 for this; later phases keep it in the header. */}
+          {game.phase !== "lobby" && (
+            <a href="/screen" target="_blank" rel="noopener" className={buttonVariants({ variant: "outline", size: "sm" })}>
+              <MonitorIcon aria-hidden className="size-4" />
+              Open the venue screen
+              <ExternalLinkIcon aria-hidden className="size-3.5" />
+            </a>
+          )}
           <ConfirmDialog
             open={isEndDialogOpen}
             onOpenChange={setIsEndDialogOpen}
@@ -88,8 +74,6 @@ export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinU
 
       <FormMessage>{error}</FormMessage>
 
-      <VenuePreview />
-
       {game.phase === "lobby" && <HostLobby game={game} joinUrl={joinUrl} isPending={isPending} onError={setError} onStart={() => step("startRound")} withNotify={withNotify} />}
 
       {game.phase === "question" && round && <QuestionPhase game={game} roundIndex={game.currentRound} isPending={isPending} onStep={step} answerOf={answerOf} run={run} />}
@@ -99,6 +83,13 @@ export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinU
       {game.phase === "marking" && round && <MarkingPhase game={game} round={round} isPending={isPending} onStep={step} answerOf={answerOf} run={run} />}
 
       {game.phase === "final" && <FinalPhase game={game} isPending={isPending} run={run} />}
+
+      {/* Away from the game's own actions, at the foot of the page: a destructive button, guarded by type-to-confirm. */}
+      <div className="flex justify-end border-t border-ink-200 pt-4">
+        <Button variant="destructive" size="sm" onClick={() => setIsEndDialogOpen(true)}>
+          End without saving
+        </Button>
+      </div>
     </div>
   );
 }

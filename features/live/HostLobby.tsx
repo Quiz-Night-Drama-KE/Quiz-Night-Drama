@@ -59,13 +59,15 @@ export function HostLobby({ game, joinUrl, isPending, onError, onStart, withNoti
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-pink-200 bg-pink-50 px-4 py-3">
         <div>
           <p className="text-sm text-ink-600">Game PIN for tonight</p>
-          <p className="font-display text-[1.8rem] leading-none font-extrabold tracking-[0.06em] tabular-nums">{formatPin(game.pin)}</p>
+          {/* Copying sits right by the PIN it shares, as an icon; New PIN is the one button on the side. */}
+          <p className="flex items-center gap-1.5">
+            <span className="font-display text-[1.8rem] leading-none font-extrabold tracking-[0.06em] tabular-nums">{formatPin(game.pin)}</span>
+            <Button variant="ghost" size="icon-sm" aria-label={copied ? "Join link copied" : "Copy join link"} title={copied ? "Copied" : "Copy join link"} onClick={copyJoinLink}>
+              {copied ? <CheckIcon aria-hidden className="text-success" /> : <CopyIcon aria-hidden />}
+            </Button>
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={copyJoinLink}>
-            {copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
-            {copied ? "Copied" : "Copy join link"}
-          </Button>
           <ConfirmDialog
             trigger={
               <Button variant="outline" size="sm">

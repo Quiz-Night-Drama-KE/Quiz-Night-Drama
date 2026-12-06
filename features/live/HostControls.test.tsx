@@ -203,8 +203,7 @@ describe("HostControls", () => {
 
   it("only ends without saving once the host types to confirm", async () => {
     render(<HostControls game={base} joinUrl="" />);
-    await userEvent.click(screen.getByRole("button", { name: "Game options" }));
-    await userEvent.click(await screen.findByRole("menuitem", { name: "End without saving" }));
+    await userEvent.click(screen.getByRole("button", { name: "End without saving" }));
     const confirm = screen.getByRole("button", { name: "End quiz" });
     expect(confirm).toBeDisabled();
     await userEvent.type(screen.getByLabelText(/to confirm/), "end quiz");
@@ -212,12 +211,11 @@ describe("HostControls", () => {
     await waitFor(() => expect(actions.abandonGame).toHaveBeenCalledWith("g"));
   });
 
-  it("keeps the destructive End without saving out of the header until Game options is opened", async () => {
+  it("shows End without saving as a link, not a one-item menu, and ends nothing until confirmed", async () => {
     render(<HostControls game={base} joinUrl="" />);
-    expect(screen.queryByRole("button", { name: "End without saving" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("menuitem", { name: "End without saving" })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Game options" }));
-    expect(await screen.findByRole("menuitem", { name: "End without saving" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Game options" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "End without saving" }));
+    expect(await screen.findByRole("button", { name: "End quiz" })).toBeDisabled();
     expect(actions.abandonGame).not.toHaveBeenCalled();
   });
 
@@ -247,34 +245,25 @@ describe("HostControls", () => {
     expect(within(table).getByRole("rowheader", { name: "Brainiacs" })).toBeInTheDocument();
   });
 
-  describe("the venue screen preview", () => {
-    beforeEach(() => localStorage.clear());
+  it("copies the join link from the icon beside the PIN", async () => {
+    const user = userEvent.setup();
+    render(<HostControls game={base} joinUrl="https://example.test/join" />);
+    await user.click(screen.getByRole("button", { name: "Copy join link" }));
+    expect(await navigator.clipboard.readText()).toBe("https://example.test/join");
+    expect(await screen.findByRole("button", { name: "Join link copied" })).toBeInTheDocument();
+  });
 
-    it("is closed by default, then shows a scaled /screen iframe and remembers it", async () => {
-      const { unmount } = render(<HostControls game={base} joinUrl="" />);
-      expect(screen.queryByTitle("Venue screen preview")).not.toBeInTheDocument();
-      await userEvent.click(screen.getByRole("button", { name: "Venue screen preview" }));
-      const frame = await screen.findByTitle("Venue screen preview");
-      expect(frame).toHaveAttribute("src", "/screen");
-      expect(frame).toHaveClass("pointer-events-none");
-      expect(localStorage.getItem("quiz-night:venue-preview-open")).toBe("1");
-      unmount();
-      render(<HostControls game={base} joinUrl="" />);
-      expect(await screen.findByTitle("Venue screen preview")).toBeInTheDocument();
-    });
+  it("ends without saving from a destructive button at the foot of the page", () => {
+    render(<HostControls game={base} joinUrl="" />);
+    expect(screen.getByRole("button", { name: "End without saving" }).className).toContain("text-danger");
+  });
 
-    it("still works when storage is unavailable", async () => {
-      vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
-        throw new Error("blocked");
-      });
-      vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-        throw new Error("blocked");
-      });
-      render(<HostControls game={base} joinUrl="" />);
-      await userEvent.click(screen.getByRole("button", { name: "Venue screen preview" }));
-      expect(await screen.findByTitle("Venue screen preview")).toBeInTheDocument();
-      vi.restoreAllMocks();
-    });
+  it("has no venue screen preview: the venue screen opens in its own tab", () => {
+    render(<HostControls game={base} joinUrl="" />);
+    expect(screen.queryByRole("button", { name: "Venue screen preview" })).not.toBeInTheDocument();
+    // In the lobby, only step 1 offers it: no second copy in the header.
+    expect(screen.getAllByRole("link", { name: /Open the venue screen/ })).toHaveLength(1);
+    expect(screen.getByRole("link", { name: /Open the venue screen/ })).toHaveAttribute("target", "_blank");
   });
 
   describe("the break", () => {
