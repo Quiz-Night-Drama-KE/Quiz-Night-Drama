@@ -13,7 +13,7 @@ import { QuestionProgress } from "./QuestionProgress";
 import { QuizDetails } from "./QuizDetails";
 import { FreshnessFailure } from "./FreshnessFailure";
 import { FreshnessProgress } from "./FreshnessProgress";
-import { decisionFor, effectiveItems, plural, type Review, type SetReview } from "./review";
+import { decisionFor, effectiveItems, isLeftOutByDefault, plural, type Review, type SetReview } from "./review";
 import { quizBlocker, withEditedDraft } from "./reviewEdits";
 import { StageHeading, Steps } from "./Steps";
 import { useFreshnessCheck } from "./useFreshnessCheck";
@@ -83,13 +83,16 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
     const needLook = undecidedItems(attention, review).filter((candidate) => itemIssues(candidate, review).length > 0).length;
     const nextLook = nextNeedingLook(attention, review, position);
     const isAllDecided = undecided === 0;
+    const autoItems = attention.filter((candidate) => isLeftOutByDefault(candidate, review.decisions));
+    const autoLeftOut = { duplicates: autoItems.filter((candidate) => candidate.status === "duplicate").length, missing: autoItems.filter((candidate) => candidate.status === "missing").length };
     return (
       <>
         <StageHeading title={`Review ${plural(attention.length, "question")}`} step={3} />
         <section aria-label="Questions" className="grid gap-4">
           <QuestionProgress
-            total={attention.length}
-            reviewed={attention.length - undecided}
+            total={attention.length - autoItems.length}
+            reviewed={attention.length - autoItems.length - undecided}
+            autoLeftOut={autoLeftOut}
             needLook={needLook}
             cleanCount={cleanUndecided(attention, review).length}
             onApproveAll={approveAll}
@@ -106,6 +109,7 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
             position={position}
             total={attention.length}
             decision={decisionFor(item, review.decisions)}
+            isLeftOutByDefault={isLeftOutByDefault(item, review.decisions)}
             issues={itemIssues(item, review)}
             isAiChecked={review.aiReview[item.index]?.findings.length === 0}
             onMove={(step) => setReview((current) => ({ ...current, current: position + step }))}

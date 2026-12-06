@@ -6,8 +6,11 @@ import { plural } from "./review";
 import type { AiReviewProgress } from "./useAiReview";
 
 type QuestionProgressProps = {
+  /** Questions that need the host: everything except those left out automatically. */
   total: number;
   reviewed: number;
+  /** Questions left out by default, which the host hasn't touched. */
+  autoLeftOut?: { duplicates: number; missing: number };
   /** Undecided questions with an open issue. */
   needLook: number;
   /** Undecided questions with nothing open, which "Approve all" would approve. */
@@ -25,15 +28,28 @@ type QuestionProgressProps = {
 
 /** One line of progress, plus the two bulk actions: approve what's clean, and an AI pass over the rest. */
 export function QuestionProgress(props: Readonly<QuestionProgressProps>) {
-  const { total, reviewed, needLook, cleanCount, onApproveAll, bulk, onUndoApproveAll, reviewableCount, ai, onReviewWithAi, onRetryAi } = props;
+  const { total, reviewed, autoLeftOut = { duplicates: 0, missing: 0 }, needLook, cleanCount, onApproveAll, bulk, onUndoApproveAll, reviewableCount, ai, onReviewWithAi, onRetryAi } = props;
   const isDone = reviewed >= total;
+  const autoCount = autoLeftOut.duplicates + autoLeftOut.missing;
+  const autoReasons = [
+    autoLeftOut.duplicates > 0 && `${autoLeftOut.duplicates} already in your library`,
+    autoLeftOut.missing > 0 && `${autoLeftOut.missing} with no answer`,
+  ].filter(Boolean);
+  const isAllAuto = total === 0 && autoCount > 0;
   return (
     <div className="grid gap-2">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <p className="font-bold tabular-nums">
-          {reviewed} of {total} reviewed
-          {needLook > 0 && <span className="font-normal text-ink-600">, {needLook} need{needLook === 1 ? "s" : ""} a look</span>}
-        </p>
+        {isAllAuto ? (
+          <p className="font-bold">
+            {autoReasons.join(", ")}, left out. <span className="font-normal text-ink-700">Keep any you want.</span>
+          </p>
+        ) : (
+          <p className="font-bold tabular-nums">
+            {reviewed} of {total} reviewed
+            {needLook > 0 && <span className="font-normal text-ink-600">, {needLook} need{needLook === 1 ? "s" : ""} a look</span>}
+            {autoCount > 0 && <span className="font-normal text-ink-600">. {autoReasons.join(", ")}, left out automatically.</span>}
+          </p>
+        )}
         {!isDone && (
           <div className="flex flex-wrap gap-2">
             {(reviewableCount > 0 || ai.isRunning) && (
@@ -49,7 +65,7 @@ export function QuestionProgress(props: Readonly<QuestionProgressProps>) {
           </div>
         )}
       </div>
-      <Progress aria-label="Questions reviewed" value={reviewed} max={Math.max(total, 1)} />
+      {!isAllAuto && <Progress aria-label="Questions reviewed" value={reviewed} max={Math.max(total, 1)} />}
       <div role="status" className="min-h-0 text-sm text-ink-700 empty:hidden">
         {ai.isRunning ? (
           <span className="tabular-nums">

@@ -53,6 +53,17 @@ describe("QuestionProgress", () => {
     expect(props.onRetryAi).toHaveBeenCalled();
   });
 
+  it("says what was left out automatically, apart from what the host reviewed", () => {
+    renderProgress({ total: 10, reviewed: 4, needLook: 0, autoLeftOut: { duplicates: 3, missing: 1 } });
+    expect(screen.getByText(/4 of 10 reviewed/)).toHaveTextContent("4 of 10 reviewed. 3 already in your library, 1 with no answer, left out automatically.");
+  });
+
+  it("says plainly when every question was left out automatically", () => {
+    renderProgress({ total: 0, reviewed: 0, needLook: 0, autoLeftOut: { duplicates: 50, missing: 0 } });
+    expect(screen.getByText(/50 already in your library/)).toHaveTextContent("50 already in your library, left out. Keep any you want.");
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+  });
+
   it("hides the bulk actions once everything is decided", () => {
     renderProgress({ reviewed: 50, needLook: 0 });
     expect(screen.queryByRole("button", { name: "Approve all" })).not.toBeInTheDocument();

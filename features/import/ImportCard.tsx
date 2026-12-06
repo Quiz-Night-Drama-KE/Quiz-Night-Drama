@@ -13,11 +13,15 @@ import { AnswerEditor } from "./AnswerEditor";
 import type { Issue } from "./issues";
 import { type AiChange, type Decision, isOutOfDate } from "./review";
 
+const DEFAULT_LEFT_OUT_REASON: Partial<Record<ImportItem["status"], string>> = { duplicate: "already in your library", missing: "no answer" };
+
 type ImportCardProps = {
   item: ImportItem;
   position: number;
   total: number;
   decision: Decision | undefined;
+  /** Left out automatically (not by the host), so the chip says why. */
+  isLeftOutByDefault?: boolean;
   /** What's open on this question: shown as quiet lines under it. */
   issues: Issue[];
   /** AI reviewed it and found nothing. */
@@ -60,7 +64,7 @@ const SHORTCUTS: Record<string, Decision> = { k: "approve", l: "reject" };
 
 /** One question to review: its text, anything open on it, its answer, and keep or leave out. */
 export function ImportCard(props: Readonly<ImportCardProps>) {
-  const { item, position, total, decision, issues, isAiChecked, onMove, onNextNeedingLook, onEdit, onDecide, onApplyFix, aiChange, aiSource, aiFix, isAiFixing = false, onAiFixAndApprove } = props;
+  const { item, position, total, decision, isLeftOutByDefault = false, issues, isAiChecked, onMove, onNextNeedingLook, onEdit, onDecide, onApplyFix, aiChange, aiSource, aiFix, isAiFixing = false, onAiFixAndApprove } = props;
   const answerId = useId();
   const { draft } = item;
   const hasAnswerField = !!draft.text && draft.type !== "info";
@@ -103,7 +107,7 @@ export function ImportCard(props: Readonly<ImportCardProps>) {
           {decision === "reject" && (
             <Chip>
               <XIcon aria-hidden />
-              Left out
+              {isLeftOutByDefault && DEFAULT_LEFT_OUT_REASON[item.status] ? `Left out: ${DEFAULT_LEFT_OUT_REASON[item.status]}` : "Left out"}
             </Chip>
           )}
         </div>
@@ -130,17 +134,21 @@ export function ImportCard(props: Readonly<ImportCardProps>) {
             <li key={`${issue.kind}-${issue.finding?.position ?? ""}`} className="flex gap-2">
               <WarningIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" />
               <div className="grid min-w-0 gap-1">
-                <p className="text-ink-700">
-                  <b className="text-ink-900">{issue.label}</b>
-                  {issue.detail && issue.kind !== "duplicate" && <>: {issue.detail}</>}
-                  {issue.finding?.fix?.text && <> Suggested wording: “{issue.finding.fix.text}”.</>}
-                  {issue.finding?.fix?.answer && <> Suggested answer: “{issue.finding.fix.answer}”.</>}
-                </p>
-                {issue.kind === "duplicate" && issue.detail && (
-                  <Collapsible>
+                {issue.kind === "duplicate" && issue.detail ? (
+                  <Collapsible className="flex flex-wrap items-baseline gap-x-3">
+                    <p className="text-ink-700">
+                      <b className="text-ink-900">{issue.label}</b>
+                    </p>
                     <CollapsibleTrigger render={<Button variant="link" size="sm" />}>Show the question it matches</CollapsibleTrigger>
-                    <CollapsibleContent className="pt-1 text-ink-700">“{issue.detail}”</CollapsibleContent>
+                    <CollapsibleContent className="basis-full pt-1 text-ink-700">“{issue.detail}”</CollapsibleContent>
                   </Collapsible>
+                ) : (
+                  <p className="text-ink-700">
+                    <b className="text-ink-900">{issue.label}</b>
+                    {issue.detail && <>: {issue.detail}</>}
+                    {issue.finding?.fix?.text && <> Suggested wording: “{issue.finding.fix.text}”.</>}
+                    {issue.finding?.fix?.answer && <> Suggested answer: “{issue.finding.fix.answer}”.</>}
+                  </p>
                 )}
                 {issue.finding && canApplyFix(draft, issue.finding) && (
                   <Button variant="link" size="sm" className="justify-self-start" onClick={() => onApplyFix(issue.finding!.position)}>
@@ -187,7 +195,7 @@ export function ImportCard(props: Readonly<ImportCardProps>) {
       )}
 
       <div role="group" aria-label="Decision" className="flex flex-wrap justify-end gap-2 border-t border-ink-200 pt-3">
-        <Button variant="outline" size="sm" aria-pressed={decision === "reject"} aria-keyshortcuts="L" title="Shortcut: L" disabled={isAiFixing} onClick={() => onDecide("reject")}>
+        <Button variant="link" size="sm" aria-pressed={decision === "reject"} aria-keyshortcuts="L" title="Shortcut: L" disabled={isAiFixing} onClick={() => onDecide("reject")}>
           Leave out
         </Button>
         <Button variant={decision ? "outline" : "default"} size="sm" aria-pressed={decision === "approve"} aria-keyshortcuts="K" title="Shortcut: K" disabled={isAiFixing} onClick={() => onDecide("approve")}>

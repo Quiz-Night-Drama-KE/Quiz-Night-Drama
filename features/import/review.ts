@@ -117,6 +117,11 @@ export function decisionFor(item: ImportItem, decisions: Review["decisions"]): D
   return decisions[item.index] ?? DEFAULT_DECISION[item.status];
 }
 
+/** Whether a question is left out only because of its default (a duplicate or no answer), not because the host chose. */
+export function isLeftOutByDefault(item: ImportItem, decisions: Review["decisions"]): boolean {
+  return decisions[item.index] === undefined && DEFAULT_DECISION[item.status] === "reject";
+}
+
 /** "1 question", "2 questions". */
 export const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`;
 

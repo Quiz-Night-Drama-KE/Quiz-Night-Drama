@@ -120,13 +120,13 @@ describe("ImportDialog", () => {
     const card = await screen.findByRole("article", { name: "Question 1 of 3" });
     expect(card).toHaveTextContent("Who is the current Kenyan president?");
     // The likely duplicate and the missing answer start out rejected (not counted as approved); the time-sensitive one needs a decision.
-    expect(progressLine()).toBe("2 of 3 reviewed, 1 needs a look");
+    expect(progressLine()).toBe("0 of 1 reviewed, 1 needs a look. 1 already in your library, 1 with no answer, left out automatically.");
     // Only one main action at a time: Keep is primary, Continue waits as an outline button.
     expect(screen.getByRole("button", { name: "1 left to review" })).toBeDisabled();
 
     await userEvent.click(within(card).getByRole("button", { name: "Keep" }));
 
-    expect(progressLine()).toBe("3 of 3 reviewed");
+    expect(progressLine()).toBe("1 of 1 reviewed. 1 already in your library, 1 with no answer, left out automatically.");
     expect(within(screen.getByRole("article")).getByText("Kept")).toBeInTheDocument();
     await toImport();
     expect(screen.getByRole("heading", { name: "Import 2 questions" })).toBeInTheDocument();
@@ -166,14 +166,14 @@ describe("ImportDialog", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Next question" }));
     const card = screen.getByRole("article", { name: "Question 2 of 3" });
     expect(within(card).getByRole("list", { name: "Needs a look" })).toHaveTextContent("Answer missing");
-    expect(within(card).getByText("Left out")).toBeInTheDocument();
+    expect(within(card).getByText("Left out: no answer")).toBeInTheDocument();
 
     await userEvent.type(within(card).getByLabelText("Correct answer"), "Lake Victoria");
     expect(within(card).queryByRole("list", { name: "Needs a look" })).not.toBeInTheDocument();
     await userEvent.click(within(card).getByRole("button", { name: "Keep" }));
 
     // Kept, and on to the one question still undecided.
-    expect(progressLine()).toBe("2 of 3 reviewed, 1 needs a look");
+    expect(progressLine()).toBe("1 of 2 reviewed, 1 needs a look. 1 already in your library, left out automatically.");
     expect(screen.getByRole("article", { name: "Question 1 of 3" })).toBeInTheDocument();
   });
 
@@ -337,7 +337,7 @@ describe("ImportDialog", () => {
       await toReview();
       const card = await screen.findByRole("article", { name: "Question 1 of 3" });
       await userEvent.click(within(card).getByRole("button", { name: "Keep" }));
-      expect(progressLine()).toBe("3 of 3 reviewed");
+      expect(progressLine()).toBe("1 of 1 reviewed. 1 already in your library, 1 with no answer, left out automatically.");
       await userEvent.click(screen.getByRole("button", { name: "Back" }));
     }
 
@@ -358,7 +358,7 @@ describe("ImportDialog", () => {
 
       await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
       await toReview();
-      expect(progressLine()).toBe("3 of 3 reviewed");
+      expect(progressLine()).toBe("1 of 1 reviewed. 1 already in your library, 1 with no answer, left out automatically.");
     });
 
     it("re-reads the file once the host confirms the column change", async () => {
@@ -392,7 +392,7 @@ describe("ImportDialog", () => {
       await userEvent.click(within(confirm).getByRole("button", { name: "Keep my review" }));
       await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
       await toReview();
-      expect(progressLine()).toBe("3 of 3 reviewed");
+      expect(progressLine()).toBe("1 of 1 reviewed. 1 already in your library, 1 with no answer, left out automatically.");
     });
   });
 
