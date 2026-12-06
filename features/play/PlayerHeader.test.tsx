@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { PlayerView } from "@/lib/live/playerView";
 import { PlayerHeader } from "./PlayerHeader";
@@ -24,5 +25,26 @@ describe("PlayerHeader", () => {
     const name = screen.getByRole("heading", { name: "The Extremely Long Team Name Of Champions" });
     expect(name).toHaveClass("line-clamp-2", "break-words");
     expect(name).not.toHaveClass("truncate");
+  });
+
+  it("closes Phone options on a tap outside them, or Escape", async () => {
+    render(
+      <>
+        <PlayerHeader view={view} isSoundOn={false} toggleSound={vi.fn()} />
+        <p>Elsewhere</p>
+      </>,
+    );
+    const options = screen.getByText("Phone options", { selector: "p" }).closest("details")!;
+    await userEvent.click(screen.getByLabelText("Phone options"));
+    expect(options.open).toBe(true);
+    fireEvent.pointerDown(screen.getByText("Phone options", { selector: "p" }));
+    expect(options.open).toBe(true);
+    fireEvent.pointerDown(screen.getByText("Elsewhere"));
+    expect(options.open).toBe(false);
+
+    await userEvent.click(screen.getByLabelText("Phone options"));
+    expect(options.open).toBe(true);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(options.open).toBe(false);
   });
 });

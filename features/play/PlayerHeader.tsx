@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TeamAvatar } from "@/components/brand/TeamAvatar";
 import { CheckIcon, CopyIcon, MonitorIcon, SettingsIcon, Volume2Icon, VolumeXIcon } from "@/components/icons";
 import { Chip } from "@/components/ui/badge";
@@ -13,6 +13,22 @@ type Props = { view: PlayerView; isSoundOn: boolean; toggleSound: () => void };
 export function PlayerHeader({ view, isSoundOn, toggleSound }: Readonly<Props>) {
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
   const wakeLock = useScreenWakeLock();
+  const optionsRef = useRef<HTMLDetailsElement>(null);
+
+  // Phone options close on a tap outside them, or Escape, like any other popup.
+  useEffect(() => {
+    const close = (event: PointerEvent | KeyboardEvent) => {
+      const options = optionsRef.current;
+      if (!options?.open) return;
+      if (event instanceof KeyboardEvent ? event.key === "Escape" : !options.contains(event.target as Node)) options.open = false;
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, []);
 
   const copyTeamCode = async () => {
     try {
@@ -45,7 +61,7 @@ export function PlayerHeader({ view, isSoundOn, toggleSound }: Readonly<Props>) 
         <Chip variant="info" className="text-base">
           {view.score} pts
         </Chip>
-        <details className="relative">
+        <details ref={optionsRef} className="relative">
           <summary aria-label="Phone options" className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full text-ink-700 hover:bg-ink-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700">
             <SettingsIcon aria-hidden />
           </summary>
