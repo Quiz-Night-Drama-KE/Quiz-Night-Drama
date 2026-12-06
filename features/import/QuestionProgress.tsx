@@ -1,4 +1,4 @@
-import { CheckCheckIcon, LoaderCircleIcon, SparklesIcon } from "@/components/icons";
+import { SparklesIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { Progress } from "@/components/ui/progress";
@@ -13,9 +13,6 @@ type QuestionProgressProps = {
   autoLeftOut?: { duplicates: number; missing: number };
   /** Undecided questions with an open issue. */
   needLook: number;
-  /** Undecided questions with nothing open, which "Approve all" would approve. */
-  cleanCount: number;
-  onApproveAll: () => void;
   /** Feedback from the last "Approve all", with undo. */
   bulk: { approved: number[]; needLook: number } | null;
   onUndoApproveAll: () => void;
@@ -26,9 +23,9 @@ type QuestionProgressProps = {
   onRetryAi: () => void;
 };
 
-/** One line of progress, plus the two bulk actions: approve what's clean, and an AI pass over the rest. */
+/** One line of progress, and "Review all with AI". "Approve all" lives in the step's footer. */
 export function QuestionProgress(props: Readonly<QuestionProgressProps>) {
-  const { total, reviewed, autoLeftOut = { duplicates: 0, missing: 0 }, needLook, cleanCount, onApproveAll, bulk, onUndoApproveAll, reviewableCount, ai, onReviewWithAi, onRetryAi } = props;
+  const { total, reviewed, autoLeftOut = { duplicates: 0, missing: 0 }, needLook, bulk, onUndoApproveAll, reviewableCount, ai, onReviewWithAi, onRetryAi } = props;
   const isDone = reviewed >= total;
   const autoCount = autoLeftOut.duplicates + autoLeftOut.missing;
   const autoReasons = [
@@ -50,19 +47,11 @@ export function QuestionProgress(props: Readonly<QuestionProgressProps>) {
             {autoCount > 0 && <span className="font-normal text-ink-600">. {autoReasons.join(", ")}, left out automatically.</span>}
           </p>
         )}
-        {!isDone && (
-          <div className="flex flex-wrap gap-2">
-            {(reviewableCount > 0 || ai.isRunning) && (
-              <Button variant="outline" size="sm" disabled={ai.isRunning} onClick={onReviewWithAi}>
-                {ai.isRunning ? <LoaderCircleIcon aria-hidden className="animate-spin" /> : <SparklesIcon aria-hidden />}
-                Review with AI
-              </Button>
-            )}
-            <Button variant="outline" size="sm" disabled={!cleanCount || ai.isRunning} onClick={onApproveAll} title={cleanCount ? undefined : "Every question left needs a look first."}>
-              <CheckCheckIcon aria-hidden />
-              Approve all
-            </Button>
-          </div>
+        {!isDone && reviewableCount > 0 && !ai.isRunning && (
+          <Button variant="outline" size="sm" onClick={onReviewWithAi}>
+            <SparklesIcon aria-hidden />
+            Review all with AI
+          </Button>
         )}
       </div>
       {!isAllAuto && <Progress aria-label="Questions reviewed" value={reviewed} max={Math.max(total, 1)} />}
@@ -79,7 +68,7 @@ export function QuestionProgress(props: Readonly<QuestionProgressProps>) {
             </Button>
           </span>
         ) : ai.total > 0 && !ai.failed.length ? (
-          <span>AI checked {plural(ai.total, "question")}. Its findings are on each one; nothing was approved.</span>
+          <span>AI reviewed {plural(ai.total, "question")} and filled in the answers it could. Check them, then approve.</span>
         ) : null}
       </div>
       {!ai.isRunning && ai.failed.length > 0 && (

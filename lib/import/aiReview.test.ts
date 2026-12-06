@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canApplyFix, readAiReview, toAiReviewQuestion, withAiFix } from "./aiReview";
+import { readAiReview, toAiReviewQuestion, withAiFix, withAllAiFixes } from "./aiReview";
 
 describe("readAiReview", () => {
   const questions = [
@@ -35,9 +35,19 @@ describe("withAiFix", () => {
     expect(withAiFix(button, { answer: "nairobi" })).toMatchObject({ answer: "Nairobi" });
   });
 
-  it("refuses an answer that isn't one of the options", () => {
-    expect(withAiFix(button, { answer: "Kisumu" })).toBeNull();
-    expect(canApplyFix(button, { kind: "answer", note: "x", fix: { answer: "Kisumu" } })).toBe(false);
+  it("adds the correct choice when no option is right any more, keeping the old answer as a distractor", () => {
+    const fixed = withAiFix(button, { answer: "Kisumu" });
+    expect(fixed?.answer).toBe("Kisumu");
+    expect(fixed?.options).toContain("Kisumu");
+    expect(fixed?.options).toContain(button.answer);
+    expect(fixed?.options).toHaveLength(button.options!.length);
+  });
+
+  it("applies every fix and says whether the answer was filled or updated", () => {
+    const dated = withAllAiFixes(button, [{ kind: "spelling", note: "x", fix: { text: "Capital of Kenya?" } }, { kind: "dated", note: "x", fix: { answer: "Kisumu" } }]);
+    expect(dated.draft).toMatchObject({ text: "Capital of Kenya?", answer: "Kisumu" });
+    expect(dated.change).toBe("update");
+    expect(withAllAiFixes(button, [{ kind: "ambiguous", note: "x" }])).toEqual({ draft: button, change: null });
   });
 
   it("rewords the question and keeps a range's width", () => {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { AI_REVIEW_BATCH, type AiReviewResult, toAiReviewQuestion } from "@/lib/import/aiReview";
+import { AI_REVIEW_BATCH, type AiReviewResult, toAiReviewQuestion, withAllAiFixes } from "@/lib/import/aiReview";
 import type { ImportItem } from "@/lib/import/items";
 import { reviewImportWithAi } from "./aiReviewAction";
 import type { Review, SetReview } from "./review";
@@ -14,8 +14,10 @@ export type AiReviewProgress = { isRunning: boolean; checked: number; total: num
 const IDLE: AiReviewProgress = { isRunning: false, checked: 0, total: 0, failed: [], error: "" };
 
 /**
- * "Review with AI": sends the questions the host hasn't decided on to AI in batches and attaches
- * what it finds to each one. Failed or skipped questions can be retried; nothing is approved.
+ * "Review all with AI": sends the questions the host hasn't decided on to AI in batches, and AI fixes what it
+ * finds: it fills or corrects answers (adding the right choice when no option is right any more) and wording.
+ * Its notes aren't shown; a fixed question is marked so the host checks the answer. Nothing is approved, and
+ * failed or skipped questions can be retried.
  */
 export function useAiReview(review: Review, setReview: SetReview, attention: ImportItem[]) {
   const [progress, setProgress] = useState<AiReviewProgress>(IDLE);
@@ -46,7 +48,23 @@ export function useAiReview(review: Review, setReview: SetReview, attention: Imp
         if (reviewed) found[item.index] = reviewed;
         else failed.push(item.index);
       });
-      if (Object.keys(found).length) setReview((current) => ({ ...current, aiReview: { ...current.aiReview, ...found } }));
+      if (Object.keys(found).length) {
+        setReview((current) => {
+          const edits = { ...current.edits };
+          const aiFilled = { ...current.aiFilled };
+          const aiReview = { ...current.aiReview };
+          batch.forEach((item) => {
+            const reviewed = found[item.index];
+            if (!reviewed) return;
+            const { draft, change } = withAllAiFixes(current.edits[item.index] ?? item.draft, reviewed.findings);
+            if (draft !== (current.edits[item.index] ?? item.draft)) edits[item.index] = draft;
+            if (change) aiFilled[item.index] = change;
+            // Reviewed and fixed: nothing left to explain.
+            aiReview[item.index] = { findings: [] };
+          });
+          return { ...current, edits, aiFilled, aiReview };
+        });
+      }
       setProgress((current) => ({
         ...current,
         checked: current.checked + batch.length,

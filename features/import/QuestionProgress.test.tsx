@@ -11,8 +11,6 @@ function renderProgress(overrides: Partial<React.ComponentProps<typeof QuestionP
     total: 50,
     reviewed: 12,
     needLook: 3,
-    cleanCount: 35,
-    onApproveAll: vi.fn(),
     bulk: null,
     onUndoApproveAll: vi.fn(),
     reviewableCount: 38,
@@ -35,8 +33,8 @@ describe("QuestionProgress", () => {
   it("shows AI's progress while it checks", () => {
     renderProgress({ ai: { ...idle, isRunning: true, checked: 15, total: 38 } });
     expect(screen.getByRole("status")).toHaveTextContent("AI is checking 38 questions: 15 done…");
-    expect(screen.getByRole("button", { name: "Review with AI" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Approve all" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Review all with AI" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Approve all/ })).not.toBeInTheDocument();
   });
 
   it("reports Approve all with undo", async () => {

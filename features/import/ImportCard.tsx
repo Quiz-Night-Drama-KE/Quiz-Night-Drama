@@ -26,8 +26,6 @@ type ImportCardProps = {
   /** AI reviewed it and found nothing. */
   isAiChecked: boolean;
   onMove: (step: number) => void;
-  /** Jumps to the next undecided question that needs a look; absent when there's none. */
-  onNextNeedingLook?: () => void;
   onEdit: (draft: QuestionDraft) => void;
   onDecide: (decision: Decision) => void;
   onApplyFix: (position: number) => void;
@@ -41,7 +39,7 @@ type ImportCardProps = {
   onAiFixAndApprove?: () => void;
 };
 
-const AI_FIX_LABEL: Record<AiChange, string> = { answer: "AI-fill & approve", update: "AI-update & approve" };
+const AI_FIX_LABEL: Record<AiChange, string> = { answer: "Review with AI & approve", update: "AI-update & approve" };
 
 const AI_CHANGE_NOTE: Record<AiChange, string> = {
   answer: "Answer filled in by AI. Check it’s right.",
@@ -63,7 +61,7 @@ const SHORTCUTS: Record<string, Decision> = { k: "approve", l: "reject" };
 
 /** One question to review: its text, anything open on it, its answer, and keep or leave out. */
 export function ImportCard(props: Readonly<ImportCardProps>) {
-  const { item, position, total, decision, isLeftOutByDefault = false, issues, isAiChecked, onMove, onNextNeedingLook, onEdit, onDecide, onApplyFix, aiChange, aiSource, aiFix, isAiFixing = false, onAiFixAndApprove } = props;
+  const { item, position, total, decision, isLeftOutByDefault = false, issues, isAiChecked, onMove, onEdit, onDecide, onApplyFix, aiChange, aiSource, aiFix, isAiFixing = false, onAiFixAndApprove } = props;
   const answerId = useId();
   const { draft } = item;
   const hasAnswerField = !!draft.text && draft.type !== "info";
@@ -82,6 +80,7 @@ export function ImportCard(props: Readonly<ImportCardProps>) {
   }, [onDecide, isAiFixing]);
 
   const canAiFix = !!aiFix && decision !== "approve" && !!onAiFixAndApprove;
+  const firstFixableIssue = issues.findIndex((issue) => issue.kind !== "duplicate");
 
   return (
     <article aria-label={`Question ${position + 1} of ${total}`} className="grid gap-3">
@@ -112,11 +111,6 @@ export function ImportCard(props: Readonly<ImportCardProps>) {
           )}
         </div>
         <div className="flex items-center gap-1">
-          {onNextNeedingLook && (
-            <Button variant="ghost" size="sm" onClick={onNextNeedingLook}>
-              Next that needs a look
-            </Button>
-          )}
           <Button variant="ghost" size="icon-sm" aria-label="Previous question" disabled={position === 0} onClick={() => onMove(-1)}>
             <ChevronLeftIcon aria-hidden />
           </Button>
@@ -130,7 +124,7 @@ export function ImportCard(props: Readonly<ImportCardProps>) {
 
       {issues.length > 0 && (
         <ul aria-label="Needs a look" className="grid gap-1.5 text-[0.92rem]">
-          {issues.map((issue) => (
+          {issues.map((issue, issueIndex) => (
             <li key={`${issue.kind}-${issue.finding?.position ?? ""}`} className="flex gap-2">
               <WarningIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" />
               <div className="grid min-w-0 gap-1">
@@ -143,12 +137,21 @@ export function ImportCard(props: Readonly<ImportCardProps>) {
                     <CollapsibleContent className="basis-full pt-1 text-ink-700">“{issue.detail}”</CollapsibleContent>
                   </Collapsible>
                 ) : (
-                  <p className="text-ink-700">
-                    <b className="text-ink-900">{issue.label}</b>
-                    {issue.detail && <>: {issue.detail}</>}
-                    {issue.finding?.fix?.text && <> Suggested wording: “{issue.finding.fix.text}”.</>}
-                    {issue.finding?.fix?.answer && <> Suggested answer: “{issue.finding.fix.answer}”.</>}
-                  </p>
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <p className="text-ink-700">
+                      <b className="text-ink-900">{issue.label}</b>
+                      {issue.detail && <>: {issue.detail}</>}
+                      {issue.finding?.fix?.text && <> Suggested wording: “{issue.finding.fix.text}”.</>}
+                      {issue.finding?.fix?.answer && <> Suggested answer: “{issue.finding.fix.answer}”.</>}
+                    </p>
+                    {/* The one-click AI fix sits on the line of the first issue it fixes. */}
+                    {canAiFix && issueIndex === firstFixableIssue && (
+                      <Button variant="link" size="sm" disabled={isAiFixing} onClick={onAiFixAndApprove}>
+                        {isAiFixing ? <LoaderCircleIcon aria-hidden className="animate-spin" /> : <SparklesIcon aria-hidden />}
+                        {isAiFixing ? "AI is working…" : AI_FIX_LABEL[aiFix]}
+                      </Button>
+                    )}
+                  </div>
                 )}
                 {issue.finding && canApplyFix(draft, issue.finding) && (
                   <Button variant="link" size="sm" className="justify-self-start" onClick={() => onApplyFix(issue.finding!.position)}>
@@ -158,7 +161,7 @@ export function ImportCard(props: Readonly<ImportCardProps>) {
               </div>
             </li>
           ))}
-          {canAiFix && (
+          {canAiFix && firstFixableIssue === -1 && (
             <li className="pl-6">
               <Button variant="link" size="sm" disabled={isAiFixing} onClick={onAiFixAndApprove}>
                 {isAiFixing ? <LoaderCircleIcon aria-hidden className="animate-spin" /> : <SparklesIcon aria-hidden />}

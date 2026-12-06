@@ -8,7 +8,7 @@ import { useConfirmDiscard } from "@/components/ui/unsaved-changes";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { ImportCard } from "./ImportCard";
 import { ImportedSummary } from "./ImportedSummary";
-import { ImportSummary } from "./ImportSummary";
+import { LeftOutList } from "./ImportSummary";
 import { QuestionProgress } from "./QuestionProgress";
 import { QuizDetails } from "./QuizDetails";
 import { FreshnessFailure } from "./FreshnessFailure";
@@ -19,7 +19,8 @@ import { StageHeading, Steps } from "./Steps";
 import { useFreshnessCheck } from "./useFreshnessCheck";
 import { useReviewActions } from "./useReviewActions";
 import { useAiReview } from "./useAiReview";
-import { cleanUndecided, itemIssues, nextNeedingLook, undecidedItems } from "./issues";
+import { cleanUndecided, itemIssues, undecidedItems } from "./issues";
+import { AiReviewRunning } from "./AiReviewRunning";
 
 type ReviewStepProps = { review: Review; setReview: SetReview; onRestart: () => void; onImported: () => void; onClose: () => void };
 
@@ -81,10 +82,22 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
 
   if (stage === "review" && item) {
     const needLook = undecidedItems(attention, review).filter((candidate) => itemIssues(candidate, review).length > 0).length;
-    const nextLook = nextNeedingLook(attention, review, position);
     const isAllDecided = undecided === 0;
     const autoItems = attention.filter((candidate) => isLeftOutByDefault(candidate, review.decisions));
     const autoLeftOut = { duplicates: autoItems.filter((candidate) => candidate.status === "duplicate").length, missing: autoItems.filter((candidate) => candidate.status === "missing").length };
+    const cleanCount = cleanUndecided(attention, review).length;
+    // While AI reviews, only its progress shows: nothing to decide until it's done.
+    if (aiReview.progress.isRunning) {
+      return (
+        <>
+          <StageHeading title={`Review ${plural(attention.length, "question")}`} step={3} />
+          <AiReviewRunning checked={aiReview.progress.checked} total={aiReview.progress.total} />
+          <DialogFooter>
+            <Button disabled>Reviewing…</Button>
+          </DialogFooter>
+        </>
+      );
+    }
     return (
       <>
         <StageHeading title={`Review ${plural(attention.length, "question")}`} step={3} />
@@ -94,8 +107,6 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
             reviewed={attention.length - autoItems.length - undecided}
             autoLeftOut={autoLeftOut}
             needLook={needLook}
-            cleanCount={cleanUndecided(attention, review).length}
-            onApproveAll={approveAll}
             bulk={bulk}
             onUndoApproveAll={undoApproveAll}
             reviewableCount={aiReview.reviewableCount}
@@ -113,7 +124,6 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
             issues={itemIssues(item, review)}
             isAiChecked={review.aiReview[item.index]?.findings.length === 0}
             onMove={(step) => setReview((current) => ({ ...current, current: position + step }))}
-            onNextNeedingLook={nextLook !== -1 && nextLook !== position ? () => setReview((current) => ({ ...current, current: nextLook })) : undefined}
             aiChange={review.aiFilled[item.index]}
             aiSource={review.aiSources[item.index]}
             aiFix={aiFixFor(item)}
@@ -130,6 +140,11 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
           <Button variant="outline" onClick={() => setStage("details")}>
             Back
           </Button>
+          {!isAllDecided && cleanCount > 0 && (
+            <Button variant="outline" onClick={approveAll}>
+              Approve all ({cleanCount})
+            </Button>
+          )}
           <Button variant={isAllDecided ? "default" : "outline"} onClick={() => setStage("import")} disabled={!isAllDecided}>
             {isAllDecided ? "Continue" : `${undecided} left to review`}
           </Button>
@@ -138,18 +153,19 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
     );
   }
 
-  const reviewedApproved = approved.filter((candidate) => candidate.status !== "ready").length;
-  const readyApproved = approved.length - reviewedApproved;
   return (
     <>
       <div className="grid gap-2.5">
         <DialogTitle>{approved.length ? `Import ${plural(approved.length, "question")}` : "Nothing to import"}</DialogTitle>
         <Steps step={4} />
       </div>
-      <p className="-mt-1 text-ink-700">
-        {approved.length ? <>Into “{review.title}”.</> : "Every question is left out. Go back and keep the ones you want."}
-      </p>
-      <ImportSummary readyCount={readyApproved} reviewedApproved={reviewedApproved} leftOut={leftOut} />
+      {/* One calm sentence, then the left-out questions behind a link. */}
+      <div className="grid gap-1">
+        <p className="text-ink-700">
+          {approved.length ? <>They go into “{review.title}”.{leftOut.length > 0 && ` ${leftOut.length} left out.`}</> : "Every question is left out. Go back and keep the ones you want."}
+        </p>
+        <LeftOutList leftOut={leftOut} />
+      </div>
       <FreshnessFailure failedCount={freshnessCheck.failedCount} total={freshnessCheck.total} />
       <FormMessage>{error}</FormMessage>
       <DialogFooter>

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { normalizeAnswer, parseNumber } from "@/lib/questions/normalize";
 import type { QuestionDraft } from "@/lib/questions/types";
+import { withNewAnswer } from "./items";
 
 /** Questions per AI request when reviewing an import: small enough to stay quick, big enough to keep calls few. */
 export const AI_REVIEW_BATCH = 15;
@@ -56,7 +57,8 @@ export function aiReviewPrompt(questions: AiReviewQuestion[], playedOn: string, 
 - "ambiguous": more than one defensible answer, or unclear when read aloud once.
 - "dated": the answer may have changed since it was asked (title holders, records, "current" anything).
 For each finding write "note": one short sentence for the host. Give a fix only when you're confident:
-"fixed_question": the corrected question wording ("" to keep it); "fixed_answer": the correct answer ("" to keep it). For button questions, fixed_answer must be exactly one of the options.
+"fixed_question": the corrected question wording ("" to keep it); "fixed_answer": the correct answer ("" to keep it). For button questions, fixed_answer is one of the options, or, when the answer has changed and no option is right any more, today's correct answer (it will be added as an option).
+Always give fixed_answer for a missing or wrong answer, and for a dated one give today's answer.
 A question with no problems gets an empty findings list. Prefer no finding to a guess.
 Return one result per question, with "n" matching its number.
 
@@ -116,7 +118,8 @@ function withAnswer(draft: QuestionDraft, answer: string): QuestionDraft | null 
   switch (draft.type) {
     case "button": {
       const option = (draft.options ?? []).find((candidate) => normalizeAnswer(candidate) === normalizeAnswer(answer));
-      return option ? { ...draft, answer: option } : null;
+      // No option is right any more: the correct answer goes in as a choice, the old answer stays as a distractor.
+      return option ? { ...draft, answer: option } : withNewAnswer(draft, answer);
     }
     case "typeanswer":
       return { ...draft, answer };
@@ -133,3 +136,20 @@ function withAnswer(draft: QuestionDraft, answer: string): QuestionDraft | null 
 
 /** Whether a fix can be applied in one click. */
 export const canApplyFix = (draft: QuestionDraft, finding: AiFinding): boolean => !!finding.fix && withAiFix(draft, finding.fix) !== null;
+
+/**
+ * Applies every fix AI could make to a question, in order, and says what changed: "update" when an
+ * out-of-date answer was replaced, "answer" when the answer was filled or corrected, null when it only
+ * changed wording or nothing.
+ */
+export function withAllAiFixes(draft: QuestionDraft, findings: AiFinding[]): { draft: QuestionDraft; change: "answer" | "update" | null } {
+  let next = draft;
+  let change: "answer" | "update" | null = null;
+  for (const finding of findings) {
+    const fixed = finding.fix && withAiFix(next, finding.fix);
+    if (!fixed) continue;
+    next = fixed;
+    if (finding.fix?.answer) change = finding.kind === "dated" || change === "update" ? "update" : "answer";
+  }
+  return { draft: next, change };
+}

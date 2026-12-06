@@ -130,14 +130,11 @@ describe("ImportDialog", () => {
     expect(within(screen.getByRole("article")).getByText("Kept")).toBeInTheDocument();
     await toImport();
     expect(screen.getByRole("heading", { name: "Import 2 questions" })).toBeInTheDocument();
-    expect(screen.getByText("Into “Quiz on 18 Apr 2020”.")).toBeInTheDocument();
-    const summary = screen.getByRole("region", { name: "Summary" });
-    const count = (label: string) => within(summary).getByText(label).nextElementSibling?.textContent;
-    expect(count("Ready as they were")).toBe("1");
-    expect(count("Approved after review")).toBe("1");
-    expect(count("Left out")).toBe("2");
-    await userEvent.click(within(summary).getByRole("button", { name: "Show the 2 questions left out" }));
-    expect(within(summary).getByRole("list", { name: "Left out" })).toHaveTextContent("Name a Kenyan lake");
+    // One calm sentence, the left-out questions behind a link.
+    expect(screen.getByText("They go into “Quiz on 18 Apr 2020”. 2 left out.")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Summary" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Show the 2 questions left out" }));
+    expect(screen.getByRole("list", { name: "Left out" })).toHaveTextContent("Name a Kenyan lake");
     await userEvent.click(screen.getByRole("button", { name: "Import 2 questions" }));
 
     await waitFor(() => expect(importQuiz).toHaveBeenCalledTimes(1));
@@ -251,35 +248,39 @@ describe("ImportDialog", () => {
       reviewImportWithAi.mockReset();
     });
 
-    it("can't approve in bulk while every question still needs a look", async () => {
+    it("offers no bulk approve while every question still needs a look", async () => {
       await uploadAndReview();
       expect(progressLine()).toBe("0 of 3 reviewed, 3 need a look");
-      expect(screen.getByRole("button", { name: "Approve all" })).toBeDisabled();
+      expect(screen.queryByRole("button", { name: /Approve all/ })).not.toBeInTheDocument();
     });
 
-    it("attaches AI's findings, marks clean ones AI checked, and never approves", async () => {
-      reviewImportWithAi.mockResolvedValue({
-        results: [{ findings: [] }, { findings: [] }, { findings: [{ kind: "dated", note: "Ivory Coast won in 2024.", fix: { answer: "Ivory Coast" } }] }],
-      });
+    it("shows only AI's progress while it works, then fills in the answers itself, without notes", async () => {
+      let finish: (value: never) => void = () => {};
+      reviewImportWithAi.mockReturnValue(new Promise((resolve) => (finish = resolve)));
       await uploadAndReview();
-      await userEvent.click(screen.getByRole("button", { name: "Review with AI" }));
+      await userEvent.click(screen.getByRole("button", { name: "Review all with AI" }));
 
-      expect(await screen.findByText(/AI checked 3 questions/)).toBeInTheDocument();
-      expect(reviewImportWithAi).toHaveBeenCalledTimes(1);
+      // Nothing to decide while it runs: no card, no Back, no Approve all.
+      expect(await screen.findByRole("region", { name: "AI review" })).toHaveTextContent("0 of 3 checked");
+      expect(screen.queryByRole("article")).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Back" })).not.toBeInTheDocument();
+
+      finish(({ results: [{ findings: [] }, { findings: [] }, { findings: [{ kind: "dated", note: "Ivory Coast won in 2024.", fix: { answer: "Ivory Coast" } }] }] }) as never);
+      expect(await screen.findByText(/AI reviewed 3 questions and filled in the answers it could/)).toBeInTheDocument();
       expect(reviewImportWithAi.mock.calls[0][0]).toMatchObject({ playedOn: "2020-04-18", questions: [{ type: "typeanswer", text: "Who is the current Kenyan president?", answer: "William Ruto", options: [] }, {}, {}] });
-      expect(within(screen.getByRole("article")).getByText("AI checked")).toBeInTheDocument();
-      expect(progressLine()).toBe("0 of 3 reviewed, 1 needs a look");
+      expect(progressLine()).toBe("0 of 3 reviewed");
 
-      await userEvent.click(screen.getByRole("button", { name: "Approve all" }));
-      expect(screen.getByRole("status")).toHaveTextContent("2 approved. 1 needs a look.");
-      expect(progressLine()).toBe("2 of 3 reviewed, 1 needs a look");
-      // It moves to the one that's left, with AI's suggested fix one click away.
+      // Approve all sits in the footer, beside Back.
+      const approveAll = screen.getByRole("button", { name: "Approve all (3)" });
+      expect(approveAll.previousElementSibling).toHaveTextContent("Back");
+      await userEvent.click(screen.getByRole("button", { name: "Next question" }));
+      await userEvent.click(screen.getByRole("button", { name: "Next question" }));
       const card = screen.getByRole("article", { name: "Question 3 of 3" });
-      expect(card).toHaveTextContent("May be out of date: Ivory Coast won in 2024.");
-      await userEvent.click(within(card).getByRole("button", { name: "Use suggestion" }));
       expect(within(card).getByLabelText("Correct answer")).toHaveValue("Ivory Coast");
-      expect(within(card).queryByRole("list", { name: "Needs a look" })).not.toBeInTheDocument();
+      expect(card).not.toHaveTextContent("Ivory Coast won in 2024.");
 
+      await userEvent.click(approveAll);
+      expect(screen.getByRole("status")).toHaveTextContent("3 approved.");
       await userEvent.click(screen.getByRole("button", { name: "Undo" }));
       expect(progressLine()).toBe("0 of 3 reviewed");
     });
@@ -287,21 +288,21 @@ describe("ImportDialog", () => {
     it("keeps what AI did return when it skips a question, and retries only the skipped one", async () => {
       reviewImportWithAi.mockResolvedValueOnce({ results: [{ findings: [] }, null, { findings: [] }] }).mockResolvedValueOnce({ results: [{ findings: [] }] });
       await uploadAndReview();
-      await userEvent.click(screen.getByRole("button", { name: "Review with AI" }));
+      await userEvent.click(screen.getByRole("button", { name: "Review all with AI" }));
 
       expect(await screen.findByText(/AI couldn’t check 1 question\./)).toBeInTheDocument();
       await userEvent.click(screen.getByRole("button", { name: "Try again" }));
 
       await waitFor(() => expect(reviewImportWithAi).toHaveBeenCalledTimes(2));
       expect(reviewImportWithAi.mock.calls[1][0].questions).toEqual([expect.objectContaining({ text: "Who is the current Miss Kenya?" })]);
-      expect(await screen.findByText(/AI checked 1 question\./)).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Approve all" })).toBeEnabled();
+      expect(await screen.findByText(/AI reviewed 1 question and filled/)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Approve all (3)" })).toBeEnabled();
     });
 
     it("explains a failed AI review calmly and leaves every question to the host", async () => {
       reviewImportWithAi.mockResolvedValue({ error: "AI is busy right now. Wait a minute and try again." });
       await uploadAndReview();
-      await userEvent.click(screen.getByRole("button", { name: "Review with AI" }));
+      await userEvent.click(screen.getByRole("button", { name: "Review all with AI" }));
 
       const warning = await screen.findByText(/AI couldn’t check 3 questions\. AI is busy right now/);
       expect(warning.closest("[data-slot=notice]")).toHaveAttribute("data-tone", "warning");
@@ -500,11 +501,11 @@ describe("ImportDialog", () => {
       const card = await screen.findByRole("article", { name: "Question 1 of 1" });
       // Typing an answer that isn't an option is only for out-of-date questions.
       expect(within(card).queryByRole("button", { name: "Answer not in the list?" })).not.toBeInTheDocument();
-      await userEvent.click(within(card).getByRole("button", { name: "AI-fill & approve" }));
+      await userEvent.click(within(card).getByRole("button", { name: "Review with AI & approve" }));
 
       expect(await within(card).findByRole("button", { name: "Keep" })).toHaveAttribute("aria-pressed", "true");
       expect(card).toHaveTextContent("Answer filled in by AI");
-      expect(within(card).queryByRole("button", { name: "AI-fill & approve" })).not.toBeInTheDocument();
+      expect(within(card).queryByRole("button", { name: "Review with AI & approve" })).not.toBeInTheDocument();
     });
 
     const missUniverse = [
