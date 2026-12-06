@@ -4,7 +4,6 @@ import { CheckIcon, CopyIcon, ExternalLinkIcon, MonitorIcon, RefreshCwIcon, Tras
 import { useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { PageTip } from "@/features/onboarding/PageTip";
 import { newPin, removeTeam } from "./actions";
 import { formatPin } from "./hostHelpers";
 import type { HostGame } from "./queries";
@@ -81,10 +80,9 @@ export function HostLobby({ game, joinUrl, isPending, onError, onStart, withNoti
           />
         </div>
       </div>
-      <PageTip id="first-live-game" title="Your first live game" className="mb-0">
-        Teams join on their phones with the PIN, no app to install. After each question, show the leaderboard; ties go to the faster team.
-      </PageTip>
-      <p className="text-sm text-ink-600">The QR code and PIN are on the venue screen. One phone per team. Late teams can join after you start.</p>
+      <p className="text-sm text-ink-600">
+        Teams join on their phones with the PIN, no app to install. The QR code and PIN are on the venue screen. One phone per team. Late teams can join after you start. Ties go to the faster team.
+      </p>
       {game.playersPerTeam && <p className="text-sm text-ink-600">Teams of up to {game.playersPerTeam} players.</p>}
       <h2 className="font-bold">
         Teams ({game.maxTeams ? `${game.teams.length} of ${game.maxTeams}` : game.teams.length})

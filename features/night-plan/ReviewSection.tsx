@@ -6,7 +6,7 @@ import {
   Dialog,
   DialogContent,
 } from "@/components/ui/dialog";
-import { Notice } from "@/components/ui/notice";
+import { WarningIcon } from "@/components/icons";
 import { ReviewSteps } from "./ReviewSteps";
 import type { PlannedQuestion, PlannedRound } from "./queries";
 import { useReviewRequest } from "./reviewRequest";
@@ -50,25 +50,22 @@ export function ReviewSection({
   return (
     <>
       {outsideRounds.length > 0 && (
-        <Notice
-          tone="warning"
-          className="mt-6"
-          title={`${outsideRounds.length} question${outsideRounds.length === 1 ? "" : "s"} to review`}
-          action={
-            <Button
-              size="sm"
-              onClick={() => {
-                setScope(null);
-                setIsOpen(true);
-              }}
-            >
-              Review
-            </Button>
-          }
-        >
-          These aren’t in a round yet. Approve them before the night can go
-          live.
-        </Notice>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <p className="flex flex-wrap items-center gap-x-1.5 text-sm">
+            <WarningIcon aria-hidden className="size-4 shrink-0 text-warning" />
+            <b>{`${outsideRounds.length} question${outsideRounds.length === 1 ? "" : "s"} to review`}</b>
+            <span className="text-ink-600">These aren’t in a round yet. Approve them before the night can go live.</span>
+          </p>
+          <Button
+            size="sm"
+            onClick={() => {
+              setScope(null);
+              setIsOpen(true);
+            }}
+          >
+            Review
+          </Button>
+        </div>
       )}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent className="min-[860px]:w-[min(680px,calc(100vw-1.5rem))]">

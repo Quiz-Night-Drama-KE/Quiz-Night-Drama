@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Notice } from "@/components/ui/notice";
+import { WarningIcon } from "@/components/icons";
 import { Progress } from "@/components/ui/progress";
 import { FormMessage } from "@/features/auth/FormMessage";
 import type { PlannedQuestion, PlannedRound } from "./queries";
@@ -81,17 +81,16 @@ export function RoundCard({
       {toReview > 0 && (
         // Only this round's waiting questions: each round shows its own count.
         <div className="px-4 pb-3">
-          <Notice
-            tone="warning"
-            title={`${toReview} question${toReview === 1 ? "" : "s"} to review`}
-            action={
-              <Button size="sm" variant="outline" onClick={() => requestReview(round.id)}>
-                Review
-              </Button>
-            }
-          >
-            Approve them before the night can go live.
-          </Notice>
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <p className="flex flex-wrap items-center gap-x-1.5 text-sm">
+              <WarningIcon aria-hidden className="size-4 shrink-0 text-warning" />
+              <b>{`${toReview} question${toReview === 1 ? "" : "s"} to review`}</b>
+              <span className="text-ink-600">Approve them before the night can go live.</span>
+            </p>
+            <Button size="sm" variant="outline" onClick={() => requestReview(round.id)}>
+              Review
+            </Button>
+          </div>
         </div>
       )}
       {/* Success needs no message: the review window opens on the new questions and the count above shows them. */}

@@ -5,7 +5,6 @@ import { ImportDialog } from "@/features/import/ImportDialog";
 import { getBankOverview } from "@/features/question-bank/overviewActions";
 import { hasLibraryFilters, libraryHref, parseLibraryParams } from "@/features/question-bank/libraryParams";
 import { LibraryFilters } from "@/features/question-bank/LibraryFilters";
-import { LibraryNotices } from "@/features/question-bank/LibraryNotices";
 import { LibraryPager } from "@/features/question-bank/LibraryPager";
 import { LibraryQuestionList } from "@/features/question-bank/LibraryQuestionList";
 import { LIBRARY_PAGE_SIZE, listLibraryQuestions } from "@/features/question-bank/queries";
@@ -62,7 +61,6 @@ async function Questions({ searchParams }: Readonly<{ searchParams: SearchParams
   return (
     <>
       <QuestionsHeader actions={<ImportDialog variant="outline" />} />
-      <LibraryNotices untagged={overview.untagged} unchecked={overview.unchecked} />
       <LibraryFilters filters={filters} topics={overview.topics} total={library.total} />
       <div className="mt-3">
         {library.items.length ? (

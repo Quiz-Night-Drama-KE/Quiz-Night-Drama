@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/features/organizations/InvitationsBanner", () => ({ InvitationsBanner: () => null }));
+vi.mock("@/features/organizations/PendingInvitationsPrompt", () => ({ PendingInvitationsPrompt: () => null }));
 vi.mock("@/features/shell/CurrentCreateMenu", () => ({ CurrentCreateMenu: () => <button type="button">Create</button> }));
 vi.mock("@/features/shell/CurrentAccount", () => ({ CurrentAccount: () => <button type="button">Account</button> }));
 vi.mock("@/features/shell/SiteFooter", () => ({ SiteFooter: () => null }));

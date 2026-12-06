@@ -14,7 +14,6 @@ import { getPastQuiz } from "@/features/quiz/queries";
 import { listTopics, listVenues } from "@/features/nights/queries";
 import { ListSkeleton } from "@/features/shell/PageHeader";
 import { PRESET_TOPICS } from "@/lib/nights/topics";
-import { Notice } from "@/components/ui/notice";
 
 export const metadata: Metadata = { title: "Quiz night – Quiz Night Drama" };
 
@@ -41,9 +40,9 @@ async function NightPlanPage({ params }: Readonly<{ params: Params }>) {
       <NightHeader plan={plan} venues={venues} />
       <AiAllowance />
       {plan.unreadableCount > 0 && (
-        <Notice tone="warning" role="alert" className="mt-3">
+        <p className="mt-2 text-sm text-warning">
           {plan.unreadableCount} question{plan.unreadableCount === 1 ? " couldn’t" : "s couldn’t"} be read and {plan.unreadableCount === 1 ? "is" : "are"} hidden.
-        </Notice>
+        </p>
       )}
       <ReviewSection nightId={plan.id} pending={plan.pending} rounds={plan.rounds} />
       <section aria-labelledby="rounds-heading" className="mt-6 grid gap-3">

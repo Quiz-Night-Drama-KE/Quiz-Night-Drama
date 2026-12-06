@@ -114,12 +114,11 @@ describe("Questions page", () => {
     expect(screen.getAllByRole("link", { name: "Clear filters" })[0]).toHaveAttribute("href", "/questions");
   });
 
-  it("says AI is sorting and checking older questions in the background, with nothing to click", async () => {
+  it("shows no banner while AI sorts and checks older questions in the background", async () => {
     vi.mocked(getBankOverview).mockResolvedValue({ ...overview, untagged: 7, unchecked: 12 });
     vi.mocked(listLibraryQuestions).mockResolvedValue(page({ items: [item("a")], total: 1 }));
     await renderPage();
-    expect(screen.getByText("AI is tidying up your older questions")).toBeInTheDocument();
-    expect(screen.getByText(/sorting 7 questions into topics and checking 12 questions for out-of-date answers in the background/)).toBeInTheDocument();
+    expect(screen.queryByText("AI is tidying up your older questions")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Sort with AI|Check for out-of-date/ })).not.toBeInTheDocument();
   });
 

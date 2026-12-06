@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { UnsavedChangesProvider } from "@/components/ui/unsaved-changes";
-import { InvitationsBanner } from "@/features/organizations/InvitationsBanner";
+import { PendingInvitationsPrompt } from "@/features/organizations/PendingInvitationsPrompt";
 import { CurrentCreateMenu } from "@/features/shell/CurrentCreateMenu";
 import { CurrentAccount } from "@/features/shell/CurrentAccount";
 import { SiteFooter } from "@/features/shell/SiteFooter";
@@ -44,7 +44,7 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
       </header>
       <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 pt-6 pb-12 min-[860px]:px-6 min-[860px]:pt-7">
         <Suspense fallback={null}>
-          <InvitationsBanner />
+          <PendingInvitationsPrompt />
         </Suspense>
         {children}
       </main>

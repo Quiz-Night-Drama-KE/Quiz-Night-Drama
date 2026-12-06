@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ChevronLeftIcon, LockIcon, PlayIcon } from "@/components/icons";
 import { Chip } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { Notice } from "@/components/ui/notice";
 import { QuestionTypeChip } from "@/features/questions/questionTypes";
 import { kindOfQuestion } from "@/lib/questions/kinds";
 import { formatLongDate } from "@/lib/nights/dates";
@@ -19,26 +18,27 @@ export function LiveNightView({ plan }: Readonly<{ plan: NightPlan }>) {
         <ChevronLeftIcon aria-hidden className="size-4" />
         Nights
       </Link>
-      <div className="mb-4 grid gap-1">
-        <h1 className="font-display text-[clamp(1.8rem,4vw,2.4rem)] leading-tight font-extrabold">{plan.title}</h1>
-        <p className="text-ink-600">
-          {formatLongDate(plan.nightDate)}
-          {plan.venue && `, ${plan.venue}`}
-        </p>
+      {/* Live status sits in the header, not a banner: a chip, the way to the host controls, one quiet line. */}
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div className="grid gap-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="font-display text-[clamp(1.8rem,4vw,2.4rem)] leading-tight font-extrabold">{plan.title}</h1>
+            <Chip variant="warning" role="status">This night is live</Chip>
+          </div>
+          <p className="text-ink-600">
+            {formatLongDate(plan.nightDate)}
+            {plan.venue && `, ${plan.venue}`}
+          </p>
+          <p className="flex items-center gap-1.5 text-sm text-ink-600">
+            <LockIcon aria-hidden className="size-4 shrink-0" />
+            Rounds and questions are locked until the game ends, so what teams see can’t change mid-game.
+          </p>
+        </div>
+        <Link href="/live/game" className={buttonVariants()}>
+          <PlayIcon aria-hidden />
+          Open host controls
+        </Link>
       </div>
-      <Notice
-        tone="warning"
-        role="status"
-        title="This night is live"
-        action={
-          <Link href="/live/game" className={buttonVariants({ size: "sm" })}>
-            <PlayIcon aria-hidden />
-            Open host controls
-          </Link>
-        }
-      >
-        Its rounds and questions are locked until the game ends, so what teams see can’t change mid-game.
-      </Notice>
       <div className="mt-5 grid gap-3">
         {plan.rounds.map((round) => (
           <section key={round.id} aria-label={`Round ${round.number}: ${round.topic}`} className="rounded-md border border-ink-200 bg-white">
