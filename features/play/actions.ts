@@ -101,6 +101,7 @@ export async function submitAnswer(questionId: string, value: unknown): Promise<
   const supabase = await createClient();
   const { error } = await supabase.rpc("submit_answer", { team_token: token, answered_question_id: questionId, answer_payload: payload });
   if (error) {
+    if (error.code === "TNP10") return { error: "Slow down a moment, then try again." };
     if (error.code === "TNP07") return { error: "Time’s up for this question." };
     if (error.code === "TNP08") return { error: "Your answer is already locked in." };
     return { error: error.code === "TNP06" ? "Answers for this question are closed." : "Your answer couldn’t be saved. Try again." };
@@ -114,7 +115,7 @@ export async function flagMark(questionId: string, note: string): Promise<PlayRe
   if (!token || !z.uuid().safeParse(questionId).success) return { error: "This game has ended." };
   const supabase = await createClient();
   const { error } = await supabase.rpc("flag_mark", { team_token: token, flagged_question_id: questionId, flag_note: note.slice(0, 300) });
-  if (error) return { error: "Your flag couldn’t be sent. Try again." };
+  if (error) return { error: error.code === "TNP10" ? "Slow down a moment, then try again." : "Your flag couldn’t be sent. Try again." };
   return {};
 }
 
@@ -137,6 +138,7 @@ export async function submitCheckin(choice: number): Promise<PlayResult> {
   if (!Number.isInteger(choice) || choice < 0 || choice > 3) return { error: "Pick one of the answers." };
   const supabase = await createClient();
   const { error } = await supabase.rpc("submit_checkin", { team_token: token, picked: choice });
+  if (error?.code === "TNP10") return { error: "Slow down a moment, then try again." };
   if (error) return { error: error.code === "TNP06" ? "The check-in has closed." : "Your answer couldn’t be sent. Try again." };
   return {};
 }
