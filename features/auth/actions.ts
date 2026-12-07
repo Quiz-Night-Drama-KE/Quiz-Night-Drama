@@ -71,7 +71,8 @@ export async function signUp(_previous: AuthFormState, formData: FormData): Prom
     },
   });
   if (error) {
-    console.error("Sign-up failed", error.status, error.code, error.message);
+    // Not the message: Supabase can include the email address in it.
+    console.error("Sign-up failed", error.status, error.code);
     return { errors: { form: signUpErrorMessage(error) }, email: parsed.data.email };
   }
   return { done: true, email: parsed.data.email };
