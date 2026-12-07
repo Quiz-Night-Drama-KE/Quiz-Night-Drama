@@ -142,16 +142,15 @@ jobs:
     timeout-minutes: 10
     needs: [checks, database]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    # Holds SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF and SUPABASE_DB_PASSWORD; can require approval.
+    # Holds SUPABASE_DB_URL: the production Session pooler connection string, with the password
+    # (IPv4; GitHub's runners can't reach the direct IPv6 address). Can require approval.
     environment: production
     # Never cancel a migration halfway because a newer push arrived: queue it instead.
     concurrency:
       group: migrate-production
       cancel-in-progress: false
     env:
-      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
-      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
@@ -161,5 +160,5 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Apply new migrations
-        if: env.SUPABASE_ACCESS_TOKEN != ''
-        run: pnpm exec supabase db push --remote="$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+        if: env.SUPABASE_DB_URL != ''
+        run: pnpm exec supabase db push --remote="$SUPABASE_DB_URL"
