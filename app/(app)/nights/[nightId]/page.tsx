@@ -15,6 +15,9 @@ import { listTopics, listVenues } from "@/features/nights/queries";
 import { ListSkeleton } from "@/features/shell/PageHeader";
 import { PRESET_TOPICS } from "@/lib/nights/topics";
 
+/** AI drafting and checks (with web search) can take minutes; Vercel allows up to 300 seconds. */
+export const maxDuration = 300;
+
 export const metadata: Metadata = { title: "Quiz night – Quiz Night Drama" };
 
 type Params = Promise<{ nightId: string }>;

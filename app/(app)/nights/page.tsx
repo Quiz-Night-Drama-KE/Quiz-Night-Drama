@@ -12,6 +12,9 @@ import { manageableRoles } from "@/lib/account/members";
 import { getHost } from "@/lib/auth/host";
 import { EmptyState, ListSkeleton, PageHeader } from "@/features/shell/PageHeader";
 
+/** AI drafting and checks (with web search) can take minutes; Vercel allows up to 300 seconds. */
+export const maxDuration = 300;
+
 export const metadata: Metadata = { title: "Nights – Quiz Night Drama" };
 
 /** Every quiz night in one list: upcoming (drafts), live and past, whether run in the app or imported. */

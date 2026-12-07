@@ -12,6 +12,9 @@ import { EmptyState, ListSkeleton, PageHeader } from "@/features/shell/PageHeade
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 
+/** AI drafting and checks (with web search) can take minutes; Vercel allows up to 300 seconds. */
+export const maxDuration = 300;
+
 export const metadata: Metadata = { title: "Questions – Quiz Night Drama" };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
