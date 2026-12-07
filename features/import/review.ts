@@ -1,5 +1,5 @@
 import {
-  candidatesFromMyQuiz,
+  candidatesFromQuizCom,
   candidatesFromTable,
   classifyCandidates,
   completeQuestion,
@@ -7,7 +7,7 @@ import {
   type ImportItem,
   mostCommonDate,
 } from "@/lib/import/items";
-import { parseMyQuizExport } from "@/lib/import/my-quiz";
+import { parseQuizComExport } from "@/lib/import/quiz-com";
 import type { AiReviewResult } from "@/lib/import/aiReview";
 import type { Sheet } from "@/lib/import/spreadsheet";
 import { type ColumnMap, findHeaderRow, guessColumnMap } from "@/lib/import/table";
@@ -23,7 +23,7 @@ export type Review = {
   sheets: Sheet[];
   sheetIndex: number;
   library: string[];
-  /** Column choices for a plain table; MyQuiz exports don't need them. */
+  /** Column choices for a plain table; Quiz.com exports don't need them. */
   map: ColumnMap;
   title: string;
   isTitleTouched: boolean;
@@ -45,10 +45,10 @@ export type AiChange = "answer" | "update";
 
 export type SetReview = (update: (review: Review) => Review) => void;
 
-/** What a sheet holds: a MyQuiz export, or a table with a header row. */
+/** What a sheet holds: a Quiz.com export, or a table with a header row. */
 export function readSheet(sheet: Sheet) {
-  const myQuiz = parseMyQuizExport(sheet.rows);
-  if (myQuiz) return { kind: "myquiz" as const, myQuiz };
+  const quizCom = parseQuizComExport(sheet.rows);
+  if (quizCom) return { kind: "quizcom" as const, quizCom };
   const headerIndex = findHeaderRow(sheet.rows);
   return { kind: "table" as const, headers: sheet.rows[headerIndex] ?? [], rows: sheet.rows.slice(headerIndex + 1) };
 }
@@ -56,14 +56,14 @@ export function readSheet(sheet: Sheet) {
 export function startReview(fileName: string, sheets: Sheet[], sheetIndex: number, library: string[]): Review {
   const sheet = readSheet(sheets[sheetIndex]);
   const map = sheet.kind === "table" ? guessColumnMap(sheet.headers) : guessColumnMap([]);
-  const date = sheet.kind === "myquiz" ? sheet.myQuiz.date : mostCommonDate(sheet.rows, map);
+  const date = sheet.kind === "quizcom" ? sheet.quizCom.date : mostCommonDate(sheet.rows, map);
   return { fileName, sheets, sheetIndex, library, map, title: defaultQuizTitle(date), isTitleTouched: false, date, decisions: {}, edits: {}, aiFilled: {}, aiSources: {}, freshness: {}, aiReview: {}, current: 0 };
 }
 
 /** Items with the host's answer edits applied. A missing answer that's been added moves to review. */
 export function effectiveItems(review: Review): ImportItem[] {
   const sheet = readSheet(review.sheets[review.sheetIndex]);
-  const candidates = sheet.kind === "myquiz" ? candidatesFromMyQuiz(sheet.myQuiz) : candidatesFromTable(sheet.rows, review.map);
+  const candidates = sheet.kind === "quizcom" ? candidatesFromQuizCom(sheet.quizCom) : candidatesFromTable(sheet.rows, review.map);
   return classifyCandidates(candidates, review.library).map((classified) => {
     const item = withFreshness(classified, review.freshness);
     const edit = review.edits[item.index];

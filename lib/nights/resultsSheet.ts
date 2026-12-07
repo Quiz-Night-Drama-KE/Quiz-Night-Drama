@@ -20,7 +20,7 @@ export type NightResults = {
   answers: ResultsAnswer[];
 };
 
-/** The 11 leading columns, A to K, as in the MyQuiz results report. */
+/** The 11 leading columns, A to K, as in the Quiz.com results report. */
 export const LEADING_HEADERS = [
   "Nickname",
   "Consent for communications",
@@ -52,7 +52,7 @@ const text = (value: unknown): string => (typeof value === "string" || typeof va
 const pad = <T,>(cells: T[], fill: T): T[] => [...cells, ...Array<T>(Math.max(0, OPTION_COLUMNS - cells.length)).fill(fill)].slice(0, OPTION_COLUMNS);
 
 /**
- * How a question fills its 4 answer columns. MyQuiz only has 4-option choice questions, so the other
+ * How a question fills its 4 answer columns. Quiz.com only has 4-option choice questions, so the other
  * types are mapped like this:
  * - button (true/false included): one column per option in order (true/false uses 2 of the 4); the
  *   chosen option's column gets 1 when right, 0 when wrong.
@@ -116,7 +116,7 @@ function questionColumns(question: Question): { headers: string[]; cells: (value
 }
 
 /**
- * One night's results in the MyQuiz report layout: 4 header rows (title and questions, privacy
+ * One night's results in the Quiz.com report layout: 4 header rows (title and questions, privacy
  * reminder and question texts, "Answer 1..4", then column headers with the option texts), one row per
  * team by place, and an "Answered count" row. Each question takes 4 answer columns and a Score column.
  * A night without teams (an import) gets the header rows only.

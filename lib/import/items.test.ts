@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { candidatesFromMyQuiz, candidatesFromTable, classifyCandidates, completeQuestion, defaultQuizTitle, mostCommonDate } from "./items";
+import { candidatesFromQuizCom, candidatesFromTable, classifyCandidates, completeQuestion, defaultQuizTitle, mostCommonDate } from "./items";
 import { findHeaderRow, guessColumnMap } from "./table";
 
 const table = [
@@ -59,7 +59,7 @@ describe("reading a question table", () => {
   });
 });
 
-describe("reading a MyQuiz export", () => {
+describe("reading a Quiz.com export", () => {
   const quiz = {
     date: "2020-04-18",
     players: 3,
@@ -70,7 +70,7 @@ describe("reading a MyQuiz export", () => {
       { text: "Hardest one?", options: ["A", "B", "C", "D"], correct: [], stats: { played: 3, correct: 0 } },
     ],
   };
-  const items = classifyCandidates(candidatesFromMyQuiz(quiz), []);
+  const items = classifyCandidates(candidatesFromQuizCom(quiz), []);
 
   it("makes Button and Checkbox questions and keeps the stats", () => {
     expect(items[0]).toMatchObject({ status: "ready", draft: { type: "button", answer: "Nairobi" }, stats: { played: 3, correct: 2 } });

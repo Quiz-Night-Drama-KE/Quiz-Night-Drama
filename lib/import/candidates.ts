@@ -1,18 +1,18 @@
-import type { MyQuizExport } from "@/lib/import/my-quiz";
+import type { QuizComExport } from "@/lib/import/quiz-com";
 import { normalizeAnswer, parseNumber } from "@/lib/questions/normalize";
 import type { QuestionDraft, QuestionType } from "@/lib/questions/types";
 import { type ColumnMap, splitList } from "./table";
 import { cellToIsoDate, cleanText, formatDay } from "./text";
 
-export type Candidate = { draft: QuestionDraft; stats?: MyQuizStats; note?: string; hasNoAnswer?: boolean; dateUsed?: string };
-type MyQuizStats = { played: number; correct: number };
+export type Candidate = { draft: QuestionDraft; stats?: QuizComStats; note?: string; hasNoAnswer?: boolean; dateUsed?: string };
+type QuizComStats = { played: number; correct: number };
 
 /** Wording that suggests the answer may have changed since the quiz was played. */
 const TIME_SENSITIVE =
   /\b(current|currently|reigning|right now|latest|recent|recently|this year|today|nowadays|at the moment)\b|\bthe last (olympic|world|season|election|edition|year|tournament)/i;
 
-/** MyQuiz questions are Button (one right option) or Checkbox (several). */
-export function candidatesFromMyQuiz(quiz: MyQuizExport): Candidate[] {
+/** Quiz.com questions are Button (one right option) or Checkbox (several). */
+export function candidatesFromQuizCom(quiz: QuizComExport): Candidate[] {
   return quiz.questions.map((question) => {
     const isCheckbox = question.correct.length > 1;
     const draft: QuestionDraft = isCheckbox

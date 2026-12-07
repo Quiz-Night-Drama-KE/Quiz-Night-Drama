@@ -4,7 +4,7 @@ import { buildResultsSheet, csvCell, LEADING_HEADERS, type NightResults, results
 const right = { autoCorrect: true, override: null };
 const wrong = { autoCorrect: false, override: null };
 
-/** Two button questions (the second the final bonus, worth 2) and two teams, like a MyQuiz report. */
+/** Two button questions (the second the final bonus, worth 2) and two teams, like a Quiz.com report. */
 const night: NightResults = {
   title: "Friday trivia",
   nightDate: "2020-04-18",

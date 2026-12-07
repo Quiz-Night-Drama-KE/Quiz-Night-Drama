@@ -19,7 +19,7 @@ export type NightSheet = { id: string; title: string; nightDate: string; rows: S
 type QuestionRow = { id: string; type: string; text: string; body: string | null; options: unknown; answer: unknown };
 
 /**
- * The results report of each chosen past night (played in the app or imported), in the MyQuiz
+ * The results report of each chosen past night (played in the app or imported), in the Quiz.com
  * layout. Only the host's own organization's nights; drafts and live nights are left out.
  */
 export async function exportNightResults(nightIds: string[]): Promise<{ error?: string; sheets?: NightSheet[] }> {

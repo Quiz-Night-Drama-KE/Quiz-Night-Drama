@@ -18,7 +18,7 @@ export type PastQuiz = {
   questionCount: number;
   /** Every question, numbered in quiz order. */
   questions: { id: string; number: number; question: Question | null; difficulty: ReturnType<typeof measuredDifficulty> }[];
-  /** The whole quiz, from recorded results (MyQuiz exports and closed nights). */
+  /** The whole quiz, from recorded results (Quiz.com exports and closed nights). */
   summary: {
     /** Share of answers that were right, or null when there are no results. */
     percentCorrect: number | null;

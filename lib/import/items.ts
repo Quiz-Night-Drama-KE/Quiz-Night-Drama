@@ -5,14 +5,14 @@ import { findDuplicate } from "./similarity";
 import { type Candidate } from "./candidates";
 import { formatDay } from "./text";
 
-export { candidatesFromMyQuiz, candidatesFromTable, mostCommonDate } from "./candidates";
+export { candidatesFromQuizCom, candidatesFromTable, mostCommonDate } from "./candidates";
 
 export type ImportStatus = "ready" | "review" | "duplicate" | "missing";
 
 export type ImportItem = {
   index: number;
   draft: QuestionDraft;
-  /** From MyQuiz results: how many players answered, and how many got it right. */
+  /** From Quiz.com results: how many players answered, and how many got it right. */
   stats?: { played: number; correct: number };
   status: ImportStatus;
   /** Why the item needs attention; "" when it's ready. */

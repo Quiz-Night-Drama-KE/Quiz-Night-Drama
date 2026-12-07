@@ -1,6 +1,6 @@
 import { cellToIsoDate, cleanText } from "./text";
 
-export type MyQuizQuestion = {
+export type QuizComQuestion = {
   text: string;
   options: string[];
   /** Options at least one player picked and scored on. Empty when nobody got it right. */
@@ -8,8 +8,8 @@ export type MyQuizQuestion = {
   stats: { played: number; correct: number };
 };
 
-export type MyQuizExport = {
-  questions: MyQuizQuestion[];
+export type QuizComExport = {
+  questions: QuizComQuestion[];
   /** The date the quiz was played, as "YYYY-MM-DD", or "" when the export has none. */
   date: string;
   players: number;
@@ -38,7 +38,7 @@ function optionColumns(optionRow: Cell[], start: number, end: number): number[] 
 }
 
 /** One question from its option columns, with the correct options worked out from what scored. */
-function readQuestion(questionRow: Cell[], optionRow: Cell[], players: Cell[][], columns: number[]): MyQuizQuestion | null {
+function readQuestion(questionRow: Cell[], optionRow: Cell[], players: Cell[][], columns: number[]): QuizComQuestion | null {
   if (!columns.length) return null;
   const text =
     cleanText(questionRow[columns[0]]) ||
@@ -60,13 +60,13 @@ function readQuestion(questionRow: Cell[], optionRow: Cell[], players: Cell[][],
 }
 
 /**
- * Reads a MyQuiz results export. Its layout: a row of "Answer 1..n" headers, the
+ * Reads a Quiz.com results export. Its layout: a row of "Answer 1..n" headers, the
  * question text in the row above it, the option texts in the row below it, then one
  * row per player where 1 means picked and right, 0 means picked and wrong.
  * The correct answers are worked out from which options scored. Player names and
- * emails are never returned. Returns null when the rows aren't a MyQuiz export.
+ * emails are never returned. Returns null when the rows aren't a Quiz.com export.
  */
-export function parseMyQuizExport(rows: Cell[][]): MyQuizExport | null {
+export function parseQuizComExport(rows: Cell[][]): QuizComExport | null {
   const isFirstAnswerHeader = (value: Cell) => /^answer\s*1$/i.test(cell(value));
   const answerRowIndex = rows.findIndex((row) => row.some(isFirstAnswerHeader));
   if (answerRowIndex < 1 || !rows[answerRowIndex + 1]) {
@@ -93,7 +93,7 @@ export function parseMyQuizExport(rows: Cell[][]): MyQuizExport | null {
       ? dateColumn + 1
       : optionRow.findIndex((value, index) => index > 0 && cell(value) && !isScoreColumn(value));
 
-  const questions: MyQuizQuestion[] = [];
+  const questions: QuizComQuestion[] = [];
   while (start >= 0 && start < optionRow.length) {
     const end = blockEnd(optionRow, start);
     const question = readQuestion(questionRow, optionRow, players, optionColumns(optionRow, start, end));

@@ -97,7 +97,7 @@ export function SetupChecklist({ state, venues, canInvite }: Readonly<SetupCheck
         <SetupStep
           number={2}
           title="Import past quizzes"
-          why="Bring in your old quizzes from MyQuiz or a spreadsheet, so you can reuse their questions."
+          why="Bring in your old quizzes from Quiz.com or a spreadsheet, so you can reuse their questions."
           isDone={state.hasImport}
           action={<ImportDialog renderTrigger={(open) => <Button variant="outline" onClick={open}>Import quizzes</Button>} />}
         />
