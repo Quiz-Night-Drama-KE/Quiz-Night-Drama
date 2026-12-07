@@ -18,7 +18,7 @@ from orgs;
 
 -- A game in its check-in (marking), and another org's game left open 13 hours ago.
 insert into public.games (id, org_id, night_id, pin, phase, current_round, shown, marked_rounds, updated_at)
-select '00000000-0000-4000-8000-00000000c7d1', org_id, '00000000-0000-4000-8000-00000000c7b1', '829176', 'marking', 0, 1, 1, now()
+select '00000000-0000-4000-8000-00000000c7d1'::uuid, org_id, '00000000-0000-4000-8000-00000000c7b1'::uuid, '829176', 'marking', 0, 1, 1, now()
 from orgs where user_id = '00000000-0000-4000-8000-00000000c7a1'
 union all
 select '00000000-0000-4000-8000-00000000c7d2', org_id, '00000000-0000-4000-8000-00000000c7b2', '829177', 'question', 0, 1, 0, now() - interval '13 hours'

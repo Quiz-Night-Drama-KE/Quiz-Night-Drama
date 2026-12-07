@@ -22,6 +22,10 @@ insert into public.games (id, org_id, night_id, pin, phase, current_round, shown
 select '00000000-0000-4000-8000-00000000b1d1', org_id, '00000000-0000-4000-8000-00000000b1b1', '829175', 'marking', 0, 1, 1
 from bulk_org;
 
+insert into public.game_questions (game_id, question_id, org_id, round_number, round_topic, position)
+select '00000000-0000-4000-8000-00000000b1d1', '00000000-0000-4000-8000-00000000b1c1', org_id, 0, 'Geography', 0
+from bulk_org;
+
 insert into public.teams (id, org_id, game_id, name, token_hash)
 select '00000000-0000-4000-8000-00000000b1e1'::uuid, org_id, '00000000-0000-4000-8000-00000000b1d1'::uuid, 'Brainiacs', private.hash_token('bulk-brainiacs')
 from bulk_org
