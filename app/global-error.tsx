@@ -1,10 +1,17 @@
 "use client";
 
 import "./globals.css";
+import * as Sentry from "@sentry/nextjs";
+import { useEffect } from "react";
 import { ErrorState } from "@/features/shell/ErrorState";
 
 /** Last resort, when even the root layout fails: it replaces the whole page, so it brings its own html and body. */
 export default function GlobalError({ error, retry }: Readonly<{ error: unknown; retry: () => void }>) {
+  // Report it: nothing else catches an error this high up.
+  useEffect(() => {
+    Sentry.captureException(error);
+  }, [error]);
+
   return (
     <html lang="en">
       <body className="min-h-dvh bg-white text-ink-900">
