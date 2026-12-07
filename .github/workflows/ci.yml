@@ -6,7 +6,7 @@
 #   3. database   applies every migration to a fresh Postgres and runs the database tests
 #   4. e2e        public pages, accessibility (axe) and phone-width checks against a production build
 #   5. full-game  a whole quiz night with two team phones; needs a dedicated test organization,
-#                 so it runs on main and on demand only (see "Continuous integration" in README.md)
+#                 so it runs on demand only for now (see "Continuous integration" in README.md)
 #   6. migrate    on main, after checks and database pass: applies new migrations to production
 #                 (skipped until the "production" environment has its Supabase secrets)
 # Actions are pinned to exact commits (tag in the comment); Dependabot keeps them up to date.
@@ -108,7 +108,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: checks
-    if: github.event_name != 'pull_request'
+    # Manual only until the separate quiz-night-test Supabase project exists (Actions → CI → Run workflow).
+    if: github.event_name == 'workflow_dispatch'
     # The "e2e" environment holds the test account; it can require approval before running.
     environment: e2e
     # Every value comes from the "e2e" environment's secrets, which point at the separate
