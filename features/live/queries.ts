@@ -7,6 +7,7 @@ import { leaderboard, roundResults, standings } from "@/lib/live/scoring";
 import type { GamePhase, RevealStep } from "@/lib/live/state";
 import { fromQuestionColumns } from "@/lib/questions/storage";
 import { maxPointsOf } from "@/lib/questions/music";
+import { selectAllPages } from "./liveActionHelpers";
 import { type GameAnswer, type GameDispute, type GameTeam, type HostGame, secondsLeft } from "./hostGameTypes";
 
 export * from "./hostGameTypes";
@@ -26,10 +27,13 @@ export async function getRunningGame(): Promise<HostGame | null> {
     .maybeSingle();
   if (!game) return null;
 
-  const [{ data: slots }, { data: teams }, { data: answers }, { data: disputes }, { data: votes }] = await Promise.all([
+  const [{ data: slots }, { data: teams }, answers, { data: disputes }, { data: votes }] = await Promise.all([
     supabase.from("game_questions").select("question_id, round_number, round_topic, position, points_multiplier").eq("game_id", game.id).order("round_number").order("position"),
     supabase.from("teams").select("id, name, avatar, colour").eq("game_id", game.id).order("joined_at"),
-    supabase.from("answers").select("team_id, question_id, payload, auto_correct, auto_points, override, override_points, is_close_match, answer_ms").eq("game_id", game.id),
+    // A busy night has more than the 1000 answers one request returns.
+    selectAllPages((from, to) =>
+      supabase.from("answers").select("team_id, question_id, payload, auto_correct, auto_points, override, override_points, is_close_match, answer_ms").eq("game_id", game.id).order("team_id").order("question_id").range(from, to),
+    ),
     supabase.from("disputes").select("id, team_id, question_id, note, status, reply").eq("game_id", game.id).order("created_at"),
     supabase.from("checkin_votes").select("choice").eq("game_id", game.id).eq("round_number", game.current_round),
   ]);

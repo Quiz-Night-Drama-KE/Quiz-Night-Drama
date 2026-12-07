@@ -872,6 +872,10 @@ export type Database = {
           team_token: string
         }[]
       }
+      host_mark_answers: {
+        Args: { marks: Json; target_game_id: string }
+        Returns: number
+      }
       host_show_leaderboard_early: {
         Args: {
           target_game_id: string

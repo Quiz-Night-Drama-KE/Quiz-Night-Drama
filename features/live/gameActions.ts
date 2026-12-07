@@ -42,15 +42,11 @@ export async function advance(gameId: string, step: HostStep): Promise<ActionRes
   );
   if ("error" in result) return { error: result.error };
 
-  if (step === "endRound") {
-    // Questions the host didn't reveal weren't asked: drop them so they never show or count.
-    await supabase.from("game_questions").delete().eq("game_id", gameId).eq("round_number", game.current_round).gte("position", game.shown);
-    const markError = await markRound(host, gameId, game.current_round);
-    if (markError) return { error: markError };
-  }
-
   const { state } = result;
-  const { error } = await supabase
+  const before = { phase: game.phase, current_round: game.current_round, shown: game.shown, marked_rounds: game.marked_rounds, leaderboard_shown: game.leaderboard_shown, extra_seconds: game.extra_seconds, revealed_at: game.revealed_at };
+  // Claim the step first: only move on from the state it was checked against, so a double-click
+  // or a second tab can't skip ahead, or redo the end of a round and wipe the host's marks.
+  const { data: claimed, error } = await supabase
     .from("games")
     .update({
       phase: state.phase,
@@ -64,11 +60,27 @@ export async function advance(gameId: string, step: HostStep): Promise<ActionRes
       ...(state.phase === "question" && (state.shown !== game.shown || state.currentRound !== game.current_round) ? { revealed_at: new Date().toISOString() } : {}),
     })
     .eq("id", gameId)
-    // Only move on from the state this step was checked against, so double-clicks can't skip ahead.
     .eq("phase", game.phase)
     .eq("shown", game.shown)
-    .eq("current_round", game.current_round);
+    .eq("current_round", game.current_round)
+    .select("id");
   if (error) return { error: "The game couldn’t move on. Try again." };
+  if (!claimed?.length) {
+    refresh();
+    return { error: "The game has already moved on, maybe from another tab." };
+  }
+
+  if (step === "endRound") {
+    // Questions the host didn't reveal weren't asked: drop them so they never show or count.
+    await supabase.from("game_questions").delete().eq("game_id", gameId).eq("round_number", game.current_round).gte("position", game.shown);
+    const markError = await markRound(host, gameId, game.current_round);
+    if (markError) {
+      // Put the round back so the host can end it again.
+      await supabase.from("games").update(before).eq("id", gameId).eq("phase", state.phase).eq("current_round", state.currentRound).eq("shown", state.shown);
+      refresh();
+      return { error: markError };
+    }
+  }
   refresh();
   return {};
 }

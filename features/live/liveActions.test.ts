@@ -27,7 +27,8 @@ const ROUND = "00000000-0000-4000-8000-000000000007";
 type Respond = Parameters<typeof fakeSupabase>[0];
 
 function signIn(respond?: Respond) {
-  const fake = fakeSupabase(respond);
+  // By default a guarded game update finds its row, as when no other tab got there first.
+  const fake = fakeSupabase((query) => respond?.(query) ?? (query.table === "games" && query.action === "update" ? { data: [{ id: GAME }] } : undefined));
   vi.mocked(getHost).mockResolvedValue({ supabase: fake.supabase, orgId: ORG, userId: "user-1", role: "owner", email: "host@example.com" } as never);
   return fake;
 }
@@ -246,30 +247,77 @@ describe("advance", () => {
   });
 
   it("marks the round automatically when it ends", async () => {
-    const { queries } = signIn((query) => {
+    const { queries, rpc } = signIn((query) => {
       if (isGameLoad(query)) return { data: runningGame() };
       if (query.table === "game_questions") return { data: [{ question_id: QUESTION, round_number: 0, position: 0 }] };
       if (query.table === "questions") return { data: [{ id: QUESTION, type: "typeanswer", text: "Capital?", body: null, options: null, answer: { value: "Nairobi", alts: [] } }] };
       if (query.table === "answers" && query.action === "select") return { data: [{ team_id: TEAM, question_id: QUESTION, payload: { value: "nairobi" } }] };
     });
     expect(await advance(GAME, "endRound")).toEqual({});
-    const mark = writes(queries, "answers", "update")[0];
-    expect(mark.payload).toEqual({ auto_correct: true, auto_points: null, is_close_match: false, override: null, override_points: null });
-    expect(hasEq(mark, "game_id", GAME)).toBe(true);
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpc).toHaveBeenCalledWith("host_mark_answers", {
+      target_game_id: GAME,
+      marks: [{ team_id: TEAM, question_id: QUESTION, auto_correct: true, auto_points: null, is_close_match: false }],
+    });
     expect(writes(queries, "games", "update")[0].payload).toMatchObject({ phase: "marking", marked_rounds: 1 });
   });
   it("marks a music answer with its points, 1 per part", async () => {
-    const { queries } = signIn((query) => {
+    const { queries, rpc } = signIn((query) => {
       if (isGameLoad(query)) return { data: runningGame() };
       if (query.table === "game_questions") return { data: [{ question_id: QUESTION, round_number: 0, position: 0 }] };
       if (query.table === "questions") return { data: [{ id: QUESTION, type: "music", text: "Name the song and the artist", body: null, options: null, answer: { clip: { videoId: "dQw4w9WgXcQ", start: 0, duration: 8 }, song: { answer: "Unbwogable", alts: [] }, artist: { answer: "Gidi Gidi Maji Maji", alts: [] } } }] };
       if (query.table === "answers" && query.action === "select") return { data: [{ team_id: TEAM, question_id: QUESTION, payload: { value: ["Unbwogable", "Sauti Sol"] } }] };
     });
     expect(await advance(GAME, "endRound")).toEqual({});
-    const mark = writes(queries, "answers", "update")[0];
-    expect(mark.payload).toEqual({ auto_correct: false, auto_points: 1, is_close_match: false, override: null, override_points: null });
-    expect(hasEq(mark, "game_id", GAME)).toBe(true);
+    expect(rpc).toHaveBeenCalledWith("host_mark_answers", {
+      target_game_id: GAME,
+      marks: [{ team_id: TEAM, question_id: QUESTION, auto_correct: false, auto_points: 1, is_close_match: false }],
+    });
     expect(writes(queries, "games", "update")[0].payload).toMatchObject({ phase: "marking", marked_rounds: 1 });
+  });
+
+  it("tells a second tab the round has already ended, without redoing the marks", async () => {
+    const { queries, rpc } = signIn((query) => {
+      if (isGameLoad(query)) return { data: runningGame() };
+      if (query.table === "game_questions") return { data: [{ question_id: QUESTION, round_number: 0, position: 0 }] };
+      // The other tab moved the game on first, so the guarded update matches no row.
+      if (query.table === "games" && query.action === "update") return { data: [] };
+    });
+    expect(await advance(GAME, "endRound")).toEqual({ error: "The game has already moved on, maybe from another tab." });
+    expect(writes(queries, "game_questions", "delete")).toHaveLength(0);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("puts the round back when its answers can't be marked, so it can be ended again", async () => {
+    const { queries, rpc } = signIn((query) => {
+      if (isGameLoad(query)) return { data: runningGame() };
+      if (query.table === "game_questions") return { data: [{ question_id: QUESTION, round_number: 0, position: 0 }] };
+      if (query.table === "questions") return { data: [{ id: QUESTION, type: "typeanswer", text: "Capital?", body: null, options: null, answer: { value: "Nairobi", alts: [] } }] };
+      if (query.table === "answers" && query.action === "select") return { data: [{ team_id: TEAM, question_id: QUESTION, payload: { value: "nairobi" } }] };
+    });
+    rpc.mockResolvedValue({ data: null, error: { message: "timeout" } });
+    expect(await advance(GAME, "endRound")).toEqual({ error: "Some answers couldn’t be marked. Try again." });
+    const [claim, undo] = writes(queries, "games", "update");
+    expect(claim.payload).toMatchObject({ phase: "marking" });
+    expect(undo.payload).toMatchObject({ phase: "question", current_round: 0, shown: 1, marked_rounds: 0 });
+    expect(hasEq(undo, "phase", "marking")).toBe(true);
+  });
+
+  it("reads answers a page at a time, past the 1000 one request returns", async () => {
+    const answer = (index: number) => ({ team_id: `team-${String(index).padStart(4, "0")}`, question_id: QUESTION, payload: { value: "nairobi" } });
+    const { queries, rpc } = signIn((query) => {
+      if (isGameLoad(query)) return { data: runningGame() };
+      if (query.table === "game_questions") return { data: [{ question_id: QUESTION, round_number: 0, position: 0 }] };
+      if (query.table === "questions") return { data: [{ id: QUESTION, type: "typeanswer", text: "Capital?", body: null, options: null, answer: { value: "Nairobi", alts: [] } }] };
+      if (query.table === "answers" && query.action === "select") {
+        const [, from] = query.filters.find(([method]) => method === "range") as [string, number, number];
+        return { data: Array.from({ length: from === 0 ? 1000 : 200 }, (_, index) => answer(from + index)) };
+      }
+    });
+    expect(await advance(GAME, "endRound")).toEqual({});
+    expect(writes(queries, "answers", "select")).toHaveLength(2);
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect((rpc.mock.calls[0][1] as { marks: unknown[] }).marks).toHaveLength(1200);
   });
 });
 
@@ -317,14 +365,17 @@ describe("showLeaderboard", () => {
 
   it("marks the question, doubling a bonus question's points, then puts the leaderboard on screen", async () => {
     const expired = new Date(Date.now() - 31_000).toISOString();
-    const { queries } = signIn((query) => {
+    const { queries, rpc } = signIn((query) => {
       if (isGameLoad(query)) return { data: { ...runningGame(), revealed_at: expired, question_seconds: 30 } };
       if (query.table === "game_questions") return { data: { question_id: QUESTION, points_multiplier: 2 } };
       if (query.table === "questions") return { data: [{ id: QUESTION, type: "typeanswer", text: "Capital?", body: null, options: null, answer: { value: "Nairobi", alts: [] } }] };
       if (query.table === "answers" && query.action === "select") return { data: [{ team_id: TEAM, question_id: QUESTION, payload: { value: "Nairobi" } }] };
     });
     expect(await showLeaderboard(GAME)).toEqual({});
-    expect(writes(queries, "answers", "update")[0].payload).toMatchObject({ auto_correct: true, auto_points: 2 });
+    expect(rpc).toHaveBeenCalledWith("host_mark_answers", {
+      target_game_id: GAME,
+      marks: [{ team_id: TEAM, question_id: QUESTION, auto_correct: true, auto_points: 2, is_close_match: false }],
+    });
     expect(writes(queries, "games", "update")[0].payload).toEqual({ leaderboard_shown: true, question_results: {} });
   });
 });

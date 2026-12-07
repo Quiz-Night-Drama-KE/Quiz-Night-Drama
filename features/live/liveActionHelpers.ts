@@ -39,32 +39,50 @@ export async function markQuestions(host: Host, gameId: string, slots: { questio
   const ids = slots.map((slot) => slot.question_id);
   if (!ids.length) return null;
   const multiplierOf = new Map(slots.map((slot) => [slot.question_id, slot.points_multiplier]));
-  const [{ data: rows }, { data: answers }] = await Promise.all([
+  const [{ data: rows }, answers] = await Promise.all([
     supabase.from("questions").select("id, type, text, body, options, answer").in("id", ids),
-    supabase.from("answers").select("team_id, question_id, payload").eq("game_id", gameId).in("question_id", ids),
+    selectAllPages((from, to) =>
+      supabase.from("answers").select("team_id, question_id, payload").eq("game_id", gameId).in("question_id", ids).order("team_id").order("question_id").range(from, to),
+    ),
   ]);
+  if (answers === null) return "Some answers couldn’t be marked. Try again.";
   const questions = new Map((rows ?? []).map((row) => [row.id, fromQuestionColumns(row)]));
-  for (const answer of answers ?? []) {
+  const marks = [];
+  for (const answer of answers) {
     const question = questions.get(answer.question_id);
     if (!question || question.type === "info") continue;
     const { correct, isCloseMatch, points } = markAnswer(answer.payload, question);
     const multiplier = multiplierOf.get(answer.question_id) ?? 1;
-    const { error } = await supabase
-      .from("answers")
-      .update({
-        auto_correct: correct,
-        // Only questions worth more than 1 need points; for the rest, right means 1.
-        auto_points: maxPointsOf(question) * multiplier > 1 ? points * multiplier : null,
-        is_close_match: isCloseMatch,
-        override: null,
-        override_points: null,
-      })
-      .eq("game_id", gameId)
-      .eq("team_id", answer.team_id)
-      .eq("question_id", answer.question_id);
-    if (error) return "Some answers couldn’t be marked. Try again.";
+    marks.push({
+      team_id: answer.team_id,
+      question_id: answer.question_id,
+      auto_correct: correct,
+      // Only questions worth more than 1 need points; for the rest, right means 1.
+      auto_points: maxPointsOf(question) * multiplier > 1 ? points * multiplier : null,
+      is_close_match: isCloseMatch,
+    });
   }
-  return null;
+  if (!marks.length) return null;
+  // One call saves every mark, and clears any host change.
+  const { error } = await supabase.rpc("host_mark_answers", { target_game_id: gameId, marks });
+  return error ? "Some answers couldn’t be marked. Try again." : null;
+}
+
+/** The most rows Supabase returns from one request. */
+export const PAGE_SIZE = 1000;
+
+/**
+ * Reads every row of a query, a page at a time, since Supabase silently stops at 1000 rows.
+ * The query must have a stable order. Returns null if any page fails.
+ */
+export async function selectAllPages<Row>(page: (from: number, to: number) => PromiseLike<{ data: Row[] | null; error: unknown }>): Promise<Row[] | null> {
+  const rows: Row[] = [];
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await page(from, from + PAGE_SIZE - 1);
+    if (error) return null;
+    rows.push(...(data ?? []));
+    if (!data || data.length < PAGE_SIZE) return rows;
+  }
 }
 
 /** Adds a team's typed answer to the question's accepted answers. */

@@ -2,7 +2,7 @@
 
 import { getHost } from "@/lib/auth/host";
 import { isMarkedCorrect } from "@/lib/live/scoring";
-import { id, loadGame, refresh, SIGNED_OUT, type ActionResult } from "./liveActionHelpers";
+import { id, loadGame, refresh, selectAllPages, SIGNED_OUT, type ActionResult } from "./liveActionHelpers";
 
 /**
  * Closes a finished night: records where each question was used (so it isn't
@@ -17,15 +17,16 @@ export async function closeGame(gameId: string): Promise<ActionResult> {
   const game = await loadGame(host, gameId);
   if (!game || game.phase !== "final") return { error: "Finish the quiz before closing the night." };
 
-  const [{ count: openDisputes }, { data: slots }, { data: teams }, { data: answers }, { data: night }] = await Promise.all([
+  const [{ count: openDisputes }, { data: slots }, { data: teams }, answers, { data: night }] = await Promise.all([
     supabase.from("disputes").select("id", { count: "exact", head: true }).eq("game_id", gameId).eq("status", "open"),
     supabase.from("game_questions").select("question_id, org_id").eq("game_id", gameId),
     supabase.from("teams").select("id").eq("game_id", gameId),
-    supabase.from("answers").select("question_id, auto_correct, override").eq("game_id", gameId),
+    selectAllPages((from, to) => supabase.from("answers").select("team_id, question_id, auto_correct, override").eq("game_id", gameId).order("team_id").order("question_id").range(from, to)),
     supabase.from("nights").select("id, venue, night_date").eq("id", game.night_id).maybeSingle(),
   ]);
   if (openDisputes) return { error: "Settle every flagged mark before closing the night." };
   if (!night) return { error: "This game’s quiz night couldn’t be found." };
+  if (!answers) return { error: "The night couldn’t be closed. Try again." };
 
   const venueKey = (night.venue ?? "").trim().toLowerCase();
   const usedOn = new Date().toISOString().slice(0, 10);
@@ -56,7 +57,7 @@ export async function closeGame(gameId: string): Promise<ActionResult> {
     : { data: [] };
   for (const question of stats ?? []) {
     if (question.type === "info" || !teamCount) continue;
-    const correct = (answers ?? []).filter(
+    const correct = answers.filter(
       (answer) =>
         answer.question_id === question.id &&
         isMarkedCorrect({
