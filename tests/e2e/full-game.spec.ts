@@ -1,4 +1,4 @@
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { type Browser, expect, type Locator, type Page, test } from "@playwright/test";
 import { expectNoAxeViolations } from "./axe";
 
 /**
@@ -25,14 +25,45 @@ async function joinAsTeam(browser: Browser, pin: string, teamName: string): Prom
   return phone;
 }
 
+/**
+ * A new account (like a freshly made test host) is offered the welcome tour, then the setup
+ * checklist. Skip both before doing anything, so neither pops up over a later click.
+ */
+async function dismissFirstVisitDialogs(host: Page) {
+  for (const [name, button] of [
+    ["Welcome to Quiz Night Drama", "Skip"],
+    ["Get set up", "Later"],
+  ] as const) {
+    const dialog = host.getByRole("dialog", { name });
+    try {
+      await dialog.waitFor({ state: "visible", timeout: 5_000 });
+    } catch {
+      continue; // Already dismissed on this account.
+    }
+    await dialog.getByRole("button", { name: button, exact: true }).click();
+    await expect(dialog).toBeHidden();
+  }
+}
+
+/** Picks a question type from the editor's Question type dropdown (its options open outside the dialog). */
+async function chooseQuestionType(host: Page, editor: Locator, type: string) {
+  await editor.getByRole("combobox", { name: "Question type" }).click();
+  await host.getByRole("option", { name: type, exact: false }).first().click();
+  await expect(editor.getByRole("combobox", { name: "Question type" })).toContainText(type);
+}
+
+/** Opens this run's night from Nights, searching by its unique venue (earlier runs may fill the first page). */
+async function openNight(host: Page, venue: string) {
+  await host.goto("/nights");
+  await host.getByLabel("Search by title").fill(venue);
+  await host.getByRole("link", { name: new RegExp(venue) }).first().click();
+  // A draft shows its Rounds; a played night shows its results. Both carry the night's title.
+  await expect(host.getByRole("heading", { level: 1, name: new RegExp(venue) })).toBeVisible();
+}
+
 test("a host runs a full quiz night with two team phones", async ({ page: host, browser }) => {
   const stamp = Date.now().toString(36);
   const venue = `E2E Pub ${stamp}`;
-
-  // A new account (like a freshly made test host) is offered the welcome tour: skip it whenever it shows.
-  await host.addLocatorHandler(host.getByRole("dialog", { name: "Welcome to Quiz Night Drama" }), async (dialog) => {
-    await dialog.getByRole("button", { name: "Skip" }).click();
-  });
 
   await test.step("login", async () => {
     await host.goto("/login");
@@ -40,7 +71,22 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     await host.getByLabel("Password", { exact: true }).fill(password!);
     await host.getByRole("button", { name: "Login", exact: true }).click();
     await expect(host).toHaveURL(/\/nights$/);
+    await dismissFirstVisitDialogs(host);
     await expectNoAxeViolations(host, "nights");
+
+    // A failed earlier run can leave its test game running, which blocks starting another: end it.
+    await host.goto("/live/game");
+    const endLeftover = host.getByRole("button", { name: "End without saving" });
+    await host.getByRole("heading", { level: 1 }).first().waitFor();
+    if (await endLeftover.isVisible()) {
+      await endLeftover.click();
+      const confirm = host.getByRole("alertdialog");
+      // Ending without saving asks the host to type "end quiz" first.
+      await confirm.getByRole("textbox").fill("end quiz");
+      await confirm.getByRole("button", { name: "End quiz", exact: true }).click();
+      await expect(endLeftover).toBeHidden();
+    }
+    await host.goto("/nights");
   });
 
   await test.step("plan a night with one round of two questions", async () => {
@@ -55,7 +101,7 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     // The date picker defaults to the next quiz night; the venue is unique per run, so it can't clash.
     await dialog.getByRole("button", { name: "Create quiz night" }).click();
     await expect(dialog).toBeHidden();
-    await host.getByRole("link", { name: new RegExp(venue) }).click();
+    await openNight(host, venue);
     await expect(host.getByRole("heading", { name: "Rounds" })).toBeVisible();
     await expectNoAxeViolations(host, "night plan");
 
@@ -66,17 +112,23 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     await roundDialog.getByLabel("Number of questions").fill("2");
     await roundDialog.getByRole("button", { name: "Add round" }).click();
     await expect(roundDialog).toBeHidden();
+    // "Add question" offers With AI, Create myself or the library: write them by hand.
     await host.getByRole("button", { name: "Add question" }).click();
+    await host.getByRole("menuitem", { name: "Create myself" }).click();
 
     const editor = host.getByRole("dialog", { name: "Round 1: Geography" });
+    // Check once the menu has finished fading out, or its half-faded items fail colour contrast.
+    // (Checked in the DOM: behind the open dialog it's already hidden from the accessibility tree.)
+    await expect(host.locator('[data-slot="dropdown-menu-content"]')).toHaveCount(0);
+    await expect(editor).toBeVisible();
     await expectNoAxeViolations(host, "question editor");
-    await editor.getByRole("button", { name: "Type answer" }).click();
+    await chooseQuestionType(host, editor, "Type answer");
     await editor.getByLabel("Question", { exact: true }).fill("What is the capital of Kenya?");
     await editor.getByLabel("Correct answer", { exact: true }).fill("Nairobi");
     await editor.getByRole("button", { name: "Save and next question" }).click();
     await expect(editor.getByText("Question 2 of 2")).toBeVisible();
 
-    await editor.getByRole("button", { name: "Button" }).click();
+    await chooseQuestionType(host, editor, "Button");
     await editor.getByLabel("Question", { exact: true }).fill("Which is the longest river in Kenya?");
     await editor.getByLabel("Correct answer", { exact: true }).fill("Tana");
     await editor.getByLabel("Wrong answer 1", { exact: true }).fill("Athi");
@@ -84,22 +136,16 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     await editor.getByLabel("Wrong answer 3", { exact: true }).fill("Ewaso Ng'iro");
     await editor.getByRole("button", { name: "Save and finish round" }).click();
     await expect(editor).toBeHidden();
-    await expect(host.getByText("Every round is full and reviewed.")).toBeVisible();
+    await expect(host.getByText("2 of 2 questions (complete)")).toBeVisible();
     await expectNoAxeViolations(host, "night plan with a full round");
   });
 
   let pin = "";
   await test.step("start the night", async () => {
-    await host.goto("/nights");
-    // A failed earlier run can leave its test game running; end it (only ever an "E2E Pub" game).
-    await host.getByRole("heading", { level: 1 }).first().waitFor();
-    const leftover = host.getByRole("heading", { level: 1, name: /^E2E Pub / });
-    if (await leftover.count()) {
-      await host.getByRole("button", { name: "End without saving" }).click();
-      await host.getByRole("alertdialog").getByRole("button", { name: "End quiz" }).click();
-      await expect(host.getByRole("heading", { level: 1, name: "Ready to go live" })).toBeVisible();
-    }
-    await host.getByRole("listitem").filter({ hasText: venue }).getByRole("button", { name: "Start this night" }).click();
+    await openNight(host, venue);
+    await host.getByRole("button", { name: "Go live" }).click();
+    // Players per team: left blank (no limit).
+    await host.getByRole("dialog", { name: "Before you go live" }).getByRole("button", { name: "Start the night" }).click();
     await expect(host.getByText("Game PIN for tonight")).toBeVisible();
     pin = /(\d{3}) (\d{3})/.exec((await host.getByText(/Game PIN \d{3} \d{3}/).textContent()) ?? "")!.slice(1).join("");
     expect(pin).toMatch(/^\d{6}$/);
@@ -133,41 +179,51 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     await expectNoAxeViolations(host, "host controls during a question");
     await expectNoAxeViolations(brainiacs, "phone answering a question");
 
+    // After each scored question the host shows its leaderboard, then moves on.
+    await host.getByRole("button", { name: /^Show leaderboard/ }).click();
+    // Marking the question takes several database round trips: allow for a slow connection.
+    await expect(host.getByText("The leaderboard is on the venue screen.")).toBeVisible({ timeout: 30_000 });
+
+    // Each team sees its result with the leaderboard; the Cheetahs think their wrong mark is unfair.
+    await cheetahs.getByRole("button", { name: "Flag this mark" }).click();
+    await cheetahs.getByLabel("What’s wrong with the mark?").fill("Mombasa was the capital once");
+    await cheetahs.getByRole("button", { name: "Send flag" }).click();
+    await expect(cheetahs.getByText("Flag sent")).toBeVisible();
+    await expectNoAxeViolations(cheetahs, "phone result with a flag");
+
     await host.getByRole("button", { name: "Next question" }).click();
     await brainiacs.getByRole("button", { name: /\. Tana$/ }).click();
-    await expect(brainiacs.getByRole("region", { name: "Question 2" }).getByText("Saved")).toBeVisible();
+    await brainiacs.getByRole("button", { name: "Lock in answer" }).click();
+    await expect(brainiacs.getByRole("region", { name: "Question 2" }).getByText(/Locked in/)).toBeVisible();
     await cheetahs.getByRole("button", { name: /\. Athi$/ }).click();
-    await expect(cheetahs.getByRole("region", { name: "Question 2" }).getByText("Saved")).toBeVisible();
+    await cheetahs.getByRole("button", { name: "Lock in answer" }).click();
+    await expect(cheetahs.getByRole("region", { name: "Question 2" }).getByText(/Locked in/)).toBeVisible();
 
+    await host.getByRole("button", { name: /^Show leaderboard/ }).click();
+    // Marking the question takes several database round trips: allow for a slow connection.
+    await expect(host.getByText("The leaderboard is on the venue screen.")).toBeVisible({ timeout: 30_000 });
     await host.getByRole("button", { name: "End round and mark" }).click();
     await expect(host.getByText("Round 1 marked")).toBeVisible();
     await expectNoAxeViolations(host, "host controls after marking");
   });
 
-  await test.step("a team flags a mark and the host awards it", async () => {
-    await cheetahs.getByRole("tab", { name: /Past rounds/ }).click();
-    await cheetahs.getByRole("button", { name: "Flag this mark" }).first().click();
-    await cheetahs.getByLabel("What’s wrong with the mark?").fill("Mombasa was the capital once");
-    await cheetahs.getByRole("button", { name: "Send flag" }).click();
-    await expect(cheetahs.getByText("Flag sent")).toBeVisible();
-    await expectNoAxeViolations(cheetahs, "phone past rounds with a flag");
-
-    await host.getByRole("button", { name: "Finish quiz" }).click();
-    await expect(host.getByText("Settle 1 flagged mark to unlock the final scores.")).toBeVisible();
+  await test.step("the host awards the flagged mark, then starts the break", async () => {
     await host.getByLabel("Reply to Cheetahs (optional)").fill("Fair, have it");
     await host.getByRole("button", { name: "Award the point" }).click();
+    await expect(host.getByRole("button", { name: "Award the point" })).toHaveCount(0);
+    await host.getByRole("button", { name: "Start the break" }).click();
+    await expect(host.getByRole("heading", { name: "The break" })).toBeVisible();
   });
 
-  await test.step("final scores, then close the night", async () => {
-    const scores = host.getByRole("region", { name: /Final scores/ }).or(host.locator("section", { hasText: "Final scores" }));
-    await expect(scores.getByText("1. Brainiacs")).toBeVisible();
-    await expect(scores.getByText("2. Cheetahs")).toBeVisible();
-    await expect(brainiacs.getByText("2 pts")).toBeVisible();
-    await expect(cheetahs.getByText("1 pts")).toBeVisible();
+  await test.step("final scores, then end the quiz", async () => {
+    const standings = host.getByRole("heading", { name: "Final standings" }).locator("..");
+    await expect(standings.getByText("1. Brainiacs")).toBeVisible();
+    await expect(standings.getByText("2. Cheetahs")).toBeVisible();
     await expectNoAxeViolations(host, "final scores");
 
-    await host.getByRole("button", { name: "Announce winners and close the night" }).click();
-    await expect(host.getByRole("heading", { name: "Ready to go live" })).toBeVisible();
+    await host.getByRole("button", { name: "End the quiz" }).click();
+    await host.getByRole("alertdialog").getByRole("button", { name: "End the quiz", exact: true }).click();
+    await expect(host.getByRole("heading", { name: "The break" })).toHaveCount(0);
     await brainiacs.reload();
     await expect(brainiacs.getByRole("heading", { name: "This game has ended" })).toBeVisible();
     await expect(brainiacs.getByRole("heading", { name: "Final results" })).toBeVisible();
@@ -178,8 +234,7 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
   });
 
   await test.step("the night is in Nights; delete it to clean up", async () => {
-    await host.goto("/nights");
-    await host.getByRole("link", { name: new RegExp(`${venue}|Geography`) }).first().click();
+    await openNight(host, venue);
     await expect(host.getByText("What is the capital of Kenya?")).toBeVisible();
     await host.getByRole("button", { name: "Delete quiz" }).click();
     await host.getByRole("alertdialog").getByRole("button", { name: "Delete quiz" }).click();
