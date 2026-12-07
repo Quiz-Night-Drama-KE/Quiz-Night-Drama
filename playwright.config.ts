@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 3100;
+// Stop `pnpm dev` first: a server already on this port is reused instead of a production build.
+const PORT = 3000;
 
 // Picks up E2E_HOST_EMAIL / E2E_HOST_PASSWORD from .env when it exists (CI sets them directly).
 try {
