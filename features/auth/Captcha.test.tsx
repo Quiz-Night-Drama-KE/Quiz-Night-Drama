@@ -23,7 +23,7 @@ describe("Captcha", () => {
   });
 
   describe("with a site key", () => {
-    const api = { render: vi.fn(() => "widget-1"), reset: vi.fn(), remove: vi.fn() };
+    const api = { render: vi.fn<(container: HTMLElement, options: unknown) => string>(() => "widget-1"), reset: vi.fn(), remove: vi.fn() };
 
     beforeEach(() => {
       vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "site-key");
@@ -43,13 +43,13 @@ describe("Captcha", () => {
 
     it("renders the widget with the site key once the script loads", async () => {
       await renderLoaded({});
-      expect(api.render).toHaveBeenCalledWith(expect.any(HTMLDivElement), { sitekey: "site-key", theme: "light" });
+      expect(api.render).toHaveBeenCalledWith(expect.any(HTMLDivElement), expect.objectContaining({ sitekey: "site-key", theme: "light" }));
     });
 
     it("stays light on a computer in dark mode, because the app has no dark mode", async () => {
       vi.stubGlobal("matchMedia", () => ({ matches: true }));
       await renderLoaded({});
-      expect(api.render).toHaveBeenCalledWith(expect.any(HTMLDivElement), { sitekey: "site-key", theme: "light" });
+      expect(api.render).toHaveBeenCalledWith(expect.any(HTMLDivElement), expect.objectContaining({ sitekey: "site-key", theme: "light" }));
     });
 
     it("resets the widget after each result, because a token works only once", async () => {
@@ -57,6 +57,24 @@ describe("Captcha", () => {
       api.reset.mockClear();
       rerender(<Captcha resetOn={{ errors: { form: "Wrong password" } }} />);
       expect(api.reset).toHaveBeenCalledWith("widget-1");
+    });
+
+    it("starts a fresh check when the check fails in the browser, e.g. Login pressed mid-check", async () => {
+      await renderLoaded({});
+      const { "error-callback": onError } = api.render.mock.calls[0][1] as { "error-callback": (code: string) => boolean };
+      api.reset.mockClear();
+      expect(onError("300030")).toBe(true);
+      expect(onError("600010")).toBe(true);
+      expect(api.reset).toHaveBeenCalledTimes(2);
+      expect(api.reset).toHaveBeenCalledWith("widget-1");
+    });
+
+    it("leaves setup errors like 110200 to Turnstile instead of retrying forever", async () => {
+      await renderLoaded({});
+      const { "error-callback": onError } = api.render.mock.calls[0][1] as { "error-callback": (code: string) => boolean };
+      api.reset.mockClear();
+      expect(onError("110200")).toBe(false);
+      expect(api.reset).not.toHaveBeenCalled();
     });
 
     it("removes the widget when the form goes away", async () => {
