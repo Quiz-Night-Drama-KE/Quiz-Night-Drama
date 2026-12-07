@@ -6,7 +6,7 @@ import { PASSWORD_RULES } from "./schema";
 import { authLinkClass } from "./AuthHeading";
 import { signUp } from "./actions";
 import { CheckEmail } from "./CheckEmail";
-import { Captcha } from "./Captcha";
+import { Captcha, useCaptchaReady } from "./Captcha";
 import { FormMessage } from "./FormMessage";
 import { SubmitButton } from "./SubmitButton";
 import { useAuthForm } from "./useAuthForm";
@@ -14,6 +14,7 @@ import { useAuthForm } from "./useAuthForm";
 /** Creates an organization and its owner's account. */
 export function SignUpForm() {
   const { state, formAction, isPending, formRef, errorFor, clearError } = useAuthForm(signUp);
+  const captcha = useCaptchaReady();
 
   if (state.done) {
     return (
@@ -44,8 +45,8 @@ export function SignUpForm() {
       <TextField name="name" label="Your name" placeholder="Enter your name e.g. Alex Kimani" autoComplete="name" maxLength={80} error={errorFor("name")} onChange={clearError("name")} />
       <EmailField placeholder="Enter your email e.g. alex@quiznights.com" defaultValue={state.email} error={errorFor("email")} onChange={clearError("email")} />
       <PasswordField placeholder="Enter your password" autoComplete="new-password" error={errorFor("password")} onChange={clearError("password")} rules={PASSWORD_RULES} />
-      <Captcha resetOn={state} />
-      <SubmitButton isPending={isPending} pendingLabel="Creating your organization…">
+      <Captcha resetOn={state} onReadyChange={captcha.setReady} />
+      <SubmitButton isPending={isPending} captchaReady={captcha.ready} pendingLabel="Creating your organization…">
         Create organization
       </SubmitButton>
     </form>

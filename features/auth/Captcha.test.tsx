@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { captchaToken } from "./captchaToken";
 
@@ -77,11 +77,67 @@ describe("Captcha", () => {
       expect(api.reset).not.toHaveBeenCalled();
     });
 
+    it("tells the form when the check passes, expires, fails or resets", async () => {
+      const onReadyChange = vi.fn();
+      const Captcha = await loadCaptcha();
+      const { rerender } = render(<Captcha resetOn={{}} onReadyChange={onReadyChange} />);
+      window.turnstile = api;
+      document.head.querySelector<HTMLScriptElement>("script[src*='turnstile']")!.onload?.(new Event("load"));
+      await vi.waitFor(() => expect(api.render).toHaveBeenCalled());
+      const options = api.render.mock.calls[0][1] as { callback: () => void; "expired-callback": () => void; "error-callback": (code: string) => boolean };
+      options.callback();
+      expect(onReadyChange).toHaveBeenLastCalledWith(true);
+      options["expired-callback"]();
+      expect(onReadyChange).toHaveBeenLastCalledWith(false);
+      options.callback();
+      options["error-callback"]("300030");
+      expect(onReadyChange).toHaveBeenLastCalledWith(false);
+      options.callback();
+      rerender(<Captcha resetOn={{ errors: { form: "Wrong password" } }} onReadyChange={onReadyChange} />);
+      expect(onReadyChange).toHaveBeenLastCalledWith(false);
+    });
+
+    it("unlocks the form if Turnstile can't load, so the server can explain instead", async () => {
+      const onReadyChange = vi.fn();
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const Captcha = await loadCaptcha();
+      render(<Captcha resetOn={{}} onReadyChange={onReadyChange} />);
+      document.head.querySelector<HTMLScriptElement>("script[src*='turnstile']")!.onerror?.(new Event("error"));
+      await vi.waitFor(() => expect(onReadyChange).toHaveBeenCalledWith(true));
+      // The failure is logged on purpose; clear it so the no-console-errors check passes.
+      expect(console.error).toHaveBeenCalledWith(new Error("Turnstile didn't load."));
+      vi.mocked(console.error).mockClear();
+    });
+
     it("removes the widget when the form goes away", async () => {
       const { unmount } = await renderLoaded({});
       unmount();
       expect(api.remove).toHaveBeenCalledWith("widget-1");
     });
+  });
+});
+
+describe("useCaptchaReady", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  async function readyOnMount() {
+    vi.resetModules();
+    const { useCaptchaReady } = await import("./Captcha");
+    function Probe() {
+      return <p>{String(useCaptchaReady().ready)}</p>;
+    }
+    render(<Probe />);
+    return screen.getByText(/true|false/).textContent;
+  }
+
+  it("waits for the check when there is one", async () => {
+    vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "site-key");
+    expect(await readyOnMount()).toBe("false");
+  });
+
+  it("is ready straight away without a site key (local development and tests)", async () => {
+    vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "");
+    expect(await readyOnMount()).toBe("true");
   });
 });
 

@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { EmailField, PasswordField } from "@/components/ui/form-fields";
 import { signIn } from "./actions";
-import { Captcha } from "./Captcha";
+import { Captcha, useCaptchaReady } from "./Captcha";
 import { FormMessage } from "./FormMessage";
 import { SubmitButton } from "./SubmitButton";
 import { useAuthForm } from "./useAuthForm";
 
 export function SignInForm() {
   const { state, formAction, isPending, formRef, errorFor, clearError } = useAuthForm(signIn);
+  const captcha = useCaptchaReady();
 
   return (
     <form ref={formRef} action={formAction} noValidate className="grid gap-4">
@@ -35,8 +36,8 @@ export function SignInForm() {
           Forgot password?
         </Link>
       </div>
-      <Captcha resetOn={state} />
-      <SubmitButton isPending={isPending} pendingLabel="Signing in…">
+      <Captcha resetOn={state} onReadyChange={captcha.setReady} />
+      <SubmitButton isPending={isPending} captchaReady={captcha.ready} pendingLabel="Signing in…">
         Login
       </SubmitButton>
     </form>
