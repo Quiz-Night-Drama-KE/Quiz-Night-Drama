@@ -15,7 +15,10 @@ describe("AccountMenu", () => {
 
   it("shows the host's initials and names the account for screen readers", () => {
     render(<AccountMenu email="rachel.kenyani@example.com" />);
-    expect(screen.getByRole("button", { name: "Account: rachel.kenyani@example.com" })).toHaveTextContent("RK");
+    const button = screen.getByRole("button", { name: "Account: rachel.kenyani@example.com" });
+    expect(button.querySelector("[data-initials]")).toHaveAttribute("data-initials", "RK");
+    // No visible text of its own, so nothing can clash with the label.
+    expect(button).toHaveTextContent("");
   });
 
   it("shows only the avatar in the navbar, keeping the organization's name inside the menu", () => {
@@ -66,7 +69,7 @@ describe("AccountMenu", () => {
 describe("AccountMenu with a name", () => {
   it("uses the host's name for the initials and label", () => {
     render(<AccountMenu email="host@example.com" name="Imali Kenyani" />);
-    expect(screen.getByRole("button", { name: "Account: Imali Kenyani, host@example.com" })).toHaveTextContent("IK");
+    expect(screen.getByRole("button", { name: "Account: Imali Kenyani, host@example.com" }).querySelector("[data-initials]")).toHaveAttribute("data-initials", "IK");
   });
 
   it("switches organization for people in more than one", async () => {

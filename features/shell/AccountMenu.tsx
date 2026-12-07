@@ -22,18 +22,22 @@ import { OrganizationSwitcher } from "./OrganizationSwitcher";
 
 const SIGN_OUT_FORM_ID = "sign-out-form";
 
+/**
+ * The initials are drawn by CSS, not as text, so the account button's only text is its label
+ * (axe "label-content-name-mismatch": visible text must be part of the accessible name).
+ */
 function Avatar({ label, size }: Readonly<{ label: string; size: "sm" | "md" }>) {
   return (
     <span
       aria-hidden
+      data-initials={initialsFor(label)}
       className={
-        size === "sm"
+        (size === "sm"
           ? "grid size-9 place-items-center rounded-full bg-pink-100 text-[0.85rem] font-extrabold text-magenta-700"
-          : "grid size-11 shrink-0 place-items-center rounded-full bg-pink-100 font-display text-base font-extrabold text-magenta-700"
+          : "grid size-11 shrink-0 place-items-center rounded-full bg-pink-100 font-display text-base font-extrabold text-magenta-700") +
+        " before:content-[attr(data-initials)]"
       }
-    >
-      {initialsFor(label)}
-    </span>
+    />
   );
 }
 
