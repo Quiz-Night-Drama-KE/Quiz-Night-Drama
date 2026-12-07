@@ -29,6 +29,11 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
   const stamp = Date.now().toString(36);
   const venue = `E2E Pub ${stamp}`;
 
+  // A new account (like a freshly made test host) is offered the welcome tour: skip it whenever it shows.
+  await host.addLocatorHandler(host.getByRole("dialog", { name: "Welcome to Quiz Night Drama" }), async (dialog) => {
+    await dialog.getByRole("button", { name: "Skip" }).click();
+  });
+
   await test.step("login", async () => {
     await host.goto("/login");
     await host.getByLabel("Email").fill(email!);
