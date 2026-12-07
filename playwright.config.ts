@@ -8,9 +8,10 @@ try {
 } catch {}
 
 /**
- * End-to-end tests against a production build of the app and the real Supabase project.
- * They log in as a dedicated test host (E2E_HOST_EMAIL / E2E_HOST_PASSWORD), whose
- * own organization keeps test data apart from real quiz nights.
+ * End-to-end tests against a production build of the app. In CI they use the separate
+ * quiz-night-test Supabase project (the GitHub "e2e" environment), never production.
+ * Locally they use whichever project .env points at. They log in as a dedicated test host
+ * (E2E_HOST_EMAIL / E2E_HOST_PASSWORD), whose own organization keeps test data apart.
  */
 export default defineConfig({
   testDir: "./tests/e2e",
