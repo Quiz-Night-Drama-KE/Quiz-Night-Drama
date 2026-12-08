@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { AnswerDrumroll } from "@/features/live/AnswerDrumroll";
+import { useAnswerReveal } from "@/features/live/useAnswerReveal";
 import type { CurrentQuestion, PlayerView } from "@/lib/live/playerView";
 import { submitAnswer } from "./actions";
 import { CheckinCard } from "./CheckinCard";
@@ -18,6 +20,9 @@ function OpenQuestions({ view, newestId, refresh }: Readonly<Props>) {
     if (!result.error) await refresh();
   };
   const question = view.current.at(-1);
+  // When the host's question closes, the same drumroll as the venue screen plays before the team's result.
+  const stage = useAnswerReveal(question?.id ?? null, view.leaderboardShown);
+  const result = question && view.result?.questionId === question.id ? view.result : null;
   return (
     <div className="grid gap-3">
       <div className="grid gap-1.5">
@@ -47,10 +52,14 @@ function OpenQuestions({ view, newestId, refresh }: Readonly<Props>) {
         )}
       </div>
       {/* Once the answer is shown: how the team did. Otherwise only the question being asked, like the venue screen. */}
-      {question && view.result?.questionId === question.id ? (
-        <ResultCard result={view.result} />
+      {result && stage !== "revealing" ? (
+        <ResultCard result={result} />
       ) : question && view.leaderboardShown ? (
-        <p role="status">This question is closed. Watch the screen for the next one.</p>
+        stage === "revealing" ? (
+          <AnswerDrumroll size="phone" />
+        ) : (
+          <p role="status">This question is closed. Watch the screen for the next one.</p>
+        )
       ) : question && (
         <QuestionCard
           key={question.id}

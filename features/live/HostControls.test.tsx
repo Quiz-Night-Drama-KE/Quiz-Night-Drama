@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { HostControls } from "./HostControls";
@@ -102,8 +102,8 @@ describe("HostControls", () => {
 
   it("waits for the clock before the answer, and offers no End round mid-round", () => {
     render(<HostControls game={{ ...base, phase: "question", shown: 1, teams, secondsLeft: 12 }} joinUrl="" />);
-    expect(screen.getByRole("button", { name: "Show answer in 12s" })).toBeDisabled();
-    expect(screen.queryByRole("button", { name: /End round|Next question/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Next question in 12s" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: /End round/ })).not.toBeInTheDocument();
   });
 
   it("lets the host show the answer early once every team has answered", async () => {
@@ -132,12 +132,27 @@ describe("HostControls", () => {
     await waitFor(() => expect(actions.advance).toHaveBeenCalledWith("g", "revealNext"));
   });
 
-  it("offers End round after the last question's answer", () => {
-    const { rerender } = render(<HostControls game={{ ...base, phase: "question", shown: 2, teams, secondsLeft: 5 }} joinUrl="" />);
-    expect(screen.getByRole("button", { name: "Show answer in 5s" })).toBeDisabled();
-    rerender(<HostControls game={{ ...base, phase: "question", shown: 2, teams, secondsLeft: 0, leaderboardShown: true }} joinUrl="" />);
-    expect(screen.getByRole("button", { name: "End round and mark" })).toBeEnabled();
-    expect(screen.queryByRole("button", { name: /Next question/ })).not.toBeInTheDocument();
+  it("offers End round after the last question's answer, once the drumroll is over", () => {
+    vi.useFakeTimers();
+    try {
+      const { rerender } = render(<HostControls game={{ ...base, phase: "question", shown: 2, teams, secondsLeft: 5 }} joinUrl="" />);
+      expect(screen.getByRole("button", { name: "End round and mark in 5s" })).toBeDisabled();
+      rerender(<HostControls game={{ ...base, phase: "question", shown: 2, teams, secondsLeft: 0, leaderboardShown: true }} joinUrl="" />);
+      expect(screen.getByRole("button", { name: "Revealing the answer…" })).toBeDisabled();
+      act(() => vi.advanceTimersByTime(3000));
+      expect(screen.getByRole("button", { name: "End round and mark" })).toBeEnabled();
+      expect(screen.queryByRole("button", { name: /Next question/ })).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("shows the answer by itself when the clock runs out", async () => {
+    const { rerender } = render(<HostControls game={{ ...base, phase: "question", shown: 1, teams, secondsLeft: 3 }} joinUrl="" />);
+    expect(actions.showLeaderboard).not.toHaveBeenCalled();
+    rerender(<HostControls game={{ ...base, phase: "question", shown: 1, teams, secondsLeft: 0 }} joinUrl="" />);
+    await waitFor(() => expect(actions.showLeaderboard).toHaveBeenCalledTimes(1));
+    expect(actions.showLeaderboard).toHaveBeenCalledWith("g");
   });
 
   it("lets the host change a mark while marking", async () => {

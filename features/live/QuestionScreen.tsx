@@ -3,8 +3,10 @@ import { SlideText } from "@/components/ui/slide-text";
 import { cn } from "@/lib/utils";
 import { QuestionClock } from "./CountdownRing";
 import { AnswerBars } from "./AnswerBars";
+import { AnswerDrumroll } from "./AnswerDrumroll";
 import { FastestTeams } from "./FastestTeams";
 import { Hint } from "./Hint";
+import { useAnswerReveal } from "./useAnswerReveal";
 import type { VenueView } from "./venue";
 import { big, eyebrow, roundLabel } from "./venueStyles";
 
@@ -21,9 +23,15 @@ export function QuestionScreen({
   question,
 }: Readonly<QuestionScreenProps>) {
   const unitHint = question.unit ? ` (${question.unit})` : "";
-  const tiles = question.options ?? question.answerOrder ?? question.items;
-  // Once time is up on a put-in-order question, the tiles sort into the right order, numbered.
-  const isOrderRevealed = !!question.answerOrder;
+  // Once the question closes, a short drumroll plays before the answer appears.
+  const stage = useAnswerReveal(`${question.number}:${question.text}`, !!(question.answer || question.answerOrder));
+  const isRevealed = stage === "revealed";
+  const answerOrder = isRevealed ? question.answerOrder : null;
+  const tiles = question.options ?? answerOrder ?? question.items;
+  // When the answer shows on a put-in-order question, the tiles sort into the right order, numbered.
+  const isOrderRevealed = !!answerOrder;
+  // A poll's tally shows all along; a choice question's only shows with its answer.
+  const optionCounts = question.type === "info" || isRevealed ? question.optionCounts : null;
   return (
     <div className="grid gap-[clamp(0.6rem,2.2vh,1.6rem)]">
       <div className="flex flex-wrap items-center gap-4">
@@ -48,8 +56,8 @@ export function QuestionScreen({
       <h1 className={cn(big, "max-w-[40ch] text-[clamp(1.5rem,min(3.4vw,5.2vh),3.4rem)] text-pretty")}>
         {question.text}
       </h1>
-      {question.optionCounts && <AnswerBars counts={question.optionCounts} isPoll={question.type === "info"} />}
-      {tiles && !question.optionCounts && (
+      {optionCounts && <AnswerBars counts={optionCounts} isPoll={question.type === "info"} />}
+      {tiles && !optionCounts && (
         <ol
           aria-label={isOrderRevealed ? "The right order" : undefined}
           className={cn("grid gap-3", isOrderRevealed ? "max-w-[50rem]" : "min-[700px]:grid-cols-2")}
@@ -116,7 +124,8 @@ export function QuestionScreen({
         />
       )}
       {question.hasCheckin && <Hint>Answer the check-in on your phone</Hint>}
-      {question.answer && (
+      {stage === "revealing" && <AnswerDrumroll />}
+      {question.answer && isRevealed && (
         <div
           role="status"
           className="flex flex-wrap items-baseline gap-x-4 gap-y-1 justify-self-start rounded-lg bg-mint-400 px-[clamp(1rem,min(2vw,3.2vh),1.8rem)] py-[clamp(0.7rem,1.5vh,1.2rem)] text-indigo-700 shadow-[0_0_0_4px_var(--color-screen-bg),0_0_0_7px_var(--mint-400)] motion-safe:animate-in motion-safe:zoom-in-90 motion-safe:fade-in-0 motion-safe:duration-500"

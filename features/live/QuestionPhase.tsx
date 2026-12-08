@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+import { LoaderCircleIcon } from "@/components/icons";
 import { Chip } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { QuestionTypeChip } from "@/features/questions/questionTypes";
@@ -7,6 +9,7 @@ import type { HostStep } from "@/lib/live/state";
 import { describeAnswer } from "@/lib/questions/storage";
 import { CheckinTally } from "./CheckinTally";
 import { CountdownRing } from "./CountdownRing";
+import { useAnswerReveal } from "./useAnswerReveal";
 import { useCountdown } from "./useCountdown";
 import { MusicClipPlayer } from "./MusicClipPlayer";
 import { addTime, showLeaderboard } from "./actions";
@@ -44,6 +47,19 @@ export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf, r
   // The host may close a scored question early once every team has locked in an answer.
   const isTimeUp = remaining === null || remaining === 0;
   const wait = isTimeUp || game.leaderboardShown ? "" : ` in ${remaining}s`;
+  // The answer appears after the same short drumroll the venue screen plays.
+  const stage = useAnswerReveal(latest?.id ?? null, game.leaderboardShown);
+  const isRevealing = !isInfo && (isPending || stage === "revealing");
+
+  // When the clock runs out, close the question by itself: mark it, send results and start the reveal.
+  // Once per question; if it fails, the Show answer button below lets the host try again.
+  const autoClosedId = useRef<string | null>(null);
+  const latestId = latest?.id ?? null;
+  useEffect(() => {
+    if (!latestId || isInfo || remaining !== 0 || game.leaderboardShown || autoClosedId.current === latestId) return;
+    autoClosedId.current = latestId;
+    run(() => showLeaderboard(game.id));
+  }, [latestId, isInfo, remaining, game.leaderboardShown, game.id, run]);
 
   return (
     <section aria-label="Current question" className="grid gap-3 rounded-lg border border-ink-200 bg-white p-4">
@@ -99,13 +115,19 @@ export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf, r
           )}
         </>
       )}
-      {game.leaderboardShown && <p className="text-sm font-bold text-success">The answer is on the venue screen.</p>}
+      {game.leaderboardShown && stage === "revealed" && <p className="text-sm font-bold text-success">The answer is on the venue screen.</p>}
       <div className="flex flex-wrap gap-2">
-        {/* After each scored question: show its answer, then move on. Standings wait for the end of the round. */}
-        {!isInfo && !game.leaderboardShown ? (
-          <Button disabled={isPending || (!isTimeUp && !allTeamsAnswered)} onClick={() => run(() => showLeaderboard(game.id))}>
-            {isTimeUp ? "Show answer" : allTeamsAnswered ? "Show answer now" : `Show answer${wait}`}
+        {/* After each scored question its answer shows (by itself when time runs out), then the host moves on.
+            Standings wait for the end of the round. */}
+        {isRevealing ? (
+          <Button disabled>
+            <LoaderCircleIcon aria-hidden className="animate-spin" />
+            Revealing the answer…
           </Button>
+        ) : !isInfo && !game.leaderboardShown && (isTimeUp || allTeamsAnswered) ? (
+          <Button onClick={() => run(() => showLeaderboard(game.id))}>{isTimeUp ? "Show answer" : "Show answer now"}</Button>
+        ) : !isInfo && !game.leaderboardShown ? (
+          <Button disabled>{hasMore ? "Next question" : "End round and mark"}{wait}</Button>
         ) : /* End round only after the last question: marking mid-round would drop the questions not yet asked. */
         hasMore ? (
           <Button disabled={isPending || (!isTimeUp && !game.leaderboardShown)} onClick={() => onStep("revealNext")}>

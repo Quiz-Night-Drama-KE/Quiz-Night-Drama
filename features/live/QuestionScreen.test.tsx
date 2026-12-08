@@ -1,5 +1,5 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { QuestionScreen } from "./QuestionScreen";
 import type { VenueQuestion, VenueView } from "./venue";
 
@@ -10,6 +10,25 @@ const question: VenueQuestion = {
 const view = { round: { number: 0, topic: "Geography" }, secondsLeft: 12, questionSeconds: 30 } as VenueView;
 
 describe("QuestionScreen", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it("plays a drumroll when the question closes, then shows the answer", () => {
+    const { rerender } = render(<QuestionScreen view={view} question={question} />);
+    rerender(<QuestionScreen view={{ ...view, secondsLeft: 0 }} question={{ ...question, answer: "Nairobi" }} />);
+    expect(screen.getByRole("status")).toHaveTextContent("Drumroll, please");
+    expect(screen.queryByText("Nairobi", { selector: ".font-extrabold" })).not.toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(3000));
+    expect(screen.queryByText(/Drumroll/)).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Nairobi");
+  });
+
+  it("shows the answer straight away on a screen opened after the question closed", () => {
+    render(<QuestionScreen view={{ ...view, secondsLeft: 0 }} question={{ ...question, answer: "Nairobi" }} />);
+    expect(screen.queryByText(/Drumroll/)).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Nairobi");
+  });
+
   it("shows the clock beside the question and keeps the answer hidden while teams can answer", () => {
     render(<QuestionScreen view={view} question={question} />);
     expect(screen.getByRole("timer", { name: "12 seconds left" })).toBeInTheDocument();
@@ -32,6 +51,7 @@ describe("QuestionScreen", () => {
     const { rerender } = render(<QuestionScreen view={view} question={order} />);
     expect(screen.getByText("Put these in the right order")).toBeInTheDocument();
     rerender(<QuestionScreen view={{ ...view, secondsLeft: 0 }} question={{ ...order, answerOrder: ["Kenyatta", "Moi", "Kibaki"] }} />);
+    act(() => vi.advanceTimersByTime(3000));
     const list = screen.getByRole("list", { name: "The right order" });
     expect([...list.querySelectorAll("li")].map((item) => item.textContent)).toEqual(["11. Kenyatta", "22. Moi", "33. Kibaki"]); // badge number, then "1. " for screen readers
   });
