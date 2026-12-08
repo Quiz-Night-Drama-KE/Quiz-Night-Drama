@@ -35,7 +35,8 @@ export type VenueTeam = { name: string; avatar: number; colour: number };
 
 
 /** One of the first three teams to lock in an answer to the open question. */
-export type VenueFastTeam = VenueTeam & { answerMs: number; score: number };
+/** One of the first teams to answer the open question. Only who, in order: no time or score. */
+export type VenueFastTeam = VenueTeam;
 
 /** What the venue screen shows. Never includes a correct answer while teams can still answer. */
 export type VenueView = {

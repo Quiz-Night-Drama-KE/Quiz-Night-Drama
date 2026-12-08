@@ -65,26 +65,25 @@ describe("fastestTeams", () => {
       secondsLeft: 20,
       leaderboardShown: false,
       rounds: [{ number: 0, topic: "Geography", questions: [{ id: "q1", position: 0, question: { type: "button", text: "Capital?", options: ["A", "B"], answer: "A" } }] }],
-      teams: ["a", "b", "c", "d"].map((id, index) => ({ id, name: `Team ${id}`, avatar: index, colour: index })),
+      teams: ["a", "b", "c", "d", "e"].map((id, index) => ({ id, name: `Team ${id}`, avatar: index, colour: index })),
       standings: [{ teamId: "a", name: "Team a", score: 4, timeMs: 0, rank: 1 }],
       answers: [
         { teamId: "a", questionId: "q1", answerMs: 5200 },
         { teamId: "b", questionId: "q1", answerMs: 1800 },
         { teamId: "c", questionId: "q1", answerMs: 3100 },
         { teamId: "d", questionId: "q1", answerMs: 9000 },
+        { teamId: "e", questionId: "q1", answerMs: 12000 },
       ],
       ...overrides,
     }) as unknown as HostGame;
 
-  it("lists the first three teams to lock in, fastest first, with their score so far", () => {
-    expect(fastestTeams(game()).map(({ name, answerMs, score }) => [name, answerMs, score])).toEqual([
-      ["Team b", 1800, 0],
-      ["Team c", 3100, 0],
-      ["Team a", 5200, 4],
-    ]);
+  it("lists the first four teams to lock in, fastest first, with no time or score", () => {
+    const teams = fastestTeams(game());
+    expect(teams.map((team) => team.name)).toEqual(["Team b", "Team c", "Team a", "Team d"]);
+    expect(Object.keys(teams[0]).sort()).toEqual(["avatar", "colour", "name"]);
   });
 
-  it("goes once time is up or the leaderboard is showing", () => {
+  it("goes once time is up or the answer is showing", () => {
     expect(fastestTeams(game({ secondsLeft: 0 }))).toEqual([]);
     expect(fastestTeams(game({ leaderboardShown: true }))).toEqual([]);
   });

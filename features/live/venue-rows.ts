@@ -51,7 +51,10 @@ export function revealedPlace(game: HostGame, openDisputes: number): PodiumPlace
 }
 
 
-/** The first 3 teams to lock in an answer to the open question, while its clock runs. */
+/** How many of the quickest teams the venue screen names while a question is open. */
+export const FASTEST_COUNT = 4;
+
+/** The first teams to lock in an answer to the open question, in order, while its clock runs. */
 export function fastestTeams(game: HostGame): VenueFastTeam[] {
   if (game.phase !== "question" || game.leaderboardShown || !game.secondsLeft) return [];
   const latest = currentQuestion(game);
@@ -59,12 +62,11 @@ export function fastestTeams(game: HostGame): VenueFastTeam[] {
   const slot = round?.questions.find((item) => item.position === game.shown - 1);
   if (!latest || !slot || slot.question.type === "info") return [];
   const teamOf = new Map(game.teams.map((team) => [team.id, team]));
-  const scoreOf = new Map(game.standings.map((entry) => [entry.teamId, entry.score]));
   return game.answers
     .filter((answer) => answer.questionId === slot.id && answer.answerMs != null && teamOf.has(answer.teamId))
     .sort((a, b) => (a.answerMs ?? 0) - (b.answerMs ?? 0))
-    .slice(0, 3)
-    .map((answer) => ({ ...venueTeam(teamOf.get(answer.teamId)!), answerMs: answer.answerMs ?? 0, score: scoreOf.get(answer.teamId) ?? 0 }));
+    .slice(0, FASTEST_COUNT)
+    .map((answer) => venueTeam(teamOf.get(answer.teamId)!));
 }
 
 /** Teams per option for a choice question once time is up, or for a poll at any time. */
