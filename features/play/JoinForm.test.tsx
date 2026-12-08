@@ -20,6 +20,16 @@ describe("JoinForm", () => {
     search = "";
   });
 
+  it("doesn't carry a typed team name into the team code when switching to rejoin, or back", async () => {
+    render(<JoinForm />);
+    await userEvent.type(screen.getByLabelText("Team name"), "Owls");
+    await userEvent.click(screen.getByRole("button", { name: "Already playing? Rejoin your team on this phone" }));
+    expect(screen.getByLabelText("Team code")).toHaveValue("");
+    await userEvent.type(screen.getByLabelText("Team code"), "K7Q2M");
+    await userEvent.click(screen.getByRole("button", { name: "Join as a new team instead" }));
+    expect(screen.getByLabelText("Team name")).toHaveValue("");
+  });
+
   it("formats the PIN as it's typed and sends the digits", async () => {
     joinGame.mockResolvedValue({});
     render(<JoinForm />);

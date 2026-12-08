@@ -56,17 +56,6 @@ function mockState(state: PlayerView | "ended" | "not_joined") {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => stateFor(state) }));
 }
 
-function createWakeLockSentinel(): WakeLockSentinel {
-  const target = new EventTarget();
-  return Object.assign(target, {
-    released: false,
-    type: "screen" as const,
-    onrelease: null as WakeLockSentinel["onrelease"],
-    release: vi.fn(async () => {
-      target.dispatchEvent(new Event("release"));
-    }),
-  });
-}
 
 describe("PlayerScreen", () => {
   beforeEach(() => {
@@ -92,16 +81,14 @@ describe("PlayerScreen", () => {
     expect(screen.queryByRole("tab")).not.toBeInTheDocument();
   });
 
-  it("keeps the team code in phone options and copies it", async () => {
+  it("shows the team code on screen during play and copies it", async () => {
     const clipboardDescriptor = Object.getOwnPropertyDescriptor(navigator, "clipboard");
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
     try {
       mockState(view);
       render(<PlayerScreen />);
-      expect(screen.queryByRole("button", { name: "Copy code" })).not.toBeInTheDocument();
-      await userEvent.click(await screen.findByLabelText("Phone options"));
-      await userEvent.click(screen.getByRole("button", { name: "Copy code" }));
+      await userEvent.click(await screen.findByRole("button", { name: "Copy team code" }));
       expect(writeText).toHaveBeenCalledWith("K7Q2M");
       expect(await screen.findByText("Team code copied.")).toBeInTheDocument();
     } finally {
@@ -117,67 +104,12 @@ describe("PlayerScreen", () => {
     try {
       mockState(view);
       render(<PlayerScreen />);
-      await userEvent.click(await screen.findByLabelText("Phone options"));
-      await userEvent.click(screen.getByRole("button", { name: "Copy code" }));
+      await userEvent.click(await screen.findByRole("button", { name: "Copy team code" }));
       expect(await screen.findByRole("alert")).toHaveTextContent("Select the code to copy it manually.");
       expect(screen.queryByText("Team code copied.")).not.toBeInTheDocument();
     } finally {
       if (clipboardDescriptor) Object.defineProperty(navigator, "clipboard", clipboardDescriptor);
       else Reflect.deleteProperty(navigator, "clipboard");
-    }
-  });
-
-  it("offers a keep-awake option when supported and reports when the browser denies it", async () => {
-    const wakeLockDescriptor = Object.getOwnPropertyDescriptor(navigator, "wakeLock");
-    const request = vi.fn().mockRejectedValue(new Error("Not permitted"));
-    Object.defineProperty(navigator, "wakeLock", { configurable: true, value: { request } });
-    try {
-      mockState(view);
-      render(<PlayerScreen />);
-      await userEvent.click(await screen.findByLabelText("Phone options"));
-      await userEvent.click(screen.getByRole("button", { name: "Keep screen awake" }));
-      expect(request).toHaveBeenCalledWith("screen");
-      expect(await screen.findByRole("alert")).toHaveTextContent("Couldn’t keep the screen awake.");
-    } finally {
-      if (wakeLockDescriptor) Object.defineProperty(navigator, "wakeLock", wakeLockDescriptor);
-      else Reflect.deleteProperty(navigator, "wakeLock");
-    }
-  });
-
-  it("reacquires the screen wake lock when visible and releases it when disabled", async () => {
-    const wakeLockDescriptor = Object.getOwnPropertyDescriptor(navigator, "wakeLock");
-    const visibilityDescriptor = Object.getOwnPropertyDescriptor(document, "visibilityState");
-    let visibilityState: DocumentVisibilityState = "visible";
-    Object.defineProperty(document, "visibilityState", {
-      configurable: true,
-      get: () => visibilityState,
-    });
-    const first = createWakeLockSentinel();
-    const second = createWakeLockSentinel();
-    const request = vi.fn().mockResolvedValueOnce(first).mockResolvedValueOnce(second);
-    Object.defineProperty(navigator, "wakeLock", { configurable: true, value: { request } });
-    try {
-      mockState(view);
-      render(<PlayerScreen />);
-      await userEvent.click(await screen.findByLabelText("Phone options"));
-      const keepAwake = screen.getByRole("button", { name: "Keep screen awake" });
-      await userEvent.click(keepAwake);
-      await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
-      expect(keepAwake).toHaveTextContent("On");
-
-      visibilityState = "hidden";
-      act(() => first.dispatchEvent(new Event("release")));
-      visibilityState = "visible";
-      act(() => document.dispatchEvent(new Event("visibilitychange")));
-      await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
-
-      await userEvent.click(keepAwake);
-      await waitFor(() => expect(second.release).toHaveBeenCalledTimes(1));
-    } finally {
-      if (wakeLockDescriptor) Object.defineProperty(navigator, "wakeLock", wakeLockDescriptor);
-      else Reflect.deleteProperty(navigator, "wakeLock");
-      if (visibilityDescriptor) Object.defineProperty(document, "visibilityState", visibilityDescriptor);
-      else Reflect.deleteProperty(document, "visibilityState");
     }
   });
 
@@ -390,11 +322,14 @@ describe("PlayerScreen", () => {
     expect(answers[1]).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("shows the team code for switching phones in Phone options", async () => {
-    mockState(view);
+  it("shows the team's card with its code while waiting in the lobby", async () => {
+    mockState({ ...view, phase: "lobby", current: [] });
     render(<PlayerScreen />);
-    await userEvent.click(await screen.findByLabelText("Phone options"));
-    expect(screen.getByText("Switching phones? Enter the game PIN, then this team code.")).toBeVisible();
+    expect(await screen.findByRole("heading", { level: 1, name: view.team.name })).toBeVisible();
+    expect(screen.getByText("You’re in. Waiting for the host…")).toHaveAttribute("role", "status");
+    expect(screen.getByText("K 7 Q 2 M")).toBeVisible();
+    expect(screen.getByText("Switching phones? Enter the game PIN, then this code.")).toBeVisible();
+    expect(screen.queryByRole("button", { name: /Keep screen awake/ })).not.toBeInTheDocument();
   });
 
   it("offers no Leave game once questions have started", async () => {

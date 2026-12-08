@@ -18,6 +18,11 @@ export const TEAM_COLOURS = [
 
 export const AVATAR_COUNT = AVATARS.length;
 
+/** A team colour's fill; out-of-range numbers wrap round. */
+export function teamColourFill(colour = 0): string {
+  return TEAM_COLOURS[((colour % TEAM_COLOURS.length) + TEAM_COLOURS.length) % TEAM_COLOURS.length].fill;
+}
+
 type TeamAvatarProps = {
   /** 0–14; out-of-range numbers wrap round. */
   avatar?: number;
@@ -29,14 +34,13 @@ type TeamAvatarProps = {
 /** A team's avatar: one of 15 characters on one of 8 colours. Decorative: the team name says who it is. */
 export function TeamAvatar({ avatar = 0, colour = 0, className }: Readonly<TeamAvatarProps>) {
   const character = AVATARS[((avatar % AVATAR_COUNT) + AVATAR_COUNT) % AVATAR_COUNT];
-  const tone = TEAM_COLOURS[((colour % TEAM_COLOURS.length) + TEAM_COLOURS.length) % TEAM_COLOURS.length];
   return (
     <svg
       viewBox="0 0 64 64"
       aria-hidden
       data-avatar={character.name}
       className={cn("size-10 shrink-0 rounded-full", className)}
-      style={{ color: "var(--indigo-800)", background: tone.fill }}
+      style={{ color: "var(--indigo-800)", background: teamColourFill(colour) }}
     >
       {character.draw}
     </svg>

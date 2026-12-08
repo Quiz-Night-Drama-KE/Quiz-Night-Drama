@@ -2,10 +2,19 @@
 
 import { useSearchParams } from "next/navigation";
 import { useActionState, useState } from "react";
+import { TeamAvatar } from "@/components/brand/TeamAvatar";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/form-fields";
 import { FormMessage } from "@/features/auth/FormMessage";
 import { joinGame, rejoinTeam, type JoinState } from "./actions";
+
+/** A few of the team characters, tilted like stickers, so the first screen feels like a game night. */
+const CAST = [
+  { avatar: 3, colour: 0, tilt: "-rotate-8" },
+  { avatar: 7, colour: 2, tilt: "rotate-4 -translate-y-1" },
+  { avatar: 11, colour: 3, tilt: "-rotate-3" },
+  { avatar: 1, colour: 1, tilt: "rotate-6 -translate-y-0.5" },
+];
 
 const formatPin = (digits: string) => (digits.length > 3 ? `${digits.slice(0, 3)} ${digits.slice(3, 6)}` : digits);
 
@@ -25,13 +34,18 @@ export function JoinForm() {
 
   return (
     <form action={isRejoin ? rejoinAction : joinAction} noValidate className="grid gap-4">
-      <div className="grid gap-1">
+      <div aria-hidden className="flex justify-center -space-x-2 pt-1">
+        {CAST.map((member) => (
+          <TeamAvatar key={member.avatar} avatar={member.avatar} colour={member.colour} className={`size-14 border-(length:--outline-width) border-ink-900 ${member.tilt}`} />
+        ))}
+      </div>
+      <div className="grid gap-1 text-center">
         <h1 className="font-display text-[1.6rem] leading-tight font-extrabold">
           {isRejoin ? "Rejoin your team" : "Join the quiz"}
         </h1>
         <p className="text-ink-600">
           {isRejoin
-            ? "New phone? Enter the game PIN and your team code (it’s on your team’s old phone, under the team name)."
+            ? "New phone? Enter the game PIN and your team code. It’s on your team’s old phone."
             : "One phone per team. Enter the game PIN shown on the venue screen."}
         </p>
       </div>
@@ -51,6 +65,7 @@ export function JoinForm() {
       />
       {isRejoin ? (
         <TextField
+          key="code"
           id="join-code"
           name="code"
           label="Team code"
@@ -64,6 +79,7 @@ export function JoinForm() {
         />
       ) : (
         <TextField
+          key="name"
           id="join-name"
           name="name"
           label="Team name"
@@ -78,7 +94,7 @@ export function JoinForm() {
       <Button type="submit" size="lg" disabled={isPending}>
         {isRejoin ? (isPending ? "Rejoining…" : "Rejoin my team") : isPending ? "Joining…" : "Join the game"}
       </Button>
-      <Button type="button" variant="ghost" className="w-full min-w-0 whitespace-normal text-center" onClick={() => setIsRejoin(!isRejoin)}>
+      <Button type="button" variant="link" className="justify-self-center whitespace-normal text-center" onClick={() => setIsRejoin(!isRejoin)}>
         {isRejoin ? "Join as a new team instead" : "Already playing? Rejoin your team on this phone"}
       </Button>
     </form>
