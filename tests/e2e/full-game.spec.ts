@@ -3,7 +3,7 @@ import { expectNoAxeViolations } from "./axe";
 
 /**
  * A whole quiz night: the host plans a night, starts it, two teams join on phones,
- * answer, the round is marked, a team flags a mark, the host awards it and closes
+ * answer, the round is marked, a team flags a mark, the host awards it at the break and closes
  * the night, then deletes it again so the test leaves nothing behind.
  */
 
@@ -207,12 +207,14 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     await expectNoAxeViolations(host, "host controls after marking");
   });
 
-  await test.step("the host awards the flagged mark, then starts the break", async () => {
+  await test.step("the host starts the break, then awards the flagged mark", async () => {
+    // Mid-game the flag waits, folded into one quiet line.
+    await expect(host.getByText("to review at the break")).toBeVisible();
+    await host.getByRole("button", { name: "Start the break" }).click();
+    await expect(host.getByRole("heading", { name: "The break" })).toBeVisible();
     await host.getByLabel("Reply to Cheetahs (optional)").fill("Fair, have it");
     await host.getByRole("button", { name: "Award the point" }).click();
     await expect(host.getByRole("button", { name: "Award the point" })).toHaveCount(0);
-    await host.getByRole("button", { name: "Start the break" }).click();
-    await expect(host.getByRole("heading", { name: "The break" })).toBeVisible();
   });
 
   await test.step("final scores, then end the quiz", async () => {

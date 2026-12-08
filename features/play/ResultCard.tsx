@@ -40,7 +40,7 @@ function FlagMark({ questionId }: Readonly<{ questionId: string }>) {
   );
 }
 
-/** Once the host shows a question's answer: right or wrong, the points and the answer. Standings wait for the end of the round. */
+/** Once the host shows a question's answer: right or wrong, and the answer. Points and standings wait for the end of the round. */
 export function ResultCard({ result }: Readonly<{ result: PlayerResult }>) {
   const isRight = result.points >= result.maxPoints && result.points > 0;
   const isPartial = result.points > 0 && !isRight;
@@ -54,9 +54,6 @@ export function ResultCard({ result }: Readonly<{ result: PlayerResult }>) {
         {result.points > 0 ? <CheckIcon className="size-8" /> : <XIcon className="size-8" />}
       </span>
       <h2 className="font-display text-2xl font-extrabold">{heading}</h2>
-      <p className="font-bold">
-        +{result.points} point{result.points === 1 ? "" : "s"}
-      </p>
       <p className="text-sm text-ink-600">
         Answer: <b className="break-words text-ink-900">{result.answer}</b>
       </p>

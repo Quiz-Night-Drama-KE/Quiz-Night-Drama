@@ -69,11 +69,11 @@ describe("PlayerScreen", () => {
     vi.unstubAllGlobals();
   });
 
-  it("shows the team, score and only the question being asked, with no tabs", async () => {
+  it("shows the team and only the question being asked, with no score and no tabs", async () => {
     mockState(view);
     render(<PlayerScreen />);
     expect(await screen.findByRole("heading", { name: "Brainiacs" })).toBeInTheDocument();
-    expect(screen.getByText("1 pts")).toBeInTheDocument();
+    expect(screen.queryByText(/pts/)).not.toBeInTheDocument();
     expect(screen.getByText("Question 2 of 8")).toBeInTheDocument();
     expect(screen.getByRole("progressbar", { name: "Round question progress" })).toHaveAttribute("aria-valuenow", "2");
     expect(screen.getByRole("region", { name: "Question 2" })).toHaveTextContent("Who sang Unbwogable?");
@@ -295,11 +295,13 @@ describe("PlayerScreen", () => {
     expect(container.querySelector("svg[data-avatar]")).toHaveAttribute("data-avatar", "Frog");
   });
 
-  it("shows the team's result once the answer is shown, without its place, and lets it flag the mark", async () => {
+  it("shows right or wrong as soon as the answer is shown, without the points or its place, and lets it flag the mark", async () => {
     const latest = view.current[1];
-    mockState({ ...view, result: { questionId: latest.id, answered: true, points: 0, maxPoints: 1, answer: "Gidi Gidi Maji Maji", rank: 3, score: 5, teamCount: 8 } });
+    mockState({ ...view, leaderboardShown: true, result: { questionId: latest.id, answered: true, points: 0, maxPoints: 1, answer: "Gidi Gidi Maji Maji", rank: 3, score: 5, teamCount: 8 } });
     render(<PlayerScreen />);
+    // No drumroll on phones: that's the venue screen's moment.
     const result = await screen.findByRole("region", { name: "Your result" });
+    expect(result).not.toHaveTextContent(/point/);
     expect(result).toHaveTextContent("Not this time");
     expect(result).toHaveTextContent("Answer: Gidi Gidi Maji Maji");
     // Standings wait for the end of the round.

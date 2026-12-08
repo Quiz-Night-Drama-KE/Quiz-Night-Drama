@@ -1,8 +1,9 @@
 "use client";
 
 import { Chip } from "@/components/ui/badge";
+import { ChevronDownIcon, FlagIcon } from "@/components/icons";
 import { DisputeCard } from "./DisputeCard";
-import { answerText, type AnswerOf, type RunAction } from "./hostHelpers";
+import { answerText, plural, type AnswerOf, type RunAction } from "./hostHelpers";
 import type { GameDispute, HostGame } from "./queries";
 
 type DisputesProps = {
@@ -13,25 +14,60 @@ type DisputesProps = {
   onSettle: RunAction;
 };
 
-/** Marks teams have flagged, newest first. */
+/**
+ * Marks teams have flagged, newest first. Settled at the break, where the final scores wait for them:
+ * mid-game they fold into one quiet line, so the host keeps their eyes on the next question.
+ */
 export function Disputes({ game, disputes, teamName, answerOf, onSettle }: Readonly<DisputesProps>) {
   const open = disputes.filter((dispute) => dispute.status === "open").length;
+  const isBreak = game.phase === "final";
   const questionOf = (questionId: string) => game.rounds.flatMap((round) => round.questions).find((item) => item.id === questionId)?.question;
+  const cards = [...disputes].reverse().map((dispute) => (
+    <DisputeCard
+      key={dispute.id}
+      dispute={dispute}
+      team={teamName(dispute.teamId)}
+      question={questionOf(dispute.questionId)}
+      theirAnswer={answerText(answerOf(dispute.teamId, dispute.questionId)?.payload)}
+      onSettle={onSettle}
+    />
+  ));
+
+  if (isBreak) {
+    return (
+      <section aria-labelledby="disputes-heading" className="grid gap-3 rounded-lg border border-ink-200 bg-white p-4">
+        <h2 id="disputes-heading" className="flex items-center gap-2 font-bold">
+          <FlagIcon aria-hidden className="size-4 text-ink-600" />
+          Flagged marks {open ? <Chip variant="warning">{open} to review</Chip> : <Chip variant="success">All settled</Chip>}
+        </h2>
+        {cards}
+      </section>
+    );
+  }
+
   return (
-    <section aria-labelledby="disputes-heading" className="grid gap-3 rounded-lg border border-ink-200 bg-white p-4">
-      <h2 id="disputes-heading" className="flex items-center gap-2 font-bold">
-        Flagged marks {open ? <Chip variant="destructive">{open} open</Chip> : <Chip variant="success">All settled</Chip>}
-      </h2>
-      {[...disputes].reverse().map((dispute) => (
-        <DisputeCard
-          key={dispute.id}
-          dispute={dispute}
-          team={teamName(dispute.teamId)}
-          question={questionOf(dispute.questionId)}
-          theirAnswer={answerText(answerOf(dispute.teamId, dispute.questionId)?.payload)}
-          onSettle={onSettle}
-        />
-      ))}
-    </section>
+    <details className="group rounded-lg border border-ink-200 bg-white">
+      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg px-4 py-2.5 text-sm text-ink-600 hover:bg-ink-50 [&::-webkit-details-marker]:hidden">
+        <FlagIcon aria-hidden className="size-4 shrink-0" />
+        <span className="min-w-0 flex-1">
+          {open ? (
+            <>
+              <b className="text-ink-900">
+                {open} flagged mark{plural(open)}
+              </b>{" "}
+              to review at the break
+            </>
+          ) : (
+            <>Flagged marks: all settled</>
+          )}
+        </span>
+        <span className="shrink-0 font-semibold text-ink-900">
+          <span className="group-open:hidden">Review now</span>
+          <span className="hidden group-open:inline">Hide</span>
+        </span>
+        <ChevronDownIcon aria-hidden className="size-4 shrink-0 transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="grid gap-3 border-t border-ink-200 p-4">{cards}</div>
+    </details>
   );
 }

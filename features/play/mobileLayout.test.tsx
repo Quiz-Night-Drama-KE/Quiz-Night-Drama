@@ -14,11 +14,11 @@ describe("answer controls on small phones", () => {
     expect(submit).toHaveClass("w-full", "min-[400px]:w-auto");
   });
 
-  it("wraps long reorder items instead of pushing the arrows off screen", () => {
+  it("wraps long reorder items instead of pushing the drag handle off screen", () => {
     const question = { number: 2, type: "reorder", text: "Oldest first", items: ["The Treaty of Westphalia signed in Münster", "B"] } as unknown as CurrentQuestion;
     render(<ReorderAnswer question={question} onSave={vi.fn()} />);
     const item = screen.getByText("The Treaty of Westphalia signed in Münster");
     expect(item).toHaveClass("min-w-0", "break-words");
-    expect(item.closest("li")).toHaveClass("min-w-0");
+    expect(item.parentElement).toHaveClass("min-w-0");
   });
 });

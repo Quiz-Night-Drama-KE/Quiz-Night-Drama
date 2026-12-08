@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { RoundResults } from "@/lib/live/scoring";
+import { TeamAvatar } from "@/components/brand/TeamAvatar";
 import { cn } from "@/lib/utils";
 import { ResultMark } from "./ResultMark";
 import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
@@ -10,6 +11,13 @@ import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 export const SCREEN_PAGE_SIZE = 8;
 /** How long each page stays up on the venue screen. */
 export const SCREEN_PAGE_MS = 8000;
+
+/** The venue screen's top three ranks: a gold, silver and bronze of the brand palette. */
+const MEDALS: Record<number, string> = {
+  1: "bg-butter-400 text-indigo-800 shadow-[0_0_0_3px_var(--color-screen-bg),0_0_0_5px_var(--butter-400)]",
+  2: "bg-cyan-500 text-indigo-800",
+  3: "bg-pink-500 text-indigo-800",
+};
 
 type RoundResultsTableProps = {
   results: RoundResults;
@@ -80,18 +88,53 @@ export function RoundResultsTable({ results, variant = "host" }: Readonly<RoundR
             </tr>
           </thead>
           <tbody>
-            {rows.map((row) => (
-              <tr key={row.teamId} className={cn("border-b border-(--result-line)", isScreen && row.rank === 1 && "bg-(--color-screen-surface)")}>
-                <td className={cn(cell, "font-display font-extrabold")}>{row.rank}</td>
-                <th scope="row" className={cn(cell, "max-w-0 truncate text-left font-semibold")}>
-                  {row.name}
+            {rows.map((row, index) => (
+              <tr
+                key={`${currentPage}:${row.teamId}`}
+                // On the TV, rows rise in from the bottom of the table up, so the top team lands last.
+                style={isScreen ? { animationDelay: `${(rows.length - 1 - index) * 110}ms` } : undefined}
+                className={cn(
+                  "border-b border-(--result-line)",
+                  isScreen && "motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-3 motion-safe:fill-mode-both motion-safe:duration-500",
+                  isScreen && row.rank === 1 && "bg-butter-400/15",
+                )}
+              >
+                <td className={cn(cell, "font-display font-extrabold")}>
+                  {isScreen ? (
+                    <span
+                      className={cn(
+                        "inline-grid size-[clamp(2rem,min(3vw,4.8vh),2.8rem)] place-items-center rounded-full",
+                        MEDALS[row.rank] ?? "text-(--result-muted)",
+                      )}
+                    >
+                      {row.rank}
+                    </span>
+                  ) : (
+                    row.rank
+                  )}
+                </td>
+                <th scope="row" className={cn(cell, "max-w-0 text-left font-semibold")}>
+                  {isScreen ? (
+                    <span className="flex min-w-0 items-center gap-[0.5em]">
+                      <TeamAvatar avatar={row.avatar} colour={row.colour} className="size-[1.8em] shrink-0" />
+                      <span className={cn("truncate", row.rank === 1 && "font-display font-extrabold")}>{row.name}</span>
+                    </span>
+                  ) : (
+                    <span className="block truncate">{row.name}</span>
+                  )}
                 </th>
                 {row.results.map((result, index) => (
                   <td key={index} className={cn(cell, "text-center")}>
                     <ResultMark result={result} isScreen={isScreen} />
                   </td>
                 ))}
-                <td className={cn(cell, "text-right font-display font-extrabold")}>{row.roundScore}</td>
+                <td className={cn(cell, "text-right font-display font-extrabold")}>
+                  {isScreen ? (
+                    <span className="inline-block min-w-[2em] rounded-pill bg-indigo-700 px-[0.5em] py-[0.1em] text-center text-white">{row.roundScore}</span>
+                  ) : (
+                    row.roundScore
+                  )}
+                </td>
                 {showTotal && <td className={cn(cell, "text-right text-(--result-muted)")}>{row.total}</td>}
               </tr>
             ))}

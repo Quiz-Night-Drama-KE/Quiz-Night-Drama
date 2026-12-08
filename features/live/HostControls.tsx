@@ -20,7 +20,8 @@ import { useGameEvents } from "./useGameEvents";
 /** The host's controls for the running game. Every change also tells the venue screen and phones to refresh. */
 export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinUrl: string }>) {
   const router = useRouter();
-  const notify = useGameEvents(game.id, () => router.refresh());
+  // Team activity (answers, joins, flags) refreshes too, so the answered count keeps up.
+  const notify = useGameEvents(game.id, () => router.refresh(), { onActivity: true });
   const [error, setError] = useState("");
   const [isEndDialogOpen, setIsEndDialogOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -78,9 +79,10 @@ export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinU
 
       {game.phase === "question" && round && <QuestionPhase game={game} roundIndex={game.currentRound} isPending={isPending} onStep={step} answerOf={answerOf} run={run} />}
 
-      {game.phase !== "lobby" && game.disputes.length > 0 && <Disputes game={game} disputes={game.disputes} teamName={teamName} answerOf={answerOf} onSettle={run} />}
-
       {game.phase === "marking" && round && <MarkingPhase game={game} round={round} isPending={isPending} onStep={step} answerOf={answerOf} run={run} />}
+
+      {/* Folded away under the game mid-play; first thing at the break, where they unlock the final scores. */}
+      {game.phase !== "lobby" && game.disputes.length > 0 && <Disputes game={game} disputes={game.disputes} teamName={teamName} answerOf={answerOf} onSettle={run} />}
 
       {game.phase === "final" && <FinalPhase game={game} isPending={isPending} run={run} />}
 

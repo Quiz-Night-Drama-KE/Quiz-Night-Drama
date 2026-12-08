@@ -12,6 +12,9 @@ export type QuestionResult = "correct" | "partial" | "wrong" | "none";
 export type RoundResultRow = {
   teamId: string;
   name: string;
+  /** The team's character and colour, for the venue screen. */
+  avatar?: number;
+  colour?: number;
   /** Rank by this round's score alone. */
   rank: number;
   /** One per scored question in the round, in order. */
@@ -36,7 +39,7 @@ type ResultRound = { number: number; topic: string; questions: { id: string; isS
  * round's score, with the running total (hidden after the final round).
  */
 export function roundResults(
-  teams: { id: string; name: string }[],
+  teams: { id: string; name: string; avatar?: number | null; colour?: number | null }[],
   rounds: ResultRound[],
   answers: ({ teamId: string; questionId: string } & Mark)[],
   markedRounds: number,
@@ -60,7 +63,7 @@ export function roundResults(
         const roundScore = scored.reduce((sum, question) => sum + pointsFor(answerOf.get(`${team.id}:${question.id}`)), 0);
         const total = (totals.get(team.id) ?? 0) + roundScore;
         totals.set(team.id, total);
-        return { teamId: team.id, name: team.name, results, roundScore, total: isFinalRound ? null : total };
+        return { teamId: team.id, name: team.name, avatar: team.avatar ?? 0, colour: team.colour ?? 0, results, roundScore, total: isFinalRound ? null : total };
       });
       return {
         roundNumber: round.number,

@@ -47,7 +47,7 @@ describe("roundResults", () => {
     const [first, ...rest] = roundResults(teams, rounds, answers, 1);
     expect(rest).toEqual([]);
     expect(first).toMatchObject({ roundNumber: 0, topic: "Geography", questionCount: 2, isFinalRound: false });
-    expect(first.rows).toEqual([
+    expect(first.rows).toMatchObject([
       { teamId: "a", name: "Brainiacs", rank: 1, results: ["correct", "correct"], roundScore: 2, total: 2 },
       { teamId: "b", name: "Cheetahs", rank: 2, results: ["wrong", "correct"], roundScore: 1, total: 1 },
       { teamId: "c", name: "Dolphins", rank: 3, results: ["none", "none"], roundScore: 0, total: 0 },
@@ -57,11 +57,17 @@ describe("roundResults", () => {
   it("ranks each round by that round's score alone and hides totals after the final round", () => {
     const second = roundResults(teams, rounds, answers, 2)[1];
     expect(second.isFinalRound).toBe(true);
-    expect(second.rows).toEqual([
+    expect(second.rows).toMatchObject([
       { teamId: "b", name: "Cheetahs", rank: 1, results: ["correct"], roundScore: 1, total: null },
       { teamId: "c", name: "Dolphins", rank: 1, results: ["correct"], roundScore: 1, total: null },
       { teamId: "a", name: "Brainiacs", rank: 3, results: ["none"], roundScore: 0, total: null },
     ]);
+  });
+
+  it("carries each team's avatar and colour for the venue screen", () => {
+    const withBadges = teams.map((team, index) => ({ ...team, avatar: index + 4, colour: index }));
+    const [first] = roundResults(withBadges, rounds, answers, 1);
+    expect(first.rows.find((row) => row.name === "Cheetahs")).toMatchObject({ avatar: 5, colour: 1 });
   });
 
   it("keeps running totals across rounds before the final one", () => {

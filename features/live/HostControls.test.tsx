@@ -189,6 +189,22 @@ describe("HostControls", () => {
     await waitFor(() => expect(actions.settleDispute).toHaveBeenCalledWith("d1", "awarded", "Fair point", false));
   });
 
+  it("folds flagged marks into one quiet line mid-game, to settle at the break", async () => {
+    const game: HostGame = {
+      ...base,
+      phase: "marking",
+      markedRounds: 1,
+      teams,
+      disputes: [{ id: "d1", teamId: "b", questionId: "q2", note: "Tana is longest in Kenya", status: "open", reply: "" }],
+    };
+    render(<HostControls game={game} joinUrl="" />);
+    expect(screen.getByText("1 flagged mark")).toBeVisible();
+    expect(screen.getByText(/to review at the break/)).toBeVisible();
+    expect(screen.getByLabelText("Reply to Cheetahs (optional)")).not.toBeVisible();
+    await userEvent.click(screen.getByText("Review now"));
+    expect(screen.getByLabelText("Reply to Cheetahs (optional)")).toBeVisible();
+  });
+
   it("tallies an info slide's check-in", () => {
     const slide = { id: "s1", round: 0, position: 0, question: { type: "info" as const, text: "How's it going?", body: "", checkin: { on: true, options: ["Loving it", "Too hard"] } } };
     const game: HostGame = {

@@ -21,7 +21,7 @@ type DisputeCardProps = {
 };
 
 function DisputeStatusChip({ status }: Readonly<{ status: GameDispute["status"] }>) {
-  if (status === "open") return <Chip variant="destructive">Open</Chip>;
+  if (status === "open") return <Chip variant="outline">To review</Chip>;
   if (status === "awarded") return <Chip variant="success">Point awarded</Chip>;
   return <Chip>Mark kept</Chip>;
 }
@@ -33,7 +33,7 @@ export function DisputeCard({ dispute, team, question, theirAnswer, onSettle }: 
   const isOpen = dispute.status === "open";
   useUnsavedChanges(isOpen && (reply.trim() !== "" || acceptInFuture));
   return (
-    <div className={isOpen ? "grid gap-2 rounded-md border border-danger/30 bg-danger-bg p-3" : "grid gap-2 rounded-md border border-ink-200 bg-ink-50 p-3"}>
+    <div className={isOpen ? "grid gap-2 rounded-md border border-warning/30 bg-warning-bg p-3" : "grid gap-2 rounded-md border border-ink-200 bg-ink-50 p-3"}>
       <div className="flex items-center justify-between gap-2">
         <b>{team}</b>
         <DisputeStatusChip status={dispute.status} />

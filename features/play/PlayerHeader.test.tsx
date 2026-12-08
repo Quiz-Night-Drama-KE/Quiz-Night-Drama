@@ -18,11 +18,9 @@ describe("PlayerHeader", () => {
     expect(screen.queryByText(/Team code/)).not.toBeInTheDocument();
   });
 
-  it("hides the score until the first marks, because 0 pts says nothing", () => {
-    const { rerender } = render(<PlayerHeader view={{ ...view, score: 0, marked: [], result: null } as unknown as PlayerView} />);
-    expect(screen.queryByText(/pts/)).not.toBeInTheDocument();
-    rerender(<PlayerHeader view={view} />);
-    expect(screen.getByText("3 pts")).toBeVisible();
+  it("never shows the score mid-game, so the round results stay a surprise", () => {
+    render(<PlayerHeader view={view} />);
+    expect(screen.queryByText(/pts|points/)).not.toBeInTheDocument();
   });
 
   it("lets a long team name wrap to two lines instead of cutting it to a few letters on small phones", () => {

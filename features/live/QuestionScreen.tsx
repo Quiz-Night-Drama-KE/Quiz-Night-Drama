@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { QuestionClock } from "./CountdownRing";
 import { AnswerBars } from "./AnswerBars";
 import { AnswerDrumroll } from "./AnswerDrumroll";
+import { AnswerField } from "./AnswerField";
 import { FastestTeams } from "./FastestTeams";
 import { Hint } from "./Hint";
 import { useAnswerReveal } from "./useAnswerReveal";
@@ -22,7 +23,6 @@ export function QuestionScreen({
   view,
   question,
 }: Readonly<QuestionScreenProps>) {
-  const unitHint = question.unit ? ` (${question.unit})` : "";
   // Once the question closes, a short drumroll plays before the answer appears.
   const stage = useAnswerReveal(`${question.number}:${question.text}`, !!(question.answer || question.answerOrder));
   const isRevealed = stage === "revealed";
@@ -92,8 +92,11 @@ export function QuestionScreen({
         <Hint>Pick every answer that’s right</Hint>
       )}
       {question.items && <Hint>{isOrderRevealed ? "The right order" : "Put these in the right order"}</Hint>}
-      {question.type === "range" && (
-        <Hint>Answer with a number{unitHint}.{question.acceptsRange ? " Close counts!" : ""}</Hint>
+      {question.type === "range" && !isRevealed && (
+        <>
+          <AnswerField placeholder="Type a number on your phone" unit={question.unit} isNumber />
+          {question.acceptsRange && <Hint>Close counts!</Hint>}
+        </>
       )}
       {question.musicAsk && (
         <div className="flex items-center gap-4">
@@ -106,9 +109,7 @@ export function QuestionScreen({
           </Hint>
         </div>
       )}
-      {question.type === "typeanswer" && (
-        <Hint>Type your answer on your phone</Hint>
-      )}
+      {question.type === "typeanswer" && !isRevealed && <AnswerField placeholder="Type your answer on your phone" />}
       {question.imageUrl && (
         // eslint-disable-next-line @next/next/no-img-element -- a host upload from Supabase Storage, already resized
         <img

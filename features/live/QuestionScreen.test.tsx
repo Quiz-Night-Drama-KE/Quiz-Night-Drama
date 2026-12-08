@@ -41,6 +41,22 @@ describe("QuestionScreen", () => {
     expect(screen.getByRole("status")).toHaveTextContent("AnswerNairobi");
   });
 
+  it("shows an empty answer field for a typed answer, gone once the answer is shown", () => {
+    const typed = { ...question, type: "typeanswer" as const, options: null };
+    const { rerender } = render(<QuestionScreen view={view} question={typed} />);
+    expect(screen.getByText("Type your answer on your phone")).toBeVisible();
+    rerender(<QuestionScreen view={{ ...view, secondsLeft: 0 }} question={{ ...typed, answer: "Lamu" }} />);
+    act(() => vi.advanceTimersByTime(3000));
+    expect(screen.queryByText("Type your answer on your phone")).not.toBeInTheDocument();
+  });
+
+  it("shows a number field with its unit, and says when close counts", () => {
+    render(<QuestionScreen view={view} question={{ ...question, type: "range", options: null, unit: "km", acceptsRange: true }} />);
+    expect(screen.getByText("Type a number on your phone")).toBeVisible();
+    expect(screen.getByText("km")).toBeVisible();
+    expect(screen.getByText("Close counts!")).toBeVisible();
+  });
+
   it("shows no clock on an info slide", () => {
     render(<QuestionScreen view={view} question={{ ...question, number: null, type: "info", options: null }} />);
     expect(screen.queryByRole("timer")).not.toBeInTheDocument();
