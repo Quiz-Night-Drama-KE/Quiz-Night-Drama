@@ -69,10 +69,9 @@ export function usePlayerView() {
     return () => clearInterval(timer);
   }, [status, load]);
 
-  // Phones only listen: game channels are private and only the host's organization may broadcast.
-  // The host's screen picks up new answers on its next poll.
+  // Phones only listen, and only to the game moving on: other teams' answers don't concern them.
   // Polls every 4 s, or every 15 s while realtime is connected (about 50 phones at a venue).
-  useGameEvents(status === "playing" ? (view?.gameId ?? null) : null, load, 4000, 15000);
+  useGameEvents(status === "playing" ? (view?.gameId ?? null) : null, load, { pollMs: 4000, connectedPollMs: 15000 });
 
   return { status, view, isReconnecting, refresh: load };
 }
