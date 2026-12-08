@@ -160,9 +160,10 @@ describe("PlayerScreen", () => {
       mockState(view);
       render(<PlayerScreen />);
       await userEvent.click(await screen.findByLabelText("Phone options"));
-      await userEvent.click(screen.getByRole("button", { name: "Keep screen awake" }));
-      expect(await screen.findByText("The screen will stay awake while this page is open.")).toBeInTheDocument();
-      expect(request).toHaveBeenCalledTimes(1);
+      const keepAwake = screen.getByRole("button", { name: "Keep screen awake" });
+      await userEvent.click(keepAwake);
+      await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
+      expect(keepAwake).toHaveTextContent("On");
 
       visibilityState = "hidden";
       act(() => first.dispatchEvent(new Event("release")));
@@ -170,7 +171,7 @@ describe("PlayerScreen", () => {
       act(() => document.dispatchEvent(new Event("visibilitychange")));
       await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
 
-      await userEvent.click(screen.getByRole("button", { name: "Keep screen awake" }));
+      await userEvent.click(keepAwake);
       await waitFor(() => expect(second.release).toHaveBeenCalledTimes(1));
     } finally {
       if (wakeLockDescriptor) Object.defineProperty(navigator, "wakeLock", wakeLockDescriptor);
@@ -389,11 +390,11 @@ describe("PlayerScreen", () => {
     expect(answers[1]).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("shows the team code for switching phones", async () => {
+  it("shows the team code for switching phones in Phone options", async () => {
     mockState(view);
     render(<PlayerScreen />);
-    // Visible under the team name, without opening Phone options.
-    expect(await screen.findByText(/Team code/)).toBeInTheDocument();
+    await userEvent.click(await screen.findByLabelText("Phone options"));
+    expect(screen.getByText("Switching phones? Enter the game PIN, then this team code.")).toBeVisible();
   });
 
   it("offers no Leave game once questions have started", async () => {

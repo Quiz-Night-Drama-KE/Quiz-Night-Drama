@@ -8,10 +8,12 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Notice } from "@/components/ui/notice";
 import { leaveGame } from "./actions";
 import { PlayerHeader } from "./PlayerHeader";
+import { PlayerLobby } from "./PlayerLobby";
 import { PostGameRecap } from "./PostGameRecap";
 import { ThisRound } from "./ThisRound";
 import { useNewQuestionCue } from "./useNewQuestionCue";
 import { usePlayerView } from "./usePlayerView";
+import { useScreenWakeLock } from "./useScreenWakeLock";
 import type { PlayerView } from "@/lib/live/playerView";
 
 function NotJoined() {
@@ -72,12 +74,12 @@ function LeaveGameButton() {
   return (
     <ConfirmDialog
       trigger={
-        <Button type="button" variant="destructive" size="sm" className="justify-self-start">
+        <Button type="button" variant="link" className="justify-self-start text-ink-600">
           Leave game
         </Button>
       }
       title="Leave this game?"
-      description="This phone stops showing your team’s questions. To come back, enter the game PIN again on this phone."
+      description="This phone stops showing your team’s questions. To come back, enter the game PIN again. On another phone, add your team code from Phone options."
       confirmLabel="Leave game"
       onConfirm={async () => {
         await leaveGame();
@@ -89,7 +91,8 @@ function LeaveGameButton() {
 /** A team captain's phone: just the question being asked now, like the screen. */
 export function PlayerScreen() {
   const { status, view, isReconnecting, refresh } = usePlayerView();
-  const { newestId, isSoundOn, toggleSound } = useNewQuestionCue(view ? view.current.map((question) => question.id) : null);
+  const wakeLock = useScreenWakeLock();
+  const { newestId } = useNewQuestionCue(view ? view.current.map((question) => question.id) : null);
   useEffect(() => {
     if (newestId) document.getElementById(`question-${newestId}`)?.scrollIntoView?.({ behavior: "smooth", block: "center" });
   }, [newestId]);
@@ -111,10 +114,9 @@ export function PlayerScreen() {
       <p aria-live="polite" className="sr-only">
         {newestId ? `New question: ${view.current.find((question) => question.id === newestId)?.text ?? ""}` : ""}
       </p>
-      <PlayerHeader view={view} isSoundOn={isSoundOn} toggleSound={toggleSound} />
-      <ThisRound view={view} newestId={newestId} refresh={refresh} />
-      {/* Only in the lobby: once questions start there's no reason to leave, and a stray tap would cost the team. */}
-      {view.phase === "lobby" && <LeaveGameButton />}
+      <PlayerHeader view={view} wakeLock={wakeLock} />
+      {/* Leaving is only offered in the lobby: once questions start, a stray tap would cost the team. */}
+      {view.phase === "lobby" ? <PlayerLobby wakeLock={wakeLock} leaveGame={<LeaveGameButton />} /> : <ThisRound view={view} newestId={newestId} refresh={refresh} />}
     </div>
   );
 }

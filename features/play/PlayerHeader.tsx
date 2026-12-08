@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { TeamAvatar } from "@/components/brand/TeamAvatar";
-import { CheckIcon, CopyIcon, MonitorIcon, SettingsIcon, Volume2Icon, VolumeXIcon } from "@/components/icons";
+import { CheckIcon, CopyIcon, SettingsIcon } from "@/components/icons";
 import { Chip } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Toggle } from "@/components/ui/toggle";
 import type { PlayerView } from "@/lib/live/playerView";
-import { useScreenWakeLock } from "./useScreenWakeLock";
+import type { useScreenWakeLock } from "./useScreenWakeLock";
+import { WakeLockToggle } from "./WakeLockToggle";
 
-type Props = { view: PlayerView; isSoundOn: boolean; toggleSound: () => void };
+type Props = { view: PlayerView; wakeLock: ReturnType<typeof useScreenWakeLock> };
 
-/** Team identity and score, with less-used phone controls tucked out of the way. */
-export function PlayerHeader({ view, isSoundOn, toggleSound }: Readonly<Props>) {
+/** Team identity, and the score once there is one, with less-used phone controls tucked out of the way. */
+export function PlayerHeader({ view, wakeLock }: Readonly<Props>) {
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
-  const wakeLock = useScreenWakeLock();
+  // Before any marks, "0 pts" says nothing.
+  const hasScore = view.marked.length > 0 || view.result !== null;
   const optionsRef = useRef<HTMLDetailsElement>(null);
 
   // Phone options close on a tap outside them, or Escape, like any other popup.
@@ -47,39 +48,24 @@ export function PlayerHeader({ view, isSoundOn, toggleSound }: Readonly<Props>) 
         <div className="min-w-0">
           <h1 className="line-clamp-2 font-display text-[1.5rem] break-words leading-tight font-extrabold">{view.team.name}</h1>
           <p className="line-clamp-2 text-sm break-words text-ink-600">{view.title}</p>
-          {view.team.code && (
-            <p className="text-sm text-ink-600">
-              Team code <code className="font-mono font-bold tracking-[0.1em] text-ink-900">{view.team.code}</code>
-            </p>
-          )}
         </div>
       </div>
       <div className="ml-auto flex shrink-0 items-center gap-1">
-        <Toggle pressed={isSoundOn} onPressedChange={toggleSound} size="sm" aria-label={isSoundOn ? "Turn the new-question sound off" : "Turn the new-question sound on"} className="size-11 justify-center px-0 data-pressed:bg-indigo-100 data-pressed:text-indigo-700">
-          {isSoundOn ? <Volume2Icon aria-hidden /> : <VolumeXIcon aria-hidden />}
-        </Toggle>
-        <Chip variant="info" className="text-base">
-          {view.score} pts
-        </Chip>
+        {hasScore && (
+          <Chip variant="info" className="text-base">
+            {view.score} pts
+          </Chip>
+        )}
         <details ref={optionsRef} className="relative">
           <summary aria-label="Phone options" className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full text-ink-700 hover:bg-ink-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700">
             <SettingsIcon aria-hidden />
           </summary>
           <div className="absolute right-0 top-full z-20 mt-2 grid max-h-[calc(100dvh-8rem)] w-72 max-w-[calc(100vw-2rem)] gap-3 overflow-y-auto rounded-lg border border-ink-200 bg-white p-3 shadow-lg">
             <p className="font-bold">Phone options</p>
-            {wakeLock.supported && (
-              <div className="grid gap-1">
-                <Toggle pressed={wakeLock.enabled} onPressedChange={wakeLock.setKeepAwake} className="w-full justify-start rounded-md border border-ink-200 px-3 py-2 text-ink-900 data-pressed:bg-indigo-100 data-pressed:text-indigo-900" aria-label="Keep screen awake">
-                  <MonitorIcon aria-hidden />
-                  Keep screen awake
-                </Toggle>
-                {wakeLock.active && <p role="status" className="text-sm text-ink-600">The screen will stay awake while this page is open.</p>}
-                {wakeLock.error && <p role="alert" className="text-sm text-danger">{wakeLock.error}</p>}
-              </div>
-            )}
+            <WakeLockToggle wakeLock={wakeLock} />
             {view.team.code && (
               <div className="grid gap-2 border-t border-ink-200 pt-3">
-                <p className="text-sm text-ink-600">To switch phones, enter this code after the game PIN.</p>
+                <p className="text-sm text-ink-600">Switching phones? Enter the game PIN, then this team code.</p>
                 <div className="flex items-center justify-between gap-2">
                   <code className="font-mono text-base font-bold tracking-[0.15em] text-ink-900">{view.team.code}</code>
                   <Button type="button" variant="outline" size="sm" onClick={() => void copyTeamCode()}>
