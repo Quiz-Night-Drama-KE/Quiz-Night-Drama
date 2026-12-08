@@ -23,7 +23,7 @@ describe("JoinForm", () => {
   it("doesn't carry a typed team name into the team code when switching to rejoin, or back", async () => {
     render(<JoinForm />);
     await userEvent.type(screen.getByLabelText("Team name"), "Owls");
-    await userEvent.click(screen.getByRole("button", { name: "Already playing? Rejoin your team on this phone" }));
+    await userEvent.click(screen.getByRole("button", { name: "Already playing? Rejoin your team" }));
     expect(screen.getByLabelText("Team code")).toHaveValue("");
     await userEvent.type(screen.getByLabelText("Team code"), "K7Q2M");
     await userEvent.click(screen.getByRole("button", { name: "Join as a new team instead" }));
@@ -60,7 +60,7 @@ describe("JoinForm", () => {
   it("rejoins a team on a new phone with the PIN and team code", async () => {
     rejoinTeam.mockResolvedValue({});
     render(<JoinForm />);
-    await userEvent.click(screen.getByRole("button", { name: "Already playing? Rejoin your team on this phone" }));
+    await userEvent.click(screen.getByRole("button", { name: "Already playing? Rejoin your team" }));
     expect(screen.getByRole("heading", { name: "Rejoin your team" })).toBeInTheDocument();
     expect(screen.queryByLabelText("Team name")).not.toBeInTheDocument();
     await userEvent.type(screen.getByLabelText("Game PIN"), "482913");

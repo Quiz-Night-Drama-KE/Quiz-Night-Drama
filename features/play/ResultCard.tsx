@@ -8,12 +8,6 @@ import type { PlayerResult } from "@/lib/live/playerView";
 import { cn } from "@/lib/utils";
 import { flagMark } from "./actions";
 
-const ordinal = (rank: number) => {
-  const tens = rank % 100;
-  if (tens >= 11 && tens <= 13) return `${rank}th`;
-  return `${rank}${["th", "st", "nd", "rd"][rank % 10] ?? "th"}`;
-};
-
 /** A mark the team thinks is wrong goes to the host to settle. */
 function FlagMark({ questionId }: Readonly<{ questionId: string }>) {
   const [isOpen, setIsOpen] = useState(false);
@@ -46,7 +40,7 @@ function FlagMark({ questionId }: Readonly<{ questionId: string }>) {
   );
 }
 
-/** After each question's leaderboard: right or wrong, the points, the answer and the team's place. */
+/** Once the host shows a question's answer: right or wrong, the points and the answer. Standings wait for the end of the round. */
 export function ResultCard({ result }: Readonly<{ result: PlayerResult }>) {
   const isRight = result.points >= result.maxPoints && result.points > 0;
   const isPartial = result.points > 0 && !isRight;
@@ -65,9 +59,6 @@ export function ResultCard({ result }: Readonly<{ result: PlayerResult }>) {
       </p>
       <p className="text-sm text-ink-600">
         Answer: <b className="break-words text-ink-900">{result.answer}</b>
-      </p>
-      <p className="rounded-pill bg-indigo-50 px-3 py-1.5 font-bold text-indigo-700">
-        You’re {ordinal(result.rank)} of {result.teamCount} with {result.score} point{result.score === 1 ? "" : "s"}
       </p>
       {result.answered && <FlagMark questionId={result.questionId} />}
     </section>

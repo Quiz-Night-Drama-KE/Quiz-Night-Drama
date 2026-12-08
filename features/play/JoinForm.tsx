@@ -95,7 +95,7 @@ export function JoinForm() {
         {isRejoin ? (isPending ? "Rejoining…" : "Rejoin my team") : isPending ? "Joining…" : "Join the game"}
       </Button>
       <Button type="button" variant="link" className="justify-self-center whitespace-normal text-center" onClick={() => setIsRejoin(!isRejoin)}>
-        {isRejoin ? "Join as a new team instead" : "Already playing? Rejoin your team on this phone"}
+        {isRejoin ? "Join as a new team instead" : "Already playing? Rejoin your team"}
       </Button>
     </form>
   );

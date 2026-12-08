@@ -4,7 +4,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({ headers: vi.fn() }));
 
 import type { HostGame } from "./queries";
-import { currentQuestion, fastestTeams, isLocalHost, leaderboardRows, LEADERBOARD_SIZE } from "./venue";
+import { currentQuestion, fastestTeams, isLocalHost } from "./venue";
 
 describe("isLocalHost", () => {
   it("treats this computer and private network addresses as local (served over http)", () => {
@@ -37,6 +37,12 @@ describe("currentQuestion", () => {
 
   it("includes the answer once time is up", () => {
     expect(currentQuestion(game(0))?.answer).toBe("Nairobi");
+  });
+
+  it("includes the answer, and how teams answered, when the host shows it early because every team answered", () => {
+    const closedEarly = { ...game(12), leaderboardShown: true, answers: [] } as unknown as HostGame;
+    expect(currentQuestion(closedEarly)?.answer).toBe("Nairobi");
+    expect(currentQuestion(closedEarly)?.optionCounts).not.toBeNull();
   });
 
   it("sends a put-in-order question's right order, not a sentence, once time is up", () => {
@@ -84,17 +90,6 @@ describe("fastestTeams", () => {
   });
 });
 
-describe("leaderboardRows", () => {
-  it("shows the top teams with their avatars, movement and tie gaps", () => {
-    const teams = Array.from({ length: 10 }, (_, index) => ({ id: `t${index}`, name: `Team ${index}`, avatar: index, colour: index % 8 }));
-    const rows = leaderboardRows({
-      teams,
-      leaderboard: teams.map((team, index) => ({ teamId: team.id, name: team.name, score: 10 - index, timeMs: 0, rank: index + 1, move: index === 0 ? 2 : 0, behindMs: null })),
-    } as unknown as HostGame);
-    expect(rows).toHaveLength(LEADERBOARD_SIZE);
-    expect(rows[0]).toEqual({ name: "Team 0", avatar: 0, colour: 0, rank: 1, score: 10, move: 2, behindMs: null });
-  });
-});
 
 describe("optionCounts", () => {
   const game = (secondsLeft: number) =>

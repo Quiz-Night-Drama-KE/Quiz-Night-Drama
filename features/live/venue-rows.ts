@@ -6,12 +6,16 @@ import { musicAsk } from "@/lib/questions/music";
 import type { HostGame } from "./queries";
 import type {
   VenueFastTeam,
-  VenueLeaderboardRow,
   VenueQuestion,
   VenueTeam,
 } from "./venue-types";
 
 export const venueTeam = (team: HostGame["teams"][number]): VenueTeam => ({ name: team.name, avatar: team.avatar ?? 0, colour: team.colour ?? 0 });
+
+/** The open question is over: its time ran out, or the host showed the answer once every team had answered. */
+function isClosed(game: HostGame): boolean {
+  return game.secondsLeft === 0 || game.leaderboardShown;
+}
 
 export function currentQuestion(game: HostGame): VenueQuestion | null {
   if (game.phase !== "question") return null;
@@ -33,8 +37,8 @@ export function currentQuestion(game: HostGame): VenueQuestion | null {
     hasCheckin: question.type === "info" && !!question.checkin?.on,
     musicAsk: question.type === "music" ? musicAsk(question) : null,
     acceptsRange: question.type === "range" && question.min < question.max,
-    answer: question.type !== "info" && question.type !== "reorder" && game.secondsLeft === 0 ? describeAnswer(question) : null,
-    answerOrder: question.type === "reorder" && game.secondsLeft === 0 ? question.items : null,
+    answer: question.type !== "info" && question.type !== "reorder" && isClosed(game) ? describeAnswer(question) : null,
+    answerOrder: question.type === "reorder" && isClosed(game) ? question.items : null,
     isBonus: (latest.multiplier ?? 1) > 1,
     optionCounts: optionCounts(game, latest),
   };
@@ -46,17 +50,6 @@ export function revealedPlace(game: HostGame, openDisputes: number): PodiumPlace
   return podium(game.standings).find((place) => place.place === game.revealStep) ?? null;
 }
 
-/** How many teams the leaderboard shows: enough to matter, few enough to read across a room. */
-export const LEADERBOARD_SIZE = 8;
-
-/** The top teams after the latest question, with movement and time gaps on tied points. */
-export function leaderboardRows(game: HostGame): VenueLeaderboardRow[] {
-  const teamOf = new Map(game.teams.map((team) => [team.id, team]));
-  return game.leaderboard.slice(0, LEADERBOARD_SIZE).map((row) => {
-    const team = teamOf.get(row.teamId);
-    return { ...venueTeam(team ?? { id: row.teamId, name: row.name }), name: row.name, rank: row.rank, score: row.score, move: row.move, behindMs: row.behindMs };
-  });
-}
 
 /** The first 3 teams to lock in an answer to the open question, while its clock runs. */
 export function fastestTeams(game: HostGame): VenueFastTeam[] {
@@ -79,7 +72,7 @@ function optionCounts(game: HostGame, slot: HostGame["rounds"][number]["question
   const { question } = slot;
   const isPoll = question.type === "info" && !!question.checkin?.on;
   const isChoice = question.type === "button" || question.type === "checkbox";
-  if (!isPoll && !(isChoice && game.secondsLeft === 0)) return null;
+  if (!isPoll && !(isChoice && isClosed(game))) return null;
   const options: string[] = question.type === "info" ? (question.checkin?.options ?? []) : question.type === "button" || question.type === "checkbox" ? question.options : [];
   const correct = question.type === "button" ? [question.answer] : question.type === "checkbox" ? question.answers : [];
   const picks = (game.answers ?? [])

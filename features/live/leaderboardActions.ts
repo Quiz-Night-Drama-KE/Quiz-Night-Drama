@@ -7,14 +7,15 @@ import { id, loadGame, markQuestions, refresh, SIGNED_OUT, type ActionResult } f
 
 /**
  * After time runs out, or when every team has answered and the host chooses to close early,
- * marks the question and puts the leaderboard on the venue screen.
+ * marks the question and shows its answer on the venue screen and each team's result on its phone.
+ * (The column and action keep the name "leaderboard": standings themselves only show after each round.)
  */
 export async function showLeaderboard(gameId: string): Promise<ActionResult> {
   if (!id.safeParse(gameId).success) return { error: "That game isn’t running." };
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };
   const game = await loadGame(host, gameId);
-  if (!game || game.phase !== "question") return { error: "There’s no question to show the leaderboard for." };
+  if (!game || game.phase !== "question") return { error: "There’s no question to show the answer for." };
   const { data: slot } = await host.supabase
     .from("game_questions")
     .select("question_id, points_multiplier")
@@ -53,7 +54,7 @@ export async function showLeaderboard(gameId: string): Promise<ActionResult> {
       target_shown: game.shown,
       target_results: question_results,
     });
-    if (error) return { error: "The leaderboard couldn’t be shown. Try again." };
+    if (error) return { error: "The answer couldn’t be shown. Try again." };
     if (closed) {
       refresh();
       return {};
@@ -62,7 +63,7 @@ export async function showLeaderboard(gameId: string): Promise<ActionResult> {
   }
 
   const { error } = await host.supabase.from("games").update({ leaderboard_shown: true, question_results }).eq("id", gameId).eq("shown", game.shown);
-  if (error) return { error: "The leaderboard couldn’t be shown. Try again." };
+  if (error) return { error: "The answer couldn’t be shown. Try again." };
   refresh();
   return {};
 }
@@ -70,7 +71,7 @@ export async function showLeaderboard(gameId: string): Promise<ActionResult> {
 /** Most extra time a host can give one question, in steps of 15 seconds. */
 const MAX_EXTRA_SECONDS = 120;
 
-/** +15s for the open question, when the room asks for more time. Not once the leaderboard is up. */
+/** +15s for the open question, when the room asks for more time. Not once its answer is shown. */
 export async function addTime(gameId: string): Promise<ActionResult> {
   if (!id.safeParse(gameId).success) return { error: "That game isn’t running." };
   const host = await getHost();

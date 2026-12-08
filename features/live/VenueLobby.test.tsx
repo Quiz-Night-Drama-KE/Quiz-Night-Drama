@@ -22,7 +22,6 @@ const view: VenueView = {
   roundResults: null,
   reveal: null,
   openDisputes: 0,
-  leaderboard: null,
   fastest: [],
   checkin: null,
 };

@@ -295,14 +295,15 @@ describe("PlayerScreen", () => {
     expect(container.querySelector("svg[data-avatar]")).toHaveAttribute("data-avatar", "Frog");
   });
 
-  it("shows the team's result after the leaderboard, and lets it flag the mark", async () => {
+  it("shows the team's result once the answer is shown, without its place, and lets it flag the mark", async () => {
     const latest = view.current[1];
     mockState({ ...view, result: { questionId: latest.id, answered: true, points: 0, maxPoints: 1, answer: "Gidi Gidi Maji Maji", rank: 3, score: 5, teamCount: 8 } });
     render(<PlayerScreen />);
     const result = await screen.findByRole("region", { name: "Your result" });
     expect(result).toHaveTextContent("Not this time");
     expect(result).toHaveTextContent("Answer: Gidi Gidi Maji Maji");
-    expect(result).toHaveTextContent("You’re 3rd of 8 with 5 points");
+    // Standings wait for the end of the round.
+    expect(result).not.toHaveTextContent("3rd of 8");
     expect(screen.queryByLabelText("Answer to question 2")).not.toBeInTheDocument();
     await userEvent.click(within(result).getByRole("button", { name: "Flag this mark" }));
     await userEvent.type(screen.getByLabelText("What’s wrong with the mark?"), "Spelling of the band");

@@ -15,7 +15,8 @@ export type SoundSnapshot = {
   teamCount: number;
   /** Which question is on screen, or null. */
   questionKey: string | null;
-  hasLeaderboard: boolean;
+  /** The open question's answer is on screen (time is up, or the host closed it early). */
+  isAnswerShown: boolean;
   /** The podium place revealed (1 to 3), or null. */
   revealPlace: number | null;
 };
@@ -26,7 +27,7 @@ export function soundSnapshot(view: VenueView | null | undefined): SoundSnapshot
     gameId: view.gameId,
     teamCount: view.teams.length,
     questionKey: view.question ? `${view.question.number}:${view.question.text}` : null,
-    hasLeaderboard: !!view.leaderboard,
+    isAnswerShown: !!(view.question?.answer || view.question?.answerOrder),
     revealPlace: view.reveal?.place ?? null,
   };
 }
@@ -40,14 +41,14 @@ export function cuesForChange(previous: SoundSnapshot | null, next: SoundSnapsho
   const cues: VenueCue[] = [];
   if (next.teamCount > previous.teamCount) cues.push("pop");
   if (next.questionKey !== null && next.questionKey !== previous.questionKey) cues.push("newQuestion");
-  if (next.hasLeaderboard && !previous.hasLeaderboard) cues.push("leaderboard");
+  if (next.isAnswerShown && !previous.isAnswerShown) cues.push("answer");
   if (next.revealPlace !== null && next.revealPlace !== previous.revealPlace) cues.push("reveal");
   return cues;
 }
 
 /**
  * Sound for the venue screen: a lobby tune, a pop for each new team, a ticking clock, and cues for
- * questions, the leaderboard and the podium. Browsers only allow sound after a tap, so it starts off and
+ * questions, answers and the podium. Browsers only allow sound after a tap, so it starts off and
  * the toggle's tap unlocks it. `createEngine` is for tests.
  */
 export function useVenueSound(view: VenueView | null | undefined, createEngine: () => VenueSoundEngine = createVenueSound) {
@@ -98,15 +99,15 @@ export function useVenueSound(view: VenueView | null | undefined, createEngine: 
   const gameId = snapshot?.gameId;
   const teamCount = snapshot?.teamCount;
   const questionKey = snapshot?.questionKey ?? null;
-  const hasLeaderboard = snapshot?.hasLeaderboard;
+  const isAnswerShown = snapshot?.isAnswerShown;
   const revealPlace = snapshot?.revealPlace ?? null;
   useEffect(() => {
-    const next = gameId === undefined ? null : ({ gameId, teamCount: teamCount ?? 0, questionKey, hasLeaderboard: !!hasLeaderboard, revealPlace } satisfies SoundSnapshot);
+    const next = gameId === undefined ? null : ({ gameId, teamCount: teamCount ?? 0, questionKey, isAnswerShown: !!isAnswerShown, revealPlace } satisfies SoundSnapshot);
     const cues = cuesForChange(previous.current, next);
     previous.current = next;
     if (!isSoundOn) return;
     cues.forEach((cue) => engine.current?.play(cue));
-  }, [gameId, teamCount, questionKey, hasLeaderboard, revealPlace, isSoundOn]);
+  }, [gameId, teamCount, questionKey, isAnswerShown, revealPlace, isSoundOn]);
 
   const isLobby = view?.phase === "lobby";
   useEffect(() => {

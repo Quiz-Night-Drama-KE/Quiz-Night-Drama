@@ -1,5 +1,5 @@
 /** The sounds the venue screen can make. */
-export type VenueCue = "pop" | "tick" | "timesUp" | "newQuestion" | "leaderboard" | "reveal";
+export type VenueCue = "pop" | "tick" | "timesUp" | "newQuestion" | "answer" | "reveal";
 
 /** What the venue screen needs from its sound: the hook talks to this, tests swap in a fake. */
 export type VenueSoundEngine = {

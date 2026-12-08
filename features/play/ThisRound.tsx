@@ -46,7 +46,7 @@ function OpenQuestions({ view, newestId, refresh }: Readonly<Props>) {
           </div>
         )}
       </div>
-      {/* After the leaderboard: how the team did. Otherwise only the question being asked, like the venue screen. */}
+      {/* Once the answer is shown: how the team did. Otherwise only the question being asked, like the venue screen. */}
       {question && view.result?.questionId === question.id ? (
         <ResultCard result={view.result} />
       ) : question && view.leaderboardShown ? (

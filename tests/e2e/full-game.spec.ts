@@ -179,12 +179,12 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     await expectNoAxeViolations(host, "host controls during a question");
     await expectNoAxeViolations(brainiacs, "phone answering a question");
 
-    // After each scored question the host shows its leaderboard, then moves on.
-    await host.getByRole("button", { name: /^Show leaderboard/ }).click();
+    // After each scored question the host shows its answer, then moves on.
+    await host.getByRole("button", { name: /^Show answer/ }).click();
     // Marking the question takes several database round trips: allow for a slow connection.
-    await expect(host.getByText("The leaderboard is on the venue screen.")).toBeVisible({ timeout: 30_000 });
+    await expect(host.getByText("The answer is on the venue screen.")).toBeVisible({ timeout: 30_000 });
 
-    // Each team sees its result with the leaderboard; the Cheetahs think their wrong mark is unfair.
+    // Each team sees its result once the answer is shown; the Cheetahs think their wrong mark is unfair.
     await cheetahs.getByRole("button", { name: "Flag this mark" }).click();
     await cheetahs.getByLabel("What’s wrong with the mark?").fill("Mombasa was the capital once");
     await cheetahs.getByRole("button", { name: "Send flag" }).click();
@@ -199,9 +199,9 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     await cheetahs.getByRole("button", { name: "Lock in answer" }).click();
     await expect(cheetahs.getByRole("region", { name: "Question 2" }).getByText(/Locked in/)).toBeVisible();
 
-    await host.getByRole("button", { name: /^Show leaderboard/ }).click();
+    await host.getByRole("button", { name: /^Show answer/ }).click();
     // Marking the question takes several database round trips: allow for a slow connection.
-    await expect(host.getByText("The leaderboard is on the venue screen.")).toBeVisible({ timeout: 30_000 });
+    await expect(host.getByText("The answer is on the venue screen.")).toBeVisible({ timeout: 30_000 });
     await host.getByRole("button", { name: "End round and mark" }).click();
     await expect(host.getByText("Round 1 marked")).toBeVisible();
     await expectNoAxeViolations(host, "host controls after marking");

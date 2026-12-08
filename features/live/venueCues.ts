@@ -39,7 +39,7 @@ export function createCues(synth: Synth): Record<VenueCue, (now: number) => void
       tone("sine", 1047, now + 0.25, 0.7, 0.16);
       tone("sine", 1568, now + 0.3, 0.8, 0.1);
     },
-    leaderboard: (now) => {
+    answer: (now) => {
       [523, 659, 784, 1047].forEach((frequency, index) => {
         tone("triangle", frequency, now + index * 0.11, 0.3, 0.14);
       });

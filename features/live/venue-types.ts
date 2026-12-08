@@ -33,15 +33,6 @@ export type VenueQuestion = {
 /** A team as the venue screen shows it: name, avatar (0–14) and colour (0–7). */
 export type VenueTeam = { name: string; avatar: number; colour: number };
 
-/** A leaderboard line on the venue screen. */
-export type VenueLeaderboardRow = VenueTeam & {
-  rank: number;
-  score: number;
-  /** Places moved since the last question: positive up, negative down. */
-  move: number;
-  /** Tied on points with the team above: how much slower (ms), shown as "+3.1s". */
-  behindMs: number | null;
-};
 
 /** One of the first three teams to lock in an answer to the open question. */
 export type VenueFastTeam = VenueTeam & { answerMs: number; score: number };
@@ -71,7 +62,6 @@ export type VenueView = {
   reveal: PodiumPlace | null;
   openDisputes: number;
   /** After a question's time is up and the host shows it: the leaderboard, or null. */
-  leaderboard: VenueLeaderboardRow[] | null;
   /** While a question is open: the first 3 teams to lock in, fastest first (never whether they're right). */
   fastest: VenueFastTeam[];
   /** Between rounds: the "How's it going?" check-in and how many teams picked each answer. */

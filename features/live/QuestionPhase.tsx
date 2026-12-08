@@ -99,12 +99,12 @@ export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf, r
           )}
         </>
       )}
-      {game.leaderboardShown && <p className="text-sm font-bold text-success">The leaderboard is on the venue screen.</p>}
+      {game.leaderboardShown && <p className="text-sm font-bold text-success">The answer is on the venue screen.</p>}
       <div className="flex flex-wrap gap-2">
-        {/* After each scored question: show its leaderboard, then move on. */}
+        {/* After each scored question: show its answer, then move on. Standings wait for the end of the round. */}
         {!isInfo && !game.leaderboardShown ? (
           <Button disabled={isPending || (!isTimeUp && !allTeamsAnswered)} onClick={() => run(() => showLeaderboard(game.id))}>
-            {isTimeUp ? "Show leaderboard" : allTeamsAnswered ? "Show leaderboard now" : `Show leaderboard${wait}`}
+            {isTimeUp ? "Show answer" : allTeamsAnswered ? "Show answer now" : `Show answer${wait}`}
           </Button>
         ) : /* End round only after the last question: marking mid-round would drop the questions not yet asked. */
         hasMore ? (

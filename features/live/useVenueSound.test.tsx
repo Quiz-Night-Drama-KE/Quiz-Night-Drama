@@ -23,7 +23,6 @@ const baseView: VenueView = {
   roundResults: null,
   reveal: null,
   openDisputes: 0,
-  leaderboard: null,
   fastest: [],
   checkin: null,
 };
@@ -45,7 +44,7 @@ function fakeEngine(unlocks = true) {
   return engine;
 }
 
-const snap = (over: Partial<SoundSnapshot> = {}): SoundSnapshot => ({ gameId: "g", teamCount: 1, questionKey: null, hasLeaderboard: false, revealPlace: null, ...over });
+const snap = (over: Partial<SoundSnapshot> = {}): SoundSnapshot => ({ gameId: "g", teamCount: 1, questionKey: null, isAnswerShown: false, revealPlace: null, ...over });
 
 describe("cuesForChange", () => {
   it("is quiet on the first view and when the game changes", () => {
@@ -58,10 +57,10 @@ describe("cuesForChange", () => {
     expect(cuesForChange(snap({ teamCount: 2 }), snap())).toEqual([]);
   });
 
-  it("cues a new question, the leaderboard appearing, and a new podium place", () => {
+  it("cues a new question, its answer appearing, and a new podium place", () => {
     expect(cuesForChange(snap(), snap({ questionKey: "1:Q" }))).toEqual(["newQuestion"]);
     expect(cuesForChange(snap({ questionKey: "1:Q" }), snap({ questionKey: "1:Q" }))).toEqual([]);
-    expect(cuesForChange(snap({ questionKey: "1:Q" }), snap({ questionKey: "1:Q", hasLeaderboard: true }))).toEqual(["leaderboard"]);
+    expect(cuesForChange(snap({ questionKey: "1:Q" }), snap({ questionKey: "1:Q", isAnswerShown: true }))).toEqual(["answer"]);
     expect(cuesForChange(snap(), snap({ revealPlace: 3 }))).toEqual(["reveal"]);
     expect(cuesForChange(snap({ revealPlace: 3 }), snap({ revealPlace: 2 }))).toEqual(["reveal"]);
     expect(cuesForChange(snap({ revealPlace: 3 }), snap({ revealPlace: 3 }))).toEqual([]);
@@ -113,15 +112,14 @@ describe("useVenueSound", () => {
     expect(engine.stopLobbyTune).toHaveBeenCalled();
   });
 
-  it("pops for a new team and cues a new question, leaderboard and reveal", async () => {
+  it("pops for a new team and cues a new question, its answer and reveal", async () => {
     const { hook, engine } = await turnOn(baseView);
     hook.rerender({ view: { ...baseView, teams: [...baseView.teams, { name: "New", avatar: 1, colour: 1 }] } });
     expect(engine.play).toHaveBeenLastCalledWith("pop");
     hook.rerender({ view: questionView("Q1", 30) });
     expect(engine.play).toHaveBeenLastCalledWith("newQuestion");
-    hook.rerender({ view: { ...questionView("Q1", 30), leaderboard: [] } });
-    // An empty list is still a leaderboard on screen.
-    expect(engine.play).toHaveBeenLastCalledWith("leaderboard");
+    hook.rerender({ view: { ...questionView("Q1", 30), question: { ...questionView("Q1", 30).question!, answer: "Nairobi" } } });
+    expect(engine.play).toHaveBeenLastCalledWith("answer");
     hook.rerender({ view: { ...baseView, phase: "final", reveal: { place: 3, label: "2nd runner-up", teams: ["A"], score: 1 } } });
     expect(engine.play).toHaveBeenLastCalledWith("reveal");
   });
