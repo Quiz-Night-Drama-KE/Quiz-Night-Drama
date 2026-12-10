@@ -16,3 +16,9 @@ export function whatsAppSupportUrl(): string {
   const greeting = `Hi, I need help with ${PRODUCT_NAME}.`;
   return `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(greeting)}`;
 }
+
+/** Opens a WhatsApp chat to book a demo, with the request already typed. Access is by demo and invitation for now. */
+export function whatsAppDemoUrl(): string {
+  const greeting = `Hi, I'd like a demo of ${PRODUCT_NAME} for my quiz nights.`;
+  return `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(greeting)}`;
+}

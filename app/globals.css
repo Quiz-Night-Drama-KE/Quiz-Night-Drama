@@ -212,3 +212,45 @@
   0%, 49% { opacity: 1; }
   50%, 100% { opacity: 0; }
 }
+
+/* Landing page. All of it stops under reduced motion (see above). */
+/* The join panel lands once on load. */
+@keyframes landing-drop {
+  from { transform: translateY(-24px) scale(0.97); }
+  to { transform: translateY(0) scale(1); }
+}
+/* A team avatar, or a PIN dot, popping in. */
+@keyframes landing-pop {
+  0% { transform: scale(0.4); }
+  70% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+/* The Join button once all six digits are in. */
+@keyframes landing-ready {
+  0%, 100% { transform: rotate(0) scale(1); }
+  30% { transform: rotate(-3deg) scale(1.06); }
+  60% { transform: rotate(2deg) scale(1.03); }
+}
+/* How to play: each step rises a little as it scrolls into view. */
+@keyframes landing-rise {
+  from { transform: translateY(32px); }
+  to { transform: translateY(0); }
+}
+@supports (animation-timeline: view()) {
+  .landing-reveal {
+    animation: landing-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+}
+/* Hero to How to play: the join panel eases back and dims as it scrolls away, under the white sheet. */
+@keyframes landing-recede {
+  to { transform: translateY(18%) scale(0.94); opacity: 0.4; }
+}
+@supports (animation-timeline: view()) {
+  .landing-hero-recede {
+    animation: landing-recede linear both;
+    animation-timeline: view();
+    animation-range: exit 0% exit 100%;
+  }
+}
