@@ -17,7 +17,7 @@ describe("site SEO", () => {
 
   it("lets crawlers reach only the public pages and points them at the sitemap", () => {
     const rules = robots();
-    expect(rules.rules).toEqual({ userAgent: "*", allow: [...PUBLIC_PATHS], disallow: "/" });
+    expect(rules.rules).toEqual({ userAgent: "*", allow: ["/$", "/login", "/signup", "/join", "/privacy", "/terms"], disallow: "/" });
     expect(rules.sitemap).toBe(`${SITE_URL}/sitemap.xml`);
   });
 

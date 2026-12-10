@@ -4,6 +4,7 @@
 
 ## Pages
 
+- [Home](https://quiznightdrama.vercel.app/): what the app does and how to book a demo
 - [Join a quiz](https://quiznightdrama.vercel.app/join): teams enter the PIN shown at the venue
 - [Host sign-up](https://quiznightdrama.vercel.app/signup): start an organization to host quiz nights
 - [Log in](https://quiznightdrama.vercel.app/login): hosts and their team

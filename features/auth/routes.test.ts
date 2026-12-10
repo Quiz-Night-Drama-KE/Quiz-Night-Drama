@@ -8,6 +8,11 @@ describe("isPublicPath", () => {
     }
   });
 
+  it("lets anyone see the landing page, and only the landing page, at the root", () => {
+    expect(isPublicPath("/")).toBe(true);
+    expect(isPublicPath("/nights")).toBe(false);
+  });
+
   it("lets crawlers and link previews fetch the SEO files", () => {
     for (const path of ["/robots.txt", "/sitemap.xml", "/llms.txt", "/opengraph-image"]) {
       expect(isPublicPath(path)).toBe(true);
@@ -16,7 +21,7 @@ describe("isPublicPath", () => {
   });
 
   it("protects the app and the reset-password page", () => {
-    for (const path of ["/", "/nights", "/questions", "/live/game", "/reset-password"]) {
+    for (const path of ["/nights", "/questions", "/live/game", "/reset-password"]) {
       expect(isPublicPath(path)).toBe(false);
     }
   });

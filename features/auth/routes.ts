@@ -4,7 +4,8 @@ const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/auth", "/join",
 const CRAWLER_FILES = ["/robots.txt", "/sitemap.xml", "/llms.txt", "/opengraph-image"];
 
 export function isPublicPath(pathname: string): boolean {
-  if (CRAWLER_FILES.includes(pathname)) {
+  // The landing page; exact match only, or every path would count as public.
+  if (pathname === "/" || CRAWLER_FILES.includes(pathname)) {
     return true;
   }
   return PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
