@@ -1,5 +1,5 @@
 import { createCues } from "./venueCues";
-import type { VenueCue, VenueSoundEngine } from "./venueSoundTypes";
+import type { VenueSoundEngine } from "./venueSoundTypes";
 
 export type { VenueCue, VenueSoundEngine } from "./venueSoundTypes";
 

@@ -156,7 +156,7 @@ describe("AccountForms", () => {
     render(
       <UnsavedChangesProvider>
         <AccountForms {...props} />
-        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        { }
         <a href="/plan" onClick={(event) => { event.preventDefault(); followed(); }}>
           Plan
         </a>
@@ -181,7 +181,7 @@ describe("AccountForms", () => {
     render(
       <UnsavedChangesProvider>
         <AccountForms {...props} />
-        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        { }
         <a href="/plan" onClick={(event) => { event.preventDefault(); followed(); }}>
           Plan
         </a>

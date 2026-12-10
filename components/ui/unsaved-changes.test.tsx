@@ -34,7 +34,7 @@ function Page({ children = <NameEditor /> }: Readonly<{ children?: React.ReactNo
     <UnsavedChangesProvider>
       {children}
       {/* A plain anchor: the guard handles next/link and <a> the same way, before either's click handler. */}
-      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+      { }
       <a
         href="/past-quizzes"
         onClick={(event) => {

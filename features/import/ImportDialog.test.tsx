@@ -373,7 +373,7 @@ describe("ImportDialog", () => {
     /** Approves a question in the review, then goes back to the details, where columns and sheets are chosen. */
     async function approveFirst() {
       await toReview();
-      const card = await screen.findByRole("article", { name: "Question 1 of 3" });
+      await screen.findByRole("article", { name: "Question 1 of 3" });
       await userEvent.keyboard("k");
       expect(progressLine()).toBe("1 of 1 reviewed. 1 already in your library, 1 with no answer, left out automatically.");
       await userEvent.click(screen.getByRole("button", { name: "Back" }));

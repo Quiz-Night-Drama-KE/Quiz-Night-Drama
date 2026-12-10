@@ -1,11 +1,7 @@
 import "server-only";
 
 import { askForJson } from "@/lib/ai/client";
-import {
-  freshnessByIndex,
-  freshnessPrompt,
-  freshnessSchema,
-} from "@/lib/ai/freshness";
+import { freshnessByIndex } from "@/lib/ai/freshness";
 import {
   cleanTopic,
   TOPIC_BATCH,
