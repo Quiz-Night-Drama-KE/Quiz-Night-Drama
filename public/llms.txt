@@ -1,0 +1,11 @@
+# Quiz Night Drama
+
+> Quiz Night Drama runs quiz nights. Hosts plan nights, rounds and questions; the venue screen shows the game; teams join with a PIN and answer on their phones. Hosts sign up to start their own organization.
+
+## Pages
+
+- [Join a quiz](https://quiznightdrama.vercel.app/join): teams enter the PIN shown at the venue
+- [Host sign-up](https://quiznightdrama.vercel.app/signup): start an organization to host quiz nights
+- [Log in](https://quiznightdrama.vercel.app/login): hosts and their team
+- [Privacy Policy](https://quiznightdrama.vercel.app/privacy)
+- [Terms of Service](https://quiznightdrama.vercel.app/terms)

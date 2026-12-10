@@ -4,10 +4,9 @@ import { Notice } from "@/components/ui/notice";
 import { AuthHeading, authLinkClass } from "@/features/auth/AuthHeading";
 import { LegalConsent } from "@/features/auth/LegalConsent";
 import { SignUpForm } from "@/features/auth/SignUpForm";
+import { publicPageMetadata } from "@/lib/site/seo";
 
-export const metadata: Metadata = {
-  title: "Create your organization – Quiz Night Drama",
-};
+export const metadata: Metadata = publicPageMetadata("Create your organization – Quiz Night Drama", "/signup");
 
 /** Sign-up is for quiz hosts starting their own organization; everyone else joins by invitation. */
 export default function SignUpPage() {

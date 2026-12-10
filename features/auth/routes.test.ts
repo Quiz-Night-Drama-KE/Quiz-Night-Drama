@@ -8,6 +8,13 @@ describe("isPublicPath", () => {
     }
   });
 
+  it("lets crawlers and link previews fetch the SEO files", () => {
+    for (const path of ["/robots.txt", "/sitemap.xml", "/llms.txt", "/opengraph-image"]) {
+      expect(isPublicPath(path)).toBe(true);
+    }
+    expect(isPublicPath("/robots.txt/extra")).toBe(false);
+  });
+
   it("protects the app and the reset-password page", () => {
     for (const path of ["/", "/nights", "/questions", "/live/game", "/reset-password"]) {
       expect(isPublicPath(path)).toBe(false);

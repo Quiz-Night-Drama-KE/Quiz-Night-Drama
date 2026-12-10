@@ -6,8 +6,9 @@ import { LegalConsent } from "@/features/auth/LegalConsent";
 import { GoogleButton, OrDivider } from "@/features/auth/GoogleButton";
 import { SignInForm } from "@/features/auth/SignInForm";
 import { UrlNotice } from "@/features/auth/UrlNotice";
+import { publicPageMetadata } from "@/lib/site/seo";
 
-export const metadata: Metadata = { title: "Login – Quiz Night Drama" };
+export const metadata: Metadata = publicPageMetadata("Login – Quiz Night Drama", "/login");
 
 /** Fully static: the only URL-dependent part (the ?error= notice) reads the URL in the browser. */
 export default function LoginPage() {

@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   // Lets phones on the same Wi-Fi use the dev server through the laptop's local address (pnpm dev only).
   // 172.20.10.* is an iPhone Personal Hotspot; the rest of 172.* is left out on purpose.
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "172.20.10.*", "*.local"],
+  // The share image reads its fonts from disk; make sure they ship with the deployed route.
+  outputFileTracingIncludes: { "/opengraph-image": ["./lib/og/*.ttf"] },
   // Old addresses (bookmarks, posters, emails) land on today's sections: Nights, Questions, Venues.
   async redirects() {
     return [

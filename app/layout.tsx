@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { connection } from "next/server";
 import { Atkinson_Hyperlegible, Bagel_Fat_One, Bricolage_Grotesque } from "next/font/google";
 import { ServiceWorker } from "@/components/ServiceWorker";
+import { PRODUCT_NAME } from "@/lib/site/contact";
+import { SITE_DESCRIPTION, SITE_URL, siteJsonLd } from "@/lib/site/seo";
 import "./globals.css";
 
 const atkinson = Atkinson_Hyperlegible({
@@ -23,8 +25,13 @@ const bagel = Bagel_Fat_One({
 });
 
 export const metadata: Metadata = {
-  title: "Quiz Night Drama",
-  description: "Plan and run quiz nights.",
+  metadataBase: new URL(SITE_URL),
+  title: PRODUCT_NAME,
+  description: SITE_DESCRIPTION,
+  robots: { index: true, follow: true, "max-image-preview": "large" },
+  openGraph: { type: "website", siteName: PRODUCT_NAME, title: PRODUCT_NAME, description: SITE_DESCRIPTION },
+  twitter: { card: "summary_large_image" },
+  alternates: { types: { "text/plain": "/llms.txt" } },
   appleWebApp: { capable: true, title: "Quiz Night Drama", statusBarStyle: "default" },
 };
 
@@ -39,6 +46,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={`${atkinson.variable} ${bricolage.variable} ${bagel.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <script
+          type="application/ld+json"
+          // JSON-LD is data, not code: built from constants, with "<" escaped so it can't close the tag.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd()).replace(/</g, "\\u003c") }}
+        />
         {children}
         <ServiceWorker />
       </body>

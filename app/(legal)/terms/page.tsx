@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/features/legal/LegalPage";
 import { OPERATOR_NAME, SUPPORT_EMAIL, SUPPORT_WHATSAPP_DISPLAY, whatsAppSupportUrl } from "@/lib/site/contact";
+import { publicPageMetadata } from "@/lib/site/seo";
 
-export const metadata: Metadata = { title: "Terms of Service – Quiz Night Drama" };
+export const metadata: Metadata = publicPageMetadata("Terms of Service – Quiz Night Drama", "/terms");
 
 export default function TermsPage() {
   return (
