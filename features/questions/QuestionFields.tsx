@@ -102,7 +102,7 @@ export function QuestionFields({ ids, editor, aiFor, types = QUESTION_KINDS, org
       <SwitchNotice editor={editor} suggest={suggest} />
 
       <QuestionPart tone="question" label={type === "info" && !isPoll ? "Title" : "Question"} labelFor={`${ids}-text`} ai={aiFor("question")}>
-        <Textarea id={`${ids}-text`} rows={2} value={draft.text} placeholder={type === "music" ? MUSIC_PROMPTS[draft.musicAsk] : isPoll ? "e.g. Best pub snack?" : "Type your question"} onChange={(event) => update({ text: event.target.value })} />
+        <Textarea id={`${ids}-text`} rows={2} value={draft.text} placeholder={type === "music" ? MUSIC_PROMPTS[draft.musicAsk] : isPoll ? "e.g. Best quiz night snack?" : "Type your question"} onChange={(event) => update({ text: event.target.value })} />
       </QuestionPart>
       {AnswerFields && type !== "music" && afterQuestion}
 

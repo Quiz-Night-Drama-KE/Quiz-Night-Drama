@@ -66,7 +66,7 @@ export function freshnessPrompt(
   questions: QuestionForAi[],
   today: Date,
 ): string {
-  return `These are past pub quiz questions a host may reuse.
+  return `These are past quiz questions a host may reuse.
 
 ${freshnessRules(today)}
 
@@ -122,7 +122,7 @@ export const staleReasonsSchema = z.object({ dated: z.array(z.object({ n: z.numb
  * so the answer is short and comes back fast.
  */
 export function staleCheckPrompt(questions: QuestionForAi[], today: Date): string {
-  return `These are past pub quiz questions a host is about to import (today is ${today.toISOString().slice(0, 10)}).
+  return `These are past quiz questions a host is about to import (today is ${today.toISOString().slice(0, 10)}).
 
 List in "dated" only questions whose correct answer has probably changed since they were asked, or is likely to change within a year: current title holders, records, "latest", "current", charts, office holders, ages, populations, "how many so far" counts.
 Do not list questions about fixed facts or past events ("Who won Miss Universe 2019?", "Capital of Kenya?"). Leave questions you can't judge out.

@@ -51,7 +51,7 @@ type AiReviewOutput = z.infer<typeof aiReviewOutputSchema>;
 
 export function aiReviewPrompt(questions: AiReviewQuestion[], playedOn: string, today: Date): string {
   const numbered = questions.map((question, index) => ({ n: index + 1, ...question, ...(question.options.length ? {} : { options: undefined }) }));
-  return `Today is ${today.toISOString().slice(0, 10)}. A host is importing pub quiz questions they asked${playedOn ? ` on ${playedOn}` : " earlier"}. Review each one before it goes into their library. Only report real problems:
+  return `Today is ${today.toISOString().slice(0, 10)}. A host is importing quiz questions they asked${playedOn ? ` on ${playedOn}` : " earlier"}. Review each one before it goes into their library. Only report real problems:
 - "answer": the given answer is likely wrong, or missing.
 - "spelling": a spelling or grammar mistake in the question.
 - "ambiguous": more than one defensible answer, or unclear when read aloud once.

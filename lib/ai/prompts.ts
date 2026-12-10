@@ -4,7 +4,7 @@ import type { AiQuestionType } from "./questionSpec";
 /** Bump when a prompt changes meaningfully, so stored AI output can be traced to the prompt that wrote it. */
 export const PROMPT_VERSION = "2026-10-19";
 
-export const SYSTEM_PROMPT = `You help quiz hosts in Nairobi, Kenya prepare pub quiz nights. The host reads the questions aloud and teams answer on their phones, so questions must be clear when heard once, have one defensible answer, and suit a mixed pub crowd.
+export const SYSTEM_PROMPT = `You help quiz hosts in Nairobi, Kenya prepare quiz nights. The host reads the questions aloud and teams answer on their phones, so questions must be clear when heard once, have one defensible answer, and suit a mixed crowd.
 Only state facts you are confident are true. When something may have changed recently or you aren't sure, say so rather than guess. The host reviews everything you write before it is used.`;
 
 const TYPE_RULES = `Question types and the fields each one uses (leave the other fields empty, and value/min/max null):
@@ -124,7 +124,7 @@ ${JSON.stringify(questions.map((question, index) => describeForCheck(question, i
 
 /** Asks for the correct answer to imported questions whose answer is missing. */
 export function fillAnswersPrompt(questions: Record<string, unknown>[], today: Date): string {
-  return `Today is ${formatToday(today)}. These pub quiz questions were imported without a known correct answer. Give the correct answer to each, in the question's own type.
+  return `Today is ${formatToday(today)}. These quiz questions were imported without a known correct answer. Give the correct answer to each, in the question's own type.
 ${TYPE_RULES}
 For button and checkbox, choose only from the given options and copy them exactly. For range, give the number; keep min and max equal to it for exact facts like years, and give a fair range only for estimates.
 If a question has no clear correct answer, still give your best answer and set "confidence" to "low".

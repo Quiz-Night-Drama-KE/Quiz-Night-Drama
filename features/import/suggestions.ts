@@ -92,7 +92,7 @@ export async function suggestCurrentAnswer(question: {
   const host = await getHost();
   if (!host) return { error: "You’ve been signed out. Log in again to import." };
   const { text, answer, options, playedOn } = parsed.data;
-  const prompt = `A pub quiz question was asked on ${playedOn || "an earlier date"}, and its answer has probably changed since.
+  const prompt = `A quiz question was asked on ${playedOn || "an earlier date"}, and its answer has probably changed since.
 Today is ${new Date().toISOString().slice(0, 10)}.
 
 Question: ${text}

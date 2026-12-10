@@ -24,7 +24,7 @@ export function topicPrompt(
   questions: QuestionForAi[],
   today: Date = new Date(),
 ): string {
-  return `Sort these past pub quiz questions into broad categories, so a host can find them later.
+  return `Sort these past quiz questions into broad categories, so a host can find them later.
 
 Rules:
 - Give every question exactly one category from this list, spelled exactly as written:

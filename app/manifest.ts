@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Quiz Night Drama",
     short_name: "Quiz Night Drama",
-    description: "Plan and run pub quiz nights. Teams play on their phones.",
+    description: "Plan and run quiz nights. Teams play on their phones.",
     start_url: "/",
     scope: "/",
     display: "standalone",
