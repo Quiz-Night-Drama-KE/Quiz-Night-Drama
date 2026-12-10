@@ -30,6 +30,8 @@ export function contentSecurityPolicy(nonce: string): string {
     "base-uri 'self'",
     `form-action 'self' ${supabaseUrl} https://accounts.google.com`,
     "frame-ancestors 'none'",
+    // Production only: on the dev server it would push phones on the local network to https, which isn't served.
+    ...(isDev ? [] : ["upgrade-insecure-requests"]),
   ].join("; ");
 }
 
