@@ -113,6 +113,7 @@ export async function submitAnswer(questionId: string, value: unknown): Promise<
 export async function flagMark(questionId: string, note: string): Promise<PlayResult> {
   const token = await teamToken();
   if (!token || !z.uuid().safeParse(questionId).success) return { error: "This game has ended." };
+  if (typeof note !== "string") return { error: "Your flag couldn’t be sent. Try again." };
   const supabase = await createClient();
   const { error } = await supabase.rpc("flag_mark", { team_token: token, flagged_question_id: questionId, flag_note: note.slice(0, 300) });
   if (error) return { error: error.code === "TNP10" ? "Slow down a moment, then try again." : "Your flag couldn’t be sent. Try again." };

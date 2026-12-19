@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { SITE_URL } from "@/lib/site/seo";
 import { createClient } from "@/lib/supabase/server";
 import { CAPTCHA_FAILED, CAPTCHA_MESSAGE, captchaToken } from "./captchaToken";
 import { signUpErrorMessage } from "./signUpErrors";
@@ -17,6 +18,10 @@ import {
 
 /** Where auth emails and OAuth providers send people back to. */
 async function siteOrigin(): Promise<string> {
+  // Production links always use the site's own address, never one taken from the request.
+  if (process.env.VERCEL_ENV === "production") {
+    return SITE_URL;
+  }
   const requestHeaders = await headers();
   const origin = requestHeaders.get("origin");
   if (origin) {
