@@ -15,7 +15,12 @@ const EXPECTED_LIMIT_CODES: string[] = Object.values(AI_LIMIT_CODES);
  * tokens it used. Failed requests still count, because they still cost.
  */
 export async function withAiAllowance<T>(host: Host, orgId: string, feature: AiFeature, run: () => Promise<AiResult<T>>): Promise<AiResult<T>> {
-  const { data: requestId, error } = await host.supabase.rpc("start_ai_request", { request_org_id: orgId, request_feature: feature });
+  // With the secret key: only the app server may claim allowance, so browsers can't use it up without an AI request.
+  const { data: requestId, error } = await createAdminClient().rpc("start_ai_request", {
+    request_user_id: host.userId,
+    request_org_id: orgId,
+    request_feature: feature,
+  });
   if (error || !requestId) {
     if (error && !EXPECTED_LIMIT_CODES.includes(error.code)) console.error("Couldn't start AI request", error.code, error.message);
     return { error: aiLimitMessage(error?.code) };

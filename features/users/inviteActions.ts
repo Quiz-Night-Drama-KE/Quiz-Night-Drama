@@ -13,6 +13,8 @@ const INVITE_ERRORS: Record<string, string> = {
   "42501": "Only the organization’s owner can invite people.",
   "22023": "Enter a valid email address.",
   "23505": "That person is already in this organization.",
+  TNI01: "You’ve sent a lot of invitations in a short time. Try again in an hour.",
+  TNI02: "An invitation was just sent to that address. Wait 10 minutes before sending another.",
 };
 
 /**

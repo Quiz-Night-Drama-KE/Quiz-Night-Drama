@@ -931,7 +931,7 @@ export type Database = {
         Returns: { daily_limit: number; used: number }[]
       }
       start_ai_request: {
-        Args: { request_feature: string; request_org_id: string }
+        Args: { request_feature: string; request_org_id: string; request_user_id: string }
         Returns: string
       }
       submit_answer: {
