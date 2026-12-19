@@ -2,7 +2,7 @@ import type { Metadata, MetadataRoute } from "next";
 import { PRODUCT_NAME } from "./contact";
 
 /** The public address, for canonicals, the sitemap and share previews. Set NEXT_PUBLIC_SITE_URL when the domain changes. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://quiznightdrama.vercel.app").replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://quiz-night-drama.vercel.app").replace(/\/$/, "");
 
 /** Search results and share previews show this; kept to 140–160 characters. */
 export const SITE_DESCRIPTION =
@@ -10,6 +10,11 @@ export const SITE_DESCRIPTION =
 
 /** Pages anyone can open without signing in: the only ones search engines should list. */
 export const PUBLIC_PATHS = ["/", "/login", "/signup", "/join", "/privacy", "/terms"] as const;
+
+/** Whether search engines may list this page: only the public pages, never the app, games or the venue screen. */
+export function isIndexablePath(pathname: string): boolean {
+  return (PUBLIC_PATHS as readonly string[]).includes(pathname);
+}
 
 /** The sitemap entries for the public pages. */
 export function publicSitemap(lastModified: Date): MetadataRoute.Sitemap {
