@@ -2,10 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { FormMessage } from "@/features/auth/FormMessage";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialogs/dialog";
+import { FormMessage } from "@/features/auth/form/FormMessage";
 import { ImportDialog } from "@/features/import/ImportDialog";
-import { NewNightDialog } from "@/features/nights/NewNightDialog";
+import { NewNightDialog } from "@/features/nights/create/NewNightDialog";
 import { InviteForm } from "@/features/users/InviteForm";
 import { VenueDialog } from "@/features/venues/VenueDialog";
 import type { VenueOption } from "@/lib/venues/options";
@@ -13,7 +13,7 @@ import { dismissSetupChecklist } from "./actions";
 import { SetupStep } from "./SetupStep";
 import { dismiss, useIsDismissed } from "./dismissals";
 import { doneCount, SETUP_STEP_COUNT, type SetupState } from "./setup";
-import { TOUR_DISMISSED_KEY } from "./WelcomeTour";
+import { tourDismissedKey } from "./WelcomeTour";
 
 /** "Later" closes the checklist until the next visit (this browser tab's session). */
 export const SETUP_LATER_KEY = "qnd:setup-checklist-later";
@@ -40,14 +40,16 @@ type SetupChecklistProps = {
   venues: VenueOption[];
   /** Only the owner invites people; everyone else is told who to ask. */
   canInvite: boolean;
+  /** Waits for this account's welcome tour to close before opening. */
+  userId: string;
 };
 
 /**
  * A pop-up for a new organization on Nights until it's set up: venues, past quizzes, the team, a first night.
  * It waits for the welcome tour to be closed. "Later" closes it until the next visit; "Hide checklist" for good.
  */
-export function SetupChecklist({ state, venues, canInvite }: Readonly<SetupChecklistProps>) {
-  const isTourOpen = !useIsDismissed(TOUR_DISMISSED_KEY);
+export function SetupChecklist({ state, venues, canInvite, userId }: Readonly<SetupChecklistProps>) {
+  const isTourOpen = !useIsDismissed(tourDismissedKey(userId));
   const isLater = useIsDismissed(SETUP_LATER_KEY) || (typeof window !== "undefined" && wasClosedThisSession());
   const [isHidden, setIsHidden] = useState(false);
   const [error, setError] = useState<string>();

@@ -2,13 +2,17 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { DemoNightButton } from "@/features/nights/DemoNightButton";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialogs/dialog";
 import { cn } from "@/lib/utils";
 import { dismiss, undismiss, useIsDismissed } from "./dismissals";
 
-/** Kept from the old "Coming from quiz.com?" guide, so hosts who closed that don't see this. */
-export const TOUR_DISMISSED_KEY = "qnd:switching-guide-dismissed";
+/**
+ * Remembered per account, so every new account sees the tour once, even in a browser
+ * where someone else already closed it.
+ */
+export function tourDismissedKey(userId: string): string {
+  return `qnd:welcome-tour-dismissed:${userId}`;
+}
 
 /** One idea per step, in the order a host meets them. */
 export const TOUR_STEPS = [
@@ -30,7 +34,7 @@ export const TOUR_STEPS = [
   },
   {
     title: "You’re ready",
-    body: "Try the demo night: two short Kenyan rounds, ready to go live. Or plan your own from the Create button.",
+    body: "Plan your first quiz night from the Create button: add its details, build the rounds, then go live from its card.",
   },
 ] as const;
 
@@ -39,9 +43,9 @@ let replayCount = 0;
 const replayListeners = new Set<() => void>();
 
 /** Opens the tour again at its first step (the account menu's "Take the tour"). */
-export function replayTour() {
+export function replayTour(userId: string) {
   replayCount += 1;
-  undismiss(TOUR_DISMISSED_KEY);
+  undismiss(tourDismissedKey(userId));
   replayListeners.forEach((listener) => listener());
 }
 
@@ -67,10 +71,11 @@ function useReplayCount(): number {
  * The welcome tour: a pop-up that opens once for a new host, offering the tour or a skip.
  * Closing it any way (Skip, Finish, X, Escape) remembers the choice; the account menu replays it.
  */
-export function WelcomeTour() {
-  const isDismissed = useIsDismissed(TOUR_DISMISSED_KEY);
+export function WelcomeTour({ userId }: Readonly<{ userId: string }>) {
+  const key = tourDismissedKey(userId);
+  const isDismissed = useIsDismissed(key);
   const replays = useReplayCount();
-  const close = () => dismiss(TOUR_DISMISSED_KEY);
+  const close = () => dismiss(key);
   return (
     <Dialog open={!isDismissed} onOpenChange={(open) => !open && close()}>
       <DialogContent className="min-[860px]:w-[min(480px,calc(100vw-1.5rem))]">
@@ -126,12 +131,7 @@ function TourSteps({ startAtFirstStep, onClose }: Readonly<{ startAtFirstStep: b
           </Button>
         )}
         {isLast ? (
-          <>
-            <DemoNightButton variant="default" />
-            <Button variant="outline" onClick={onClose}>
-              Finish
-            </Button>
-          </>
+          <Button onClick={onClose}>Finish</Button>
         ) : (
           <Button onClick={() => setStep(step + 1)}>Next</Button>
         )}
