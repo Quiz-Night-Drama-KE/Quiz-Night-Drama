@@ -46,3 +46,8 @@ export function capStrings(value: unknown): unknown {
   if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, capStrings(item)]));
   return value;
 }
+
+/** `capStrings` for a record, which stays a record. */
+export function capFields(record: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(record).map(([key, item]) => [key, capStrings(item)]));
+}

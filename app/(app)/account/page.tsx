@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { AccountForms } from "@/features/account/AccountForms";
-import { ListSkeleton, PageHeader } from "@/features/shell/PageHeader";
+import { ListSkeleton } from "@/components/ui/feedback/list-skeleton";
+import { PageHeader } from "@/features/shell/PageHeader";
 import { getHost } from "@/lib/auth/host";
 
 export const metadata: Metadata = { title: "Account settings – Quiz Night Drama" };

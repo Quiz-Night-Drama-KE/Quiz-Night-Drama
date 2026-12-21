@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/features/play/JoinForm", () => ({ JoinForm: () => <form aria-label="Join" /> }));
+vi.mock("@/features/play/join/JoinForm", () => ({ JoinForm: () => <form aria-label="Join" /> }));
 
 const JoinPage = (await import("./page")).default;
 

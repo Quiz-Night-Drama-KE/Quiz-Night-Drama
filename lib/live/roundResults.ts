@@ -7,7 +7,7 @@ export function rankByScore<T extends { name: string }>(entries: T[], scoreOf: (
 }
 
 /** How a team did on one question: right, partly right (some of its points), wrong, or no answer at all. */
-export type QuestionResult = "correct" | "partial" | "wrong" | "none";
+export type QuestionOutcome = "correct" | "partial" | "wrong" | "none";
 
 export type RoundResultRow = {
   teamId: string;
@@ -18,7 +18,7 @@ export type RoundResultRow = {
   /** Rank by this round's score alone. */
   rank: number;
   /** One per scored question in the round, in order. */
-  results: QuestionResult[];
+  results: QuestionOutcome[];
   roundScore: number;
   /** Running total after this round, or null after the final round so the winner stays a surprise. */
   total: number | null;
@@ -54,7 +54,7 @@ export function roundResults(
       const scored = round.questions.filter((question) => question.isScored);
       const isFinalRound = round.number === lastRound;
       const rows = teams.map((team) => {
-        const results: QuestionResult[] = scored.map((question) => {
+        const results: QuestionOutcome[] = scored.map((question) => {
           const answer = answerOf.get(`${team.id}:${question.id}`);
           if (!answer) return "none";
           if (isMarkedCorrect(answer)) return "correct";

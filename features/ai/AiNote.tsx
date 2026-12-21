@@ -1,4 +1,4 @@
-import { Notice } from "@/components/ui/notice";
+import { Notice } from "@/components/ui/feedback/notice";
 import type { AiCheck } from "@/lib/ai/aiCheck";
 
 const VERDICTS = {

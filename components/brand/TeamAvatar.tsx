@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { AVATARS } from "./avatar-characters";
+import { AVATARS } from "./avatarCharacters";
 
 /**
  * The 8 team colours, from the brand palette. Characters are white with dark features, so they read on every colour.

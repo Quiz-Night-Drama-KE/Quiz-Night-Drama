@@ -3,16 +3,16 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 import { AiAllowance } from "@/features/ai/AiAllowance";
-import { AddRoundDialog } from "@/features/night-plan/AddRoundDialog";
+import { AddRoundDialog } from "@/features/night-plan/rounds/AddRoundDialog";
 import { NightHeader } from "@/features/night-plan/NightHeader";
-import { ReviewSection } from "@/features/night-plan/ReviewSection";
-import { RoundsSection } from "@/features/night-plan/RoundsSection";
+import { ReviewSection } from "@/features/night-plan/review/ReviewSection";
+import { RoundsSection } from "@/features/night-plan/rounds/RoundsSection";
 import { LiveNightView } from "@/features/night-plan/LiveNightView";
 import { getNightPlan } from "@/features/night-plan/queries";
 import { PastQuizView } from "@/features/quiz/PastQuizView";
 import { getPastQuiz } from "@/features/quiz/queries";
 import { listTopics, listVenues } from "@/features/nights/queries";
-import { ListSkeleton } from "@/features/shell/PageHeader";
+import { ListSkeleton } from "@/components/ui/feedback/list-skeleton";
 import { PRESET_TOPICS } from "@/lib/nights/topics";
 
 /** AI drafting and checks (with web search) can take minutes; Vercel allows up to 300 seconds. */

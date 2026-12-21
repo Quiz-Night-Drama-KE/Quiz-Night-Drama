@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { checkImportFreshness, freshnessGroupSchema } from "@/features/import/freshnessCheck";
+import { checkImportFreshness, freshnessGroupSchema } from "@/features/import/checks/freshnessCheck";
 
 /**
  * Checks one group of questions in the import review for out-of-date answers.

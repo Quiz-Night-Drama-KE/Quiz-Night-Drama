@@ -9,11 +9,11 @@ import { type FieldTask, fieldPrompt, generatePrompt } from "@/lib/ai/prompts";
 import { AI_QUESTION_TYPES, type QuestionSpec, questionFromSpec, questionSpecSchema } from "@/lib/ai/questionSpec";
 import { withAiAllowance } from "@/lib/ai/usage";
 import { getHost as signedInHost } from "@/lib/auth/host";
-import { questionsUsedAtVenue } from "@/features/night-plan/venueHistory";
+import { questionsUsedAtVenue } from "@/lib/nights/venueHistory";
 import { findDuplicate } from "@/lib/import/similarity";
 import type { QuestionDraft } from "@/lib/questions/draft";
 import { toQuestionColumns } from "@/lib/questions/storage";
-import { capStrings, hostFeedback, id, SIGNED_OUT, textsToAvoid } from "./aiHelpers";
+import { capFields, hostFeedback, id, SIGNED_OUT, textsToAvoid } from "./aiHelpers";
 
 // ---------- fill a round ----------
 
@@ -110,7 +110,7 @@ export async function suggestForEditor(input: EditorHelpInput): Promise<{ error?
   if (!round) return { error: "That round couldn’t be found." };
 
   // Cap what the browser sends, so a huge draft can't run up the bill.
-  const draft = capStrings(describeEditorDraft(input.draft)) as Record<string, unknown>;
+  const draft = capFields(describeEditorDraft(input.draft));
   const existing = await textsToAvoid(host.supabase, parsed.data.nightId, round.org_id);
   const prompt = fieldPrompt({
     topic: round.topic,

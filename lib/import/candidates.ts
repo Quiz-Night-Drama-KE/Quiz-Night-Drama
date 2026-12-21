@@ -1,4 +1,4 @@
-import type { QuizComExport } from "@/lib/import/quiz-com";
+import type { QuizComExport } from "@/lib/import/quizCom";
 import { normalizeAnswer, parseNumber } from "@/lib/questions/normalize";
 import type { QuestionDraft, QuestionType } from "@/lib/questions/types";
 import { type ColumnMap, splitList } from "./table";

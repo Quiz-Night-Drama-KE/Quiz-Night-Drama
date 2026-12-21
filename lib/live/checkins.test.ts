@@ -4,7 +4,7 @@ import { CHECKINS, checkinFor } from "./checkins";
 describe("checkins", () => {
   it("each has a question and exactly 4 answers", () => {
     for (const checkin of CHECKINS) {
-      expect(checkin.question).toBeTruthy();
+      expect(checkin.question.trim()).not.toBe("");
       expect(new Set(checkin.answers).size).toBe(4);
     }
   });

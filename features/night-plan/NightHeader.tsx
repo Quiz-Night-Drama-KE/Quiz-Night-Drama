@@ -4,15 +4,15 @@ import { CalendarIcon, ChevronLeftIcon, EllipsisIcon, ListChecksIcon, MapPinIcon
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { NightDetailsForm } from "@/features/nights/NightDetailsForm";
+import { ConfirmDialog } from "@/components/ui/dialogs/confirm-dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialogs/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/popovers/dropdown-menu";
+import { NightDetailsForm } from "@/features/nights/create/NightDetailsForm";
 import { formatLongDate } from "@/lib/nights/dates";
 import type { VenueOption } from "@/lib/venues/options";
 import { deleteNight, updateNight } from "./actions";
 import type { NightPlan } from "./queries";
-import { StartNightButton } from "@/features/live/StartNightButton";
+import { StartNightButton } from "@/features/live/host/StartNightButton";
 
 type NightHeaderProps = { plan: NightPlan; venues: VenueOption[] };
 

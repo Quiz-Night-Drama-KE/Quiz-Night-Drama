@@ -7,7 +7,7 @@ import {
   type ImportItem,
   mostCommonDate,
 } from "@/lib/import/items";
-import { parseQuizComExport } from "@/lib/import/quiz-com";
+import { parseQuizComExport } from "@/lib/import/quizCom";
 import type { AiReviewResult } from "@/lib/import/aiReview";
 import type { Sheet } from "@/lib/import/spreadsheet";
 import { type ColumnMap, findHeaderRow, guessColumnMap } from "@/lib/import/table";

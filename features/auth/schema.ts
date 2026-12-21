@@ -39,12 +39,3 @@ export type AuthFormState = {
   done?: boolean;
 };
 
-/** Turns Zod issues into one message per field, keeping the first for each. */
-export function fieldErrors(error: z.ZodError): AuthFormState["errors"] {
-  const errors: AuthFormState["errors"] = {};
-  for (const issue of error.issues) {
-    const field = issue.path[0] as AuthField;
-    errors[field] ??= issue.message;
-  }
-  return errors;
-}

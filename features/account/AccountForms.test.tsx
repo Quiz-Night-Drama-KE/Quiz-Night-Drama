@@ -106,7 +106,7 @@ describe("AccountForms", () => {
       const note = screen.getByText("Email changed").closest("[data-slot=notice]")!;
       const form = within(section("Email address")).getByLabelText("New email").closest("form")!;
       expect(note.parentElement).toBe(form.parentElement);
-      expect(note.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(note.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     });
   });
 

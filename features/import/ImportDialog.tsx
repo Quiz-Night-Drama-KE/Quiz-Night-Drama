@@ -3,15 +3,15 @@
 import { UploadIcon } from "@/components/icons";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent } from "@/components/ui/dialogs/dialog";
 import { UnsavedChanges } from "@/components/ui/unsaved-changes";
 import { valuesDiffer } from "@/lib/forms/dirtiness";
 import { fileProblem } from "@/lib/import/spreadsheet";
 import { listLibraryQuestionTexts } from "./importQuiz";
-import { parseFile } from "./parseFile";
+import { parseFile } from "./upload/parseFile";
 import { type Review, reviewChoices, startReview, type Upload } from "./review";
-import { ReviewStep } from "./ReviewStep";
-import { UploadStep } from "./UploadStep";
+import { ReviewStep } from "./reviewStep/ReviewStep";
+import { UploadStep } from "./upload/UploadStep";
 
 /** Import past quizzes: upload a spreadsheet, approve what needs a look, and it becomes a past quiz. */
 type ImportDialogProps = {

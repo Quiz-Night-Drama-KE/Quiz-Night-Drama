@@ -2,8 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { FormMessage } from "@/features/auth/FormMessage";
+import { ConfirmDialog } from "@/components/ui/dialogs/confirm-dialog";
+import { FormMessage } from "@/features/auth/form/FormMessage";
 import { respondToInvitation } from "./actions";
 
 /** Accept (joins and switches to the organization) or Decline. */

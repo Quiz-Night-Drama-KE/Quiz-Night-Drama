@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { HOME_PATH } from "@/features/auth/routes";
+import { HOME_PATH } from "@/lib/auth/routes";
 import { LandingPage } from "@/features/landing/LandingPage";
 import { publicPageMetadata } from "@/lib/site/seo";
 import { createClient } from "@/lib/supabase/server";

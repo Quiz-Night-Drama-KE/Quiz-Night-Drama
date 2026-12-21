@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { type ActionResult, id, SIGNED_OUT, UNIQUE_VIOLATION } from "@/lib/actions/common";
+import { type ActionResult, fieldErrors, id, SIGNED_OUT, UNIQUE_VIOLATION } from "@/lib/actions/common";
 import { getHost } from "@/lib/auth/host";
 import { type VenueField, type VenueInput, type VenueResult, venueSchema } from "./schema";
 
@@ -21,9 +21,7 @@ function nameTaken(name: string): string {
 export async function saveVenue(venueId: string | null, input: VenueInput): Promise<VenueResult> {
   const parsed = venueSchema.safeParse(input);
   if (!parsed.success) {
-    const errors: VenueResult["errors"] = {};
-    for (const issue of parsed.error.issues) errors[issue.path[0] as VenueField] ??= issue.message;
-    return { errors };
+    return { errors: fieldErrors<VenueField>(parsed.error.issues) };
   }
   if (venueId !== null && !id.safeParse(venueId).success) return { error: NOT_FOUND };
   const host = await getHost();

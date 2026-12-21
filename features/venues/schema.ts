@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { FormResult } from "@/lib/actions/common";
 
 export const VENUE_NAME_MAX = 80;
 
@@ -9,4 +10,4 @@ export const venueSchema = z.object({
 
 export type VenueField = keyof z.input<typeof venueSchema>;
 export type VenueInput = Record<VenueField, string>;
-export type VenueResult = { errors?: Partial<Record<VenueField, string>>; error?: string };
+export type VenueResult = FormResult<VenueField>;

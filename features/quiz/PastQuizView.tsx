@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronLeftIcon, EmptyQuestionsIcon } from "@/components/icons";
-import { EmptyState } from "@/features/shell/PageHeader";
+import { EmptyState } from "@/components/ui/feedback/empty-state";
 import { PastQuizHeader } from "./PastQuizHeader";
 import { QuizQuestionList } from "./QuizQuestionList";
 import type { PastQuiz } from "./queries";

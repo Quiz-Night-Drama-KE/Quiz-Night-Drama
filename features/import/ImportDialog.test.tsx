@@ -24,15 +24,15 @@ vi.mock("./importQuiz", () => ({
   importQuiz: (input: ImportInput) => importQuiz(input),
   listLibraryQuestionTexts: () => listLibraryQuestionTexts(),
 }));
-vi.mock("./suggestions", () => ({
+vi.mock("./checks/suggestions", () => ({
   suggestCurrentAnswer: (question: CurrentInput) => suggestCurrentAnswer(question),
   suggestMissingAnswers: (questions: MissingAnswer[]) => suggestMissingAnswers(questions),
 }));
 type AiReviewInput = { questions: { type: string; text: string; answer: string; options: string[] }[]; playedOn: string };
 type AiReviewOutput = { error: string } | { results: ({ findings: { kind: "answer" | "spelling" | "ambiguous" | "dated"; note: string; fix?: { text?: string; answer?: string } }[] } | null)[] };
 const reviewImportWithAi = vi.fn<(input: AiReviewInput) => Promise<AiReviewOutput>>();
-vi.mock("./aiReviewAction", () => ({ reviewImportWithAi: (input: AiReviewInput) => reviewImportWithAi(input) }));
-vi.mock("./parseFile", () => ({ parseFile: (file: File) => parseFile(file) }));
+vi.mock("./ai/aiReviewAction", () => ({ reviewImportWithAi: (input: AiReviewInput) => reviewImportWithAi(input) }));
+vi.mock("./upload/parseFile", () => ({ parseFile: (file: File) => parseFile(file) }));
 
 const sheet = {
   name: "Sheet1",

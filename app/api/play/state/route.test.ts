@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 const loadPlayerState = vi.fn();
-vi.mock("@/features/play/session", () => ({ loadPlayerState: () => loadPlayerState() }));
+vi.mock("@/features/play/join/session", () => ({ loadPlayerState: () => loadPlayerState() }));
 
 async function get() {
   const { GET } = await import("./route");

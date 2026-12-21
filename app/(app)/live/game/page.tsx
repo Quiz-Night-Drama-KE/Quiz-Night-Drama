@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { HostControls } from "@/features/live/HostControls";
+import { HostControls } from "@/features/live/host/HostControls";
 import { getRunningGame } from "@/features/live/queries";
-import { joinUrlFor } from "@/features/live/venue";
-import { ListSkeleton } from "@/features/shell/PageHeader";
+import { joinUrlFor } from "@/features/live/venueView/venue";
+import { ListSkeleton } from "@/components/ui/feedback/list-skeleton";
 
 export const metadata: Metadata = { title: "Live game – Quiz Night Drama" };
 

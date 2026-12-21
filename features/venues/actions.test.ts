@@ -1,6 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fakeSupabase, hasEq, type FakeQuery } from "@/features/live/fakeSupabase";
+import { fakeSupabase, hasEq, type FakeQuery } from "@/lib/testing/fakeSupabase";
 import { SIGNED_OUT } from "@/lib/actions/common";
 import { getHost } from "@/lib/auth/host";
 

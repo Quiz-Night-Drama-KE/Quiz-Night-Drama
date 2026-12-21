@@ -2,12 +2,12 @@
 
 import { useId, useState, useTransition } from "react";
 import { CheckIcon, PencilIcon } from "@/components/icons";
-import { Chip } from "@/components/ui/badge";
+import { Chip } from "@/components/ui/feedback/badge";
 import { QuestionTypeChip } from "@/features/questions/questionTypes";
 import type { Difficulty } from "@/lib/questions/difficulty";
 import { Button } from "@/components/ui/button";
-import { FormMessage } from "@/features/auth/FormMessage";
-import { AnswerEditor } from "@/features/import/AnswerEditor";
+import { FormMessage } from "@/features/auth/form/FormMessage";
+import { AnswerEditor } from "@/features/import/reviewStep/card/AnswerEditor";
 import { describeAnswer } from "@/lib/questions/storage";
 import type { Question, QuestionDraft } from "@/lib/questions/types";
 import { completeQuestion } from "@/lib/import/items";

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronLeftIcon, LockIcon, PlayIcon } from "@/components/icons";
-import { Chip } from "@/components/ui/badge";
+import { Chip } from "@/components/ui/feedback/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { QuestionTypeChip } from "@/features/questions/questionTypes";
 import { kindOfQuestion } from "@/lib/questions/kinds";

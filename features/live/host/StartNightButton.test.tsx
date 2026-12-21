@@ -1,0 +1,90 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { StartNightButton } from "./StartNightButton";
+
+const startGame = vi.fn<(nightId: string, limits: { maxTeams: string; playersPerTeam: string }) => Promise<{ error?: string }>>();
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+vi.mock("../actions", () => ({ startGame: (nightId: string, limits: { maxTeams: string; playersPerTeam: string }) => startGame(nightId, limits) }));
+
+describe("StartNightButton", () => {
+  beforeEach(() => {
+    startGame.mockReset().mockResolvedValue({});
+    push.mockReset();
+  });
+
+  it("asks only for players per team before going live: any number of teams can join", async () => {
+    render(<StartNightButton nightId="n1" />);
+    await userEvent.click(screen.getByRole("button", { name: "Go live" }));
+    expect(screen.getByRole("dialog", { name: "Before you go live" })).toBeInTheDocument();
+    expect(startGame).not.toHaveBeenCalled();
+
+    expect(screen.queryByLabelText("Most teams")).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText("Players per team"), "6");
+    await userEvent.click(screen.getByRole("button", { name: "Start the night" }));
+    await waitFor(() => expect(startGame).toHaveBeenCalledWith("n1", { maxTeams: "", playersPerTeam: "6" }));
+  });
+
+  it("starts with no limit when players per team is left blank", async () => {
+    render(<StartNightButton nightId="n1" />);
+    await userEvent.click(screen.getByRole("button", { name: "Go live" }));
+    await userEvent.click(screen.getByRole("button", { name: "Start the night" }));
+    await waitFor(() => expect(startGame).toHaveBeenCalledWith("n1", { maxTeams: "", playersPerTeam: "" }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/live/game"));
+  });
+
+  it("keeps the dialog open and shows the error when starting fails", async () => {
+    startGame.mockResolvedValue({ error: "Another game is already running. End it first." });
+    render(<StartNightButton nightId="n1" />);
+    await userEvent.click(screen.getByRole("button", { name: "Go live" }));
+    await userEvent.click(screen.getByRole("button", { name: "Start the night" }));
+    expect(await screen.findByText("Another game is already running. End it first.")).toBeInTheDocument();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("asks before Cancel throws away the players-per-team limit", async () => {
+    render(<StartNightButton nightId="n1" />);
+    await userEvent.click(screen.getByRole("button", { name: "Go live" }));
+    await userEvent.type(screen.getByLabelText("Players per team"), "6");
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Keep editing" }));
+    expect(screen.getByLabelText("Players per team")).toHaveValue(6);
+  });
+});
+
+describe("StartNightButton reason in a tooltip", () => {
+  it("explains on hover why the night can't go live, and tells screen readers too", async () => {
+    render(<StartNightButton nightId="n1" blocker="Review 7 questions before making it live." showReason="tooltip" />);
+    const button = screen.getByRole("button", { name: "Go live" });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAccessibleDescription("Review 7 questions before making it live.");
+    // No reason printed under the button: it's in the tooltip.
+    expect(screen.getAllByText("Review 7 questions before making it live.")).toHaveLength(1);
+    // Hovering the wrapper (a disabled button gets no hover) shows the reason in a tooltip.
+    await userEvent.hover(button.parentElement as HTMLElement);
+    await waitFor(() => expect(screen.getAllByText("Review 7 questions before making it live.")).toHaveLength(2));
+  });
+
+  it("goes live straight away from the night's page when it's ready", async () => {
+    render(<StartNightButton nightId="n1" blocker="" showReason="tooltip" size="default" />);
+    await userEvent.click(screen.getByRole("button", { name: "Go live" }));
+    expect(await screen.findByRole("dialog", { name: "Before you go live" })).toBeInTheDocument();
+  });
+});
+
+describe("StartNightButton blocker", () => {
+  it("shows why Go live is disabled as visible text, with a link to fix it", () => {
+    render(<StartNightButton nightId="n1" blocker="2 questions to review." fixHref="/somewhere/n1" />);
+    expect(screen.getByRole("button", { name: "Go live" })).toBeDisabled();
+    expect(screen.getByText(/2 questions to review\./)).toBeVisible();
+    expect(screen.getByRole("link", { name: "Fix it" })).toHaveAttribute("href", "/somewhere/n1");
+  });
+
+  it("shows no link when there is nowhere to fix it", () => {
+    render(<StartNightButton nightId="n1" blocker="Another night is live." />);
+    expect(screen.getByText("Another night is live.")).toBeVisible();
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
+});

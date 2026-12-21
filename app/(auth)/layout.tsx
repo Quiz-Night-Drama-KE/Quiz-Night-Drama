@@ -1,5 +1,5 @@
 import { Wordmark } from "@/components/brand/Wordmark";
-import { LiveStagePreview } from "@/features/auth/LiveStagePreview";
+import { LiveStagePreview } from "@/features/auth/signin/LiveStagePreview";
 
 /** Sign-in pages: a brand panel beside the form from 860px; just the wordmark on phones. */
 export default function AuthLayout({

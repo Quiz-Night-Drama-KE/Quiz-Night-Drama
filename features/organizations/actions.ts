@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { HOME_PATH } from "@/features/auth/routes";
+import { HOME_PATH } from "@/lib/auth/routes";
 import { ACTIVE_ORG_COOKIE, getHost } from "@/lib/auth/host";
 import { createClient } from "@/lib/supabase/server";
 

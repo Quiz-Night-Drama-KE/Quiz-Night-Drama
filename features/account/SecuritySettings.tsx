@@ -1,14 +1,14 @@
 "use client";
 
 import { KeyIcon, MailIcon } from "@/components/icons";
-import { FormField, PasswordField, TextField } from "@/components/ui/form-fields";
+import { FormField, PasswordField, TextField } from "@/components/ui/fields/form-fields";
 import { PASSWORD_RULES } from "@/features/auth/schema";
 import { useState } from "react";
-import { Chip } from "@/components/ui/badge";
+import { Chip } from "@/components/ui/feedback/badge";
 import { Button } from "@/components/ui/button";
-import { Notice } from "@/components/ui/notice";
-import { Input } from "@/components/ui/input";
-import { Captcha } from "@/features/auth/Captcha";
+import { Notice } from "@/components/ui/feedback/notice";
+import { Input } from "@/components/ui/inputs/input";
+import { Captcha } from "@/features/auth/form/Captcha";
 import { updateEmail, updatePassword } from "./actions";
 import { CardForm, SettingsSection, useDirtyForm } from "./SettingsLayout";
 

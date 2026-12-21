@@ -3,11 +3,11 @@
 import { useActionState, useRef, useState } from "react";
 import { PlusIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
-import { TextField } from "@/components/ui/form-fields";
-import { Notice } from "@/components/ui/notice";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialogs/dialog";
+import { TextField } from "@/components/ui/fields/form-fields";
+import { Notice } from "@/components/ui/feedback/notice";
 import { useFormDirty, useUnsavedChanges } from "@/components/ui/unsaved-changes";
-import { FormMessage } from "@/features/auth/FormMessage";
+import { FormMessage } from "@/features/auth/form/FormMessage";
 import { inviteMember, type InviteState } from "./inviteActions";
 
 /** The email field and send button inside the invite dialog. A fresh form each time it opens. */

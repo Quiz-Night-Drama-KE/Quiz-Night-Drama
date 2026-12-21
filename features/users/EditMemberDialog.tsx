@@ -3,10 +3,10 @@
 import { useState, useTransition } from "react";
 import { PencilIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
-import { TextField } from "@/components/ui/form-fields";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialogs/dialog";
+import { TextField } from "@/components/ui/fields/form-fields";
 import { UnsavedChanges } from "@/components/ui/unsaved-changes";
-import { FormMessage } from "@/features/auth/FormMessage";
+import { FormMessage } from "@/features/auth/form/FormMessage";
 import { updateMemberName } from "./actions";
 
 type EditMemberDialogProps = { userId: string; email: string; name: string };

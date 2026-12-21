@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { safeRedirectPath } from "@/lib/http/safeRedirect";
 import { createClient } from "@/lib/supabase/server";
-import { HOME_PATH } from "@/features/auth/routes";
+import { HOME_PATH } from "@/lib/auth/routes";
 
 /** Exchanges the code from an email link or OAuth sign-in for a session cookie. */
 export async function GET(request: NextRequest) {

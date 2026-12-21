@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Skeleton } from "@/components/ui/skeleton";
-import { JoinForm } from "@/features/play/JoinForm";
+import { Skeleton } from "@/components/ui/feedback/skeleton";
+import { JoinForm } from "@/features/play/join/JoinForm";
 import { publicPageMetadata } from "@/lib/site/seo";
 
 export const metadata: Metadata = publicPageMetadata("Join the quiz – Quiz Night Drama", "/join");

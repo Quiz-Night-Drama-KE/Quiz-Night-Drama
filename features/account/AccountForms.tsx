@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { OrganizationIcon, UserIcon } from "@/components/icons";
-import { Chip } from "@/components/ui/badge";
-import { TextField } from "@/components/ui/form-fields";
+import { Chip } from "@/components/ui/feedback/badge";
+import { TextField } from "@/components/ui/fields/form-fields";
 import { initialsFor, ROLE_LABELS, type Role } from "@/lib/account/identity";
 import type { DeletionImpact } from "@/lib/account/members";
 import { updateDisplayName } from "./actions";

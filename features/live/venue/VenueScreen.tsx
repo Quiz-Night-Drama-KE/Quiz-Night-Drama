@@ -1,0 +1,121 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { Wordmark } from "@/components/brand/Wordmark";
+import { MoonIcon, SunIcon, Volume2Icon, VolumeXIcon } from "@/components/icons";
+import { Toggle } from "@/components/ui/inputs/toggle";
+import { ScreenContent } from "./ScreenContent";
+import { useGameEvents } from "../useGameEvents";
+import { useVenueSound } from "../sound/useVenueSound";
+import type { VenueView } from "../venueView/venue";
+import { formatPin } from "./venueStyles";
+
+const LIGHTS_DOWN_KEY = "tn-lights-down";
+
+/** What everyone in the venue sees on the TV: readable across a room, one thing at a time. */
+export function VenueScreen() {
+  const [view, setView] = useState<VenueView | null | undefined>(undefined);
+  const [isLightsDown, setIsLightsDown] = useState(false);
+
+  const load = useCallback(async () => {
+    const response = await fetch("/api/live/screen", { cache: "no-store" });
+    if (response.ok) setView((await response.json()) as VenueView | null);
+  }, []);
+
+  useEffect(() => {
+    // The screen follows a game the host runs elsewhere, so it fetches on mount and on every change.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+    try {
+      setIsLightsDown(localStorage.getItem(LIGHTS_DOWN_KEY) === "1");
+    } catch {
+      // Storage can be unavailable; the light theme is the default anyway.
+    }
+  }, [load]);
+  const { isSoundOn, toggleSound } = useVenueSound(view);
+  // Team activity reloads too: answers and the fastest teams show as they come in.
+  useGameEvents(view?.gameId ?? null, load, { pollMs: 3000, onActivity: true });
+  // Time running out changes nothing in the database, so fetch again just after it does: that brings the answer.
+  const secondsLeft = view?.secondsLeft ?? null;
+  const hasAnswer = !!view?.question?.answer;
+  useEffect(() => {
+    if (secondsLeft === null || hasAnswer) return;
+    const timer = setTimeout(() => void load(), secondsLeft * 1000 + 300);
+    return () => clearTimeout(timer);
+  }, [secondsLeft, hasAnswer, load]);
+
+  const toggleLights = () => {
+    const next = !isLightsDown;
+    setIsLightsDown(next);
+    try {
+      localStorage.setItem(LIGHTS_DOWN_KEY, next ? "1" : "0");
+    } catch {
+      // Not remembered, but still switched for this session.
+    }
+  };
+
+  const showLateJoin =
+    view && (view.phase === "question" || view.phase === "marking");
+
+  return (
+    <div
+      data-theme={isLightsDown ? "lights-down" : "light"}
+      className="flex h-dvh flex-col overflow-hidden bg-(--color-screen-bg) text-(--color-screen-fg) transition-colors duration-(--duration-slow)"
+    >
+      <header className="flex items-center gap-4 border-b border-(--color-screen-line) px-[clamp(1rem,min(3vw,4.8vh),2.5rem)] py-3">
+        <Wordmark />
+        {view && (
+          <p className="hidden min-w-0 flex-1 truncate text-center font-display text-[clamp(1rem,min(1.4vw,2.24vh),1.25rem)] font-semibold text-(--color-screen-muted) min-[700px]:block">
+            {view.title}
+            {/* Titles often already name the venue ("Ballpoint, Fri 27 Nov"): don't say it twice. */}
+            {view.venue && !view.title.includes(view.venue) && `, ${view.venue}`}
+          </p>
+        )}
+        <Toggle
+          pressed={isSoundOn}
+          onPressedChange={() => void toggleSound()}
+          size="sm"
+          aria-label={isSoundOn ? "Sound off" : "Sound on"}
+          className="ml-auto text-(--color-screen-muted) hover:bg-(--color-screen-surface) hover:text-(--color-screen-fg) data-pressed:bg-transparent data-pressed:text-(--color-screen-muted)"
+        >
+          {isSoundOn ? <Volume2Icon aria-hidden className="size-4" /> : <VolumeXIcon aria-hidden className="size-4" />}
+          <span className="max-[520px]:sr-only">{isSoundOn ? "Sound off" : "Sound on"}</span>
+        </Toggle>
+        <Toggle
+          pressed={isLightsDown}
+          onPressedChange={toggleLights}
+          size="sm"
+          aria-label={isLightsDown ? "Lights up" : "Lights down"}
+          className="text-(--color-screen-muted) hover:bg-(--color-screen-surface) hover:text-(--color-screen-fg) data-pressed:bg-transparent data-pressed:text-(--color-screen-muted)"
+        >
+          {isLightsDown ? (
+            <SunIcon aria-hidden className="size-4" />
+          ) : (
+            <MoonIcon aria-hidden className="size-4" />
+          )}
+          <span className="max-[520px]:sr-only">
+            {isLightsDown ? "Lights up" : "Lights down"}
+          </span>
+        </Toggle>
+      </header>
+
+      <main
+        className="mx-auto grid min-h-0 w-full max-w-375 flex-1 [align-content:safe_center] overflow-hidden px-[clamp(1rem,min(4vw,6.4vh),4rem)] py-[clamp(0.75rem,3vh,3rem)]"
+        aria-live="polite"
+      >
+        <ScreenContent view={view} />
+      </main>
+
+      {showLateJoin && (
+        <footer className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-(--color-screen-line) px-4 py-3 text-[clamp(0.95rem,min(1.4vw,2.24vh),1.25rem)] text-(--color-screen-muted)">
+          Joining late? Go to{" "}
+          <b className="text-(--color-screen-fg)">{view.joinAddress}</b> and
+          enter{" "}
+          <b className="rounded-pill bg-pink-500 px-3 py-0.5 font-display tracking-[0.06em] text-indigo-700 tabular-nums">
+            {formatPin(view.pin)}
+          </b>
+        </footer>
+      )}
+    </div>
+  );
+}

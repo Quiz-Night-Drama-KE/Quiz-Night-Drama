@@ -4,12 +4,13 @@ import { randomBytes } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import type { ActionResult } from "@/lib/actions/common";
 import { validAnswer } from "@/lib/live/answers";
 import { clientIpFrom } from "@/lib/http/clientIp";
 import { isOffensiveTeamName, OFFENSIVE_TEAM_NAME_MESSAGE } from "@/lib/live/teamNameFilter";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { cookieOptions, DEVICE_COOKIE, loadPlayerView, TEAM_COOKIE, teamToken } from "./session";
+import { cookieOptions, DEVICE_COOKIE, loadPlayerView, TEAM_COOKIE, teamToken } from "./join/session";
 
 export type JoinState = { error?: string; field?: "pin" | "name" | "code"; pin?: string; name?: string; code?: string };
 
@@ -86,7 +87,7 @@ export async function rejoinTeam(_previous: JoinState, formData: FormData): Prom
   redirect("/play");
 }
 
-export type PlayResult = { error?: string };
+export type PlayResult = ActionResult;
 
 /** Locks in the team's answer to the open question. The first answer is final (check-ins excepted). */
 export async function submitAnswer(questionId: string, value: unknown): Promise<PlayResult> {

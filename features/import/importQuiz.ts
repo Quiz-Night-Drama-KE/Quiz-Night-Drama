@@ -3,7 +3,7 @@
 import { after } from "next/server";
 import {
   catchUpQuestions,
-} from "@/features/question-bank/topicTagging";
+} from "@/features/question-bank/tagging/topicTagging";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { questionSchema } from "@/lib/questions/schema";

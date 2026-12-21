@@ -1,11 +1,11 @@
 "use client";
 
 import { OrganizationIcon, Trash2Icon, WarningIcon } from "@/components/icons";
-import { Chip } from "@/components/ui/badge";
+import { Chip } from "@/components/ui/feedback/badge";
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { TextField } from "@/components/ui/form-fields";
-import { Notice } from "@/components/ui/notice";
+import { ConfirmDialog } from "@/components/ui/dialogs/confirm-dialog";
+import { TextField } from "@/components/ui/fields/form-fields";
+import { Notice } from "@/components/ui/feedback/notice";
 import { ROLE_LABELS, type Role } from "@/lib/account/identity";
 import { type DeletionImpact, deletionWarning } from "@/lib/account/members";
 import { cn } from "@/lib/utils";

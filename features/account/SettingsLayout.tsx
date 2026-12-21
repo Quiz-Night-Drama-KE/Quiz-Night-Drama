@@ -4,7 +4,7 @@ import { useActionState, useRef, useState } from "react";
 import { CheckIcon, type AppIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { useFormDirty, useUnsavedChanges } from "@/components/ui/unsaved-changes";
-import { FormMessage } from "@/features/auth/FormMessage";
+import { FormMessage } from "@/features/auth/form/FormMessage";
 import type { FormState } from "./actions";
 
 type Action = (previous: FormState, formData: FormData) => Promise<FormState>;

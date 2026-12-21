@@ -2,7 +2,7 @@
 
 import { Trash2Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ConfirmDialog } from "@/components/ui/dialogs/confirm-dialog";
 import { deletePastQuiz } from "./actions";
 
 export function DeleteQuizButton({ nightId, title, questionCount }: Readonly<{ nightId: string; title: string; questionCount: number }>) {

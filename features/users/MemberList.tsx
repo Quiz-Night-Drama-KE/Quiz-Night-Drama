@@ -1,10 +1,10 @@
 "use client";
 
 import { Trash2Icon } from "@/components/icons";
-import { Chip } from "@/components/ui/badge";
+import { Chip } from "@/components/ui/feedback/badge";
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { PaginationFor, usePagination } from "@/components/ui/pagination";
+import { ConfirmDialog } from "@/components/ui/dialogs/confirm-dialog";
+import { PaginationFor, usePagination } from "@/components/ui/navigation/pagination";
 import { initialsFor, ROLE_LABELS, type Role } from "@/lib/account/identity";
 import { canRemoveMember, type Member } from "@/lib/account/members";
 import { formatShortDate } from "@/lib/nights/title";

@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import type { Database } from "@/lib/database.types";
-import { isPublicPath } from "@/features/auth/routes";
+import { isPublicPath } from "@/lib/auth/routes";
 import { NextResponse, type NextRequest } from "next/server";
 
 /**

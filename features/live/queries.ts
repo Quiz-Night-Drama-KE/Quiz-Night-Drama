@@ -7,7 +7,7 @@ import { leaderboard, roundResults, standings } from "@/lib/live/scoring";
 import type { GamePhase, RevealStep } from "@/lib/live/state";
 import { fromQuestionColumns } from "@/lib/questions/storage";
 import { maxPointsOf } from "@/lib/questions/music";
-import { selectAllPages } from "./liveActionHelpers";
+import { selectAllPages } from "./actions/liveActionHelpers";
 import { type GameAnswer, type GameDispute, type GameTeam, type HostGame, secondsLeft } from "./hostGameTypes";
 
 export * from "./hostGameTypes";

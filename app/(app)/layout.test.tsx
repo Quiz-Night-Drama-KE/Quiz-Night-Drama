@@ -2,11 +2,11 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/features/organizations/PendingInvitationsPrompt", () => ({ PendingInvitationsPrompt: () => null }));
-vi.mock("@/features/shell/CurrentCreateMenu", () => ({ CurrentCreateMenu: () => <button type="button">Create</button> }));
-vi.mock("@/features/shell/CurrentAccount", () => ({ CurrentAccount: () => <button type="button">Account</button> }));
+vi.mock("@/features/shell/menus/CurrentCreateMenu", () => ({ CurrentCreateMenu: () => <button type="button">Create</button> }));
+vi.mock("@/features/shell/menus/CurrentAccount", () => ({ CurrentAccount: () => <button type="button">Account</button> }));
 vi.mock("@/features/shell/SiteFooter", () => ({ SiteFooter: () => null }));
-vi.mock("@/features/onboarding/WelcomeTour", () => ({ WelcomeTour: () => null }));
-vi.mock("@/features/shell/LiveGameStatus", () => ({ LiveGameStatus: () => null }));
+vi.mock("@/features/onboarding/CurrentWelcomeTour", () => ({ CurrentWelcomeTour: () => null }));
+vi.mock("@/features/shell/nav/LiveGameStatus", () => ({ LiveGameStatus: () => null }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/nights" }));
 
 const AppLayout = (await import("./layout")).default;

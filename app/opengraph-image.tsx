@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
-import { AVATARS } from "@/components/brand/avatar-characters";
+import { AVATARS } from "@/components/brand/avatarCharacters";
 import { PRODUCT_NAME } from "@/lib/site/contact";
 
 export const alt = `${PRODUCT_NAME}: run quiz nights from one app, with teams answering on their phones`;

@@ -2,10 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
-import { TextField } from "@/components/ui/form-fields";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialogs/dialog";
+import { TextField } from "@/components/ui/fields/form-fields";
 import { useUnsavedChanges, useValuesDirty } from "@/components/ui/unsaved-changes";
-import { FormMessage } from "@/features/auth/FormMessage";
+import { FormMessage } from "@/features/auth/form/FormMessage";
 import { saveVenue } from "./actions";
 import type { VenueRow } from "./queries";
 import { VENUE_NAME_MAX, type VenueField, type VenueInput, type VenueResult } from "./schema";

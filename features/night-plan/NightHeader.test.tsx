@@ -7,7 +7,7 @@ const deleteNight = vi.fn(async (_id: string) => ({}));
 vi.mock("./actions", () => ({ deleteNight: (id: string) => deleteNight(id), updateNight: vi.fn() }));
 vi.mock("@/features/live/actions", () => ({ startGame: vi.fn(async () => ({})) }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
-vi.mock("@/features/nights/NightDetailsForm", () => ({ NightDetailsForm: () => <p>Details form</p> }));
+vi.mock("@/features/nights/create/NightDetailsForm", () => ({ NightDetailsForm: () => <p>Details form</p> }));
 
 const { NightHeader } = await import("./NightHeader");
 

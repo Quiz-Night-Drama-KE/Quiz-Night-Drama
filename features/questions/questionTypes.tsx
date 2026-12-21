@@ -10,7 +10,7 @@ import {
   TextCursorInputIcon,
   TrueFalseIcon,
 } from "@/components/icons";
-import { Chip } from "@/components/ui/badge";
+import { Chip } from "@/components/ui/feedback/badge";
 import { type QuestionKind } from "@/lib/questions/kinds";
 import type { QuestionType } from "@/lib/questions/types";
 

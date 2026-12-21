@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fakeSupabase } from "@/features/live/fakeSupabase";
+import { fakeSupabase } from "@/lib/testing/fakeSupabase";
 import { getHost } from "@/lib/auth/host";
 
 vi.mock("server-only", () => ({}));

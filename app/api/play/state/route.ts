@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { loadPlayerState } from "@/features/play/session";
+import { loadPlayerState } from "@/features/play/join/session";
 
 const NO_STORE = { "Cache-Control": "no-store" };
 

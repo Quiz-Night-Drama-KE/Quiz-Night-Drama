@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { fieldErrors, signInSchema, signUpSchema } from "./schema";
+import { fieldErrors } from "@/lib/actions/common";
+import { signInSchema, signUpSchema, type AuthField } from "./schema";
 
 const errorsFor = (schema: typeof signInSchema | typeof signUpSchema, input: unknown) => {
   const result = schema.safeParse(input);
-  return result.success ? {} : fieldErrors(result.error);
+  return result.success ? {} : fieldErrors<AuthField>(result.error.issues);
 };
 
 describe("auth schemas", () => {

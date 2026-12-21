@@ -2,14 +2,15 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { fieldErrors } from "@/lib/actions/common";
 import { SITE_URL } from "@/lib/site/seo";
 import { createClient } from "@/lib/supabase/server";
-import { CAPTCHA_FAILED, CAPTCHA_MESSAGE, captchaToken } from "./captchaToken";
-import { signUpErrorMessage } from "./signUpErrors";
-import { HOME_PATH } from "./routes";
+import { CAPTCHA_FAILED, CAPTCHA_MESSAGE, captchaToken } from "./form/captchaToken";
+import { signUpErrorMessage } from "./signup/signUpErrors";
+import { HOME_PATH } from "@/lib/auth/routes";
 import {
+  type AuthField,
   type AuthFormState,
-  fieldErrors,
   forgotPasswordSchema,
   resetPasswordSchema,
   signInSchema,
@@ -36,7 +37,7 @@ const text = (formData: FormData, key: string): string => String(formData.get(ke
 export async function signIn(_previous: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const parsed = signInSchema.safeParse({ email: text(formData, "email"), password: text(formData, "password") });
   if (!parsed.success) {
-    return { errors: fieldErrors(parsed.error), email: text(formData, "email") };
+    return { errors: fieldErrors<AuthField | "form">(parsed.error.issues), email: text(formData, "email") };
   }
 
   const supabase = await createClient();
@@ -61,7 +62,7 @@ export async function signUp(_previous: AuthFormState, formData: FormData): Prom
     password: text(formData, "password"),
   });
   if (!parsed.success) {
-    return { errors: fieldErrors(parsed.error), email: text(formData, "email") };
+    return { errors: fieldErrors<AuthField | "form">(parsed.error.issues), email: text(formData, "email") };
   }
 
   const supabase = await createClient();
@@ -86,7 +87,7 @@ export async function signUp(_previous: AuthFormState, formData: FormData): Prom
 export async function requestPasswordReset(_previous: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const parsed = forgotPasswordSchema.safeParse({ email: text(formData, "email") });
   if (!parsed.success) {
-    return { errors: fieldErrors(parsed.error), email: text(formData, "email") };
+    return { errors: fieldErrors<AuthField | "form">(parsed.error.issues), email: text(formData, "email") };
   }
 
   const supabase = await createClient();
@@ -111,7 +112,7 @@ export async function requestPasswordReset(_previous: AuthFormState, formData: F
 export async function updatePassword(_previous: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const parsed = resetPasswordSchema.safeParse({ password: text(formData, "password") });
   if (!parsed.success) {
-    return { errors: fieldErrors(parsed.error) };
+    return { errors: fieldErrors<AuthField | "form">(parsed.error.issues) };
   }
 
   const supabase = await createClient();

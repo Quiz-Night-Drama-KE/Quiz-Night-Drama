@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { AuthHeading, authLinkClass } from "@/features/auth/AuthHeading";
-import { LegalConsent } from "@/features/auth/LegalConsent";
-import { GoogleButton, OrDivider } from "@/features/auth/GoogleButton";
-import { SignInForm } from "@/features/auth/SignInForm";
-import { UrlNotice } from "@/features/auth/UrlNotice";
+import { AuthHeading, authLinkClass } from "@/features/auth/form/AuthHeading";
+import { LegalConsent } from "@/features/auth/signup/LegalConsent";
+import { GoogleButton, OrDivider } from "@/features/auth/signin/GoogleButton";
+import { SignInForm } from "@/features/auth/signin/SignInForm";
+import { UrlNotice } from "@/features/auth/form/UrlNotice";
 import { publicPageMetadata } from "@/lib/site/seo";
 
 export const metadata: Metadata = publicPageMetadata("Login – Quiz Night Drama", "/login");

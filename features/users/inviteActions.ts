@@ -4,10 +4,11 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { email as emailSchema } from "@/features/auth/schema";
 import { ROLE_LABELS } from "@/lib/account/identity";
+import type { FormResult } from "@/lib/actions/common";
 import { getHost } from "@/lib/auth/host";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export type InviteState = { error?: string; message?: string; sentCount?: number };
+export type InviteState = FormResult & { sentCount?: number };
 
 const INVITE_ERRORS: Record<string, string> = {
   "42501": "Only the organization’s owner can invite people.",

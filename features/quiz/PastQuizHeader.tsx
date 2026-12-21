@@ -1,6 +1,6 @@
 import { CalendarIcon, MapPinIcon } from "@/components/icons";
-import { Chip } from "@/components/ui/badge";
-import { DateTile } from "@/features/nights/NightCard";
+import { Chip } from "@/components/ui/feedback/badge";
+import { DateTile } from "@/features/nights/list/NightCard";
 import { formatLongDate } from "@/lib/nights/dates";
 import { DeleteQuizButton } from "./DeleteQuizButton";
 import type { PastQuiz } from "./queries";

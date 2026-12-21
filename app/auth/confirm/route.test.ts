@@ -37,6 +37,14 @@ describe("GET /auth/confirm", () => {
     expect(response.headers.get("location")).toBe("http://localhost:3000/reset-password");
   });
 
+  it("sends a link with an unknown or missing type to the login page without verifying it", async () => {
+    for (const query of ["token_hash=abc&type=magiclink", "token_hash=abc&type=nonsense", "token_hash=abc"]) {
+      const response = await confirm(query);
+      expect(response.headers.get("location")).toBe("http://localhost:3000/login?error=callback");
+    }
+    expect(verifyOtp).not.toHaveBeenCalled();
+  });
+
   it("sends a bad or used link to the login page", async () => {
     verifyOtp.mockResolvedValue({ data: { user: null }, error: { message: "expired" } });
     const response = await confirm("token_hash=abc&type=email_change&next=/account");

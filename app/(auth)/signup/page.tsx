@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Notice } from "@/components/ui/notice";
-import { AuthHeading, authLinkClass } from "@/features/auth/AuthHeading";
-import { LegalConsent } from "@/features/auth/LegalConsent";
-import { SignUpForm } from "@/features/auth/SignUpForm";
+import { Notice } from "@/components/ui/feedback/notice";
+import { AuthHeading, authLinkClass } from "@/features/auth/form/AuthHeading";
+import { LegalConsent } from "@/features/auth/signup/LegalConsent";
+import { SignUpForm } from "@/features/auth/signup/SignUpForm";
 import { publicPageMetadata } from "@/lib/site/seo";
 
 export const metadata: Metadata = publicPageMetadata("Create your organization – Quiz Night Drama", "/signup");

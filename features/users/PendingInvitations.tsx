@@ -1,11 +1,11 @@
 "use client";
 
 import { useTransition, useState } from "react";
-import { Chip } from "@/components/ui/badge";
+import { Chip } from "@/components/ui/feedback/badge";
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { PaginationFor, usePagination } from "@/components/ui/pagination";
-import { FormMessage } from "@/features/auth/FormMessage";
+import { ConfirmDialog } from "@/components/ui/dialogs/confirm-dialog";
+import { PaginationFor, usePagination } from "@/components/ui/navigation/pagination";
+import { FormMessage } from "@/features/auth/form/FormMessage";
 import { ROLE_LABELS, type Role } from "@/lib/account/identity";
 import { formatLongDate } from "@/lib/nights/dates";
 import { cancelInvitation, inviteMember } from "./inviteActions";

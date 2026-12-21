@@ -5,12 +5,13 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { email as emailSchema, newPassword } from "@/features/auth/schema";
-import { CAPTCHA_FAILED, CAPTCHA_MESSAGE, captchaToken } from "@/features/auth/captchaToken";
-import { HOME_PATH } from "@/features/auth/routes";
+import { CAPTCHA_FAILED, CAPTCHA_MESSAGE, captchaToken } from "@/features/auth/form/captchaToken";
+import { HOME_PATH } from "@/lib/auth/routes";
+import type { FormResult } from "@/lib/actions/common";
 import { ACTIVE_ORG_COOKIE, getHost } from "@/lib/auth/host";
 import { removeOrganizationImages } from "@/lib/storage/organizationImages";
 
-export type FormState = { error?: string; message?: string; savedCount?: number };
+export type FormState = FormResult & { savedCount?: number };
 
 const SIGNED_OUT =
   "You’ve been signed out. Log in again to change your account.";

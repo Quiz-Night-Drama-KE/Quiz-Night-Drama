@@ -34,7 +34,7 @@ export async function updateAnswer(nightId: string, questionId: string, edited: 
   if (stored.type !== parsed.data.type) return { error: "Only the answer can be changed here." };
 
   // Keep the stored question and options; take only the answer fields from the edit.
-  const updated = { ...(parsed.data as Question), text: stored.text, ...("options" in stored ? { options: stored.options } : {}) } as Question;
+  const updated = { ...parsed.data, text: stored.text, ...("options" in stored ? { options: stored.options } : {}) } as Question;
   const problem = findQuestionProblem(updated);
   if (problem) return { error: problem };
 

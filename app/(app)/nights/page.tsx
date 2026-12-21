@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { EmptyLibraryIcon } from "@/components/icons";
 import { Suspense } from "react";
-import { DemoNightButton } from "@/features/nights/DemoNightButton";
-import { QuizNightBrowser } from "@/features/nights/QuizNightBrowser";
+import { QuizNightBrowser } from "@/features/nights/list/QuizNightBrowser";
 import { getRunningGame } from "@/features/live/queries";
 import { listDraftNights, listPlayedNights, listVenues } from "@/features/nights/queries";
 import { SetupChecklist } from "@/features/onboarding/SetupChecklist";
@@ -10,7 +9,9 @@ import { getSetupProgress, rememberSetupComplete } from "@/features/onboarding/q
 import { isSetupComplete, shouldShowChecklist } from "@/features/onboarding/setup";
 import { manageableRoles } from "@/lib/account/members";
 import { getHost } from "@/lib/auth/host";
-import { EmptyState, ListSkeleton, PageHeader } from "@/features/shell/PageHeader";
+import { EmptyState } from "@/components/ui/feedback/empty-state";
+import { ListSkeleton } from "@/components/ui/feedback/list-skeleton";
+import { PageHeader } from "@/features/shell/PageHeader";
 
 /** AI drafting and checks (with web search) can take minutes; Vercel allows up to 300 seconds. */
 export const maxDuration = 300;
@@ -24,7 +25,7 @@ async function Nights() {
   if (!nights.length) {
     return (
       <>
-        <EmptyState title="No quiz nights yet" icon={EmptyLibraryIcon} action={<DemoNightButton />}>
+        <EmptyState title="No quiz nights yet" icon={EmptyLibraryIcon}>
           Start a new quiz night from Create: add its details, build rounds from your past questions (or with AI), review them, then go live from its card.
         </EmptyState>
       </>
@@ -47,7 +48,7 @@ async function Setup() {
     return null;
   }
   if (!shouldShowChecklist(progress)) return null;
-  return <SetupChecklist state={progress.state} venues={await listVenues()} canInvite={manageableRoles(host.role).length > 0} />;
+  return <SetupChecklist state={progress.state} venues={await listVenues()} canInvite={manageableRoles(host.role).length > 0} userId={host.userId} />;
 }
 
 export default function NightsPage() {
