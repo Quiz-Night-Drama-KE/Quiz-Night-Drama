@@ -6,6 +6,7 @@ import { AccountForms } from "@/features/account/AccountForms";
 import { ListSkeleton } from "@/components/ui/feedback/list-skeleton";
 import { PageHeader } from "@/features/shell/PageHeader";
 import { getHost } from "@/lib/auth/host";
+import { hasPassword, usesGoogle } from "@/lib/account/signInMethod";
 
 export const metadata: Metadata = { title: "Account settings – Quiz Night Drama" };
 
@@ -31,6 +32,9 @@ async function Account({ emailChangeStep }: Readonly<{ emailChangeStep?: EmailCh
       organizationName={organization?.name ?? ""}
       role={host.role}
       deletionImpact={deletionImpact}
+      userId={host.userId}
+      hasPassword={hasPassword(user.user)}
+      usesGoogle={usesGoogle(user.user)}
     />
   );
 }

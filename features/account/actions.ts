@@ -10,6 +10,8 @@ import { HOME_PATH } from "@/lib/auth/routes";
 import type { FormResult } from "@/lib/actions/common";
 import { ACTIVE_ORG_COOKIE, getHost } from "@/lib/auth/host";
 import { removeOrganizationImages } from "@/lib/storage/organizationImages";
+import { hasPassword } from "@/lib/account/signInMethod";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export type FormState = FormResult & { savedCount?: number };
 
@@ -58,6 +60,8 @@ export async function updatePassword(previous: FormState, formData: FormData): P
   if (password !== String(formData.get("confirm") ?? "")) return { error: "The two passwords don’t match." };
   const host = await getHost();
   if (!host?.email) return { error: SIGNED_OUT };
+  const { data: account } = await host.supabase.auth.getUser();
+  if (!hasPassword(account.user)) return setFirstPassword(host, account.user!.id, parsed.data, previous);
   const current = String(formData.get("current_password") ?? "");
   if (!current) return { error: "Enter your current password." };
   // Confirm it's really you before changing the password, as banks and most apps do.
@@ -72,6 +76,19 @@ export async function updatePassword(previous: FormState, formData: FormData): P
     return { error: PASSWORD_ERRORS[error.code ?? ""] ?? "Your password couldn’t be changed. Try again." };
   }
   return saved(previous, "Password changed.");
+}
+
+/**
+ * Someone who signed in with Google sets their first password. Being signed in is the proof (there's no current
+ * password to check); the server then records that the account has one, so later changes ask for it.
+ */
+async function setFirstPassword(host: NonNullable<Awaited<ReturnType<typeof getHost>>>, userId: string, password: string, previous: FormState): Promise<FormState> {
+  const { error } = await host.supabase.auth.updateUser({ password });
+  if (error) return { error: PASSWORD_ERRORS[error.code ?? ""] ?? "Your password couldn’t be set. Try again." };
+  const { error: recordError } = await createAdminClient().auth.admin.updateUserById(userId, { app_metadata: { has_password: true } });
+  if (recordError) console.error("Couldn't record that the account has a password", recordError.message);
+  revalidatePath("/account");
+  return saved(previous, "Password set. You can now also sign in with your email and password.");
 }
 
 export async function updateOrganizationName(previous: FormState, formData: FormData): Promise<FormState> {

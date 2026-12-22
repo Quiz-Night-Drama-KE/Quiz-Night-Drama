@@ -17,7 +17,9 @@ export function SecuritySettings({
   email,
   pendingEmail,
   emailChangeStep,
-}: Readonly<{ email: string; pendingEmail?: string; emailChangeStep?: "half" | "done" }>) {
+  hasPassword,
+  usesGoogle,
+}: Readonly<{ email: string; pendingEmail?: string; emailChangeStep?: "half" | "done"; hasPassword: boolean; usesGoogle: boolean }>) {
   const emailForm = useDirtyForm(updateEmail);
   // While a change waits for its links, asking again only hits the email limit, so the form stays tucked away.
   const [isChoosingAnother, setIsChoosingAnother] = useState(false);
@@ -25,7 +27,12 @@ export function SecuritySettings({
   const password = useDirtyForm(updatePassword);
   return (
     <>
-      <SettingsSection id="email" icon={MailIcon} title="Email address" description="Where sign-in links and password resets are sent.">
+      <SettingsSection
+        id="email"
+        icon={MailIcon}
+        title="Email address"
+        description={usesGoogle ? "Your Google account’s email. Sign-in links and password resets go here too." : "Where sign-in links and password resets are sent."}
+      >
         {emailChangeStep === "done" && !pendingEmail && (
           <Notice tone="success" role="status" title="Email changed">
             You now sign in with <b>{email}</b>.
@@ -71,7 +78,12 @@ export function SecuritySettings({
         )}
       </SettingsSection>
 
-      <SettingsSection id="security" icon={KeyIcon} title="Password" description="Use a password you don’t use anywhere else. You’ll need your current one to change it.">
+      <SettingsSection
+        id="security"
+        icon={KeyIcon}
+        title="Password"
+        description={hasPassword ? "Use a password you don’t use anywhere else. You’ll need your current one to change it." : "You sign in with Google. Set a password if you’d also like to sign in with your email."}
+      >
         {/* A new key after each save clears the password fields. */}
         <div key={password.state.savedCount ?? 0} className="contents">
           <CardForm
@@ -79,13 +91,12 @@ export function SecuritySettings({
             state={password.state}
             isPending={password.isPending}
             isDirty={password.isDirty}
-            hint="At least 8 characters, with a letter and a number."
-            submitLabel="Change password"
+            submitLabel={hasPassword ? "Change password" : "Set password"}
             pendingLabel="Saving…"
           >
-            <PasswordField id="current-password" name="current_password" label="Current password" autoComplete="current-password" onChange={password.markDirty} />
-            <PasswordField id="new-password" name="password" label="New password" autoComplete="new-password" rules={PASSWORD_RULES} onChange={password.markDirty} />
-            <TextField id="account-confirm" name="confirm" label="Confirm new password" type="password" autoComplete="new-password" onChange={password.markDirty} />
+            {hasPassword && <PasswordField id="current-password" name="current_password" label="Current password" autoComplete="current-password" onChange={password.markDirty} />}
+            <PasswordField id="new-password" name="password" label={hasPassword ? "New password" : "Password"} autoComplete="new-password" rules={PASSWORD_RULES} onChange={password.markDirty} />
+            <TextField id="account-confirm" name="confirm" label={hasPassword ? "Confirm new password" : "Confirm password"} type="password" autoComplete="new-password" onChange={password.markDirty} />
             <Captcha resetOn={password.state} />
           </CardForm>
         </div>
