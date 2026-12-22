@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatLongDate, nextQuizDate } from "./dates";
+import { dateForCopy, formatLongDate, nextQuizDate } from "./dates";
 
 describe("nextQuizDate", () => {
   it("is today when today is a Wednesday or Friday", () => {
@@ -25,5 +25,21 @@ describe("formatLongDate", () => {
 
   it("says when there's no date", () => {
     expect(formatLongDate(null)).toBe("No date set");
+  });
+});
+
+describe("dateForCopy", () => {
+  // Fri 27 Nov 2026; quiz nights fall on the next quiz weekday from today.
+  const today = new Date(2026, 10, 27);
+
+  it("suggests the next quiz date for a copy of another night", () => {
+    expect(dateForCopy("2026-10-02", today)).toBe(nextQuizDate(today));
+  });
+
+  it("skips to the following quiz date when the next one is the original's own", () => {
+    const next = nextQuizDate(today);
+    const copy = dateForCopy(next, today);
+    expect(copy).not.toBe(next);
+    expect(copy > next).toBe(true);
   });
 });

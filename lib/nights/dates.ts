@@ -26,3 +26,11 @@ export function formatLongDate(dateIso: string | null | undefined): string {
   const weekday = date.toLocaleDateString("en-GB", { weekday: "long" });
   return `${weekday} ${date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}`;
 }
+
+/** The date to suggest for a copy of a night: the next quiz date, or the one after when that's the original's own. */
+export function dateForCopy(originalDate: string | null, today: Date = new Date()): string {
+  const next = nextQuizDate(today);
+  if (next !== originalDate) return next;
+  const [year, month, day] = next.split("-").map(Number);
+  return nextQuizDate(new Date(year, month - 1, day + 1));
+}

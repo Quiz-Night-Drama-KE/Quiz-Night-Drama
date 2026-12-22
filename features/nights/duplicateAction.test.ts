@@ -6,6 +6,8 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/auth/host", () => ({ getHost: vi.fn() }));
 vi.mock("@/lib/venues/ensureVenue", () => ({ ensureVenue: vi.fn(async () => {}) }));
+const heardAtVenue = vi.fn(async (_supabase: unknown, _nightId: string) => [] as { text: string; usedOn: string }[]);
+vi.mock("@/lib/nights/venueHistory", () => ({ questionsUsedAtVenue: (supabase: unknown, nightId: string) => heardAtVenue(supabase, nightId) }));
 
 const { duplicateNight } = await import("./duplicateAction");
 
@@ -90,6 +92,21 @@ describe("duplicateNight", () => {
     const { queries } = signIn({ id: SOURCE, question_seconds: 30, rounds: [{ id: ROUND, position: 0, topic: "Kenya", planned_count: 1, ai_notes: "" }], questions: [question("q1", { is_time_sensitive: true })] });
     await duplicateNight(SOURCE, {}, form());
     expect(written(queries, "questions", "insert")[0]).toMatchObject({ status: "pending" });
+  });
+
+  it("flags copies the new night's venue has already heard, for review, with when", async () => {
+    heardAtVenue.mockResolvedValueOnce([{ text: "Which river is the longest in Kenya?", usedOn: "2026-10-12" }]);
+    const { queries } = signIn({
+      id: SOURCE,
+      question_seconds: 30,
+      rounds: [{ id: ROUND, position: 0, topic: "Kenya", planned_count: 2, ai_notes: "" }],
+      questions: [question("q1", { text: "Which river is the longest in Kenya?" }), question("q2", { position: 1, text: "Name Kenya's highest mountain." })],
+    });
+    await duplicateNight(SOURCE, {}, form());
+    expect(heardAtVenue).toHaveBeenCalledWith(expect.anything(), COPY);
+    const [heard, fresh] = written(queries, "questions", "insert");
+    expect(heard).toMatchObject({ status: "pending", ai_check: { verdict: "unsure", note: expect.stringMatching(/^Asked at this venue on 12 Oct 2026\./) } });
+    expect(fresh).toMatchObject({ status: "approved", ai_check: null });
   });
 
   it("says when there's already a night at that venue on that date", async () => {

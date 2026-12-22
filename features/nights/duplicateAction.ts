@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { fieldErrors, id, UNIQUE_VIOLATION } from "@/lib/actions/common";
 import { getHost } from "@/lib/auth/host";
 import { ensureVenue } from "@/lib/venues/ensureVenue";
+import { findDuplicate } from "@/lib/import/similarity";
+import { questionsUsedAtVenue, type UsedQuestion } from "@/lib/nights/venueHistory";
 import { type NewNightField, type NewNightState, newNightSchema } from "./schema";
 
 /** Questions with no round (common in imports) go into new rounds of this many, so the copy can go live. */
@@ -35,6 +37,12 @@ type SourceQuestion = {
 };
 
 const FAILED = "The night couldn’t be copied. Try again.";
+
+/** The review note on a copy the new night's venue has already heard, so the host can swap it out. */
+function venueRepeatCheck(used: UsedQuestion) {
+  const day = new Date(`${used.usedOn.slice(0, 10)}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  return { verdict: "unsure" as const, note: `Asked at this venue on ${day}. The regulars may remember it: keep it, or leave it out and add another.`, suggest: "", by: "checker" as const, promptVersion: "venue-repeat-1" };
+}
 
 /**
  * "Duplicate": a new draft night at the venue, date and title the host chose, with a copy of every round and
@@ -75,6 +83,13 @@ export async function duplicateNight(sourceId: string, previous: NewNightState, 
     return { errors: { form: FAILED }, ...keep };
   };
 
+  // What the new night's venue has heard: copies of those wait for review, flagged, instead of going in silently.
+  const heard = await questionsUsedAtVenue(host.supabase, night.id);
+  const heardAt = (text: string) => {
+    const repeat = findDuplicate(text, heard.map((used) => used.text));
+    return repeat === null ? undefined : heard.find((used) => used.text === repeat);
+  };
+
   const questions = [...(source.questions as unknown as SourceQuestion[])].sort((a, b) => a.position - b.position || a.created_at.localeCompare(b.created_at));
   const rounds = [...source.rounds].sort((a, b) => a.position - b.position);
   const loose = questions.filter((question) => !question.round_id || !rounds.some((round) => round.id === question.round_id));
@@ -99,6 +114,7 @@ export async function duplicateNight(sourceId: string, previous: NewNightState, 
     const questionRows = questions.map((question) => {
       const roundId = question.round_id && roundFor.has(question.round_id) ? roundFor.get(question.round_id)! : roundFor.get(question.id)!;
       const position = positions.get(roundId) ?? 0;
+      const heardHere = question.type === "info" ? undefined : heardAt(question.text);
       positions.set(roundId, position + 1);
       return {
         org_id: host.orgId,
@@ -115,14 +131,14 @@ export async function duplicateNight(sourceId: string, previous: NewNightState, 
         times_played: question.times_played,
         times_correct: question.times_correct,
         // A question that may be out of date waits for the host's review before the copy can go live.
-        status: question.is_time_sensitive ? "pending" : question.status,
+        status: question.is_time_sensitive || heardHere ? "pending" : question.status,
         source: "library",
         copied_from: question.copied_from ?? question.id,
         freshness_checked_at: question.freshness_checked_at,
         is_time_sensitive: question.is_time_sensitive,
         freshness_reason: question.freshness_reason,
         timeless_rewrite: question.timeless_rewrite,
-        ai_check: question.ai_check,
+        ai_check: heardHere ? venueRepeatCheck(heardHere) : question.ai_check,
       };
     });
     if (questionRows.length) {
