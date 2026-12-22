@@ -2,10 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
-import { XIcon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
 import { ChoiceSelect } from "@/components/ui/select/choice-select";
-import { FiltersPopover } from "@/components/ui/popovers/filters-popover";
+import { FilterChips, FiltersPopover } from "@/components/ui/popovers/filters-popover";
 import { SearchField } from "@/components/ui/fields/search-field";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/navigation/tabs";
 import type { BankFilters, LibrarySort } from "@/lib/bank/filters";
@@ -96,32 +94,19 @@ export function LibraryFilters({ filters, topics, total, counts }: Readonly<Prop
         <p role="status" className="text-sm text-ink-600">
           {isPending ? "Searching…" : totalLabel(total, isFiltered)}
         </p>
-        {chips.map((chip) => (
-          <button
-            key={chip.key}
-            type="button"
-            onClick={() => change({ [chip.key]: undefined })}
-            aria-label={`Remove ${chip.label}`}
-            className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-pill bg-indigo-100 px-2.5 text-sm font-bold text-indigo-700 hover:bg-indigo-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring)"
-          >
-            {chip.label}
-            <XIcon aria-hidden className="size-3.5" />
-          </button>
-        ))}
-        {isFiltered && (
-          <Button
-            variant="link"
-            size="sm"
-            className="px-0"
-            onClick={() => {
-              clearTimeout(timer.current);
-              setKeyword("");
-              go({ outOfDate: filters.outOfDate, archived: filters.archived, sort: filters.sort });
-            }}
-          >
-            Clear all
-          </Button>
-        )}
+        <FilterChips
+          chips={chips}
+          onRemove={(key) => change({ [key]: undefined })}
+          onClearAll={
+            isFiltered
+              ? () => {
+                  clearTimeout(timer.current);
+                  setKeyword("");
+                  go({ outOfDate: filters.outOfDate, archived: filters.archived, sort: filters.sort });
+                }
+              : undefined
+          }
+        />
       </div>
     </div>
   );

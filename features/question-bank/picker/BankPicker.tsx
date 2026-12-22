@@ -10,7 +10,9 @@ import { FormMessage } from "@/features/auth/form/FormMessage";
 import type { BankFilters as Filters } from "@/lib/bank/filters";
 import { pickQuestions } from "@/lib/bank/pick";
 import { addFromBank } from "./addFromBankAction";
-import { BankFilters } from "./BankFilters";
+import { FilterChips } from "@/components/ui/popovers/filters-popover";
+import { Tooltip } from "@/components/ui/popovers/tooltip";
+import { BankFilters, bankFilterChips, withoutChip } from "./BankFilters";
 import { BankResults } from "./BankResults";
 import { useBankSearch } from "./useBankSearch";
 
@@ -42,7 +44,12 @@ export function BankPicker({
   // Every past question, whatever its topic: topics aren't reliable enough to decide what a round can use.
   // Search and the filters narrow it down.
   const [filters, setFilters] = useState<Filters>({});
-  const changeFilters = (next: Filters) => setFilters(next);
+  // Set after a shuffle that couldn't fill the round, so the host knows why it picked fewer.
+  const [shortBy, setShortBy] = useState(0);
+  const changeFilters = (next: Filters) => {
+    setFilters(next);
+    setShortBy(0);
+  };
   const { overview, results, error, isSearching } =
     useBankSearch(nightId, filters);
   const [selected, setSelected] = useState<string[]>([]);
@@ -51,6 +58,7 @@ export function BankPicker({
   const [isAdding, startAdding] = useTransition();
   const router = useRouter();
   const items = results?.items ?? [];
+  const chips = bankFilterChips(filters);
   // Questions stay grouped by night (newest first); within that order, chosen ones come first so a shuffle is easy to review.
   const ordered = [...items].sort(
     (a, b) =>
@@ -58,12 +66,11 @@ export function BankPicker({
       Number(selected.includes(b.id)) - Number(selected.includes(a.id)),
   );
 
-  const shuffle = () =>
-    setSelected(
-      pickQuestions(items, room, { avoidTexts: results?.nightTexts ?? [] }).map(
-        (item) => item.id,
-      ),
-    );
+  const shuffle = () => {
+    const picked = pickQuestions(items, room, { avoidTexts: results?.nightTexts ?? [] });
+    setSelected(picked.map((item) => item.id));
+    setShortBy(room - picked.length);
+  };
   const toggle = (id: string) =>
     setSelected((current) =>
       current.includes(id)
@@ -83,27 +90,33 @@ export function BankPicker({
       <BankFilters
         filters={filters}
         overview={overview}
-        canChooseTopic={false}
         onChange={changeFilters}
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p role="status" className="text-sm text-ink-600">
-          {isSearching
-            ? "Searching…"
-            : resultsLabel(items.length)}
-        </p>
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={!items.length}
-          onClick={shuffle}
-          title="Picks at random, favouring questions not asked for a while and avoiding ones that may be out of date, at most 3 from any one past night"
-        >
-          <ShuffleIcon aria-hidden />
-          Shuffle {room}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <p role="status" className="text-sm text-ink-600">
+            {isSearching ? "Searching…" : resultsLabel(items.length)}
+          </p>
+          <FilterChips
+            chips={chips}
+            onRemove={(key) => changeFilters(withoutChip(filters, key))}
+            onClearAll={chips.length || filters.keyword ? () => changeFilters({}) : undefined}
+          />
+        </div>
+        <Tooltip content="Picks at random, favouring questions not asked for a while and mixing past nights.">
+          <Button size="sm" variant="outline" disabled={!items.length} onClick={shuffle}>
+            <ShuffleIcon aria-hidden />
+            Shuffle {room}
+          </Button>
+        </Tooltip>
       </div>
       <FormMessage>{error}</FormMessage>
+      {shortBy > 0 && (
+        <p role="status" className="text-sm text-warning">
+          Only {room - shortBy} question{room - shortBy === 1 ? "" : "s"} could be picked
+          {items.length < room ? ": that’s all that match. Clear a filter, or add the others another way." : ": the others are too alike to ask in one night. Add the rest another way."}
+        </p>
+      )}
       {isSearching && !results ? (
         <LoaderCircleIcon
           aria-hidden
@@ -118,11 +131,14 @@ export function BankPicker({
         />
       ) : (
         <p className="rounded-md bg-ink-50 px-4 py-6 text-center text-ink-600">
-          No past questions match. Try another topic or fewer filters.
+          No past questions match. Clear a filter or search other words.
         </p>
       )}
       <FormMessage>{addError}</FormMessage>
-      <DialogFooter>
+      <DialogFooter className="items-center">
+        <p aria-live="polite" className="me-auto text-sm font-bold text-ink-600 tabular-nums">
+          {selected.length} of {room} chosen
+        </p>
         <DialogClose render={<Button variant="outline" type="button" />}>
           Cancel
         </DialogClose>

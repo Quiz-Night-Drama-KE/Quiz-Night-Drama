@@ -1,10 +1,11 @@
 "use client";
 
+import { CheckIcon } from "@/components/icons";
 import { Chip } from "@/components/ui/feedback/badge";
 import { Checkbox } from "@/components/ui/inputs/checkbox";
 import { ListPanel, ListPanelHeader } from "@/components/ui/layout/list-panel";
 import { PaginationFor, usePagination } from "@/components/ui/navigation/pagination";
-import { QuestionTypeChip } from "@/features/questions/questionTypes";
+import { OutOfDateChip } from "../library/LibraryQuestionParts";
 import { formatShortDate } from "@/lib/nights/title";
 import type { BankItem } from "../types";
 
@@ -78,20 +79,17 @@ function ResultRow({
         <span className="grid min-w-0 flex-1 gap-1">
           <span className="font-semibold">{item.text}</span>
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-600">
-            <QuestionTypeChip type={item.type} />
-            <span className="min-w-0">{item.answer}</span>
+            {/* The answer leads, as in the question library; chips go last. */}
+            <span className="inline-flex min-w-0 items-center gap-1 font-medium text-ink-900">
+              <CheckIcon aria-hidden className="size-4 shrink-0 text-success" />
+              <span className="sr-only">Answer: </span>
+              <span className="min-w-0">{item.answer}</span>
+            </span>
             {item.difficulty && (
               <Chip>{DIFFICULTY_LABELS[item.difficulty]}</Chip>
             )}
-            {item.outOfDate && (
-              <Chip variant="warning">May be out of date</Chip>
-            )}
+            {item.outOfDate && <OutOfDateChip reason={`${item.outOfDate} It will wait for your review.`} />}
           </span>
-          {item.outOfDate && (
-            <span className="text-sm text-ink-700">
-              {item.outOfDate} It will wait for your review.
-            </span>
-          )}
         </span>
       </label>
     </li>

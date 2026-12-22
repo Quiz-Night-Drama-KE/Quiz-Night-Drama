@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { LibraryIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -32,10 +31,7 @@ export function BankDialog(
         <DialogContent className="min-[860px]:w-[min(760px,calc(100vw-1.5rem))]">
           <DialogTitle>Pick from your questions</DialogTitle>
           <DialogDescription className="-mt-2 text-ink-600">
-            Your past questions not yet asked at this venue. Room for {props.room} more.{" "}
-            <Link href="/questions" className="font-bold text-link underline underline-offset-3">
-              Edit or archive questions
-            </Link>
+            Your past questions that this venue hasn’t heard and this night doesn’t already ask.
           </DialogDescription>
           <BankPicker
             key={openCount}

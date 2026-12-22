@@ -85,7 +85,9 @@ describe("BankDialog", () => {
         expect.objectContaining({ topic: undefined }),
       ),
     );
-    expect(within(dialog).getByRole("link", { name: "Edit or archive questions" })).toHaveAttribute("href", "/questions");
+    // No link away to the Questions page: leaving would lose the ticks.
+    expect(within(dialog).queryByRole("link")).not.toBeInTheDocument();
+    expect(within(dialog).getByText("0 of 2 chosen")).toBeInTheDocument();
 
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Shuffle 2" }),
@@ -94,6 +96,7 @@ describe("BankDialog", () => {
       .getAllByRole("checkbox")
       .filter((box) => box.getAttribute("aria-checked") === "true");
     expect(checked).toHaveLength(2);
+    expect(within(dialog).getByText("2 of 2 chosen")).toBeInTheDocument();
 
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Add 2 questions" }),
@@ -107,6 +110,19 @@ describe("BankDialog", () => {
     );
     expect(actions.addFromBank.mock.calls[0][2]).toHaveLength(2);
     expect(refresh).toHaveBeenCalled();
+  });
+
+  it("fills the round from few past nights, and says when there aren't enough questions", async () => {
+    render(<BankDialog nightId="night-1" roundId="round-1" topic="Geography" room={6} />);
+    await userEvent.click(screen.getByRole("button", { name: "Pick from your questions" }));
+    const dialog = await screen.findByRole("dialog", { name: "Pick from your questions" });
+    await waitFor(() => expect(within(dialog).getByRole("button", { name: "Shuffle 6" })).toBeEnabled());
+    await userEvent.click(within(dialog).getByRole("button", { name: "Shuffle 6" }));
+    const checked = within(dialog)
+      .getAllByRole("checkbox")
+      .filter((box) => box.getAttribute("aria-checked") === "true");
+    expect(checked).toHaveLength(4);
+    expect(within(dialog).getByText(/Only 4 questions could be picked: that’s all that match/)).toBeInTheDocument();
   });
 
   it("won't let more questions be ticked than the round has room for", async () => {
@@ -152,7 +168,7 @@ describe("BankDialog search", () => {
     actions.searchBank.mockResolvedValue({ items, nightTexts: [] });
   });
 
-  it("has no topic field, searches by words, and groups results by night", async () => {
+  it("has no topic or type field, searches by words, and groups results by night", async () => {
     render(
       <BankDialog
         nightId="night-1"
@@ -169,11 +185,13 @@ describe("BankDialog search", () => {
     });
     expect(within(dialog).queryByLabelText("Topic")).not.toBeInTheDocument();
     await userEvent.click(
-      within(dialog).getByRole("button", { name: /More filters/ }),
+      within(dialog).getByRole("button", { name: /Filters/ }),
     );
-    expect(within(dialog).getByLabelText("Venue")).toBeInTheDocument();
+    expect(await screen.findByLabelText("Venue")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Type")).not.toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
     await userEvent.type(
-      within(dialog).getByLabelText("Search words in the question or answer"),
+      within(dialog).getByLabelText("Search questions and answers"),
       "Nairobi",
     );
     await waitFor(() =>
@@ -212,7 +230,7 @@ describe("BankDialog out-of-date questions", () => {
     });
   });
 
-  it("flags out-of-date questions with the reason, with nothing to click", async () => {
+  it("flags out-of-date questions, with the reason a tap away, and no AI button", async () => {
     render(
       <BankDialog
         nightId="night-1"
@@ -227,11 +245,9 @@ describe("BankDialog out-of-date questions", () => {
     const dialog = await screen.findByRole("dialog", {
       name: "Pick from your questions",
     });
+    await userEvent.click(await within(dialog).findByText("May be out of date"));
     expect(
-      await within(dialog).findByText("May be out of date"),
-    ).toBeInTheDocument();
-    expect(
-      within(dialog).getByText(/Miss Universe changes every year\./),
+      await screen.findByText(/Miss Universe changes every year\./),
     ).toBeInTheDocument();
     // Nothing to click: AI does it on its own.
     expect(within(dialog).queryByRole("button", { name: /Check for out-of-date|Sort with AI/ })).not.toBeInTheDocument();
