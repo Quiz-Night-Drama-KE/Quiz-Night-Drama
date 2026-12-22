@@ -11,6 +11,7 @@ import { findQuestionProblem } from "@/lib/questions/validate";
 import { type ActionResult, id, SIGNED_OUT } from "@/lib/actions/common";
 import { refresh, shuffled } from "@/lib/actions/revalidate";
 import { questionsUsedAtVenue } from "@/lib/nights/venueHistory";
+import { findNightRepeat, nightRepeatMessage, questionsInNight } from "@/lib/nights/nightRepeats";
 
 type Host = NonNullable<Awaited<ReturnType<typeof signedInHost>>>;
 
@@ -84,9 +85,29 @@ async function insertQuestion(
   return error ? { error: "The question couldn’t be saved. Try again." } : {};
 }
 
+/** What a question repeats: one in this night (never allowed), or one this venue has heard (allowed on purpose). */
+export type RepeatCheck = { nightRepeat?: string; venueRepeat?: VenueRepeat };
+
+/**
+ * Checks a question as soon as the host has written it, before the answers: the same check Save makes,
+ * so the warning shows under the question instead of after Save.
+ */
+export async function checkForRepeat(input: { nightId: string; text: string; questionId?: string }): Promise<RepeatCheck> {
+  const parsed = z.object({ nightId: id, text: z.string().trim().min(8).max(500), questionId: id.optional() }).safeParse(input);
+  if (!parsed.success) return {};
+  const host = await signedInHost();
+  if (!host) return {};
+  const { nightId, text, questionId } = parsed.data;
+  const repeat = findNightRepeat(text, await questionsInNight(host.supabase, nightId), questionId);
+  if (repeat) return { nightRepeat: `${nightRepeatMessage(repeat)}. Ask something else.` };
+  if (questionId) return {};
+  const venueRepeat = await findVenueRepeat(host, nightId, text);
+  return venueRepeat ? { venueRepeat } : {};
+}
+
 export async function saveQuestion(
   input: SaveQuestionInput,
-): Promise<ActionResult & { venueRepeat?: VenueRepeat }> {
+): Promise<ActionResult & RepeatCheck> {
   const parsed = saveQuestionInput.safeParse(input);
   if (!parsed.success)
     return {
@@ -100,6 +121,12 @@ export async function saveQuestion(
 
   const host = await signedInHost();
   if (!host) return { error: SIGNED_OUT };
+
+  // Never the same question twice in one night, in any round: there's no reason to allow it.
+  if (question.type !== "info") {
+    const repeat = findNightRepeat(question.text, await questionsInNight(host.supabase, nightId), questionId);
+    if (repeat) return { nightRepeat: `${nightRepeatMessage(repeat)}. Ask something else.` };
+  }
 
   if (
     !questionId &&

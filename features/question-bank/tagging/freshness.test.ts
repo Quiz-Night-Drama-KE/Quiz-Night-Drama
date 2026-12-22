@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getHost } from "@/lib/auth/host";
-import { fakeSupabase, type FakeQuery } from "@/lib/testing/fakeSupabase";
+import { fakeSupabase, hasEq, type FakeQuery } from "@/lib/testing/fakeSupabase";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -166,6 +166,8 @@ describe("addFromBank", () => {
         : null,
     });
     const { queries } = signIn((query) => {
+      // The night's own rounds and questions, checked for repeats: none yet.
+      if (hasEq(query, "night_id", NIGHT) && query.action === "select" && !hasEq(query, "id", ROUND)) return { data: [] };
       if (query.table === "rounds")
         return { data: { org_id: ORG, planned_count: 10, questions: [] } };
       if (query.table === "questions" && query.action === "select")

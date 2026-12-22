@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { type FakeQuery, fakeSupabase } from "@/lib/testing/fakeSupabase";
+import { type FakeQuery, fakeSupabase, hasEq } from "@/lib/testing/fakeSupabase";
 import { getHost } from "@/lib/auth/host";
 
 vi.mock("server-only", () => ({}));
@@ -46,6 +46,7 @@ describe("archived questions are not offered for new nights", () => {
 
   it("addFromBank won't copy an archived question", async () => {
     const { queries } = signIn((query) => {
+      if (query.table === "rounds" && !hasEq(query, "id", ROUND)) return { data: [] };
       if (query.table === "rounds") return { data: { org_id: ORG, planned_count: 5, questions: [] } };
       return { data: [] };
     });

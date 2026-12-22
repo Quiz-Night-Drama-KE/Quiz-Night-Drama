@@ -85,7 +85,9 @@ export async function searchBankQuestions(
     questionsUsedAtVenue(host.supabase, nightId),
     host.supabase.from("questions").select("text").eq("night_id", nightId),
   ]);
-  const venueTexts = venueUses.map((use) => use.text);
+  // Hide what this venue has heard and what this night already asks, in any round.
+  const nightTexts = (nightRows ?? []).map((row) => row.text);
+  const venueTexts = [...venueUses.map((use) => use.text), ...nightTexts];
   const candidates = rows.filter(
     (row) =>
       matchesDifficulty(
@@ -133,5 +135,5 @@ export async function searchBankQuestions(
       },
     ];
   });
-  return { items, nightTexts: (nightRows ?? []).map((row) => row.text) };
+  return { items, nightTexts };
 }

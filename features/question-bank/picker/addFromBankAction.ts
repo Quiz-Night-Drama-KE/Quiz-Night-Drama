@@ -6,6 +6,8 @@ import { id, SIGNED_OUT } from "@/lib/actions/common";
 import { getHost } from "@/lib/auth/host";
 import { readTimelessRewrite } from "@/lib/ai/freshness";
 import type { Json } from "@/lib/database.types";
+import { findDuplicate } from "@/lib/import/similarity";
+import { findNightRepeat, nightRepeatMessage, questionsInNight } from "@/lib/nights/nightRepeats";
 
 /** Fallback reason when AI flagged a question without saying why. */
 const MAY_HAVE_CHANGED = "The answer may have changed since this was written.";
@@ -41,7 +43,7 @@ export async function addFromBank(
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };
 
-  const [{ data: round }, { data: originals }] = await Promise.all([
+  const [{ data: round }, { data: originals }, inNight] = await Promise.all([
     host.supabase
       .from("rounds")
       .select(
@@ -58,6 +60,7 @@ export async function addFromBank(
       .in("id", ids.data)
       .eq("org_id", host.orgId)
       .is("archived_at", null),
+    questionsInNight(host.supabase, nightId),
   ]);
   if (!round || !originals?.length)
     return { error: "This round couldn’t be found." };
@@ -71,6 +74,13 @@ export async function addFromBank(
   const ordered = ids.data.flatMap((questionId) =>
     originals.filter((original) => original.id === questionId),
   );
+  // Never the same question twice in one night: not one already in a round, nor two of the picks.
+  for (const [index, original] of ordered.entries()) {
+    const repeat = findNightRepeat(original.text, inNight);
+    if (repeat) return { error: `${nightRepeatMessage(repeat)}. Untick it and try again.` };
+    const twin = findDuplicate(original.text, ordered.slice(0, index).map((earlier) => earlier.text));
+    if (twin) return { error: `Two of your picks ask the same thing: “${twin}”. Untick one.` };
+  }
   const { error } = await host.supabase.from("questions").insert(
     ordered.map((original, index) => ({
       org_id: round.org_id,

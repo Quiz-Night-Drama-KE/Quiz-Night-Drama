@@ -1,5 +1,6 @@
 "use server";
 
+import { roundWithTopic } from "@/lib/nights/topics";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -65,10 +66,45 @@ export async function addRound(nightId: string, previous: RoundFormState, formDa
   const orgId = await orgIdOfNight(host.supabase, nightId);
   if (!orgId) return { errors: { form: "This quiz night couldn’t be found." }, savedCount: previous.savedCount };
 
-  const { data: last } = await host.supabase.from("rounds").select("position").eq("night_id", nightId).order("position", { ascending: false }).limit(1).maybeSingle();
+  const { data: existing } = await host.supabase.from("rounds").select("topic, position").eq("night_id", nightId).order("position");
+  // One round per topic, so the night doesn't repeat itself (mixed rounds like General Knowledge excepted).
+  const clash = roundWithTopic(parsed.data.topic, (existing ?? []).map((round) => round.topic));
+  if (clash) return { errors: { topic: `Round ${clash} is already ${parsed.data.topic.trim()}. Choose another topic.` }, savedCount: previous.savedCount };
+  const last = existing?.at(-1);
   const { error } = await host.supabase.from("rounds").insert({ ...parsed.data, org_id: orgId, night_id: nightId, position: last ? last.position + 1 : 0 });
   if (error) return { errors: { form: "The round couldn’t be added. Try again." }, savedCount: previous.savedCount };
 
+  refresh(nightId);
+  return { savedCount: (previous.savedCount ?? 0) + 1 };
+}
+
+/** Changes a round's topic, size or AI notes. It can't shrink below the questions it already has. */
+export async function updateRound(nightId: string, roundId: string, previous: RoundFormState, formData: FormData): Promise<RoundFormState> {
+  const parsed = roundSchema.safeParse({
+    topic: formData.get("topic") ?? "",
+    planned_count: formData.get("planned_count") ?? "",
+    ai_notes: formData.get("ai_notes") ?? "",
+  });
+  if (!parsed.success) return { errors: fieldErrors<keyof z.infer<typeof roundSchema>>(parsed.error.issues), savedCount: previous.savedCount };
+  const host = await signedInHost();
+  if (!host || !id.safeParse(nightId).success || !id.safeParse(roundId).success) return { errors: { form: SIGNED_OUT }, savedCount: previous.savedCount };
+
+  const [{ data: rounds }, { count }] = await Promise.all([
+    host.supabase.from("rounds").select("id, topic, position").eq("night_id", nightId).order("position"),
+    host.supabase.from("questions").select("id", { count: "exact", head: true }).eq("round_id", roundId),
+  ]);
+  if (!rounds?.some((round) => round.id === roundId)) return { errors: { form: "This round couldn’t be found." }, savedCount: previous.savedCount };
+  const have = count ?? 0;
+  if (parsed.data.planned_count < have) {
+    return { errors: { planned_count: `This round already has ${have} questions. Delete some first to make it smaller.` }, savedCount: previous.savedCount };
+  }
+  // The same one-topic-per-round rule as adding, not counting this round itself.
+  const others = rounds.map((round) => (round.id === roundId ? "" : round.topic));
+  const clash = roundWithTopic(parsed.data.topic, others);
+  if (clash) return { errors: { topic: `Round ${clash} is already ${parsed.data.topic.trim()}. Choose another topic.` }, savedCount: previous.savedCount };
+
+  const { error } = await host.supabase.from("rounds").update(parsed.data).eq("id", roundId).eq("night_id", nightId);
+  if (error) return { errors: { form: "The round couldn’t be saved. Try again." }, savedCount: previous.savedCount };
   refresh(nightId);
   return { savedCount: (previous.savedCount ?? 0) + 1 };
 }
