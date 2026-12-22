@@ -6,7 +6,6 @@
 
 - [Home](https://quiz-night-drama.vercel.app/): what the app does and how to book a demo
 - [Join a quiz](https://quiz-night-drama.vercel.app/join): teams enter the PIN shown at the venue
-- [Host sign-up](https://quiz-night-drama.vercel.app/signup): start an organization to host quiz nights
 - [Log in](https://quiz-night-drama.vercel.app/login): hosts and their team
 - [Privacy Policy](https://quiz-night-drama.vercel.app/privacy)
 - [Terms of Service](https://quiz-night-drama.vercel.app/terms)

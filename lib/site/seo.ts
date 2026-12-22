@@ -9,7 +9,7 @@ export const SITE_DESCRIPTION =
   "Run quiz nights from one app: plan rounds and questions, show the game on the venue screen, and let teams join with a PIN and answer on their phones.";
 
 /** Pages anyone can open without signing in: the only ones search engines should list. */
-export const PUBLIC_PATHS = ["/", "/login", "/signup", "/join", "/privacy", "/terms"] as const;
+export const PUBLIC_PATHS = ["/", "/login", "/join", "/privacy", "/terms"] as const;
 
 /** Whether search engines may list this page: only the public pages, never the app, games or the venue screen. */
 export function isIndexablePath(pathname: string): boolean {
