@@ -2,9 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import { LoaderCircleIcon } from "@/components/icons";
-import { Chip } from "@/components/ui/feedback/badge";
 import { Button } from "@/components/ui/button";
-import { QuestionTypeChip } from "@/features/questions/questionTypes";
+import { CorrectAnswer } from "@/features/questions/CorrectAnswer";
+import { StepActions } from "./StepActions";
+import { TeamLabel } from "./TeamLabel";
 import type { HostStep } from "@/lib/live/state";
 import { describeAnswer } from "@/lib/questions/storage";
 import { CheckinTally } from "./CheckinTally";
@@ -41,6 +42,7 @@ export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf, r
         })
         .sort((a, b) => (a.answer.answerMs ?? Number.MAX_SAFE_INTEGER) - (b.answer.answerMs ?? Number.MAX_SAFE_INTEGER))
     : [];
+  const waitingTeams = latest ? game.teams.filter((team) => !answerOf(team.id, latest.id)) : [];
   const allTeamsAnswered = game.teams.length > 0 && answeredTeams.length === game.teams.length;
   const isInfo = latest?.question.type === "info";
   const remaining = useCountdown(isInfo ? null : game.secondsLeft, latest?.id ?? null);
@@ -63,12 +65,6 @@ export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf, r
 
   return (
     <section aria-label="Current question" className="grid gap-3 rounded-lg border border-ink-200 bg-white p-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <Chip>
-          Round {round.number + 1} of {game.rounds.length}: {round.topic}
-        </Chip>
-        {latest && <QuestionTypeChip type={latest.question.type} />}
-      </div>
       {latest && (
         <>
           <div className="flex items-center justify-between gap-3">
@@ -85,38 +81,36 @@ export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf, r
             )}
           </div>
           <p className="text-lg">{latest.question.text}</p>
+          {/* The answer is what the host glances at, so it sits right under the question. */}
+          {!isInfo && <CorrectAnswer className="text-[1.05rem]">{describeAnswer(latest.question)}</CorrectAnswer>}
           {!isInfo && (
             <div aria-live="polite" className="grid gap-2">
               <p className="text-sm text-ink-600">
-                {answeredTeams.length} of {game.teams.length} teams have answered.
+                {allTeamsAnswered ? "Every team has answered." : `${answeredTeams.length} of ${game.teams.length} teams have answered.`}
               </p>
-              {answeredTeams.length > 0 && (
-                <ul aria-label="Teams who have answered" className="flex flex-wrap gap-1.5">
-                  {answeredTeams.map(({ team }) => (
-                    <li key={team.id}>
-                      <Chip variant="success">{team.name}</Chip>
-                    </li>
-                  ))}
-                </ul>
+              {/* Who's still to answer is what the host is waiting on. */}
+              {waitingTeams.length > 0 && !game.leaderboardShown && (
+                <div className="grid gap-1">
+                  <p className="text-sm font-bold">Waiting for</p>
+                  <ul aria-label="Teams still to answer" className="flex flex-wrap gap-x-3 gap-y-1.5">
+                    {waitingTeams.map((team) => (
+                      <li key={team.id}>
+                        <TeamLabel team={team} className="text-sm" />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
             </div>
           )}
           {latest.question.type === "music" && (
             <MusicClipPlayer key={latest.id} videoId={latest.question.videoId} start={latest.question.start} duration={latest.question.duration} />
           )}
-          {latest.question.type === "info" ? (
-            <CheckinTally game={game} questionId={latest.id} slide={latest.question} answerOf={answerOf} />
-          ) : (
-            <>
-              <p className="text-[0.95rem]">
-                Answer: <b className="text-success">{describeAnswer(latest.question)}</b>
-              </p>
-            </>
-          )}
+          {latest.question.type === "info" && <CheckinTally game={game} questionId={latest.id} slide={latest.question} answerOf={answerOf} />}
         </>
       )}
       {game.leaderboardShown && stage === "revealed" && <p className="text-sm font-bold text-success">The answer is on the venue screen.</p>}
-      <div className="flex flex-wrap gap-2">
+      <StepActions>
         {/* After each scored question its answer shows (by itself when time runs out), then the host moves on.
             Standings wait for the end of the round. */}
         {isRevealing ? (
@@ -138,7 +132,7 @@ export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf, r
             End round and mark{wait}
           </Button>
         )}
-      </div>
+      </StepActions>
     </section>
   );
 }

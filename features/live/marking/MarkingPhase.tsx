@@ -9,6 +9,12 @@ import { describeAnswer } from "@/lib/questions/storage";
 import type { AnswerOf, RunAction } from "../host/hostHelpers";
 import { RoundResultsTable } from "../results/RoundResultsTable";
 import { TeamMarkRow } from "./TeamMarkRow";
+import { ChevronDownIcon } from "@/components/icons";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/layout/collapsible";
+import { CorrectAnswer } from "@/features/questions/CorrectAnswer";
+import { isMarkedCorrect } from "@/lib/live/scoring";
+import { StepActions } from "../host/StepActions";
+import { needsALook } from "./needsALook";
 import { CheckinStrip } from "../results/CheckinStrip";
 import { checkinTally } from "@/lib/live/checkins";
 import type { HostGame } from "../queries";
@@ -56,39 +62,47 @@ export function MarkingPhase({
           {results && <TabsTrigger value="rankings">Rankings</TabsTrigger>}
         </TabsList>
         <TabsContent value="answers" className="grid gap-3 pt-3">
-          <p className="text-sm text-ink-600">
-            Answers were marked automatically and strictly: typed answers
-            ignore capitals, spacing, punctuation and accents, but a misspelling
-            is wrong. Tap a mark to change it.
-          </p>
-          <ol className="grid gap-3">
+          <ol className="grid gap-2">
             {round.questions
               .filter((item) => item.question.type !== "info")
-              .map((item, index) => (
-                <li
-                  key={item.id}
-                  className="grid gap-1.5 border-b border-ink-100 pb-3"
-                >
-                  <p className="text-[0.92rem]">
-                    <b>{index + 1}.</b> {item.question.text}{" "}
-                    <span className="text-ink-600">
-                      → {describeAnswer(item.question)}
-                    </span>
-                  </p>
-                  {game.teams.map((team) => (
-                    <TeamMarkRow
-                      key={team.id}
-                      gameId={game.id}
-                      team={team}
-                      questionId={item.id}
-                      answer={answerOf(team.id, item.id)}
-                      maxPoints={maxPointsOf(item.question)}
-                      isPending={isPending}
-                      run={run}
-                    />
-                  ))}
-                </li>
-              ))}
+              .map((item, index) => {
+                const right = game.teams.filter((team) => isMarkedCorrect(answerOf(team.id, item.id))).length;
+                return (
+                  <li key={item.id}>
+                    {/* Collapsed with its tally; open by itself where a typed answer was marked wrong, the misspellings to rescue. */}
+                    <Collapsible defaultOpen={needsALook(item, game.teams, answerOf)} className="group rounded-md border border-ink-200">
+                      <CollapsibleTrigger className="flex w-full cursor-pointer items-start gap-2 px-3 py-2.5 text-left outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-focus-ring)">
+                        <ChevronDownIcon aria-hidden className="mt-0.5 size-4 shrink-0 transition-transform group-data-open:rotate-180" />
+                        <span className="grid min-w-0 flex-1 gap-1">
+                          <span className="text-[0.92rem]">
+                            <b>{index + 1}.</b> {item.question.text}
+                          </span>
+                          <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-600">
+                            <CorrectAnswer>{describeAnswer(item.question)}</CorrectAnswer>
+                            <span className="tabular-nums">
+                              {right} right, {game.teams.length - right} wrong
+                            </span>
+                          </span>
+                        </span>
+                      </CollapsibleTrigger>
+                      <CollapsibleContent className="grid gap-1.5 border-t border-ink-100 px-3 py-2.5">
+                        {game.teams.map((team) => (
+                          <TeamMarkRow
+                            key={team.id}
+                            gameId={game.id}
+                            team={team}
+                            questionId={item.id}
+                            answer={answerOf(team.id, item.id)}
+                            maxPoints={maxPointsOf(item.question)}
+                            isPending={isPending}
+                            run={run}
+                          />
+                        ))}
+                      </CollapsibleContent>
+                    </Collapsible>
+                  </li>
+                );
+              })}
           </ol>
         </TabsContent>
         {results && (
@@ -103,13 +117,11 @@ export function MarkingPhase({
         )}
       </Tabs>
       <CheckinStrip checkin={checkinTally(game.id, game.currentRound, game.checkinCounts)} variant="host" />
-      <Button
-        className="justify-self-start"
-        disabled={isPending}
-        onClick={() => onStep(isLastRound ? "finish" : "nextRound")}
-      >
-        {nextLabel}
-      </Button>
+      <StepActions>
+        <Button disabled={isPending} onClick={() => onStep(isLastRound ? "finish" : "nextRound")}>
+          {nextLabel}
+        </Button>
+      </StepActions>
     </section>
   );
 }

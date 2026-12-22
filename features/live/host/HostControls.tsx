@@ -11,7 +11,8 @@ import { abandonGame, advance } from "../actions";
 import { Disputes } from "../marking/Disputes";
 import { FinalPhase } from "./FinalPhase";
 import { HostLobby } from "./HostLobby";
-import { formatPin, plural, type AnswerOf } from "./hostHelpers";
+import { formatPin, nightProgress, plural, type AnswerOf } from "./hostHelpers";
+import { Progress } from "@/components/ui/feedback/progress";
 import { MarkingPhase } from "../marking/MarkingPhase";
 import { QuestionPhase } from "./QuestionPhase";
 import type { HostGame } from "../queries";
@@ -39,6 +40,7 @@ export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinU
   };
   const step = (name: HostStep) => run(() => advance(game.id, name));
 
+  const progress = nightProgress(game);
   const round = game.rounds.find((entry) => entry.number === game.currentRound);
   const teamName = (teamId: string) => game.teams.find((team) => team.id === teamId)?.name ?? "Team";
   const answerOf: AnswerOf = (teamId, questionId) => game.answers.find((answer) => answer.teamId === teamId && answer.questionId === questionId);
@@ -51,6 +53,12 @@ export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinU
           <p className="text-ink-600">
             {game.venue}. Game PIN <b className="text-ink-900">{formatPin(game.pin)}</b>, {game.teams.length} team{plural(game.teams.length)}
           </p>
+          {progress && (
+            <div className="mt-1 grid max-w-sm gap-1.5">
+              <p className="text-sm font-bold text-ink-900">{progress.label}</p>
+              <Progress aria-label="How far through the night" value={progress.value} max={progress.max} className="**:data-[slot=progress-track]:h-1.5" />
+            </div>
+          )}
         </div>
         <div className="flex flex-wrap gap-2">
           {/* The lobby has its own step 1 for this; later phases keep it in the header. */}

@@ -74,10 +74,11 @@ describe("HostControls", () => {
     await waitFor(() => expect(actions.advance).toHaveBeenCalledWith("g", "startRound"));
   });
 
-  it("shows the host's team limits in the lobby", () => {
+  it("shows the host's team limits in the lobby", async () => {
     render(<HostControls game={{ ...base, teams, maxTeams: 12, playersPerTeam: 6 }} joinUrl="" />);
     expect(screen.getByRole("heading", { name: "Teams (2 of 12)" })).toBeInTheDocument();
-    expect(screen.getByText("Teams of up to 6 players.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "How the game works" }));
+    expect(await screen.findByText("One phone per team, teams of up to 6 players.")).toBeInTheDocument();
   });
 
   it("shows the current question with its answer and how many teams answered", async () => {
@@ -94,10 +95,19 @@ describe("HostControls", () => {
     render(<HostControls game={game} joinUrl="" />);
     expect(screen.getByRole("heading", { name: "Question 1 of 2" })).toBeInTheDocument();
     expect(screen.getByText("Nairobi")).toBeInTheDocument();
-    expect(screen.getByText("2 of 2 teams have answered.")).toBeInTheDocument();
-    expect(within(screen.getByRole("list", { name: "Teams who have answered" })).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["Cheetahs", "Brainiacs"]);
+    expect(screen.getByText("Every team has answered.")).toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Teams still to answer" })).not.toBeInTheDocument();
+    expect(screen.getByText("Round 1 of 1: Geography, question 1 of 2")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Show answer" }));
     await waitFor(() => expect(actions.showLeaderboard).toHaveBeenCalledWith("g"));
+  });
+
+  it("names the teams still to answer while the clock runs", () => {
+    const answers = [{ teamId: "a", questionId: "q1", payload: { value: "Nairobi" }, autoCorrect: null, override: null, isCloseMatch: false, answerMs: 900 }];
+    render(<HostControls game={{ ...base, phase: "question", shown: 1, teams, secondsLeft: 12, answers }} joinUrl="" />);
+    expect(screen.getByText("1 of 2 teams have answered.")).toBeInTheDocument();
+    const waiting = within(screen.getByRole("list", { name: "Teams still to answer" })).getAllByRole("listitem");
+    expect(waiting.map((item) => item.textContent)).toEqual(["Cheetahs"]);
   });
 
   it("waits for the clock before the answer, and offers no End round mid-round", () => {
@@ -332,8 +342,9 @@ describe("HostControls", () => {
         expect.stringContaining("1st runner-upCheetahs & Dolphins"),
         expect.stringContaining("WinnerBrainiacs"),
       ]);
-      expect(screen.getByRole("button", { name: "Reveal 1st runner-up" })).toBeDisabled();
-      expect(screen.getByRole("button", { name: "Reveal winner" })).toBeDisabled();
+      // One button, for the next place only.
+      expect(screen.queryByRole("button", { name: "Reveal 1st runner-up" })).not.toBeInTheDocument();
+      expect(screen.getByText("0 of 3 revealed")).toBeInTheDocument();
       await userEvent.click(screen.getByRole("button", { name: "Reveal 2nd runner-up" }));
       await waitFor(() => expect(actions.revealPlace).toHaveBeenCalledWith("g", 3));
       expect(screen.getByRole("button", { name: "End the quiz" })).toBeEnabled();
@@ -364,7 +375,8 @@ describe("HostControls", () => {
     it("moves on to the next place once one is on screen", async () => {
       render(<HostControls game={{ ...final, revealStep: 3 }} joinUrl="" />);
       expect(screen.getByText("On the venue screen")).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Reveal 2nd runner-up" })).toBeDisabled();
+      expect(screen.queryByRole("button", { name: "Reveal 2nd runner-up" })).not.toBeInTheDocument();
+      expect(screen.getByText("1 of 3 revealed")).toBeInTheDocument();
       await userEvent.click(screen.getByRole("button", { name: "Reveal 1st runner-up" }));
       await waitFor(() => expect(actions.revealPlace).toHaveBeenCalledWith("g", 2));
     });

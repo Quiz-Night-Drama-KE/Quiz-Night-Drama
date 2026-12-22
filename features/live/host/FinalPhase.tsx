@@ -44,6 +44,7 @@ export function FinalPhase({ game, isPending, run }: Readonly<{ game: HostGame; 
   const podiumOrder = [...places].reverse();
   const nextPlace = game.revealStep === null ? places.at(-1) : places.find((place) => place.place === (game.revealStep ?? 0) - 1);
   const isRevealedOnScreen = (place: PodiumPlace) => game.revealStep !== null && place.place >= game.revealStep;
+  const revealedCount = places.filter(isRevealedOnScreen).length;
 
   const leader = places.at(0);
   const leaderLine = leader && game.standings.length ? ` ${leader.teams.join(" & ")} ${leader.teams.length > 1 ? "lead" : "leads"} with ${leader.score} point${plural(leader.score)}.` : "";
@@ -63,27 +64,30 @@ export function FinalPhase({ game, isPending, run }: Readonly<{ game: HostGame; 
         </Notice>
       ) : (
         <>
+          <div className="grid gap-2">
+            <h3 className="font-bold">Reveal on the venue screen (optional)</h3>
+            <p className="text-sm text-ink-600">Each reveal shows one place after a short drum roll. Skip them and the screen shows nothing.</p>
+            {/* One button that walks the podium: 2nd runner-up, 1st runner-up, then the winner. */}
+            <div className="flex flex-wrap items-center gap-3">
+              {nextPlace ? (
+                <Button disabled={isPending} onClick={() => run(() => revealPlace(game.id, nextPlace.place))}>
+                  {REVEAL_LABELS[nextPlace.place]}
+                </Button>
+              ) : (
+                <p className="flex items-center gap-1 font-bold text-success">
+                  <CheckIcon aria-hidden className="size-4" /> Every place is on the venue screen
+                </p>
+              )}
+              <span className="text-sm text-ink-600 tabular-nums">
+                {revealedCount} of {places.length} revealed
+              </span>
+            </div>
+          </div>
           <ol aria-label="Podium" className="grid gap-2 min-[620px]:grid-cols-3">
             {podiumOrder.map((place) => (
               <PodiumCard key={place.place} place={place} isOnScreen={isRevealedOnScreen(place)} />
             ))}
           </ol>
-          <div className="grid gap-2">
-            <h3 className="font-bold">Reveal on the venue screen (optional)</h3>
-            <p className="text-sm text-ink-600">Each reveal shows one place after a short drum roll. Skip them and the screen shows nothing.</p>
-            <div className="flex flex-wrap gap-2">
-              {podiumOrder.map((place) => (
-                <Button
-                  key={place.place}
-                  variant={place === nextPlace ? "default" : "outline"}
-                  disabled={place !== nextPlace || isPending}
-                  onClick={() => run(() => revealPlace(game.id, place.place))}
-                >
-                  {REVEAL_LABELS[place.place]}
-                </Button>
-              ))}
-            </div>
-          </div>
           <div className="grid gap-1">
             <h3 className="font-bold">Final standings</h3>
             <ol className="grid gap-1">
@@ -121,7 +125,6 @@ export function FinalPhase({ game, isPending, run }: Readonly<{ game: HostGame; 
           run(() => closeGame(game.id));
         }}
       />
-      <p className="text-sm text-ink-600">Ends the game for everyone: phones and the venue screen show it’s over. Tonight’s questions are marked as used at {game.venue}, so they won’t come up there again.</p>
     </section>
   );
 }

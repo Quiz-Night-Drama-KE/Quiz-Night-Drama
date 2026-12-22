@@ -1,6 +1,6 @@
 "use client";
 
-import { PlayIcon } from "@/components/icons";
+import { LoaderCircleIcon, PlayIcon } from "@/components/icons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -43,10 +43,9 @@ export function StartNightButton({ nightId, blocker = "", showReason = "text", f
     startTransition(async () => {
       const result = await startGame(nightId, limits);
       setError(result.error ?? "");
-      if (!result.error) {
-        setIsOpen(false);
-        router.push("/live/game");
-      }
+      // Stay open, still "Going live…", until the host controls have loaded: closing first left a long, silent
+      // wait on the old page, tempting a second click. The push inside the transition keeps it pending.
+      if (!result.error) router.push("/live/game");
     });
 
   return (
@@ -80,9 +79,9 @@ export function StartNightButton({ nightId, blocker = "", showReason = "text", f
           )}
         </p>
       )}
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <Dialog open={isOpen} onOpenChange={(open) => !isPending && setIsOpen(open)}>
         <DialogContent>
-          <UnsavedChanges isDirty={playersPerTeam !== "" || seconds !== String(questionSeconds)} />
+          <UnsavedChanges isDirty={!isPending && (playersPerTeam !== "" || seconds !== String(questionSeconds))} />
           <DialogTitle>Before you go live</DialogTitle>
           <DialogDescription>How long teams get per question, and how big a team can be.</DialogDescription>
           <form
@@ -119,10 +118,10 @@ export function StartNightButton({ nightId, blocker = "", showReason = "text", f
             />
             <FormMessage>{error}</FormMessage>
             <DialogFooter>
-              <DialogClose render={<Button type="button" variant="outline" />}>Cancel</DialogClose>
-              <Button type="submit" variant="accent" disabled={isPending}>
-                <PlayIcon aria-hidden />
-                {isPending ? "Starting…" : "Start the night"}
+              <DialogClose render={<Button type="button" variant="outline" disabled={isPending} />}>Cancel</DialogClose>
+              <Button type="submit" variant="accent" disabled={isPending} aria-busy={isPending}>
+                {isPending ? <LoaderCircleIcon aria-hidden className="animate-spin" /> : <PlayIcon aria-hidden />}
+                {isPending ? "Going live…" : "Start the night"}
               </Button>
             </DialogFooter>
           </form>

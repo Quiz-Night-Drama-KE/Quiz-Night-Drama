@@ -6,6 +6,10 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialogs/confirm-dialog";
 import { newPin, removeTeam } from "../actions";
 import { formatPin } from "./hostHelpers";
+import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popovers/popover";
+import { Tooltip } from "@/components/ui/popovers/tooltip";
+import { StepActions } from "./StepActions";
+import { TeamLabel } from "./TeamLabel";
 import type { HostGame } from "../queries";
 
 type HostLobbyProps = {
@@ -62,9 +66,11 @@ export function HostLobby({ game, joinUrl, isPending, onError, onStart, withNoti
           {/* Copying sits right by the PIN it shares, as an icon; New PIN is the one button on the side. */}
           <p className="flex items-center gap-1.5">
             <span className="font-display text-[1.8rem] leading-none font-extrabold tracking-[0.06em] tabular-nums">{formatPin(game.pin)}</span>
-            <Button variant="ghost" size="icon-sm" aria-label={copied ? "Join link copied" : "Copy join link"} title={copied ? "Copied" : "Copy join link"} onClick={copyJoinLink}>
-              {copied ? <CheckIcon aria-hidden className="text-success" /> : <CopyIcon aria-hidden />}
-            </Button>
+            <Tooltip content={copied ? "Copied" : "Copy join link"}>
+              <Button variant="ghost" size="icon-sm" aria-label={copied ? "Join link copied" : "Copy join link"} onClick={copyJoinLink}>
+                {copied ? <CheckIcon aria-hidden className="text-success" /> : <CopyIcon aria-hidden />}
+              </Button>
+            </Tooltip>
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -82,10 +88,20 @@ export function HostLobby({ game, joinUrl, isPending, onError, onStart, withNoti
           />
         </div>
       </div>
-      <p className="text-sm text-ink-600">
-        Teams join on their phones with the PIN, no app to install. The QR code and PIN are on the venue screen. One phone per team. Late teams can join after you start. Ties go to the faster team.
+      <p className="flex flex-wrap items-center gap-x-2 text-sm text-ink-600">
+        Teams join on their phones with the PIN or QR code, no app needed.
+        <Popover>
+          <PopoverTrigger render={<Button variant="link" size="sm" className="h-auto px-0" />}>How the game works</PopoverTrigger>
+          <PopoverContent align="start" className="w-72">
+            <PopoverTitle>How the game works</PopoverTitle>
+            <ul className="grid list-disc gap-1 ps-4 text-sm text-ink-900">
+              <li>One phone per team{game.playersPerTeam ? `, teams of up to ${game.playersPerTeam} players` : ""}.</li>
+              <li>Late teams can join after you start.</li>
+              <li>Ties go to the faster team.</li>
+            </ul>
+          </PopoverContent>
+        </Popover>
       </p>
-      {game.playersPerTeam && <p className="text-sm text-ink-600">Teams of up to {game.playersPerTeam} players.</p>}
       <h2 className="font-bold">
         Teams ({game.maxTeams ? `${game.teams.length} of ${game.maxTeams}` : game.teams.length})
       </h2>
@@ -93,7 +109,7 @@ export function HostLobby({ game, joinUrl, isPending, onError, onStart, withNoti
         <ul className="grid gap-1.5">
           {game.teams.map((team) => (
             <li key={team.id} className="flex items-center justify-between gap-2 border-b border-ink-100 py-1.5">
-              {team.name}
+              <TeamLabel team={team} />
               <ConfirmDialog
                 trigger={
                   <Button variant="ghost" size="icon-sm" aria-label={`Remove ${team.name}`}>
@@ -111,9 +127,12 @@ export function HostLobby({ game, joinUrl, isPending, onError, onStart, withNoti
       ) : (
         <p className="text-ink-600">No teams yet. They appear here as they join.</p>
       )}
-      <Button className="justify-self-start" disabled={!game.teams.length || isPending} onClick={onStart}>
-        Start round 1
-      </Button>
+      <StepActions>
+        <Button disabled={!game.teams.length || isPending} onClick={onStart}>
+          Start round 1
+        </Button>
+        {!game.teams.length && <span className="text-sm text-ink-600">Waiting for the first team to join.</span>}
+      </StepActions>
     </section>
   );
 }

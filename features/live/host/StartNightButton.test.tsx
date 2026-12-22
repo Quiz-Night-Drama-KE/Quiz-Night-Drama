@@ -44,6 +44,22 @@ describe("StartNightButton", () => {
     await waitFor(() => expect(push).toHaveBeenCalledWith("/live/game"));
   });
 
+  it("shows Going live… and stays put until the host controls load, so it can't be pressed twice", async () => {
+    let finish!: (result: { error?: string }) => void;
+    startGame.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+    render(<StartNightButton nightId="n1" />);
+    await userEvent.click(screen.getByRole("button", { name: "Go live" }));
+    await userEvent.click(screen.getByRole("button", { name: "Start the night" }));
+    const busy = await screen.findByRole("button", { name: "Going live…" });
+    expect(busy).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
+    finish({});
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/live/game"));
+    // Still open while the live page loads; the navigation replaces it.
+    expect(screen.getByRole("dialog", { name: "Before you go live" })).toBeInTheDocument();
+    expect(startGame).toHaveBeenCalledTimes(1);
+  });
+
   it("keeps the dialog open and shows the error when starting fails", async () => {
     startGame.mockResolvedValue({ error: "Another game is already running. End it first." });
     render(<StartNightButton nightId="n1" />);
