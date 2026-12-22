@@ -56,8 +56,8 @@ async function Questions({ searchParams }: Readonly<{ searchParams: SearchParams
     return (
       <>
         <QuestionsHeader />
-        <EmptyState title="No questions yet" icon={EmptyQuestionsIcon} action={<ImportDialog />}>
-        Your questions live here once you’ve played or imported a quiz. Import past quizzes from a .csv, .xlsx or .xls file and you can search them, fix out-of-date answers, and reuse them when you plan a night.
+        <EmptyState title="No questions yet" icon={EmptyQuestionsIcon} teammates={[{ avatar: 14, colour: 6 }, { avatar: 8, colour: 1 }]} action={<ImportDialog />} note="Setup step 2 of 4">
+        Import past quizzes (.csv, .xlsx or .xls) to search, fix and reuse them.
         </EmptyState>
       </>
     );
