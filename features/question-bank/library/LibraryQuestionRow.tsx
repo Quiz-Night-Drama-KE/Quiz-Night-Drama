@@ -75,6 +75,8 @@ export function LibraryQuestionRow({ item, isSelected, onSelectedChange, onEdit 
             {item.text}
           </button>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-600">
+            {/* Chips go last, so answer, topic and play record line up from row to row. */}
+            <QuestionMeta item={item} />
             {isArchived && (
               <Chip>
                 <ArchiveIcon aria-hidden />
@@ -82,7 +84,6 @@ export function LibraryQuestionRow({ item, isSelected, onSelectedChange, onEdit 
               </Chip>
             )}
             {item.outOfDate && !isArchived && <OutOfDateChip reason={item.outOfDate} />}
-            <QuestionMeta item={item} />
           </p>
         </div>
         <DropdownMenu>

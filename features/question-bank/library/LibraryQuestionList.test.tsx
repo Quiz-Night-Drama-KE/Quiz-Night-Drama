@@ -177,6 +177,12 @@ describe("LibraryQuestionList rows", () => {
     expect(rows[0]).toHaveTextContent("Asked 3 times, 62% right");
   });
 
+  it("puts the out-of-date chip after the answer, topic and play record, so those line up across rows", () => {
+    render(<LibraryQuestionList items={[item({ outOfDate: "Champions change" })]} topics={topics} />);
+    const meta = screen.getByText("May be out of date").closest("p")!;
+    expect(meta.textContent?.indexOf("May be out of date")).toBeGreaterThan(meta.textContent!.indexOf("Not asked yet"));
+  });
+
   it("leaves the question type out of the row", () => {
     render(<LibraryQuestionList items={[item({ type: "button" }), item({ id: "q2", type: "typeanswer" })]} topics={topics} />);
     const rows = screen.getAllByRole("listitem");
