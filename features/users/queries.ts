@@ -19,13 +19,16 @@ export async function listMembers(host: Host): Promise<Member[] | null> {
     .sort((a, b) => Number(b.role === "owner") - Number(a.role === "owner") || b.joinedAt.localeCompare(a.joinedAt));
 }
 
-/** Invitations not yet accepted or expired. */
+/** How long an expired invitation stays listed, so the owner can see it lapsed and send it again. */
+const EXPIRED_SHOWN_DAYS = 30;
+
+/** Invitations not yet accepted, including ones that expired in the last 30 days. */
 export async function listInvitations(host: Host): Promise<Invitation[]> {
   const { data } = await host.supabase
     .from("invitations")
     .select("id, email, role, expires_at")
     .eq("org_id", host.orgId)
-    .gt("expires_at", new Date().toISOString())
+    .gt("expires_at", new Date(Date.now() - EXPIRED_SHOWN_DAYS * 24 * 60 * 60 * 1000).toISOString())
     .order("created_at", { ascending: false });
   return (data ?? []).flatMap((row) => (isRole(row.role) ? [{ id: row.id, email: row.email, role: row.role, expiresAt: row.expires_at }] : []));
 }

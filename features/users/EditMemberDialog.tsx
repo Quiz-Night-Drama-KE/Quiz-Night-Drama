@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { PencilIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialogs/dialog";
 import { TextField } from "@/components/ui/fields/form-fields";
@@ -9,11 +8,10 @@ import { UnsavedChanges } from "@/components/ui/unsaved-changes";
 import { FormMessage } from "@/features/auth/form/FormMessage";
 import { updateMemberName } from "./actions";
 
-type EditMemberDialogProps = { userId: string; email: string; name: string };
+type EditMemberDialogProps = { userId: string; email: string; name: string; open: boolean; onOpenChange: (open: boolean) => void };
 
 /** The owner edits a member's name. Their email is shown but only they can change it. */
-export function EditMemberDialog({ userId, email, name }: Readonly<EditMemberDialogProps>) {
-  const [isOpen, setIsOpen] = useState(false);
+export function EditMemberDialog({ userId, email, name, open: isOpen, onOpenChange: setIsOpen }: Readonly<EditMemberDialogProps>) {
   const [value, setValue] = useState(name);
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
@@ -34,12 +32,9 @@ export function EditMemberDialog({ userId, email, name }: Readonly<EditMemberDia
         }
       }}
     >
-      <Button variant="ghost" size="icon-sm" aria-label={`Edit ${name || email}`} title="Edit details" onClick={() => setIsOpen(true)}>
-        <PencilIcon aria-hidden />
-      </Button>
       <DialogContent className="min-[860px]:w-[min(480px,calc(100vw-1.5rem))]">
         <UnsavedChanges isDirty={value.trim() !== name.trim()} />
-        <DialogTitle>Edit details</DialogTitle>
+        <DialogTitle>Edit name</DialogTitle>
         <DialogDescription className="-mt-2 text-ink-600">
           {email} signs in with this email. Only they can change it, from their own account settings.
         </DialogDescription>

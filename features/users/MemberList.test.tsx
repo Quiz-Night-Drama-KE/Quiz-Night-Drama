@@ -34,8 +34,9 @@ describe("MemberList", () => {
     unmount();
 
     render(<MemberList members={members} viewer={{ userId: "u-owner", role: "owner" }} organizationName="Quiz Night Drama" />);
-    expect(screen.queryByRole("button", { name: "Remove Ola Owner" })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Remove admin@example.com" }));
+    expect(screen.queryByRole("button", { name: "Actions for Ola Owner" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Actions for admin@example.com" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Remove from team" }));
     await userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Remove" }));
     expect(removeMember).toHaveBeenCalledWith("u-admin");
   });
@@ -44,13 +45,14 @@ describe("MemberList", () => {
   it("lets only the owner edit other people's names", async () => {
     updateMemberName.mockResolvedValue({});
     const { unmount } = render(<MemberList members={members} viewer={{ userId: "u-admin", role: "admin" }} organizationName="Quiz Night Drama" />);
-    expect(screen.queryByRole("button", { name: /^Edit/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Actions for/ })).not.toBeInTheDocument();
     unmount();
 
     render(<MemberList members={members} viewer={{ userId: "u-owner", role: "owner" }} organizationName="Quiz Night Drama" />);
-    expect(screen.queryByRole("button", { name: "Edit Ola Owner" })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Edit Hana Host" }));
-    const dialog = await screen.findByRole("dialog", { name: "Edit details" });
+    expect(screen.queryByRole("button", { name: "Actions for Ola Owner" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Actions for Hana Host" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Edit name" }));
+    const dialog = await screen.findByRole("dialog", { name: "Edit name" });
     const field = within(dialog).getByLabelText("Name");
     await userEvent.clear(field);
     await userEvent.type(field, "Hana Wanjiru");
@@ -60,14 +62,22 @@ describe("MemberList", () => {
 
   it("asks before closing the edit dialog with a changed name", async () => {
     render(<MemberList members={members} viewer={{ userId: "u-owner", role: "owner" }} organizationName="Quiz Night Drama" />);
-    await userEvent.click(screen.getByRole("button", { name: "Edit Hana Host" }));
-    const field = within(await screen.findByRole("dialog", { name: "Edit details" })).getByLabelText("Name");
+    await userEvent.click(screen.getByRole("button", { name: "Actions for Hana Host" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Edit name" }));
+    const field = within(await screen.findByRole("dialog", { name: "Edit name" })).getByLabelText("Name");
     await userEvent.type(field, "!");
     await userEvent.keyboard("{Escape}");
     await userEvent.click(await screen.findByRole("button", { name: "Keep editing" }));
     await userEvent.type(field, "{Backspace}");
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("shows each person's role on their row, with a team avatar", () => {
+    render(<MemberList members={members} viewer={{ userId: "u-host", role: "host" }} organizationName="Quiz Night Drama" />);
+    const owner = screen.getByText("Ola Owner").closest("li") as HTMLElement;
+    expect(owner).toHaveTextContent("Owner");
+    expect(owner.querySelector("svg")).not.toBeNull();
   });
 
   it("asks before closing the invite dialog with an email typed", async () => {
