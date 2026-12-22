@@ -2,15 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
-import { FiltersIcon, SearchIcon, XIcon } from "@/components/icons";
+import { XIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/feedback/badge";
-import { Input } from "@/components/ui/inputs/input";
+import { ChoiceSelect } from "@/components/ui/select/choice-select";
+import { FiltersPopover } from "@/components/ui/popovers/filters-popover";
+import { SearchField } from "@/components/ui/fields/search-field";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/navigation/tabs";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popovers/popover";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select/select";
 import type { BankFilters, LibrarySort } from "@/lib/bank/filters";
-import { DIFFICULTIES, FilterSelect } from "../picker/BankFilters";
+import { DIFFICULTIES } from "../picker/BankFilters";
 import { libraryHref } from "../libraryData/libraryParams";
 import type { BankOverview } from "../types";
 
@@ -25,7 +24,6 @@ const SORTS: [LibrarySort | "newest", string][] = [
   ["hardest", "Hardest"],
   ["az", "A to Z"],
 ];
-const SORT_LABELS = new Map(SORTS);
 
 /** "1 question" / "24 questions", with "match" when filtered. */
 export function totalLabel(total: number, isFiltered: boolean): string {
@@ -68,16 +66,10 @@ export function LibraryFilters({ filters, topics, total, counts }: Readonly<Prop
         </TabsList>
       </Tabs>
       <div className="flex flex-wrap items-end gap-2">
-        <div className="grid min-w-[min(100%,16rem)] flex-1 gap-1">
-          <label htmlFor="library-keyword" className="text-sm font-bold">
-            Search questions and answers
-          </label>
-          <div className="relative">
-            <SearchIcon aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-600" />
-            <Input
+        <SearchField
               id="library-keyword"
-              type="search"
-              className="pl-9"
+              label="Search questions and answers"
+              className="min-w-[min(100%,16rem)] flex-1"
               placeholder="e.g. Sauti Sol"
               value={keyword}
               onChange={(event) => {
@@ -87,46 +79,18 @@ export function LibraryFilters({ filters, topics, total, counts }: Readonly<Prop
                 timer.current = setTimeout(() => go({ ...filters, keyword: typed || undefined }), 300);
               }}
             />
-          </div>
-        </div>
-        <div className="grid w-40 gap-1">
-          <label htmlFor="library-sort" className="text-sm font-bold">
-            Sort
-          </label>
-          <Select value={filters.sort ?? "newest"} onValueChange={(next: string | null) => change({ sort: !next || next === "newest" ? undefined : (next as LibrarySort) })}>
-            <SelectTrigger id="library-sort" className="w-full">
-              <SelectValue>{(current: string) => SORT_LABELS.get(current as LibrarySort)}</SelectValue>
-            </SelectTrigger>
-            <SelectContent alignItemWithTrigger={false}>
-              {SORTS.map(([value, label]) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <Popover>
-          <PopoverTrigger render={<Button variant="outline" className="mb-(--lift) shrink-0" />}>
-            <FiltersIcon aria-hidden />
-            Filters
-            {chips.length > 0 && (
-              <Chip variant="info" className="tabular-nums" aria-label={`${chips.length} on`}>
-                {chips.length}
-              </Chip>
-            )}
-          </PopoverTrigger>
-          <PopoverContent align="end" className="w-[min(20rem,calc(100vw-1.5rem))] gap-3 p-3">
-            <FilterSelect id="library-topic" label="Topic" value={filters.topic} options={topicOptions} onChange={(topic) => change({ topic })} />
-            <FilterSelect
+        <ChoiceSelect id="library-sort" label="Sort" className="w-40" value={filters.sort ?? "newest"} options={SORTS} onChange={(next) => change({ sort: next === "newest" ? undefined : next })} />
+        <FiltersPopover activeCount={chips.length}>
+            <ChoiceSelect allowAny id="library-topic" label="Topic" value={filters.topic} options={topicOptions} onChange={(topic) => change({ topic })} />
+            <ChoiceSelect
+              allowAny
               id="library-difficulty"
               label="Difficulty"
               value={filters.difficulty}
-              options={Object.entries(DIFFICULTIES)}
-              onChange={(difficulty) => change({ difficulty: difficulty as BankFilters["difficulty"] })}
+              options={Object.entries(DIFFICULTIES) as [NonNullable<BankFilters["difficulty"]>, string][]}
+              onChange={(difficulty) => change({ difficulty })}
             />
-          </PopoverContent>
-        </Popover>
+        </FiltersPopover>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <p role="status" className="text-sm text-ink-600">

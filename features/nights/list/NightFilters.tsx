@@ -1,13 +1,11 @@
 "use client";
 
-import { FiltersIcon, SearchIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/feedback/badge";
 import { type DateRange, DateRangePicker } from "@/components/ui/dates/date-range-picker";
-import { Input } from "@/components/ui/inputs/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popovers/popover";
 import { useViewMode, ViewToggle } from "@/components/ui/navigation/view-toggle";
-import { FilterSelect } from "@/features/question-bank/picker/BankFilters";
+import { ChoiceSelect } from "@/components/ui/select/choice-select";
+import { FiltersPopover } from "@/components/ui/popovers/filters-popover";
+import { SearchField } from "@/components/ui/fields/search-field";
 import type { Night } from "../queries";
 
 export type NightStatusFilter = "live" | "draft" | "played";
@@ -43,8 +41,8 @@ type Props = {
  */
 export function NightFilters({ nights, filters, onChange, shownCount }: Readonly<Props>) {
   const [view, setView] = useViewMode("plan");
-  const statuses: [string, string][] = [
-    ...(nights.some((night) => night.status === "live") ? [["live", "Live now"] as [string, string]] : []),
+  const statuses: [NightStatusFilter, string][] = [
+    ...(nights.some((night) => night.status === "live") ? [["live", "Live now"] as [NightStatusFilter, string]] : []),
     ["draft", "Draft"],
     ["played", "Past"],
   ];
@@ -56,28 +54,10 @@ export function NightFilters({ nights, filters, onChange, shownCount }: Readonly
   return (
     <div role="search" aria-label="Search and filter your nights" className="grid gap-2">
       <div className="flex items-end gap-2">
-        <div className="grid min-w-0 flex-1 gap-1">
-          <label htmlFor="nights-search" className="text-sm font-bold">
-            Search by title
-          </label>
-          <div className="relative">
-            <SearchIcon aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-600" />
-            <Input id="nights-search" type="search" className="pl-9" placeholder="e.g. Village Market" value={filters.query} onChange={(event) => onChange({ ...filters, query: event.target.value })} />
-          </div>
-        </div>
-        <Popover>
-          <PopoverTrigger render={<Button variant="outline" className="mb-(--lift) shrink-0" />}>
-            <FiltersIcon aria-hidden />
-            Filters
-            {activeCount > 0 && (
-              <Chip variant="info" className="tabular-nums" aria-label={`${activeCount} on`}>
-                {activeCount}
-              </Chip>
-            )}
-          </PopoverTrigger>
-          <PopoverContent align="end" className="w-[min(20rem,calc(100vw-1.5rem))] gap-3 p-3">
-            <FilterSelect id="nights-status" label="Status" value={filters.status} options={statuses} onChange={(status) => onChange({ ...filters, status: status as NightStatusFilter | undefined })} />
-            <FilterSelect id="nights-venue" label="Venue" value={filters.venue} options={venues} onChange={(venue) => onChange({ ...filters, venue })} />
+        <SearchField id="nights-search" label="Search by title" className="flex-1" placeholder="e.g. Village Market" value={filters.query} onChange={(event) => onChange({ ...filters, query: event.target.value })} />
+        <FiltersPopover activeCount={activeCount}>
+            <ChoiceSelect allowAny id="nights-status" label="Status" value={filters.status} options={statuses} onChange={(status) => onChange({ ...filters, status })} />
+            <ChoiceSelect allowAny id="nights-venue" label="Venue" value={filters.venue} options={venues} onChange={(venue) => onChange({ ...filters, venue })} />
             <div className="grid gap-1">
               <span className="text-sm font-bold">Date</span>
               <DateRangePicker label="Date" value={filters.dates} years={years} onValueChange={(dates) => onChange({ ...filters, dates })} />
@@ -87,8 +67,7 @@ export function NightFilters({ nights, filters, onChange, shownCount }: Readonly
                 Clear filters
               </Button>
             )}
-          </PopoverContent>
-        </Popover>
+        </FiltersPopover>
         <div className="mb-(--lift) shrink-0">
           <ViewToggle value={view} onChange={setView} label="Show nights as" />
         </div>
