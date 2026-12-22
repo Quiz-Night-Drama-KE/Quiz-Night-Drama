@@ -2,9 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { CircleCheckIcon, SparklesIcon, Trash2Icon, XIcon } from "@/components/icons";
-import { useId, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/inputs/checkbox";
+import { ListPanel, ListPanelHeader, SelectAll } from "@/components/ui/layout/list-panel";
 import { ConfirmDialog } from "@/components/ui/dialogs/confirm-dialog";
 import { FormMessage } from "@/features/auth/form/FormMessage";
 import type { BankFilters } from "@/lib/bank/filters";
@@ -109,7 +109,6 @@ export function checkedSummary(result: { checked: number; flagged: number; leftO
 
 /** This page of past questions, each editable in a dialog and selectable, page by page or all at once, for bulk actions. */
 export function LibraryQuestionList({ items, topics, total = items.length, filters = {} }: Readonly<Props>) {
-  const selectAllId = useId();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
   // Set by "Select all N questions": every match across pages, not just this one.
@@ -147,41 +146,50 @@ export function LibraryQuestionList({ items, topics, total = items.length, filte
 
   return (
     <>
-      <div className="overflow-hidden rounded-md border border-ink-200 bg-white">
-        <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-ink-200 bg-ink-50 px-3 py-2 min-[860px]:px-4">
-          <div className="flex items-center gap-2.5">
-            <Checkbox id={selectAllId} aria-label="Select all on this page" checked={areAllSelected} indeterminate={!!selected.length && !areAllSelected} onCheckedChange={selectAll} />
-            <label htmlFor={selectAllId} className="cursor-pointer text-sm font-medium" aria-live="polite">
-              {allIds ? `All ${questionCount(allIds.length)} selected` : selected.length ? `${selected.length} selected` : "Select all on this page"}
-            </label>
-            {canSelectMore && (
-              <Button variant="link" size="sm" disabled={isSelectingAll} onClick={selectEveryMatch}>
-                {isSelectingAll ? "Selecting…" : `Select all ${questionCount(total)}`}
-              </Button>
-            )}
-          </div>
-          {!!bulkIds.length && <BulkActions ids={bulkIds} isArchivedView={!!filters.archived} onClear={clear} onNotice={setNotice} />}
-        </div>
-        <p role="status" className="border-b border-ink-200 px-3 py-2 text-sm text-ink-700 empty:hidden min-[860px]:px-4">
-          {notice}
-        </p>
-        {selectAllProblem && (
-          <div className="border-b border-ink-200 px-3 py-2 min-[860px]:px-4">
-            <FormMessage>{selectAllProblem}</FormMessage>
-          </div>
-        )}
-        <ul aria-label="Your questions" className="divide-y divide-ink-100">
-          {items.map((item) => (
-            <LibraryQuestionRow
-              key={item.id}
-              item={item}
-              isSelected={allIds ? allIds.includes(item.id) : selectedIds.has(item.id)}
-              onSelectedChange={(isSelected) => toggle(item.id, isSelected)}
-              onEdit={() => setEditingId(item.id)}
+      <ListPanel
+        label="Your questions"
+        header={
+          <ListPanelHeader>
+            <SelectAll
+              ariaLabel="Select all on this page"
+              text={allIds ? `All ${questionCount(allIds.length)} selected` : selected.length ? `${selected.length} selected` : "Select all on this page"}
+              checked={areAllSelected}
+              indeterminate={!!selected.length && !areAllSelected}
+              onCheckedChange={selectAll}
+              extra={
+                canSelectMore && (
+                  <Button variant="link" size="sm" disabled={isSelectingAll} onClick={selectEveryMatch}>
+                    {isSelectingAll ? "Selecting…" : `Select all ${questionCount(total)}`}
+                  </Button>
+                )
+              }
             />
-          ))}
-        </ul>
-      </div>
+            {!!bulkIds.length && <BulkActions ids={bulkIds} isArchivedView={!!filters.archived} onClear={clear} onNotice={setNotice} />}
+          </ListPanelHeader>
+        }
+        notice={
+          <>
+            <p role="status" className="border-b border-ink-200 px-3 py-2 text-sm text-ink-700 empty:hidden min-[860px]:px-4">
+              {notice}
+            </p>
+            {selectAllProblem && (
+              <div className="border-b border-ink-200 px-3 py-2 min-[860px]:px-4">
+                <FormMessage>{selectAllProblem}</FormMessage>
+              </div>
+            )}
+          </>
+        }
+      >
+        {items.map((item) => (
+          <LibraryQuestionRow
+            key={item.id}
+            item={item}
+            isSelected={allIds ? allIds.includes(item.id) : selectedIds.has(item.id)}
+            onSelectedChange={(isSelected) => toggle(item.id, isSelected)}
+            onEdit={() => setEditingId(item.id)}
+          />
+        ))}
+      </ListPanel>
       <LibraryQuestionEditor item={editing} topics={topics} onClose={() => setEditingId(null)} />
     </>
   );

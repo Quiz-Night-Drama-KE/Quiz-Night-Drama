@@ -10,7 +10,7 @@ import {
   XIcon,
 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/inputs/checkbox";
+import { SelectAll } from "@/components/ui/layout/list-panel";
 import { ConfirmDialog } from "@/components/ui/dialogs/confirm-dialog";
 import {
   DropdownMenu,
@@ -22,7 +22,6 @@ import { deleteNights } from "../actions";
 import { ExportInfo } from "./ExportInfo";
 import { exportNightResults } from "./exportActions";
 import { type ExportFormat, saveResults } from "./exportFiles";
-import { cn } from "@/lib/utils";
 
 /** The most nights one export takes; the server action checks the same limit. */
 export const MAX_EXPORT_NIGHTS = 50;
@@ -83,29 +82,15 @@ export function NightExportBar({
   return (
     <div className="grid border-b border-ink-200 bg-ink-50">
       <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 py-2 min-[860px]:px-4">
-        <div className="flex items-center gap-1.5">
-          <label
-            className={cn(
-              "flex items-center gap-2.5 text-sm font-medium",
-              selectableIds.length ? "cursor-pointer" : "text-ink-600",
-            )}
-            aria-live="polite"
-          >
-            <Checkbox
-              aria-label="Select all nights"
-              checked={allShown}
-              indeterminate={shownSelected > 0 && !allShown}
-              disabled={!selectableIds.length}
-              onCheckedChange={(checked) => onSelectAll(checked)}
-            />
-            {count
-              ? `${count} selected`
-              : selectableIds.length
-                ? `Select all (${selectableIds.length})`
-                : "No nights to select"}
-          </label>
-          <ExportInfo />
-        </div>
+        <SelectAll
+          ariaLabel="Select all nights"
+          text={count ? `${count} selected` : selectableIds.length ? `Select all (${selectableIds.length})` : "No nights to select"}
+          checked={allShown}
+          indeterminate={shownSelected > 0 && !allShown}
+          disabled={!selectableIds.length}
+          onCheckedChange={onSelectAll}
+          extra={<ExportInfo />}
+        />
         {count > 0 && (
           <div className="flex items-center gap-2">
             <DropdownMenu>

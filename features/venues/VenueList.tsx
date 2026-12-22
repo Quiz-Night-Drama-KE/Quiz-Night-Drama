@@ -1,10 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useMemo, useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { ArchiveIcon, ChevronDownIcon, MapPinIcon, PlusIcon, Trash2Icon, XIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/inputs/checkbox";
+import { ListPanel, ListPanelHeader, SelectAll } from "@/components/ui/layout/list-panel";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/layout/collapsible";
 import { ConfirmDialog } from "@/components/ui/dialogs/confirm-dialog";
 import { FormMessage } from "@/features/auth/form/FormMessage";
@@ -114,7 +114,6 @@ function BulkActions({ venues, isArchived, onClear }: Readonly<{ venues: VenueRo
 
 /** Venues in one bordered list, like the Questions list: a header to select them all and act on them, then a row each. */
 function VenueTable({ venues, label, isArchived = false }: Readonly<{ venues: VenueRow[]; label: string; isArchived?: boolean }>) {
-  const selectAllId = useId();
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
   // Only venues still listed count, so a refresh never leaves hidden selections.
   const selected = venues.filter((venue) => selectedIds.has(venue.id));
@@ -127,21 +126,16 @@ function VenueTable({ venues, label, isArchived = false }: Readonly<{ venues: Ve
       return next;
     });
   const header = (
-      <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-ink-200 bg-ink-50 px-3 py-2 min-[860px]:px-4">
-        <div className="flex items-center gap-2.5">
-          <Checkbox
-            id={selectAllId}
-            aria-label={`Select all ${isArchived ? "archived venues" : "venues"}`}
-            checked={areAllSelected}
-            indeterminate={!!selected.length && !areAllSelected}
-            onCheckedChange={(checked) => setSelectedIds(new Set(checked ? venues.map((venue) => venue.id) : []))}
-          />
-          <label htmlFor={selectAllId} className="cursor-pointer text-sm font-medium" aria-live="polite">
-            {selected.length ? `${selected.length} selected` : `Select all (${venues.length})`}
-          </label>
-        </div>
+      <ListPanelHeader>
+        <SelectAll
+          ariaLabel={`Select all ${isArchived ? "archived venues" : "venues"}`}
+          text={selected.length ? `${selected.length} selected` : `Select all (${venues.length})`}
+          checked={areAllSelected}
+          indeterminate={!!selected.length && !areAllSelected}
+          onCheckedChange={(checked) => setSelectedIds(new Set(checked ? venues.map((venue) => venue.id) : []))}
+        />
         {!!selected.length && <BulkActions venues={selected} isArchived={isArchived} onClear={() => setSelectedIds(new Set())} />}
-      </div>
+      </ListPanelHeader>
   );
   const pager = usePagination(venues);
   const items = pager.pageItems.map((venue) => (
@@ -150,12 +144,9 @@ function VenueTable({ venues, label, isArchived = false }: Readonly<{ venues: Ve
   const showsHeader = venues.length >= SELECT_ALL_FROM || selected.length > 0;
   return (
     <div className="grid gap-3">
-      <div className="overflow-hidden rounded-md border border-ink-200 bg-white">
-        {showsHeader && header}
-        <ul aria-label={label} className="divide-y divide-ink-100">
-          {items}
-        </ul>
-      </div>
+      <ListPanel label={label} header={showsHeader && header}>
+        {items}
+      </ListPanel>
       <PaginationFor pager={pager} label={label.toLowerCase()} />
     </div>
   );

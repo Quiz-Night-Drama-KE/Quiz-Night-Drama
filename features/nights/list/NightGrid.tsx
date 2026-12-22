@@ -1,5 +1,6 @@
 "use client";
 
+import { ListPanel } from "@/components/ui/layout/list-panel";
 import { PaginationFor, usePagination } from "@/components/ui/navigation/pagination";
 import { useViewMode, ViewToggle } from "@/components/ui/navigation/view-toggle";
 import { NightCard } from "./NightCard";
@@ -56,16 +57,13 @@ export function NightGrid({
         </div>
       )}
       {view === "list" ? (
-        <div className="overflow-hidden rounded-md border border-ink-200 bg-white">
-          {header}
-          <ul aria-label="Quiz nights" className="divide-y divide-ink-100">
-            {pager.pageItems.map((night) => (
-              <li key={night.id}>
-                <NightRow night={night} liveGameTitle={liveGameTitle} selection={selection} />
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ListPanel label="Quiz nights" header={header}>
+          {pager.pageItems.map((night) => (
+            <li key={night.id}>
+              <NightRow night={night} liveGameTitle={liveGameTitle} selection={selection} />
+            </li>
+          ))}
+        </ListPanel>
       ) : (
         <>
           {header && <div className="overflow-hidden rounded-md border border-ink-200 [&>*]:border-b-0">{header}</div>}

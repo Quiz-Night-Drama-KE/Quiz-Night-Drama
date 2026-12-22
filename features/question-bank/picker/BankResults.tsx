@@ -2,6 +2,7 @@
 
 import { Chip } from "@/components/ui/feedback/badge";
 import { Checkbox } from "@/components/ui/inputs/checkbox";
+import { ListPanel, ListPanelHeader } from "@/components/ui/layout/list-panel";
 import { PaginationFor, usePagination } from "@/components/ui/navigation/pagination";
 import { QuestionTypeChip } from "@/features/questions/questionTypes";
 import { formatShortDate } from "@/lib/nights/title";
@@ -112,13 +113,16 @@ export function BankResults({
         <section
           key={group.nightId}
           aria-label={group.title}
-          className="overflow-hidden rounded-md border border-ink-200"
         >
-          <header className="grid gap-0.5 border-b border-ink-200 bg-ink-50 px-3 py-2">
-            <h3 className="text-sm font-bold">{group.title}</h3>
-            {group.line && <p className="text-xs text-ink-600">{group.line}</p>}
-          </header>
-          <ul className="divide-y divide-ink-100">
+          <ListPanel
+            label={group.title}
+            header={
+              <ListPanelHeader className="grid min-h-0 justify-normal gap-0.5">
+                <h3 className="text-sm font-bold">{group.title}</h3>
+                {group.line && <p className="text-xs text-ink-600">{group.line}</p>}
+              </ListPanelHeader>
+            }
+          >
             {group.items.map((item) => {
               const isChosen = selected.includes(item.id);
               return (
@@ -131,7 +135,7 @@ export function BankResults({
                 />
               );
             })}
-          </ul>
+          </ListPanel>
         </section>
       ))}
       <PaginationFor pager={pager} label="past questions" />

@@ -8,6 +8,7 @@ import { Chip } from "@/components/ui/feedback/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialogs/confirm-dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/popovers/dropdown-menu";
+import { ListPanel } from "@/components/ui/layout/list-panel";
 import { PaginationFor, usePagination } from "@/components/ui/navigation/pagination";
 import { ROLE_LABELS, type Role } from "@/lib/account/identity";
 import { canRemoveMember, type Member } from "@/lib/account/members";
@@ -74,11 +75,11 @@ export function MemberList({ members, viewer, organizationName }: Readonly<Membe
   const pager = usePagination(members);
   return (
     <div className="grid gap-2">
-      <ul className="divide-y divide-ink-100 rounded-lg border border-ink-200 bg-white">
+      <ListPanel label="Team members">
         {pager.pageItems.map((member) => (
           <MemberRow key={member.userId} member={member} viewer={viewer} organizationName={organizationName} />
         ))}
-      </ul>
+      </ListPanel>
       <PaginationFor pager={pager} label="members" />
     </div>
   );

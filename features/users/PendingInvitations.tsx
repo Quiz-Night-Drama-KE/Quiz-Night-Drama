@@ -7,6 +7,7 @@ import { Chip } from "@/components/ui/feedback/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialogs/confirm-dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/popovers/dropdown-menu";
+import { ListPanel } from "@/components/ui/layout/list-panel";
 import { PaginationFor, usePagination } from "@/components/ui/navigation/pagination";
 import { FormMessage } from "@/features/auth/form/FormMessage";
 import { ROLE_LABELS, type Role } from "@/lib/account/identity";
@@ -91,11 +92,11 @@ export function PendingInvitations({ invitations, manageable }: Readonly<{ invit
       <h2 id="invited-heading" className="font-display text-lg font-extrabold">
         Invited <span className="font-sans text-base font-normal text-ink-600">{invitations.length}</span>
       </h2>
-      <ul className="divide-y divide-ink-100 rounded-lg border border-ink-200 bg-white">
+      <ListPanel label="Invitations">
         {pager.pageItems.map((invitation) => (
           <InvitationRow key={invitation.id} invitation={invitation} canManage={manageable.includes(invitation.role)} now={now} />
         ))}
-      </ul>
+      </ListPanel>
       <PaginationFor pager={pager} label="invitations" />
     </section>
   );
