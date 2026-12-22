@@ -8,7 +8,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/auth/host", () => ({ getHost: vi.fn() }));
 
-const { archiveLibraryQuestion, archiveLibraryQuestions, deleteArchivedQuestions, selectAllLibraryQuestions, restoreLibraryQuestions, restoreLibraryQuestion, deleteLibraryQuestion, keepLibraryQuestion, updateLibraryQuestion } = await import("./libraryActions");
+const { archiveLibraryQuestion, archiveLibraryQuestions, selectAllLibraryQuestions, restoreLibraryQuestions, restoreLibraryQuestion, keepLibraryQuestion, keepLibraryQuestions, updateLibraryQuestion } = await import("./libraryActions");
 const { revalidatePath } = await import("next/cache");
 
 const ORG = "00000000-0000-4000-8000-000000000001";
@@ -213,109 +213,24 @@ describe.each([
 });
 
 /** A question lookup, its uses count and the delete itself. */
-function signInForDelete(over: { night?: { status: string; imported: boolean } | null; uses?: number; deleted?: unknown[]; deleteError?: boolean } = {}) {
-  return signIn((query) => {
-    if (query.table === "question_uses") return { count: over.uses ?? 0 };
-    if (query.action === "delete") return over.deleteError ? { error: { message: "x" } } : { data: over.deleted ?? [{ id: QUESTION }] };
-    return { data: { id: QUESTION, nights: over.night === undefined ? { status: "draft", imported: false } : over.night } };
-  });
-}
-
-describe("deleteLibraryQuestion", () => {
-  it("validates the id and the session", async () => {
-    expect((await deleteLibraryQuestion("nope")).error).toMatch(/couldn’t be found/);
-    expect(await deleteLibraryQuestion(QUESTION)).toEqual({ error: SIGNED_OUT });
-  });
-
-  it("deletes a never-played question only within the host's organization", async () => {
-    const { queries } = signInForDelete();
-    expect(await deleteLibraryQuestion(QUESTION)).toEqual({});
-    const del = queries.find((query) => query.action === "delete");
-    expect(del && hasEq(del, "org_id", ORG) && hasEq(del, "id", QUESTION)).toBe(true);
-    expect(revalidatePath).toHaveBeenCalledWith("/questions");
-  });
-
-  it.each([
-    ["a played night", { night: { status: "played", imported: false } }],
-    ["an imported night", { night: { status: "draft", imported: true } }],
-    ["a recorded use", { uses: 2 }],
-  ])("refuses to delete a question from %s and points to Archive", async (_name, over) => {
-    const { queries } = signInForDelete(over);
-    expect((await deleteLibraryQuestion(QUESTION)).error).toMatch(/Archive it instead/);
-    expect(queries.some((query) => query.action === "delete")).toBe(false);
-    expect(revalidatePath).not.toHaveBeenCalled();
-  });
-
-  it("doesn't pretend to delete another organization's question", async () => {
-    signIn(() => ({ data: null }));
-    expect((await deleteLibraryQuestion(QUESTION)).error).toMatch(/couldn’t be found/);
-  });
-
-  it("reports a database failure", async () => {
-    signInForDelete({ deleteError: true });
-    expect(await deleteLibraryQuestion(QUESTION)).toEqual({ error: "The question couldn’t be deleted. Try again." });
-  });
-});
-
-describe("deleteArchivedQuestions", () => {
-  const COPY = "00000000-0000-4000-8000-000000000009";
-
+describe("keepLibraryQuestions", () => {
   it("validates the ids and the session", async () => {
-    expect((await deleteArchivedQuestions([])).error).toMatch(/couldn’t be found/);
-    expect(await deleteArchivedQuestions([QUESTION])).toEqual({ error: SIGNED_OUT });
+    expect((await keepLibraryQuestions([])).error).toMatch(/couldn’t be found/);
+    expect(await keepLibraryQuestions([QUESTION])).toEqual({ error: SIGNED_OUT });
   });
 
-  it("deletes only archived questions in this organization, with their copies in past nights", async () => {
-    const { queries } = signIn((query) => {
-      if (query.action === "delete") return { data: [{ id: COPY }, { id: QUESTION }] };
-      if (query.filters.some(([method, column]) => method === "in" && column === "copied_from")) return { data: [{ id: COPY }] };
-      return { data: [{ id: QUESTION }] };
-    });
-    expect(await deleteArchivedQuestions([QUESTION])).toEqual({});
-    const lookup = queries[0];
-    expect(lookup.filters).toContainEqual(["not", "archived_at", "is", null]);
-    expect(hasEq(lookup, "org_id", ORG)).toBe(true);
-    const copies = queries[1];
-    expect(copies.filters).toContainEqual(["or", "status.eq.played,imported.eq.true", { referencedTable: "nights" }]);
-    const del = queries.find((query) => query.action === "delete")!;
-    expect(hasIn(del, "id", [COPY, QUESTION]) && hasEq(del, "org_id", ORG)).toBe(true);
+  it("clears the out-of-date flag on every chosen question in this organization", async () => {
+    const { queries } = signIn();
+    expect(await keepLibraryQuestions([QUESTION, QUESTION])).toEqual({});
+    const update = queries.find((query) => query.action === "update")!;
+    expect(hasIn(update, "id", [QUESTION]) && hasEq(update, "org_id", ORG)).toBe(true);
+    expect(update.payload).toMatchObject({ is_time_sensitive: false, freshness_reason: null });
     expect(revalidatePath).toHaveBeenCalledWith("/questions");
   });
 
-  it("deletes a past (played or imported) night once its last question is gone", async () => {
-    const NIGHT = "00000000-0000-4000-8000-0000000000bb";
-    const { queries } = signIn((query) => {
-      if (query.table === "nights") return query.action === "delete" ? { data: [] } : { data: [{ id: NIGHT, questions: [{ count: 0 }] }] };
-      if (query.action === "delete") return { data: [{ id: QUESTION, night_id: NIGHT }] };
-      return { data: [{ id: QUESTION }] };
-    });
-    expect(await deleteArchivedQuestions([QUESTION])).toEqual({});
-    const lookup = queries.find((query) => query.table === "nights" && query.action === "select")!;
-    expect(lookup.filters).toContainEqual(["or", "status.eq.played,imported.eq.true"]);
-    expect(hasEq(lookup, "org_id", ORG)).toBe(true);
-    const nightDelete = queries.find((query) => query.table === "nights" && query.action === "delete")!;
-    expect(hasIn(nightDelete, "id", [NIGHT])).toBe(true);
-  });
-
-  it("keeps a past night that still has questions", async () => {
-    const { queries } = signIn((query) => {
-      if (query.table === "nights") return { data: [{ id: "n", questions: [{ count: 3 }] }] };
-      if (query.action === "delete") return { data: [{ id: QUESTION, night_id: "n" }] };
-      return { data: [{ id: QUESTION }] };
-    });
-    await deleteArchivedQuestions([QUESTION]);
-    expect(queries.some((query) => query.table === "nights" && query.action === "delete")).toBe(false);
-  });
-
-  it("deletes nothing when none of the questions is archived", async () => {
-    const { queries } = signIn(() => ({ data: [] }));
-    expect((await deleteArchivedQuestions([QUESTION])).error).toMatch(/couldn’t be found/);
-    expect(queries.some((query) => query.action === "delete")).toBe(false);
-  });
-
   it("reports a database failure", async () => {
-    signIn((query) => (query.action === "delete" ? { error: { message: "x" } } : { data: [{ id: QUESTION }] }));
-    expect(await deleteArchivedQuestions([QUESTION])).toEqual({ error: "The questions couldn’t be deleted. Try again." });
+    signIn(() => ({ error: { message: "x" } }));
+    expect(await keepLibraryQuestions([QUESTION])).toEqual({ error: "The questions couldn’t be updated. Try again." });
   });
 });
 
