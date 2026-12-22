@@ -25,13 +25,13 @@ export function LiveGameLinks({ title, layout }: LiveGameLinksProps) {
       <Link
         href="/live/game"
         className={cn(
-          "flex min-h-9 min-w-0 items-center gap-2 rounded-pill border border-magenta-700/30 bg-white px-3 py-1.5 text-sm font-bold text-ink-900 transition-colors hover:border-magenta-700 hover:bg-ink-50",
+          "flex min-h-9 min-w-0 items-center gap-2 rounded-pill border border-magenta-700/30 bg-white px-3 py-1.5 text-sm font-bold text-ink-900 transition-colors hover:border-magenta-700 hover:bg-ink-50 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring)",
           !isHeader && "flex-1",
         )}
       >
         <LiveDot />
         <span className="text-magenta-700">Live</span>
-        <span className={cn("truncate", isHeader && "max-w-[14rem]")}>{title}</span>
+        <span className={cn("truncate", isHeader && "max-w-[8rem] min-[1000px]:max-w-[14rem]")}>{title}</span>
         <span className="sr-only">: open the host controls</span>
       </Link>
     </div>

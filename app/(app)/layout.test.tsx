@@ -20,7 +20,7 @@ describe("App header", () => {
     const header = navs.map((nav) => nav.closest("header")).find(Boolean) as HTMLElement;
     expect(header.className).toContain("min-[860px]:grid-cols-[1fr_auto_1fr]");
     const children = [...header.children];
-    expect(children[0]).toHaveAccessibleName("Quiz Night Drama, home");
+    expect(children[0]).toHaveAccessibleName("Quiz Night Drama, Nights");
     expect(children[1]).toHaveAccessibleName("Main");
     const right = children[2] as HTMLElement;
     expect(right.className).toContain("min-[860px]:col-start-3");
@@ -34,6 +34,13 @@ describe("App header", () => {
 
   it("links the logo home to Nights", () => {
     render(<AppLayout>page</AppLayout>);
-    expect(screen.getByRole("link", { name: "Quiz Night Drama, home" })).toHaveAttribute("href", "/nights");
+    expect(screen.getByRole("link", { name: "Quiz Night Drama, Nights" })).toHaveAttribute("href", "/nights");
+  });
+
+  it("offers Skip to content first, pointing at the main content", () => {
+    render(<AppLayout><p>Page</p></AppLayout>);
+    const skip = screen.getByRole("link", { name: "Skip to content" });
+    expect(skip).toHaveAttribute("href", "#main");
+    expect(document.getElementById("main")?.tagName).toBe("MAIN");
   });
 });

@@ -14,11 +14,13 @@ describe("isCurrentSection", () => {
 });
 
 describe("NAV_ITEMS", () => {
-  it("lists Nights, Questions and Venues, each label matching its URL", () => {
+  it("lists Nights, Questions, Venues and Team, each label matching its URL", () => {
     expect(NAV_ITEMS.map(({ label, href }) => [label, href])).toEqual([
       ["Nights", "/nights"],
       ["Questions", "/questions"],
       ["Venues", "/venues"],
+      ["Team", "/users"],
     ]);
   });
 });
+

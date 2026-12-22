@@ -17,9 +17,13 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
     // Asks before leaving any editor with unsaved changes (links, Back, closing the tab).
     <UnsavedChangesProvider>
     <div className="group flex min-h-dvh flex-col">
+      {/* Keyboard and screen reader users jump past the header; it shows only when focused. */}
+      <a href="#main" className="sr-only z-50 rounded-md bg-white px-4 py-2 font-bold text-indigo-700 shadow-raised focus:not-sr-only focus:fixed focus:top-2 focus:left-2 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring)">
+        Skip to content
+      </a>
       {/* From 860px: logo left, tabs in the true centre of the page, Create and the avatar right. Phones put the tabs at the bottom. */}
       <header className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b border-ink-200 bg-white px-4 py-2 min-[860px]:grid min-[860px]:grid-cols-[1fr_auto_1fr] min-[860px]:gap-4 min-[860px]:px-5 min-[860px]:py-2.5">
-        <Link href="/nights" aria-label="Quiz Night Drama, home" className="inline-flex min-h-11 items-center justify-self-start rounded-sm">
+        <Link href="/nights" aria-label="Quiz Night Drama, Nights" className="inline-flex min-h-11 items-center justify-self-start rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring)">
           <Wordmark size="sm" />
         </Link>
         {/* Reading the URL needs a Suspense boundary on dynamic routes; the fallback is the same links. */}
@@ -42,7 +46,7 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
           <LiveGameStatus layout="strip" />
         </Suspense>
       </header>
-      <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 pt-6 pb-12 min-[860px]:px-6 min-[860px]:pt-7">
+      <main id="main" tabIndex={-1} className="outline-none mx-auto w-full max-w-[1280px] flex-1 px-4 pt-6 pb-12 min-[860px]:px-6 min-[860px]:pt-7">
         <Suspense fallback={null}>
           <PendingInvitationsPrompt />
         </Suspense>
@@ -51,7 +55,7 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
       {/* On phones the fixed tab bar and Create button cover the bottom of the screen, so the footer clears them; laptops have neither. */}
       <SiteFooter className="px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] min-[860px]:pb-2" />
       <Suspense fallback={null}>
-        <CurrentHelpButton className="bottom-[calc(5.4rem+env(safe-area-inset-bottom))] group-has-[[data-slot=primary-fab]]:bottom-[calc(9.4rem+env(safe-area-inset-bottom))] min-[860px]:bottom-6 min-[860px]:group-has-[[data-slot=primary-fab]]:bottom-6" />
+        <CurrentHelpButton className="bottom-[calc(5.4rem+env(safe-area-inset-bottom))] min-[860px]:bottom-6" />
       </Suspense>
       <Suspense fallback={null}>
         <CurrentWelcomeTour />

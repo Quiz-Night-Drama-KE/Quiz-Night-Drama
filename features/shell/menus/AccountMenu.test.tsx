@@ -33,7 +33,8 @@ describe("AccountMenu", () => {
     expect(screen.getByRole("menu")).toHaveTextContent("host@example.com");
     expect(screen.getByRole("menu")).toHaveTextContent("Organization: Quiz Night Drama");
     expect(screen.getByRole("menuitem", { name: "Account settings" })).toHaveAttribute("href", "/account");
-    expect(screen.getByRole("menuitem", { name: "Team" })).toHaveAttribute("href", "/users");
+    // Team is a main tab now, so the menu leaves it out.
+    expect(screen.queryByRole("menuitem", { name: "Team" })).not.toBeInTheDocument();
     // Support is in the footer and the tour is in the help button, so neither is in this menu.
     expect(screen.queryByRole("menuitem", { name: /WhatsApp/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("menuitem", { name: "Take the tour" })).not.toBeInTheDocument();

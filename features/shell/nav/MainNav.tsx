@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { isCurrentSection, NAV_ITEMS } from "./navigation";
+import { isCurrentSection, NAV_ITEMS, type NavItem } from "./navigation";
+
 type NavLinksProps = Readonly<{ pathname: string }>;
 
 /** Top pill navigation, shown from 860px. */
@@ -23,8 +24,9 @@ export function TopNavLinks({ pathname }: NavLinksProps) {
             href={href}
             aria-current={isCurrent ? "page" : undefined}
             className={cn(
-              "flex min-h-9 items-center gap-1.5 rounded-pill px-4 py-1.5 font-bold text-ink-600 transition-colors hover:text-ink-900",
-              isCurrent && "bg-indigo-700 text-white hover:text-white",
+              "flex min-h-9 items-center gap-1.5 rounded-pill px-4 py-1.5 font-bold text-ink-600 transition-colors hover:bg-ink-200/70 hover:text-ink-900 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring)",
+              // The current tab is a raised white pill, so Create stays the header's only solid button.
+              isCurrent && "bg-white text-indigo-700 shadow-sm hover:bg-white hover:text-indigo-700",
             )}
           >
             <Icon aria-hidden className="size-4.5" />
@@ -41,13 +43,23 @@ export function TabBar() {
   return <TabBarLinks pathname={usePathname()} />;
 }
 
+/** A gap in the middle of the tab bar, where the round Create button sits. */
+const CREATE_SLOT = "create";
+
+/** The tabs split around the middle slot: two before it, the rest after. */
+function withCreateSlot(items: NavItem[]): (NavItem | typeof CREATE_SLOT)[] {
+  return [...items.slice(0, 2), CREATE_SLOT, ...items.slice(2)];
+}
+
 export function TabBarLinks({ pathname }: NavLinksProps) {
   return (
     <nav
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-20 grid auto-cols-fr grid-flow-col gap-1 border-t border-ink-200 bg-white px-2 pt-1.5 pb-[calc(0.4rem+env(safe-area-inset-bottom))] min-[860px]:hidden"
     >
-      {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+      {withCreateSlot(NAV_ITEMS).map((item) => {
+        if (item === CREATE_SLOT) return <span key={CREATE_SLOT} aria-hidden />;
+        const { href, label, icon: Icon } = item;
         const isCurrent = isCurrentSection(pathname, href);
         return (
           <Link
@@ -55,7 +67,7 @@ export function TabBarLinks({ pathname }: NavLinksProps) {
             href={href}
             aria-current={isCurrent ? "page" : undefined}
             className={cn(
-              "relative grid min-h-[54px] content-center justify-items-center gap-1 rounded-md text-[0.78rem] leading-tight font-bold text-ink-600",
+              "relative grid min-h-[54px] content-center justify-items-center gap-1.5 rounded-md text-[0.8125rem] leading-tight font-bold text-ink-600 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring)",
               isCurrent && "text-indigo-700",
             )}
           >

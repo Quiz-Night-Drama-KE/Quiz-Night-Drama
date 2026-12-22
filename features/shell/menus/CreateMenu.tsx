@@ -13,7 +13,7 @@ import type { VenueOption } from "@/lib/venues/options";
 type CreateAction = "night" | "import" | "venue" | "invite";
 
 type CreateMenuProps = {
-  /** The button in the header (from 860px), or the round floating button above the tab bar (phones). */
+  /** The button in the header (from 860px), or the round button in the middle of the tab bar (phones). */
   variant: "button" | "fab";
   venues: VenueOption[];
   /** Only the owner invites people. */
@@ -61,7 +61,7 @@ export function CreateMenu({ variant, venues, canInvite }: Readonly<CreateMenuPr
             aria-label="Create"
             data-slot="primary-fab"
             render={<Button size="icon" />}
-            className="fixed right-4 bottom-[calc(5.4rem+env(safe-area-inset-bottom))] z-25 size-14 min-[860px]:hidden"
+            className="fixed bottom-[calc(1.1rem+env(safe-area-inset-bottom))] left-1/2 z-25 size-14 -translate-x-1/2 min-[860px]:hidden"
           >
             <FabPlusIcon aria-hidden className="size-7" />
           </DropdownMenuTrigger>
@@ -71,7 +71,7 @@ export function CreateMenu({ variant, venues, canInvite }: Readonly<CreateMenuPr
             Create
           </DropdownMenuTrigger>
         )}
-        <DropdownMenuContent align="end" side={isFab ? "top" : "bottom"} sideOffset={isFab ? 12 : 8} className="w-64">
+        <DropdownMenuContent align={isFab ? "center" : "end"} side={isFab ? "top" : "bottom"} sideOffset={isFab ? 12 : 8} className="w-64">
           <CreateItem icon={MapPinIcon} onSelect={start("venue")}>
             Add venue
           </CreateItem>
