@@ -71,21 +71,38 @@ type QuestionFieldsProps = {
   orgId?: string;
   onTypeChosen?: (kind: QuestionKind) => void;
   suggest?: SuggestOptions;
-  /** Shown under the question, for questions that have answers: where AI can fill the rest in. */
-  afterQuestion?: React.ReactNode;
+  /** Shown right under the question box, e.g. "Round 1 already asks this". */
+  belowQuestion?: React.ReactNode;
+  /** Called when the host leaves the question box, e.g. to check for repeats early. */
+  onQuestionBlur?: () => void;
+  /** Shown under the answers, for questions that have answers: where AI can fill the rest in. */
+  afterAnswers?: React.ReactNode;
   /** A field to sit next to the type picker (stacked under it on phones), e.g. Topic. */
   besideType?: React.ReactNode;
 };
 
 /** The parts every question editor shares: type, question, answers (or an info slide's fields), and what changed on a type switch. */
-export function QuestionFields({ ids, editor, aiFor, types = QUESTION_KINDS, orgId, onTypeChosen, suggest, afterQuestion, besideType }: Readonly<QuestionFieldsProps>) {
+export function QuestionFields({ ids, editor, aiFor, types = QUESTION_KINDS, orgId, onTypeChosen, suggest, belowQuestion, onQuestionBlur, afterAnswers, besideType }: Readonly<QuestionFieldsProps>) {
   const { draft, update, attention } = editor;
   const type = draft.type;
   const kind = kindOfDraft(draft);
   const isPoll = kind === "poll";
   const AnswerFields = type === "info" ? null : kind === "truefalse" ? TrueFalseFields : ANSWER_FIELDS[type];
+  // The question comes first: it's what the host came to write. The type sits under it, quietly: most stay Button.
   return (
     <>
+      <QuestionPart tone="question" label={type === "info" && !isPoll ? "Title" : "Question"} labelFor={`${ids}-text`} ai={aiFor("question")}>
+        <Textarea
+          id={`${ids}-text`}
+          rows={2}
+          className="field-sizing-content max-h-60 min-h-16"
+          value={draft.text}
+          placeholder={type === "music" ? MUSIC_PROMPTS[draft.musicAsk] : isPoll ? "e.g. Best quiz night snack?" : "Type your question"}
+          onChange={(event) => update({ text: event.target.value })}
+          onBlur={onQuestionBlur}
+        />
+      </QuestionPart>
+      {belowQuestion}
       <div className={besideType ? "grid items-start gap-3 min-[560px]:grid-cols-2" : undefined}>
         <QuestionTypePicker
           labelId={`${ids}-types`}
@@ -101,16 +118,12 @@ export function QuestionFields({ ids, editor, aiFor, types = QUESTION_KINDS, org
       </div>
       <SwitchNotice editor={editor} suggest={suggest} />
 
-      <QuestionPart tone="question" label={type === "info" && !isPoll ? "Title" : "Question"} labelFor={`${ids}-text`} ai={aiFor("question")}>
-        <Textarea id={`${ids}-text`} rows={2} value={draft.text} placeholder={type === "music" ? MUSIC_PROMPTS[draft.musicAsk] : isPoll ? "e.g. Best quiz night snack?" : "Type your question"} onChange={(event) => update({ text: event.target.value })} />
-      </QuestionPart>
-      {AnswerFields && type !== "music" && afterQuestion}
-
       {AnswerFields ? (
         <AnswerFields ids={ids} draft={draft} update={update} aiFor={aiFor} attention={attention} />
       ) : (
         orgId && <InfoSlideFields ids={ids} draft={draft} update={update} orgId={orgId} isPoll={isPoll} />
       )}
+      {AnswerFields && type !== "music" && afterAnswers}
     </>
   );
 }

@@ -7,7 +7,11 @@ import type { QuestionSpec } from "@/lib/ai/questionSpec";
 import { type EditorTarget, QuestionEditor } from "./QuestionEditor";
 
 const saveQuestion = vi.fn<(input: SaveQuestionInput) => Promise<{ error?: string; venueRepeat?: { text: string; usedOn: string } }>>();
-vi.mock("@/features/questions/editor/saveQuestion", () => ({ saveQuestion: (input: SaveQuestionInput) => saveQuestion(input) }));
+const checkForRepeat = vi.fn(async (_input: { nightId: string; text: string }) => ({}) as { nightRepeat?: string });
+vi.mock("@/features/questions/editor/saveQuestion", () => ({
+  saveQuestion: (input: SaveQuestionInput) => saveQuestion(input),
+  checkForRepeat: (input: { nightId: string; text: string }) => checkForRepeat(input),
+}));
 
 const suggestForEditor = vi.fn<(input: EditorHelpInput) => Promise<{ error?: string; spec?: QuestionSpec }>>();
 const lookUpYouTubeVideo = vi.fn<(videoId: string) => Promise<{ title: string; song: string; artist: string } | null>>();
@@ -246,6 +250,29 @@ describe("QuestionEditor", () => {
     expect(screen.getByLabelText("Question")).toHaveValue("Duo?");
   });
 
+  it("says a question is already in the night as soon as it's written, and holds Save until it's reworded", async () => {
+    checkForRepeat.mockResolvedValueOnce({ nightRepeat: "Round 1 already asks this: “Capital of Kenya?”. Ask something else." });
+    render(<QuestionEditor target={target} onClose={() => {}} />);
+    await userEvent.type(await screen.findByLabelText("Question"), "Capital of Kenya?");
+    await userEvent.tab();
+    expect(await screen.findByText("Round 1 already asks this: “Capital of Kenya?”. Ask something else.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save and next question" })).toBeDisabled();
+    await userEvent.type(screen.getByLabelText("Question"), " Name it.");
+    expect(screen.queryByText(/Round 1 already asks this/)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save and next question" })).toBeEnabled();
+  });
+
+  it("can save a new question and close, without starting the next one", async () => {
+    saveQuestion.mockResolvedValue({});
+    const onClose = vi.fn();
+    render(<QuestionEditor target={target} onClose={onClose} />);
+    await userEvent.type(await screen.findByLabelText("Question"), "Capital of Kenya?");
+    await userEvent.type(screen.getByLabelText("Correct answer"), "Nairobi");
+    for (const [index, wrong] of ["Mombasa", "Kisumu", "Nakuru"].entries()) await userEvent.type(screen.getByLabelText(`Wrong answer ${index + 1}`), wrong);
+    await userEvent.click(screen.getByRole("button", { name: "Save and close" }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+  });
+
   it("autocompletes the empty parts with AI and keeps what the host wrote", async () => {
     suggestForEditor.mockResolvedValue({
       spec: spec({ question: "Which city is Kenya's capital?", answer: "Nairobi", options: ["Nairobi", "Mombasa", "Kisumu", "Nakuru"] }),
@@ -253,7 +280,7 @@ describe("QuestionEditor", () => {
     render(<QuestionEditor target={target} onClose={() => {}} />);
     await userEvent.type(await screen.findByLabelText("Question"), "Capital of Kenya?");
 
-    await userEvent.click(screen.getByRole("button", { name: "Autofill the rest with AI" }));
+    await userEvent.click(screen.getByRole("button", { name: "Fill the rest with AI" }));
 
     await waitFor(() => expect(screen.getByLabelText("Correct answer")).toHaveValue("Nairobi"));
     expect(screen.getByLabelText("Question")).toHaveValue("Capital of Kenya?");
@@ -261,43 +288,39 @@ describe("QuestionEditor", () => {
     expect(suggestForEditor.mock.calls[0][0]).toMatchObject({ nightId: NIGHT, roundId: ROUND, task: "all", draft: { type: "button", text: "Capital of Kenya?" } });
   });
 
-  it("generates one part with AI", async () => {
-    suggestForEditor.mockResolvedValue({ spec: spec({ type: "typeanswer", answer: "Nairobi", alternatives: ["Nai"] }) });
-    render(<QuestionEditor target={target} onClose={() => {}} />);
-    await chooseType("Type answer");
-    await userEvent.type(screen.getByLabelText("Question"), "Capital of Kenya?");
-    await userEvent.type(screen.getByLabelText("Correct answer"), "Nairobi");
-
-    await userEvent.click(screen.getByRole("button", { name: "Generate other accepted answers with AI" }));
-
-    await waitFor(() => expect(screen.getByLabelText("Other accepted answer 1")).toHaveValue("Nai"));
-    expect(suggestForEditor.mock.calls[0][0].task).toBe("alternatives");
+  it("warns when AI is nearly at today's limit, and turns it off once used up", async () => {
+    const { rerender } = render(<QuestionEditor target={{ ...target, aiNote: { text: "AI is nearly at today’s limit: enough for about 2 more rounds.", isUsedUp: false } }} onClose={() => {}} />);
+    expect(await screen.findByText("AI is nearly at today’s limit: enough for about 2 more rounds.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Fill the rest with AI" })).toBeEnabled();
+    rerender(<QuestionEditor target={{ ...target, aiNote: { text: "AI has reached today’s limit.", isUsedUp: true } }} onClose={() => {}} />);
+    expect(screen.getByRole("button", { name: "Fill the rest with AI" })).toBeDisabled();
   });
 
   it("shows an AI failure and lets the host carry on by hand", async () => {
     suggestForEditor.mockResolvedValue({ error: "AI isn’t available right now. Try again, or carry on by hand." });
     render(<QuestionEditor target={target} onClose={() => {}} />);
 
-    await userEvent.click(await screen.findByRole("button", { name: "Generate question with AI" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Fill the rest with AI" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("AI isn’t available right now.");
     expect(screen.getByLabelText("Question")).toBeEnabled();
   });
 
-  it("keeps the form calm: a type dropdown, example placeholders and quiet per-part AI, with one prominent Autofill", async () => {
+  it("keeps the form calm: the question first, then a type dropdown, and one AI button under the answers", async () => {
     render(<QuestionEditor target={target} onClose={() => {}} />);
-    expect(await screen.findByLabelText("Question")).toHaveAttribute("placeholder", "Type your question");
+    const questionBox = await screen.findByLabelText("Question");
+    expect(questionBox).toHaveAttribute("placeholder", "Type your question");
     expect(screen.queryByPlaceholderText("Required")).not.toBeInTheDocument();
-    // Per-part AI is a small sparkle icon with a spoken label, not a labelled button.
-    const partAi = screen.getByRole("button", { name: "Generate question with AI" });
-    expect(partAi).toHaveTextContent("");
-    expect(screen.getByRole("combobox", { name: "Question type" })).toHaveTextContent("Button");
+    const typePicker = screen.getByRole("combobox", { name: "Question type" });
+    expect(typePicker).toHaveTextContent("Button");
+    expect(questionBox.compareDocumentPosition(typePicker) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // No sparkle on each part: one AI button for the whole question.
+    expect(screen.queryByRole("button", { name: /^Generate .* with AI$/ })).not.toBeInTheDocument();
     // Each part keeps its coloured boundary: green for the correct answer, red for wrong ones.
     expect(screen.getByLabelText("Correct answer").closest("section")).toHaveClass("border", "border-mint-400");
     expect(screen.getByLabelText("Wrong answer 1").closest("section")).toHaveClass("border", "border-danger/30");
-    const isAccent = (button: HTMLElement) => button.className.includes("--color-action-accent-bg");
-    expect(isAccent(partAi)).toBe(false);
-    expect(screen.getAllByRole("button").filter(isAccent).map((button) => button.textContent)).toEqual(["Autofill the rest with AI"]);
+    const fill = screen.getByRole("button", { name: "Fill the rest with AI" });
+    expect(screen.getByLabelText("Wrong answer 3").compareDocumentPosition(fill) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("offers no AI help on info slides", async () => {
