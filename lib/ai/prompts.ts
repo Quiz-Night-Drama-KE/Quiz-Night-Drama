@@ -2,7 +2,7 @@ import type { Question } from "@/lib/questions/types";
 import type { AiQuestionType } from "./questionSpec";
 
 /** Bump when a prompt changes meaningfully, so stored AI output can be traced to the prompt that wrote it. */
-export const PROMPT_VERSION = "2026-10-19";
+export const PROMPT_VERSION = "2026-12-22";
 
 export const SYSTEM_PROMPT = `You help quiz hosts in Nairobi, Kenya prepare quiz nights. The host reads the questions aloud and teams answer on their phones, so questions must be clear when heard once, have one defensible answer, and suit a mixed crowd.
 Only state facts you are confident are true. When something may have changed recently or you aren't sure, say so rather than guess. The host reviews everything you write before it is used.`;
@@ -11,7 +11,7 @@ const TYPE_RULES = `Question types and the fields each one uses (leave the other
 - button: 4 distinct options in "options", exactly one correct, copied exactly into "answer".
 - checkbox: 4 distinct options in "options"; "answers" lists every correct option (1 to 3), copied exactly.
 - reorder: 2 to 4 items in "items", in the correct order; the question says what the order is (oldest first, north to south, and so on).
-- range: the numeric answer in "value", and "unit" if it helps. For exact facts (a year or date something happened or was released, a count, a score, a record number) set min and max equal to value: only the exact answer counts. Only for estimates nobody knows exactly (heights, distances, populations, prices) give a fair accepted range from "min" to "max" around value (wider for large numbers).
+- range: only for numbers nobody could know exactly, where being close is fair (a temperature, a distance, a height, a population, a price). Give the best figure in "value", a fair accepted range from "min" to "max" around it (min below max, wider for large numbers), and "unit" if it helps. Never use range for a number with one exact answer: a count (countries in Africa, planets, a king's children), a year or date, a score or a record. Those are typeanswer (or button), because a number above or below the right one is simply wrong.
 - typeanswer: a short answer (1 to 4 words) in "answer", with other accepted spellings or forms in "alternatives".`;
 
 const formatToday = (today: Date) => today.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
@@ -126,7 +126,7 @@ ${JSON.stringify(questions.map((question, index) => describeForCheck(question, i
 export function fillAnswersPrompt(questions: Record<string, unknown>[], today: Date): string {
   return `Today is ${formatToday(today)}. These quiz questions were imported without a known correct answer. Give the correct answer to each, in the question's own type.
 ${TYPE_RULES}
-For button and checkbox, choose only from the given options and copy them exactly. For range, give the number; keep min and max equal to it for exact facts like years, and give a fair range only for estimates.
+For button and checkbox, choose only from the given options and copy them exactly. For range, give the best figure with a fair range around it.
 If a question has no clear correct answer, still give your best answer and set "confidence" to "low".
 Return one result per question, with "n" matching the question's number.
 

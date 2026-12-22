@@ -46,7 +46,11 @@ export function draftFromSpec(spec: QuestionSpec): QuestionDraft {
       return { type: "reorder", text, items: spec.items.map((item) => item.trim()).filter(Boolean).slice(0, 4) };
     case "range": {
       const value = spec.value;
-      return { type: "range", text, value, min: spec.min ?? value, max: spec.max ?? value, ...(spec.unit.trim() ? { unit: spec.unit.trim() } : {}) };
+      const min = spec.min ?? value;
+      const max = spec.max ?? value;
+      // A number with no fair range around it has one exact answer (a count, a year): teams type it instead.
+      if (value !== null && (min === null || max === null || min >= max)) return { type: "typeanswer", text, answer: String(value), alts: [] };
+      return { type: "range", text, value, min, max, ...(spec.unit.trim() ? { unit: spec.unit.trim() } : {}) };
     }
     case "typeanswer":
       return {

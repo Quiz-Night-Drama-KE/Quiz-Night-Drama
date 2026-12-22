@@ -18,7 +18,7 @@ describe("questionFromSpec", () => {
       answers: ["Victoria", "Turkana"],
     });
     expect(questionFromSpec({ ...blank, type: "reorder", question: "Oldest first", items: ["Kenyatta", "Moi", "Kibaki"] })).toMatchObject({ items: ["Kenyatta", "Moi", "Kibaki"] });
-    expect(questionFromSpec({ ...blank, type: "range", question: "Counties?", value: 47, min: 45, max: 49 })).toEqual({ type: "range", text: "Counties?", value: 47, min: 45, max: 49 });
+    expect(questionFromSpec({ ...blank, type: "range", question: "Height of Mount Kenya in metres?", value: 5199, min: 5000, max: 5400 })).toEqual({ type: "range", text: "Height of Mount Kenya in metres?", value: 5199, min: 5000, max: 5400 });
     expect(questionFromSpec({ ...blank, question: "Capital?", answer: "Nairobi", alternatives: ["nairobi", "Nai"] })).toEqual({
       type: "typeanswer",
       text: "Capital?",
@@ -27,8 +27,9 @@ describe("questionFromSpec", () => {
     });
   });
 
-  it("keeps an exact number as an exact answer (a year or a count), with no range", () => {
-    expect(questionFromSpec({ ...blank, type: "range", question: "Released?", value: 2020 })).toMatchObject({ type: "range", value: 2020, min: 2020, max: 2020 });
+  it("turns a number with one exact answer (a year or a count) into Type answer, never a range", () => {
+    expect(questionFromSpec({ ...blank, type: "range", question: "Released?", value: 2020 })).toMatchObject({ type: "typeanswer", answer: "2020" });
+    expect(questionFromSpec({ ...blank, type: "range", question: "Countries in Africa?", value: 54, min: 54, max: 54 })).toMatchObject({ type: "typeanswer", answer: "54" });
   });
 
   it("rejects questions that break a rule", () => {
