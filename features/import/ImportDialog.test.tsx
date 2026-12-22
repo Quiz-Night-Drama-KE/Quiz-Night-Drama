@@ -189,14 +189,15 @@ describe("ImportDialog", () => {
     expect(screen.getByRole("article", { name: "Question 1 of 3" })).toBeInTheDocument();
   });
 
-  it("holds back an incomplete question, saying why on hover, with no Needs fixing line", async () => {
+  it("holds back an incomplete question, saying why beside the button, with no Needs fixing line", async () => {
     parseFile.mockResolvedValue([{ name: "Sheet1", rows: [["Question", "Answer", "Type", "Date"], ["How tall?", "tall", "Range", "2020-04-18"]] }]);
     listLibraryQuestionTexts.mockResolvedValue([]);
     await uploadAndReview();
     const card = await screen.findByRole("article", { name: "Question 1 of 1" });
 
     expect(within(card).queryByRole("button", { name: "Keep" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "1 question to check" })).toBeDisabled();
+    expect(screen.getByText("1 question to check first")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Approve and import/ })).toBeDisabled();
     expect(card).not.toHaveTextContent("Needs fixing");
   });
 

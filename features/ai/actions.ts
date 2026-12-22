@@ -22,6 +22,28 @@ const generatedSchema = z.object({
 });
 
 /** Writes the questions a round still needs. They arrive as pending, for the host to review. */
+/** What filling a round with AI will involve, for the progress window: how many to write and how many past questions it steers clear of. */
+export async function prepareRoundFill(
+  nightId: string,
+  roundId: string,
+): Promise<{ error?: string; topic?: string; needed?: number; avoiding?: number }> {
+  if (!id.safeParse(nightId).success || !id.safeParse(roundId).success) return { error: "That round couldn’t be found." };
+  const host = await signedInHost();
+  if (!host) return { error: SIGNED_OUT };
+  const { supabase } = host;
+  const { data: round } = await supabase.from("rounds").select("org_id, topic, planned_count").eq("id", roundId).eq("night_id", nightId).maybeSingle();
+  if (!round) return { error: "That round couldn’t be found." };
+  const [{ count }, existing, usedAtVenue] = await Promise.all([
+    supabase.from("questions").select("id", { count: "exact", head: true }).eq("round_id", roundId),
+    textsToAvoid(supabase, nightId, round.org_id),
+    questionsUsedAtVenue(supabase, nightId),
+  ]);
+  const needed = round.planned_count - (count ?? 0);
+  if (needed < 1) return { error: "This round already has all its questions." };
+  const avoiding = new Set([...existing, ...usedAtVenue.slice(0, 200).map((used) => used.text)]).size;
+  return { topic: round.topic, needed, avoiding };
+}
+
 export async function fillRoundWithAi(nightId: string, roundId: string): Promise<{ error?: string; added?: number }> {
   if (!id.safeParse(nightId).success || !id.safeParse(roundId).success) return { error: "That round couldn’t be found." };
   const host = await signedInHost();

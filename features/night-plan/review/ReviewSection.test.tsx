@@ -7,6 +7,11 @@ import { ReviewSection } from "./ReviewSection";
 const checkAnswersWithAi = vi.fn<(nightId: string, ids: string[]) => Promise<{ error?: string; checked?: number }>>();
 const applyAiSuggestion = vi.fn<(nightId: string, questionId: string) => Promise<{ error?: string }>>();
 const approveQuestions = vi.fn<(nightId: string, ids: string[]) => Promise<{ error?: string }>>();
+let finishFill: (result: { added?: number; error?: string }) => void = () => {};
+vi.mock("@/features/ai/actions", () => ({
+  prepareRoundFill: vi.fn(async () => ({ topic: "Geography", needed: 8, avoiding: 120 })),
+  fillRoundWithAi: vi.fn(() => new Promise((resolve) => (finishFill = resolve))),
+}));
 vi.mock("@/features/ai/checkActions", () => ({
   checkAnswersWithAi: (nightId: string, ids: string[]) => checkAnswersWithAi(nightId, ids),
   applyAiSuggestion: (nightId: string, questionId: string) => applyAiSuggestion(nightId, questionId),
@@ -141,5 +146,26 @@ describe("ReviewSection leaving out", () => {
     await userEvent.type(within(dialog).getByRole("textbox"), "Gitega since 2019");
     await userEvent.click(within(dialog).getByRole("button", { name: "Leave out" }));
     await waitFor(() => expect(rejectQuestion).toHaveBeenCalledWith(NIGHT, "q1", ["too_hard", "answer_wrong"], "Gitega since 2019"));
+  });
+});
+
+describe("ReviewSection while AI writes", () => {
+  it("opens straight away with what AI is doing, then gets out of the way", async () => {
+    const { fillRoundWithProgress } = await import("./fillProgress");
+    render(<ReviewSection nightId={NIGHT} pending={[]} rounds={rounds} />);
+    let filling!: Promise<unknown>;
+    act(() => {
+      filling = fillRoundWithProgress(NIGHT, "r1");
+    });
+    const dialog = await screen.findByRole("dialog", { name: "Writing questions with AI" });
+    expect(await within(dialog).findByText("AI is writing questions for Geography")).toBeInTheDocument();
+    expect(within(dialog).getByText("Looking at the round: 8 questions to write")).toBeInTheDocument();
+    expect(within(dialog).getByText("120")).toBeInTheDocument();
+    expect(within(dialog).getByText("Writing and checking 8 questions")).toBeInTheDocument();
+    await act(async () => {
+      finishFill({ added: 8 });
+      await filling;
+    });
+    expect(screen.queryByRole("dialog", { name: "Writing questions with AI" })).not.toBeInTheDocument();
   });
 });

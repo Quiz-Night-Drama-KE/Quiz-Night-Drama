@@ -5,7 +5,10 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogTitle,
 } from "@/components/ui/dialogs/dialog";
+import { FillRunning } from "./FillRunning";
+import { useFillProgress } from "./fillProgress";
 import { WarningIcon } from "@/components/icons";
 import { ReviewSteps } from "./ReviewSteps";
 import type { PlannedQuestion, PlannedRound } from "../queries";
@@ -31,6 +34,10 @@ export function ReviewSection({
   // Which round's questions the window is on; null for every question waiting.
   const [scope, setScope] = useState<string | null>(null);
   const request = useReviewRequest();
+  // While AI writes, the window shows what it's doing; closing it only hides that fill's progress.
+  const fill = useFillProgress();
+  const [hiddenFill, setHiddenFill] = useState<number | null>(null);
+  const showFill = !!fill && fill.id !== hiddenFill;
   const [seenRequest, setSeenRequest] = useState(request.id);
   // A round asked for review (its Review button, or AI just filled it): open on that round.
   if (request.id !== seenRequest) {
@@ -67,14 +74,28 @@ export function ReviewSection({
           </Button>
         </div>
       )}
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <Dialog
+        open={isOpen || showFill}
+        onOpenChange={(open) => {
+          if (open) return;
+          if (fill) setHiddenFill(fill.id);
+          setIsOpen(false);
+        }}
+      >
         <DialogContent className="min-[860px]:w-[min(680px,calc(100vw-1.5rem))]">
-          <ReviewSteps
-            nightId={nightId}
-            pending={shown}
-            rounds={rounds}
-            onDone={() => setIsOpen(false)}
-          />
+          {showFill ? (
+            <>
+              <DialogTitle className="sr-only">Writing questions with AI</DialogTitle>
+              <FillRunning progress={fill} />
+            </>
+          ) : (
+            <ReviewSteps
+              nightId={nightId}
+              pending={shown}
+              rounds={rounds}
+              onDone={() => setIsOpen(false)}
+            />
+          )}
         </DialogContent>
       </Dialog>
     </>

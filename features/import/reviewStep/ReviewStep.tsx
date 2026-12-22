@@ -18,7 +18,7 @@ import { StageHeading } from "../upload/Steps";
 import { useReviewActions } from "./useReviewActions";
 import { useAiReview } from "../ai/useAiReview";
 import { cleanUndecided, itemIssues, undecidedItems } from "../issues";
-import { AiReviewRunning } from "../ai/AiReviewRunning";
+import { StepChecklist } from "@/components/ui/feedback/step-checklist";
 
 type ReviewStepProps = { review: Review; setReview: SetReview; onRestart: () => void; onImported: () => void; onClose: () => void };
 
@@ -71,13 +71,15 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
         <StageHeading title="Quiz details" step={2} />
         <QuizDetails review={review} setReview={setReview} questionCount={items.length} />
         {!items.length && <Notice tone="warning">No questions were found in this sheet. Check the column matches above.</Notice>}
-        <DialogFooter>
+        <DialogFooter className="items-center">
+          {/* Why Continue is off, in words: phones have no hover to show a tooltip. */}
+          {blocker && items.length > 0 && (
+            <p id="import-details-blocker" className="me-auto text-sm text-ink-600">
+              {blocker}
+            </p>
+          )}
           {chooseAnotherFile}
-          <Button
-            onClick={() => setStage("review")}
-            disabled={!items.length || !!blocker}
-            title={blocker || undefined}
-          >
+          <Button onClick={() => setStage("review")} disabled={!items.length || !!blocker} aria-describedby={blocker ? "import-details-blocker" : undefined}>
             Continue
           </Button>
         </DialogFooter>
@@ -90,7 +92,7 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
     return (
       <>
         <StageHeading title="Review with AI" step={3} />
-        <AiReviewRunning steps={ai.steps} />
+        <StepChecklist title="AI is reviewing every question" steps={ai.steps} />
         <DialogFooter>
           <Button disabled>Reviewing…</Button>
         </DialogFooter>
@@ -166,13 +168,22 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
         <AiFailure ai={ai} onRetry={aiReview.start} />
         {notice && <Notice tone="warning">{notice}</Notice>}
         <FormMessage>{error}</FormMessage>
-        <DialogFooter>
+        <DialogFooter className="items-center">
+          {/* Approving is importing: every question with an answer goes in; one without holds it up, and says so beside the button. */}
+          {cleanCount < undecided && (
+            <p id="import-review-blocker" className="me-auto text-sm font-bold text-warning">
+              {plural(undecided - cleanCount, "question")} to check first
+            </p>
+          )}
           <Button variant="outline" onClick={() => setStage("details")}>
             Back
           </Button>
-          {/* Approving is importing: every question with an answer goes in; one without holds it up. */}
-          <Button onClick={approveAndImport} disabled={cleanCount < undecided || !toImport.length || !!blocker || isPending}>
-            {cleanCount < undecided ? `${plural(undecided - cleanCount, "question")} to check` : importLabel}
+          <Button
+            onClick={approveAndImport}
+            disabled={cleanCount < undecided || !toImport.length || !!blocker || isPending}
+            aria-describedby={cleanCount < undecided ? "import-review-blocker" : undefined}
+          >
+            {cleanCount < undecided ? "Approve and import" : importLabel}
           </Button>
         </DialogFooter>
       </>
