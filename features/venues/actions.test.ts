@@ -32,6 +32,12 @@ beforeEach(() => {
   vi.mocked(getHost).mockResolvedValue(null);
 });
 
+/** The venue exists in the organization and no night is live. */
+const existingVenueNothingLive: Respond = (query) => {
+  if (query.table === "nights") return { data: [] };
+  return query.action === "select" ? { data: { id: VENUE } } : undefined;
+};
+
 describe("saveVenue", () => {
   it("validates before checking the session", async () => {
     const result = await saveVenue(null, { name: "  " });
@@ -62,7 +68,7 @@ describe("saveVenue", () => {
   });
 
   it("renames through the database function, which renames the nights too", async () => {
-    const { rpc } = signIn((query) => (query.action === "select" ? { data: { id: VENUE } } : undefined));
+    const { rpc } = signIn(existingVenueNothingLive);
     expect(await saveVenue(VENUE, input)).toEqual({});
     expect(rpc).toHaveBeenCalledWith("update_venue", { venue_id: VENUE, venue_name: "The Pub" });
   });
@@ -76,10 +82,10 @@ describe("saveVenue", () => {
   });
 
   it("explains a rename onto a name another venue has, and onto colliding nights", async () => {
-    signIn((query) => (query.action === "select" ? { data: { id: VENUE } } : undefined), { error: { code: "23505", message: 'duplicate key value violates unique constraint "venues_org_name_key"' } });
+    signIn(existingVenueNothingLive, { error: { code: "23505", message: 'duplicate key value violates unique constraint "venues_org_name_key"' } });
     expect((await saveVenue(VENUE, input)).errors?.name).toMatch(/already have a venue called “The Pub”/);
 
-    signIn((query) => (query.action === "select" ? { data: { id: VENUE } } : undefined), { error: { code: "23505", message: 'duplicate key value violates unique constraint "nights_org_venue_date_key"' } });
+    signIn(existingVenueNothingLive, { error: { code: "23505", message: 'duplicate key value violates unique constraint "nights_org_venue_date_key"' } });
     expect((await saveVenue(VENUE, input)).errors?.name).toMatch(/same date/);
   });
 });
@@ -144,6 +150,16 @@ describe("archiving while a night is live", () => {
     const { queries } = signIn(respond);
     expect(await archiveVenue(VENUE)).toEqual({ error: "A quiz night here is live right now. Archive it once the night ends." });
     expect(writes(queries, "update")).toHaveLength(0);
+  });
+
+  it("refuses to rename a venue with a live night", async () => {
+    const { rpc } = signIn((query) => {
+      if (query.table === "venues" && query.action === "select") return { data: query.filters.some(([op]) => op === "in") ? [{ id: VENUE, name: "The Junction" }] : { id: VENUE } };
+      if (query.table === "nights") return { data: [{ venue_key: "the junction" }] };
+      return undefined;
+    });
+    expect(await saveVenue(VENUE, { name: "New name" })).toEqual({ error: "A quiz night here is live right now. Edit the venue once the night ends." });
+    expect(rpc).not.toHaveBeenCalled();
   });
 
   it("archives the rest of a selection and says how many were skipped", async () => {

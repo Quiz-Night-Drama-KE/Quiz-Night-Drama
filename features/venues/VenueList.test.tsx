@@ -121,12 +121,13 @@ describe("VenueList", () => {
     expect(items).toEqual(["Edit", "Delete"]);
   });
 
-  it("marks a venue with a live night and offers neither Archive nor Delete, saying why", async () => {
+  it("marks a venue with a live night and offers no Edit, Archive or Delete, saying why", async () => {
     render(<VenueList venues={[venue({ nightCount: 1, isLive: true })]} />);
     expect(screen.getByText("Live now")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Kilimani Taproom" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Actions for Kilimani Taproom" }));
-    expect((await screen.findAllByRole("menuitem")).map((item) => item.textContent)).toEqual(["Edit"]);
-    expect(screen.getByText(/can’t be archived until the night ends/)).toBeInTheDocument();
+    expect(await screen.findByText(/can’t be edited or archived until the night ends/)).toBeInTheDocument();
+    expect(screen.queryAllByRole("menuitem")).toHaveLength(0);
   });
 
   it("archives the selected venues that nights use, leaving out a live one", async () => {

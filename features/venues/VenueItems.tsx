@@ -30,7 +30,7 @@ type Props = { venue: VenueRow; isSelected: boolean; onSelectedChange: (isSelect
 /**
  * One venue as a row: a checkbox, its name (which opens Edit), what's happened there and how many nights
  * were played. The menu offers only what works now: Archive for a venue nights use, Delete for one they
- * don't, and neither while a night there is live.
+ * don't, and none of these, nor Edit, while a night there is live.
  */
 export function VenueItem({ venue, isSelected, onSelectedChange }: Readonly<Props>) {
   const router = useRouter();
@@ -63,7 +63,7 @@ export function VenueItem({ venue, isSelected, onSelectedChange }: Readonly<Prop
             <Checkbox checked={isSelected} onCheckedChange={onSelectedChange} aria-label={`Select ${venue.name}`} />
             <div className="grid min-w-0 flex-1 gap-0.5">
               <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold break-words">
-                {isArchived ? (
+                {isArchived || venue.isLive ? (
                   venue.name
                 ) : (
                   <button type="button" onClick={openEdit} className="cursor-pointer rounded-sm text-start underline-offset-3 hover:underline focus-visible:outline-2 focus-visible:outline-(--color-focus-ring)">
@@ -89,10 +89,12 @@ export function VenueItem({ venue, isSelected, onSelectedChange }: Readonly<Prop
                     Restore
                   </DropdownMenuItem>
                 ) : (
-                  <DropdownMenuItem onClick={openEdit}>
-                    <PencilIcon aria-hidden />
-                    Edit
-                  </DropdownMenuItem>
+                  !venue.isLive && (
+                    <DropdownMenuItem onClick={openEdit}>
+                      <PencilIcon aria-hidden />
+                      Edit
+                    </DropdownMenuItem>
+                  )
                 )}
                 {canArchive && (
                   <DropdownMenuItem onClick={run(archiveVenue)}>
@@ -106,7 +108,7 @@ export function VenueItem({ venue, isSelected, onSelectedChange }: Readonly<Prop
                     Delete
                   </DropdownMenuItem>
                 )}
-                {venue.isLive && <p className="max-w-60 px-2 py-1.5 text-xs text-ink-600">A night here is live, so it can’t be archived until the night ends.</p>}
+                {venue.isLive && <p className="max-w-60 px-2 py-1.5 text-xs text-ink-600">A night here is live, so it can’t be edited or archived until the night ends.</p>}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>

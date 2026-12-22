@@ -40,6 +40,10 @@ export async function saveVenue(venueId: string | null, input: VenueInput): Prom
   // The venue must belong to the host's organization (RLS would also hide any other).
   const { data: existing } = await host.supabase.from("venues").select("id").eq("id", venueId).eq("org_id", host.orgId).maybeSingle();
   if (!existing) return { error: NOT_FOUND };
+  // Renaming changes the venue on its nights, so not while one of them is being played.
+  const live = await liveVenueIds(host, [venueId]);
+  if (!live) return { error: "The venue couldn’t be saved. Try again." };
+  if (live.size) return { error: "A quiz night here is live right now. Edit the venue once the night ends." };
   const { error } = await host.supabase.rpc("update_venue", { venue_id: venueId, venue_name: name });
   if (error) {
     if (error.code === UNIQUE_VIOLATION) {
@@ -72,11 +76,12 @@ const LIVE_NOW = "A quiz night here is live right now. Archive it once the night
 
 /** Venue ids among these with a night live right now, which mustn't be archived or deleted mid-game. */
 async function liveVenueIds(host: NonNullable<Awaited<ReturnType<typeof getHost>>>, venueIds: string[]): Promise<Set<string> | null> {
-  const { data: venues, error } = await host.supabase.from("venues").select("id, name").in("id", venueIds).eq("org_id", host.orgId);
-  if (error) return null;
   const { data: live, error: liveError } = await host.supabase.from("nights").select("venue_key").eq("org_id", host.orgId).eq("status", "live");
   if (liveError) return null;
-  const liveKeys = new Set((live ?? []).map((night) => night.venue_key));
+  if (!live?.length) return new Set();
+  const { data: venues, error } = await host.supabase.from("venues").select("id, name").in("id", venueIds).eq("org_id", host.orgId);
+  if (error) return null;
+  const liveKeys = new Set(live.map((night) => night.venue_key));
   return new Set((venues ?? []).filter((venue) => liveKeys.has(venue.name.trim().toLowerCase())).map((venue) => venue.id));
 }
 
