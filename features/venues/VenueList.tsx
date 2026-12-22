@@ -2,15 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
-import { ChevronDownIcon, MapPinIcon, PlusIcon, Trash2Icon, XIcon } from "@/components/icons";
+import { ArchiveIcon, ChevronDownIcon, MapPinIcon, PlusIcon, Trash2Icon, XIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/inputs/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/layout/collapsible";
 import { ConfirmDialog } from "@/components/ui/dialogs/confirm-dialog";
-import { useViewMode, ViewToggle, type ViewMode } from "@/components/ui/navigation/view-toggle";
 import { FormMessage } from "@/features/auth/form/FormMessage";
 import { EmptyState } from "@/components/ui/feedback/empty-state";
-import { deleteVenues, restoreVenues } from "./actions";
+import { archiveVenues, deleteVenues, restoreVenues } from "./actions";
 import { deleteBlocker } from "./VenueDeleteButton";
 import type { VenueRow } from "./queries";
 import { VenueDialog } from "./VenueDialog";
@@ -32,25 +31,23 @@ export function AddVenueButton() {
   );
 }
 
-/** The page header's actions: the List / Cards switch beside Add venue, on one line. */
+/** The page header's actions: Add venue. Venues are short rows, so there's no List / Cards switch. */
 export function VenueHeaderActions() {
-  const [view, setView] = useViewMode("venues");
-  return (
-    <div className="flex items-center gap-3">
-      <ViewToggle value={view} onChange={setView} label="Show venues as" />
-      <AddVenueButton />
-    </div>
-  );
+  return <AddVenueButton />;
 }
+
+/** From this many venues, the list shows Select all; below it, ticking a row brings the bar up. */
+const SELECT_ALL_FROM = 6;
 
 const venueCount = (count: number) => `${count} venue${count === 1 ? "" : "s"}`;
 
-/** Delete (after one confirmation) for the selected venues, or Restore for archived ones, then Clear. */
+/** Archive (or Restore, for archived ones) and Delete (after one confirmation) for the selected venues, then Clear. */
 function BulkActions({ venues, isArchived, onClear }: Readonly<{ venues: VenueRow[]; isArchived: boolean; onClear: () => void }>) {
   const router = useRouter();
   const [isConfirming, setIsConfirming] = useState(false);
   const [problem, setProblem] = useState("");
   const [isRestoring, startRestore] = useTransition();
+  const archivable = venues.filter((venue) => venue.nightCount > 0 && !venue.isLive);
   const ids = venues.map((venue) => venue.id);
   const inUse = venues.filter((venue) => deleteBlocker(venue)).length;
   const count = venueCount(ids.length);
@@ -67,12 +64,24 @@ function BulkActions({ venues, isArchived, onClear }: Readonly<{ venues: VenueRo
       setProblem(result.error ?? "");
       done(result);
     });
+  const archive = () =>
+    startRestore(async () => {
+      const result = await archiveVenues(archivable.map((venue) => venue.id));
+      setProblem(result.error ?? "");
+      done(result);
+    });
   return (
     <>
       <div className="flex items-center gap-2">
         {isArchived && (
           <Button size="sm" variant="outline" disabled={isRestoring} onClick={restore}>
             Restore
+          </Button>
+        )}
+        {!isArchived && archivable.length > 0 && (
+          <Button size="sm" variant="outline" disabled={isRestoring} onClick={archive}>
+            <ArchiveIcon aria-hidden />
+            Archive
           </Button>
         )}
         <Button size="sm" variant="destructive" onClick={() => setIsConfirming(true)}>
@@ -102,7 +111,7 @@ function BulkActions({ venues, isArchived, onClear }: Readonly<{ venues: VenueRo
 }
 
 /** Venues in one bordered list, like the Questions list: a header to select them all and act on them, then a row each. */
-function VenueTable({ venues, label, view, isArchived = false }: Readonly<{ venues: VenueRow[]; label: string; view: ViewMode; isArchived?: boolean }>) {
+function VenueTable({ venues, label, isArchived = false }: Readonly<{ venues: VenueRow[]; label: string; isArchived?: boolean }>) {
   const selectAllId = useId();
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
   // Only venues still listed count, so a refresh never leaves hidden selections.
@@ -133,22 +142,12 @@ function VenueTable({ venues, label, view, isArchived = false }: Readonly<{ venu
       </div>
   );
   const items = venues.map((venue) => (
-    <VenueItem key={venue.id} venue={venue} view={view} isSelected={selectedIds.has(venue.id)} onSelectedChange={(isSelected) => toggle(venue.id, isSelected)} />
+    <VenueItem key={venue.id} venue={venue} isSelected={selectedIds.has(venue.id)} onSelectedChange={(isSelected) => toggle(venue.id, isSelected)} />
   ));
-  // Cards: the same header in its own box, then a grid. List: header and rows in one bordered table.
-  if (view === "cards") {
-    return (
-      <div className="grid gap-3">
-        <div className="overflow-hidden rounded-md border border-ink-200 [&>*]:border-b-0">{header}</div>
-        <ul aria-label={label} className="grid gap-3 min-[700px]:grid-cols-[repeat(auto-fill,minmax(280px,1fr))]">
-          {items}
-        </ul>
-      </div>
-    );
-  }
+  const showsHeader = venues.length >= SELECT_ALL_FROM || selected.length > 0;
   return (
     <div className="overflow-hidden rounded-md border border-ink-200 bg-white">
-      {header}
+      {showsHeader && header}
       <ul aria-label={label} className="divide-y divide-ink-100">
         {items}
       </ul>
@@ -156,19 +155,25 @@ function VenueTable({ venues, label, view, isArchived = false }: Readonly<{ venu
   );
 }
 
-/** The organization's saved venues: add, edit and delete (and restore ones archived earlier). Archived ones wait in a collapsed section. */
+/** The organization's saved venues: add, edit, archive and delete (and restore archived ones). Archived ones wait in a collapsed section. */
 export function VenueList({ venues }: Readonly<{ venues: VenueRow[] }>) {
-  const [view] = useViewMode("venues");
   const active = venues.filter((venue) => !venue.archivedAt);
   const archived = venues.filter((venue) => venue.archivedAt);
   return (
     <div className="grid gap-6">
       {active.length ? (
-        <VenueTable venues={active} label="Venues" view={view} />
+        <VenueTable venues={active} label="Venues" />
       ) : (
-        <EmptyState title={archived.length ? "No active venues" : "No venues yet"} icon={MapPinIcon}>
-          Venues are the places you run quizzes. Save each one once, then pick it when you plan a night. It also keeps questions from repeating where they were already asked.
-        </EmptyState>
+        // With nothing saved yet, the page header leaves Add venue out, so this is the only one.
+        archived.length ? (
+          <EmptyState title="No active venues" icon={MapPinIcon}>
+            Restore one from Archived below, or add a new one.
+          </EmptyState>
+        ) : (
+          <EmptyState title="No venues yet" icon={MapPinIcon} teammates={[{ avatar: 0, colour: 2 }, { avatar: 6, colour: 5 }]} action={<AddVenueButton />} note="Setup step 1 of 4">
+            Save the places you host once, so questions don’t repeat there.
+          </EmptyState>
+        )
       )}
       {archived.length > 0 && (
         <Collapsible className="grid gap-3">
@@ -176,8 +181,9 @@ export function VenueList({ venues }: Readonly<{ venues: VenueRow[] }>) {
             Archived ({archived.length})
             <ChevronDownIcon aria-hidden className="size-4 transition-transform group-data-panel-open:rotate-180" />
           </CollapsibleTrigger>
-          <CollapsibleContent>
-            <VenueTable venues={archived} label="Archived venues" view={view} isArchived />
+          <CollapsibleContent className="grid gap-2">
+            <p className="text-sm text-ink-600">Hidden when you plan a night. Their past nights stay. Restore one to use it again.</p>
+            <VenueTable venues={archived} label="Archived venues" isArchived />
           </CollapsibleContent>
         </Collapsible>
       )}

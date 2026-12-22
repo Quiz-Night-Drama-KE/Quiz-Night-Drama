@@ -131,6 +131,28 @@ describe("archiveVenues and restoreVenues", () => {
   });
 });
 
+describe("archiving while a night is live", () => {
+  const OTHER = "00000000-0000-4000-8000-0000000000aa";
+  const respond: Respond = (query) => {
+    if (query.table === "venues" && query.action === "select") return { data: [{ id: VENUE, name: "The Junction" }, { id: OTHER, name: "Rooftop" }] };
+    if (query.table === "nights") return { data: [{ venue_key: "the junction" }] };
+    if (query.action === "update") return { data: [{ id: OTHER }] };
+    return undefined;
+  };
+
+  it("refuses a venue with a live night, changing nothing", async () => {
+    const { queries } = signIn(respond);
+    expect(await archiveVenue(VENUE)).toEqual({ error: "A quiz night here is live right now. Archive it once the night ends." });
+    expect(writes(queries, "update")).toHaveLength(0);
+  });
+
+  it("archives the rest of a selection and says how many were skipped", async () => {
+    const { queries } = signIn(respond);
+    expect(await archiveVenues([VENUE, OTHER])).toEqual({ skipped: 1 });
+    expect(writes(queries, "update")[0].filters).toContainEqual(["in", "id", [OTHER]]);
+  });
+});
+
 describe("deleteVenues", () => {
   const OTHER = "00000000-0000-4000-8000-0000000000aa";
 

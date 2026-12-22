@@ -16,15 +16,38 @@ async function Venues() {
   const host = await getHost();
   if (!host) redirect("/login");
   const venues = await listVenueRows();
-  if (!venues) return <Notice tone="danger" role="alert">The list of venues couldn’t be loaded. Refresh to try again.</Notice>;
-  return <VenueList venues={venues} />;
+  if (!venues) {
+    return (
+      <>
+        <VenuesHeader />
+        <Notice tone="danger" role="alert">The list of venues couldn’t be loaded. Refresh to try again.</Notice>
+      </>
+    );
+  }
+  // With no venues yet, the empty state's own Add venue is the only one, so the header leaves it out.
+  return (
+    <>
+      <VenuesHeader actions={venues.length ? <VenueHeaderActions /> : undefined} />
+      <VenueList venues={venues} />
+    </>
+  );
+}
+
+function VenuesHeader({ actions }: Readonly<{ actions?: React.ReactNode }>) {
+  return <PageHeader title="Venues" description="The places you run quizzes, so questions aren’t repeated there." actions={actions} />;
 }
 
 export default function VenuesPage() {
   return (
     <>
-      <PageHeader title="Venues" description="The places you run quizzes, so questions aren’t repeated there." actions={<VenueHeaderActions />} />
-      <Suspense fallback={<ListSkeleton />}>
+      <Suspense
+        fallback={
+          <>
+            <VenuesHeader />
+            <ListSkeleton />
+          </>
+        }
+      >
         <Venues />
       </Suspense>
     </>

@@ -68,18 +68,41 @@ async function setArchived(venueIds: string[], archivedAt: string | null, failur
   return {};
 }
 
-/** Hides a venue from the pickers. Its nights and history stay. */
+const LIVE_NOW = "A quiz night here is live right now. Archive it once the night ends.";
+
+/** Venue ids among these with a night live right now, which mustn't be archived or deleted mid-game. */
+async function liveVenueIds(host: NonNullable<Awaited<ReturnType<typeof getHost>>>, venueIds: string[]): Promise<Set<string> | null> {
+  const { data: venues, error } = await host.supabase.from("venues").select("id, name").in("id", venueIds).eq("org_id", host.orgId);
+  if (error) return null;
+  const { data: live, error: liveError } = await host.supabase.from("nights").select("venue_key").eq("org_id", host.orgId).eq("status", "live");
+  if (liveError) return null;
+  const liveKeys = new Set((live ?? []).map((night) => night.venue_key));
+  return new Set((venues ?? []).filter((venue) => liveKeys.has(venue.name.trim().toLowerCase())).map((venue) => venue.id));
+}
+
+/** Hides a venue from the pickers. Its nights and history stay. Refused while a night there is live. */
 export async function archiveVenue(venueId: string): Promise<ActionResult> {
-  return setArchived([venueId], new Date().toISOString(), "The venue couldn’t be archived. Try again.");
+  return archiveVenues([venueId]);
 }
 
 export async function restoreVenue(venueId: string): Promise<ActionResult> {
   return setArchived([venueId], null, "The venue couldn’t be restored. Try again.");
 }
 
-/** Archives several venues at once, each as {@link archiveVenue} would. */
-export async function archiveVenues(venueIds: string[]): Promise<ActionResult> {
-  return setArchived(venueIds, new Date().toISOString(), "The venues couldn’t be archived. Try again.");
+/** Archives several venues at once, skipping any with a night live right now; the result says how many were. */
+export async function archiveVenues(venueIds: string[]): Promise<ActionResult & { skipped?: number }> {
+  const parsed = z.array(id).min(1).max(MAX_BULK_VENUES).safeParse(venueIds);
+  if (!parsed.success) return { error: NOT_FOUND };
+  const host = await getHost();
+  if (!host) return { error: SIGNED_OUT };
+  const failure = "The venues couldn’t be archived. Try again.";
+  const ids = [...new Set(parsed.data)];
+  const live = await liveVenueIds(host, ids);
+  if (!live) return { error: failure };
+  const archivable = ids.filter((venueId) => !live.has(venueId));
+  if (!archivable.length) return { error: LIVE_NOW };
+  const result = await setArchived(archivable, new Date().toISOString(), failure);
+  return result.error || !live.size ? result : { skipped: live.size };
 }
 
 /** Restores several archived venues at once. */
