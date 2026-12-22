@@ -4,17 +4,22 @@ import { SubmitButton } from "./SubmitButton";
 
 describe("SubmitButton", () => {
   it("can be pressed once the human check has passed", () => {
-    render(<SubmitButton isPending={false} pendingLabel="Signing in…" captchaReady>Login</SubmitButton>);
-    expect(screen.getByRole("button", { name: "Login" })).toBeEnabled();
+    render(<SubmitButton isPending={false} pendingLabel="Signing in…" captchaReady>Log in</SubmitButton>);
+    expect(screen.getByRole("button", { name: "Log in" })).toBeEnabled();
   });
 
   it("waits, and says why, while the human check is still running", () => {
-    render(<SubmitButton isPending={false} pendingLabel="Signing in…" captchaReady={false}>Login</SubmitButton>);
+    render(<SubmitButton isPending={false} pendingLabel="Signing in…" captchaReady={false}>Log in</SubmitButton>);
     expect(screen.getByRole("button", { name: "Checking you’re human…" })).toBeDisabled();
   });
 
+  it("stops spinning when the human check failed, and waits for Try again", () => {
+    render(<SubmitButton isPending={false} pendingLabel="Signing in…" captchaReady={false} captchaFailed>Log in</SubmitButton>);
+    expect(screen.getByRole("button", { name: "Log in" })).toBeDisabled();
+  });
+
   it("shows the pending label while sending", () => {
-    render(<SubmitButton isPending pendingLabel="Signing in…" captchaReady>Login</SubmitButton>);
+    render(<SubmitButton isPending pendingLabel="Signing in…" captchaReady>Log in</SubmitButton>);
     expect(screen.getByRole("button", { name: "Signing in…" })).toBeDisabled();
   });
 

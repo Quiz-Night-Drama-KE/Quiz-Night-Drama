@@ -45,8 +45,8 @@ export function SignUpForm() {
       <TextField name="name" label="Your name" placeholder="Enter your name e.g. Alex Kimani" autoComplete="name" maxLength={80} error={errorFor("name")} onChange={clearError("name")} />
       <EmailField placeholder="Enter your email e.g. alex@quiznights.com" defaultValue={state.email} error={errorFor("email")} onChange={clearError("email")} />
       <PasswordField placeholder="Enter your password" autoComplete="new-password" error={errorFor("password")} onChange={clearError("password")} rules={PASSWORD_RULES} />
-      <Captcha resetOn={state} onReadyChange={captcha.setReady} />
-      <SubmitButton isPending={isPending} captchaReady={captcha.ready} pendingLabel="Creating your organization…">
+      <Captcha resetOn={state} onReadyChange={captcha.setReady} onFailedChange={captcha.setFailed} />
+      <SubmitButton isPending={isPending} captchaReady={captcha.ready} captchaFailed={captcha.failed} pendingLabel="Creating your organization…">
         Create organization
       </SubmitButton>
     </form>

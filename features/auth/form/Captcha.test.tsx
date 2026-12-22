@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { captchaToken } from "./captchaToken";
 
@@ -75,6 +75,57 @@ describe("Captcha", () => {
       api.reset.mockClear();
       expect(onError("110200")).toBe(false);
       expect(api.reset).not.toHaveBeenCalled();
+    });
+
+    it("says so and offers Try again when the check fails in a way it can't retry by itself", async () => {
+      await renderLoaded({});
+      const { "error-callback": onError } = api.render.mock.calls[0][1] as { "error-callback": (code: string) => boolean };
+      act(() => {
+        onError("110200");
+      });
+      expect(await screen.findByRole("alert")).toHaveTextContent("We couldn’t check you’re human.");
+      api.reset.mockClear();
+      fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+      expect(api.reset).toHaveBeenCalledWith("widget-1");
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+
+    it("stays out of sight unless Cloudflare needs the person to tick a box, and fills the width it has", async () => {
+      const width = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(360);
+      await renderLoaded({});
+      expect(api.render).toHaveBeenCalledWith(expect.any(HTMLDivElement), expect.objectContaining({ appearance: "interaction-only", size: "flexible" }));
+      width.mockRestore();
+    });
+
+    it("swaps the box size when the card crosses 300px, like a phone turning or a window resizing", async () => {
+      let resized = () => {};
+      vi.stubGlobal(
+        "ResizeObserver",
+        class {
+          constructor(callback: () => void) {
+            resized = callback;
+          }
+          observe() {}
+          disconnect() {}
+        },
+      );
+      let width = 360;
+      const widthSpy = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(() => width);
+      await renderLoaded({});
+      expect(api.render).toHaveBeenLastCalledWith(expect.any(HTMLDivElement), expect.objectContaining({ size: "flexible" }));
+      width = 280;
+      act(() => resized());
+      await vi.waitFor(() => expect(api.render).toHaveBeenLastCalledWith(expect.any(HTMLDivElement), expect.objectContaining({ size: "compact" })));
+      expect(api.remove).toHaveBeenCalledWith("widget-1");
+      widthSpy.mockRestore();
+      vi.unstubAllGlobals();
+    });
+
+    it("uses the compact box when the card is narrower than the flexible box's 300px", async () => {
+      const width = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(260);
+      await renderLoaded({});
+      expect(api.render).toHaveBeenCalledWith(expect.any(HTMLDivElement), expect.objectContaining({ size: "compact" }));
+      width.mockRestore();
     });
 
     it("tells the form when the check passes, expires, fails or resets", async () => {

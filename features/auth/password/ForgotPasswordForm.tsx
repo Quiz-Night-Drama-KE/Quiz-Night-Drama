@@ -24,8 +24,8 @@ export function ForgotPasswordForm() {
     <form ref={formRef} action={formAction} noValidate className="grid gap-4">
       <FormMessage>{state.errors?.form}</FormMessage>
       <EmailField placeholder="Enter your email e.g. alex@quiznights.com" defaultValue={state.email} error={errorFor("email")} onChange={clearError("email")} />
-      <Captcha resetOn={state} onReadyChange={captcha.setReady} />
-      <SubmitButton isPending={isPending} captchaReady={captcha.ready} pendingLabel="Sending…">
+      <Captcha resetOn={state} onReadyChange={captcha.setReady} onFailedChange={captcha.setFailed} />
+      <SubmitButton isPending={isPending} captchaReady={captcha.ready} captchaFailed={captcha.failed} pendingLabel="Sending…">
         Send reset link
       </SubmitButton>
     </form>
