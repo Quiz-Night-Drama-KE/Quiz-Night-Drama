@@ -19,7 +19,7 @@ vi.mock("./actions", () => ({
   deleteOrganization: (name: string) => deleteOrganization(name),
 }));
 
-const props = { displayName: "Imali", email: "host@example.com", organizationName: "Quiz Night Drama", role: "owner" as const };
+const props = { displayName: "Imali", email: "host@example.com", organizationName: "Quiz Night Drama", role: "owner" as const, userId: "u1", hasPassword: true, usesGoogle: false };
 const section = (name: string) => screen.getByRole("region", { name });
 
 describe("AccountForms", () => {
@@ -28,7 +28,8 @@ describe("AccountForms", () => {
 
   it("summarises who is signed in and where", () => {
     render(<AccountForms {...props} />);
-    expect(screen.getByText("IM")).toBeInTheDocument();
+    // Their team avatar, the same one as on the Team page.
+    expect(document.querySelector("svg")).not.toBeNull();
     expect(screen.getAllByText("Owner").length).toBeGreaterThan(0);
   });
 
@@ -43,7 +44,6 @@ describe("AccountForms", () => {
     await userEvent.click(save);
     await waitFor(() => expect(actions.updateDisplayName.mock.calls[0][1].get("display_name")).toBe("Imali Kenyani"));
     expect(await within(section("Profile")).findByRole("status")).toHaveTextContent("Saved.");
-    expect(screen.getByText("IK")).toBeInTheDocument();
   });
 
   it("turns Save off again when the name is cleared or put back as it was", async () => {
@@ -124,14 +124,44 @@ describe("AccountForms", () => {
 
   it("lets only owners and admins rename the organization", async () => {
     const { rerender } = render(<AccountForms {...props} role="host" />);
-    expect(screen.getByLabelText("Organization name")).toHaveAttribute("readonly");
-    expect(within(section("Organization")).getByRole("button", { name: "Save" })).toBeDisabled();
-    expect(screen.getAllByText("Only an owner or admin can rename the organization.").length).toBeGreaterThan(0);
+    // Hosts see the name as text, with who can change it, and no form.
+    expect(screen.queryByLabelText("Organization name")).not.toBeInTheDocument();
+    expect(within(section("Organization")).queryByRole("button", { name: "Save" })).not.toBeInTheDocument();
+    expect(screen.getByText("Only an owner or admin can rename it.")).toBeInTheDocument();
 
     rerender(<AccountForms {...props} />);
     await userEvent.type(screen.getByLabelText("Organization name"), " Ltd");
     await userEvent.click(within(section("Organization")).getByRole("button", { name: "Save" }));
     await waitFor(() => expect(actions.updateOrganizationName.mock.calls[0][1].get("name")).toBe("Quiz Night Drama Ltd"));
+  });
+
+  it("lets someone who signs in with Google set a first password, without a current one", async () => {
+    render(<AccountForms {...props} hasPassword={false} usesGoogle />);
+    expect(screen.getByText(/You sign in with Google/)).toBeInTheDocument();
+    expect(screen.queryByLabelText("Current password")).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText("Password", { selector: "input" }), "trivia2026");
+    await userEvent.type(screen.getByLabelText("Confirm password"), "trivia2026");
+    await userEvent.click(screen.getByRole("button", { name: "Set password" }));
+    await waitFor(() => expect(actions.updatePassword.mock.calls[0][1].get("password")).toBe("trivia2026"));
+  });
+
+  it("links to each section from the top of the page", () => {
+    render(<AccountForms {...props} />);
+    const links = within(screen.getByRole("navigation", { name: "On this page" })).getAllByRole("link");
+    expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["Profile", "#profile"],
+      ["Organization", "#organization"],
+      ["Email", "#email"],
+      ["Password", "#security"],
+      ["Danger zone", "#danger"],
+    ]);
+    for (const link of links) expect(document.querySelector(link.getAttribute("href")!)).not.toBeNull();
+  });
+
+  it("puts deleting the organization last, in a Danger zone", () => {
+    render(<AccountForms {...props} />);
+    const regions = screen.getAllByRole("region").map((region) => region.getAttribute("aria-labelledby"));
+    expect(regions.at(-2)).toBe("danger-group");
   });
 
   it("hides deleting the organization from hosts", () => {

@@ -9,10 +9,10 @@ import type { FormState } from "./actions";
 
 type Action = (previous: FormState, formData: FormData) => Promise<FormState>;
 
-/** A group of related settings, e.g. "Account details" or "Security". */
+/** A group of related settings, e.g. "Account details" or "Security": a heading and a rule, no box, so cards don't nest. */
 export function SettingsGroup({ id, title, description, children }: Readonly<{ id: string; title: string; description: string; children: React.ReactNode }>) {
   return (
-    <section aria-labelledby={`${id}-group`} className="grid gap-2 rounded-lg border border-ink-200 bg-ink-50/60 px-4 pt-5 pb-2 min-[860px]:px-6">
+    <section id={id} aria-labelledby={`${id}-group`} className="scroll-mt-24 grid gap-2 border-t-2 border-ink-900 pt-5">
       <div className="grid gap-1">
         <h2 id={`${id}-group`} className="font-display text-xl font-extrabold">
           {title}
@@ -27,7 +27,7 @@ export function SettingsGroup({ id, title, description, children }: Readonly<{ i
 /** One settings section: what it is on the left, the form on the right (stacked on phones). */
 export function SettingsSection({ id, icon: Icon, title, description, children }: Readonly<{ id: string; icon: AppIcon; title: string; description: string; children: React.ReactNode }>) {
   return (
-    <section aria-labelledby={`${id}-heading`} className="grid gap-4 border-t border-ink-200 py-8 first:border-t-0 first:pt-2 min-[860px]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] min-[860px]:gap-10">
+    <section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-24 grid gap-4 border-t border-ink-200 py-8 first:border-t-0 first:pt-2 min-[860px]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] min-[860px]:gap-10">
       <div className="grid content-start gap-1.5">
         <h3 id={`${id}-heading`} className="flex items-center gap-2 font-display text-lg font-extrabold">
           <Icon aria-hidden className="size-5 text-indigo-700" />
