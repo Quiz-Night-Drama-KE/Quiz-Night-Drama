@@ -49,8 +49,12 @@ export function HelpButton({ userId, setup, className }: Readonly<HelpButtonProp
   const isTourOpen = !useIsDismissed(tourDismissedKey(userId));
   const wasClosed = useIsDismissed(SETUP_LATER_KEY) || (typeof window !== "undefined" && wasClosedThisSession());
   const [choice, setChoice] = useState<boolean | null>(null);
-  const isOpen = !isTourOpen && (choice ?? (!!setup && !wasClosed));
-  const done = setup ? doneCount(setup.state) : 0;
+  // Finishing the last step hides the checklist on the server; keep "You're all set" up until it's closed.
+  const [finished, setFinished] = useState<SetupChecklistProps | null>(null);
+  if (setup && doneCount(setup.state) === SETUP_STEP_COUNT && finished !== setup) setFinished(setup);
+  const shownSetup = setup ?? finished;
+  const isOpen = !isTourOpen && (choice ?? (!!shownSetup && !wasClosed));
+  const done = shownSetup ? doneCount(shownSetup.state) : 0;
   const router = useRouter();
   const [restoreError, setRestoreError] = useState<string>();
   const [isRestoring, startRestoring] = useTransition();
@@ -63,10 +67,11 @@ export function HelpButton({ userId, setup, className }: Readonly<HelpButtonProp
       router.refresh();
     });
   // The badge shows progress on the closed button only; open, the panel says it.
-  const hasBadge = !!setup && done < SETUP_STEP_COUNT && !isOpen;
+  const hasBadge = !!shownSetup && done < SETUP_STEP_COUNT && !isOpen;
 
   const close = () => {
     setChoice(false);
+    setFinished(null);
     closeForSession();
   };
 
@@ -95,8 +100,8 @@ export function HelpButton({ userId, setup, className }: Readonly<HelpButtonProp
           <Button variant="ghost" size="icon-sm" aria-label="Close help" className="absolute top-2.5 right-2.5" onClick={close}>
             <XIcon />
           </Button>
-          {setup ? (
-            <SetupChecklist {...setup} footer={tourLink} />
+          {shownSetup ? (
+            <SetupChecklist {...shownSetup} footer={tourLink} />
           ) : (
             <>
               <h2 className="pe-10 font-display text-lg leading-tight font-extrabold">Need a hand?</h2>

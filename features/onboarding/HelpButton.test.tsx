@@ -45,6 +45,18 @@ describe("HelpButton", () => {
     expect(toggle()).toHaveAccessibleName("Help, 1/4 setup steps done");
   });
 
+  it("keeps “You’re all set” up after the last step hides the checklist, until it's closed", async () => {
+    const ALL_DONE = { ...SETUP, state: { hasVenue: true, hasImport: true, hasTeam: true, hasNight: true } };
+    const { rerender } = render(<HelpButton userId={USER_ID} setup={SETUP} />);
+    rerender(<HelpButton userId={USER_ID} setup={ALL_DONE} />);
+    rerender(<HelpButton userId={USER_ID} setup={null} />);
+    expect(screen.getByRole("heading", { name: "You’re all set!" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Close help" }));
+    expect(help()).not.toBeInTheDocument();
+    await userEvent.click(toggle());
+    expect(screen.getByRole("heading", { name: "Need a hand?" })).toBeInTheDocument();
+  });
+
   it("waits for the welcome tour to close", () => {
     localStorage.clear();
     resetDismissalsForTests();
