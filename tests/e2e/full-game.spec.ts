@@ -26,22 +26,24 @@ async function joinAsTeam(browser: Browser, pin: string, teamName: string): Prom
 }
 
 /**
- * A new account (like a freshly made test host) is offered the welcome tour, then the setup
- * checklist. Skip both before doing anything, so neither pops up over a later click.
+ * A new account (like a freshly made test host) is shown the welcome tour, then the help panel with the setup
+ * checklist opens. Close both before doing anything, so neither covers a later click.
  */
 async function dismissFirstVisitDialogs(host: Page) {
-  for (const [name, button] of [
-    ["Welcome to Quiz Night Drama", "Skip"],
-    ["Get set up", "Later"],
-  ] as const) {
-    const dialog = host.getByRole("dialog", { name });
-    try {
-      await dialog.waitFor({ state: "visible", timeout: 5_000 });
-    } catch {
-      continue; // Already dismissed on this account.
-    }
-    await dialog.getByRole("button", { name: button, exact: true }).click();
-    await expect(dialog).toBeHidden();
+  const tour = host.getByRole("dialog").filter({ hasText: /1 of \d/ });
+  try {
+    await tour.waitFor({ state: "visible", timeout: 5_000 });
+    await tour.getByRole("button", { name: /close/i }).click();
+    await expect(tour).toBeHidden();
+  } catch {
+    // Already seen on this account.
+  }
+  const closeHelp = host.getByRole("button", { name: "Close help" });
+  try {
+    await closeHelp.waitFor({ state: "visible", timeout: 5_000 });
+    await closeHelp.click();
+  } catch {
+    // The setup checklist is finished or hidden on this account.
   }
 }
 

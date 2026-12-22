@@ -4,7 +4,8 @@ import { expectNoAxeViolations } from "./axe";
 /** Pages anyone can open, checked with axe on desktop and phone sizes. */
 const PAGES = [
   { path: "/login", heading: "Ready for tonight’s round?" },
-  { path: "/signup", heading: "Create your organization" },
+  // Sign-up is by invitation for now; the page says so (and shows the form again once sign-ups reopen).
+  { path: "/signup", heading: /Accounts are by invitation|Create your organization/ },
   { path: "/forgot-password", heading: /password/i },
   { path: "/privacy", heading: "Privacy Policy" },
   { path: "/terms", heading: "Terms of Service" },
@@ -24,8 +25,8 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
   });
 }
 
-test("sign-in and sign-up link to the legal pages", async ({ page }) => {
-  for (const path of ["/login", "/signup"]) {
+test("sign-in links to the legal pages", async ({ page }) => {
+  for (const path of ["/login"]) {
     await page.goto(path);
     await expect(page.getByText("By continuing, you agree to our")).toBeVisible();
     await expect(page.getByRole("link", { name: "Terms of Service" })).toHaveAttribute("href", "/terms");
