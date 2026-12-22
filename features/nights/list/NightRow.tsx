@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { Chip } from "@/components/ui/feedback/badge";
 import { formatLongDate } from "@/lib/nights/dates";
 import { cn } from "@/lib/utils";
 import { NightMenu } from "./NightMenu";
-import { isSelectable, NightAction, nightQuestionCount, NightStatusChip, questionCountLabel, type NightCardProps, nightHref, SelectNightBox } from "./nightCardParts";
+import { isSelectable, NightAction, nightQuestionCount, NightStatusChip, percentRightLabel, questionCountLabel, type NightCardProps, nightHref, SelectNightBox } from "./nightCardParts";
 
 /** The same night as a compact row, for the List view: date, title, venue, status and Go live on Plan. */
 export function NightRow({ night, liveGameTitle, selection }: Readonly<NightCardProps>) {
@@ -31,13 +30,14 @@ export function NightRow({ night, liveGameTitle, selection }: Readonly<NightCard
         <span className="truncate text-sm text-ink-600">{night.venue || "No venue"}</span>
       </div>
       {/* Status chip first, in a fixed-width slot, then the counts: the same columns on every row. */}
-      <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5">
-        <span className="flex w-36 shrink-0 items-center">
+      {/* Fixed slots from tablet width up, so columns line up; on phones they sit under the title. */}
+      <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 max-[640px]:basis-full max-[640px]:ps-9">
+        <span className="flex items-center min-[641px]:w-40">
           <NightStatusChip night={night} />
         </span>
-        <span className="flex w-52 shrink-0 items-center gap-1.5 whitespace-nowrap">
-          <Chip>{questionCountLabel(nightQuestionCount(night))}</Chip>
-          {night.percentCorrect !== null && night.percentCorrect !== undefined && <Chip variant="info">{night.percentCorrect}% right</Chip>}
+        <span className="text-sm whitespace-nowrap text-ink-600 tabular-nums min-[641px]:w-44">
+          {questionCountLabel(nightQuestionCount(night))}
+          {percentRightLabel(night) && `, ${percentRightLabel(night)}`}
         </span>
       </div>
       {/* Every row keeps the action's slot, so the chips line up whether or not a row has Go live. */}

@@ -26,11 +26,22 @@ export function nightHref(night: Night): string | null {
   return null;
 }
 
-/** The one status chip every night shows, in the same place: "Draft", "Live now", "Played" or "Imported". */
+const READINESS_CHIP = { neutral: "default", warning: "warning", success: "success" } as const;
+
+/**
+ * The one status chip every night shows, in the same place: "Live now", "Played" or "Imported", and for a
+ * night coming up, whether it can go live ("Ready to go live", "3 of 20 questions", "No rounds yet").
+ */
 export function NightStatusChip({ night }: Readonly<{ night: Night }>) {
   if (night.status === "live") return <Chip variant="warning">Live now</Chip>;
   if (night.status === "played") return night.imported ? <Chip variant="outline">Imported</Chip> : <Chip>Played</Chip>;
+  if (night.readiness) return <Chip variant={READINESS_CHIP[night.readiness.labelTone]}>{night.readiness.label}</Chip>;
   return <Chip>Draft</Chip>;
+}
+
+/** "62% right", in the same quiet words as a question's play record. */
+export function percentRightLabel(night: Night): string | null {
+  return night.percentCorrect === null || night.percentCorrect === undefined ? null : `${night.percentCorrect}% right`;
 }
 
 /** How many questions a night has: asked on a past night, planned on a draft (0 when it has none yet). */

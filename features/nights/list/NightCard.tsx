@@ -1,10 +1,9 @@
 import { MapPinIcon } from "@/components/icons";
 import Link from "next/link";
-import { Chip } from "@/components/ui/feedback/badge";
 import { formatLongDate } from "@/lib/nights/dates";
 import { cn } from "@/lib/utils";
 import { NightMenu } from "./NightMenu";
-import { DateTile, isSelectable, NightAction, nightQuestionCount, NightStatusChip, type NightCardProps, nightHref, SelectNightBox } from "./nightCardParts";
+import { DateTile, isSelectable, NightAction, nightQuestionCount, NightStatusChip, percentRightLabel, questionCountLabel, type NightCardProps, nightHref, SelectNightBox } from "./nightCardParts";
 
 export { DateTile, goLiveBlocker } from "./nightCardParts";
 
@@ -46,15 +45,11 @@ export function NightCard({ night, liveGameTitle, selection }: Readonly<NightCar
       </div>
       {/* Pinned to the bottom, so cards in a row end level: the question count, then Go live on drafts or % right on past nights. */}
       <div className="relative z-10 mt-auto flex min-h-14 flex-wrap items-center justify-between gap-2 border-t border-ink-100 pt-3">
-        <p className="flex items-baseline gap-1.5">
-          <b className="font-display text-[2rem] leading-none font-extrabold text-indigo-700 tabular-nums">{count}</b>
-          <span className="text-[0.9rem] text-ink-600">question{count === 1 ? "" : "s"}</span>
+        <p className="text-sm text-ink-600 tabular-nums">
+          {questionCountLabel(count)}
+          {!hasAction && percentRightLabel(night) && `, ${percentRightLabel(night)}`}
         </p>
-        {hasAction ? (
-          <NightAction night={night} liveGameTitle={liveGameTitle} />
-        ) : (
-          night.percentCorrect !== null && night.percentCorrect !== undefined && <Chip variant="info">{night.percentCorrect}% answered right</Chip>
-        )}
+        {hasAction && <NightAction night={night} liveGameTitle={liveGameTitle} />}
       </div>
     </>
   );

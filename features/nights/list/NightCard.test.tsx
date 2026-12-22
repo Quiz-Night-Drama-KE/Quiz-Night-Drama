@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 vi.mock("@/features/live/actions", () => ({ startGame: vi.fn(async () => ({})) }));
+vi.mock("../duplicateAction", () => ({ duplicateNight: vi.fn(async () => ({})) }));
 vi.mock("../actions", () => ({ deleteNights: vi.fn(async () => ({})) }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 
@@ -64,15 +65,14 @@ describe("NightCard shared structure", () => {
     const { container, rerender } = render(<NightCard night={{ ...base, venue: "", imported: false, questionCount: 20, percentCorrect: 40 }} />);
     expect(screen.getByText("No venue")).toBeInTheDocument();
     expect(screen.getByText("Played")).toBeInTheDocument();
-    expect(screen.getByText("20")).toBeInTheDocument();
-    expect(screen.getByText("40% answered right")).toBeInTheDocument();
+    expect(screen.getByText("20 questions, 40% right")).toBeInTheDocument();
     rerender(<NightCard night={{ ...base, imported: true, questionCount: 50, percentCorrect: 54 }} />);
     expect(screen.getByText("Imported")).toBeInTheDocument();
     expect(screen.queryByText("Played")).not.toBeInTheDocument();
     // The Imported chip sits with the status, above the footer divider.
     const footer = container.querySelector(".border-t");
     expect(footer).not.toHaveTextContent("Imported");
-    expect(footer).toHaveTextContent("50questions");
+    expect(footer).toHaveTextContent("50 questions, 54% right");
   });
 });
 
@@ -86,7 +86,7 @@ describe("NightGrid list view", () => {
     await userEvent.click(screen.getByRole("button", { name: "List" }));
     const row = screen.getByRole("list", { name: "Quiz nights" });
     expect(row).toHaveTextContent("4 Dec 2026");
-    expect(row).toHaveTextContent("Draft");
+    expect(row).toHaveTextContent("Ready to go live");
     expect(row).toHaveTextContent("10 questions");
     expect(screen.getByRole("link", { name: /Friday quiz/ })).toHaveAttribute("href", "/nights/d1");
     expect(screen.getByRole("button", { name: "Go live" })).toBeEnabled();

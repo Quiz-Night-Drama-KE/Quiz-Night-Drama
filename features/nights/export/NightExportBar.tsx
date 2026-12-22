@@ -123,7 +123,7 @@ export function NightExportBar({
             </DropdownMenu>
             <ConfirmDialog
               trigger={
-                <Button size="sm" variant="destructive" disabled={busy}>
+                <Button size="sm" variant="outline" className="text-danger" disabled={busy}>
                   <Trash2Icon aria-hidden />
                   Delete
                 </Button>

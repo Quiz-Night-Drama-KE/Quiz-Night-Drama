@@ -17,13 +17,15 @@ export const metadata: Metadata = { title: "Nights – Quiz Night Drama" };
 
 /** Every quiz night in one list: upcoming (drafts), live and past, whether run in the app or imported. */
 async function Nights() {
-  const [drafts, played, game] = await Promise.all([listDraftNights(), listPlayedNights(), getRunningGame()]);
+  const [drafts, played, game, venues] = await Promise.all([listDraftNights(), listPlayedNights(), getRunningGame(), listVenues()]);
   const nights = [...drafts, ...played];
+  // A night needs a venue, so with none saved the first step is adding one, not a form that can't be finished.
+  const hasVenue = venues.length > 0;
   if (!nights.length) {
-    // A night needs a venue, so with none saved the first step is adding one, not a form that can't be finished.
-    const venues = await listVenues();
-    const hasVenue = venues.length > 0;
+    // The empty state's own button is the only one, so the header leaves it out.
     return (
+      <>
+      <NightsHeader />
       <EmptyState
         title="No quiz nights yet"
         icon={EmptyLibraryIcon}
@@ -33,25 +35,32 @@ async function Nights() {
       >
         Add your first night, then go live from its card when the teams arrive.
       </EmptyState>
+      </>
     );
   }
   return (
     <>
-      <QuizNightBrowser nights={nights} liveGameTitle={game?.title ?? null} />
+      <NightsHeader actions={hasVenue ? <NewNightDialog venues={venues} /> : <AddVenueButton />} />
+      <QuizNightBrowser nights={nights} liveGameTitle={game?.title ?? null} venues={venues} />
     </>
   );
 }
 
+function NightsHeader({ actions }: Readonly<{ actions?: React.ReactNode }>) {
+  return <PageHeader title="Nights" description="Every quiz night: coming up, live and past." actions={actions} />;
+}
+
 export default function NightsPage() {
   return (
-    <>
-      <PageHeader
-        title="Nights"
-        description="Every quiz night: coming up, live and past."
-      />
-      <Suspense fallback={<ListSkeleton />}>
-        <Nights />
-      </Suspense>
-    </>
+    <Suspense
+      fallback={
+        <>
+          <NightsHeader />
+          <ListSkeleton />
+        </>
+      }
+    >
+      <Nights />
+    </Suspense>
   );
 }

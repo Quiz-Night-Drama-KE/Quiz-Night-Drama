@@ -7,6 +7,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: 
 const exportNightResults = vi.fn(async (ids: string[]) => ({ sheets: ids.map((id) => ({ id, title: id, nightDate: "2026-11-20", rows: [["x"]] })) }));
 vi.mock("../export/exportActions", () => ({ exportNightResults: (ids: string[]) => exportNightResults(ids) }));
 const deleteNights = vi.fn(async (_ids: string[]) => ({}));
+vi.mock("../duplicateAction", () => ({ duplicateNight: vi.fn(async () => ({})) }));
 vi.mock("../actions", () => ({ deleteNights: (ids: string[]) => deleteNights(ids) }));
 const saveResults = vi.fn(async () => {});
 vi.mock("../export/exportFiles", () => ({ saveResults: (...args: unknown[]) => saveResults(...(args as [])) }));
@@ -27,84 +28,94 @@ const titles = () =>
     .map((link) => link.textContent)
     .filter((text) => text !== "Resume");
 
-/** Picks a status in the Filters popover. */
-async function chooseStatus(label: string) {
-  await userEvent.click(screen.getByRole("button", { name: /^Filters/ }));
-  await userEvent.click(await screen.findByRole("combobox", { name: "Status" }));
-  await userEvent.click(await screen.findByRole("option", { name: label }));
-  await userEvent.keyboard("{Escape}");
-}
+/** Opens the Past tab. */
+const openPast = () => userEvent.click(screen.getByRole("tab", { name: /^Past/ }));
 
 describe("QuizNightBrowser", () => {
-  it("shows every night in one list, drafts and past, imported ones included, newest first", () => {
+  it("splits nights into Coming up and Past tabs, with counts", async () => {
     render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
-    expect(screen.getByRole("status")).toHaveTextContent("4 nights");
-    expect(titles()).toEqual(["Next Friday", "Last Friday", "Two weeks ago", "Old pub quiz"]);
-    // No sections: one list, each night labelled with its status; an import says so.
-    expect(screen.queryByRole("heading", { name: /Draft|Past/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Coming up (1)" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "Past (3)" })).toBeInTheDocument();
+    expect(titles()).toEqual(["Next Friday"]);
+    await openPast();
+    expect(titles()).toEqual(["Last Friday", "Two weeks ago", "Old pub quiz"]);
     expect(screen.getAllByText("Played")).toHaveLength(2);
     expect(screen.getAllByText("Imported")).toHaveLength(1);
     expect(screen.getByRole("link", { name: /Old pub quiz/ })).toHaveAttribute("href", expect.stringMatching(/\/i1$/));
-    // Search and Filters, like Questions, with the List / Cards switch at the far end of the same row.
     const search = screen.getByRole("search", { name: "Search and filter your nights" });
-    expect(within(search).getByRole("searchbox", { name: "Search by title" })).toBeInTheDocument();
+    expect(within(search).getByRole("searchbox", { name: "Search by title or venue" })).toBeInTheDocument();
     expect(within(search).getByRole("button", { name: "Filters" })).toBeInTheDocument();
     expect(within(search).getByRole("group", { name: "Show nights as" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /^(All|Upcoming|Past) \(/ })).not.toBeInTheDocument();
   });
 
-  it("narrows to drafts or past nights from Filters, counting the filter on the button", async () => {
+  it("lists nights coming up soonest first, so this week's comes before next month's", () => {
+    const later = { ...nights[0], id: "d2", title: "In March", night_date: "2027-03-05" };
+    render(<QuizNightBrowser nights={[later, nights[0]]} liveGameTitle={null} />);
+    expect(titles()).toEqual(["Next Friday", "In March"]);
+  });
+
+  it("has no Status filter: the tabs do that", async () => {
     render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
-    await chooseStatus("Draft");
-    expect(titles()).toEqual(["Next Friday"]);
-    expect(screen.getByRole("button", { name: /^Filters/ })).toHaveTextContent("1");
-    expect(screen.getByRole("button", { name: "Go live" })).toBeEnabled();
-    await chooseStatus("Past");
-    expect(titles()).toEqual(["Last Friday", "Two weeks ago", "Old pub quiz"]);
-    expect(screen.getByRole("status")).toHaveTextContent("3 nights match");
+    await userEvent.click(screen.getByRole("button", { name: /^Filters/ }));
+    expect(await screen.findByRole("combobox", { name: "Venue" })).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Status" })).not.toBeInTheDocument();
   });
 
   it("filters by date from Filters", async () => {
     render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
+    await openPast();
     await userEvent.click(screen.getByRole("button", { name: /^Filters/ }));
     await userEvent.click(await screen.findByRole("button", { name: /^Date: All dates/ }));
     await userEvent.click(await screen.findByRole("button", { name: "2025" }));
     expect(titles()).toEqual(["Old pub quiz"]);
   });
 
-  it("searches by title", async () => {
-    render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
-    await userEvent.type(screen.getByRole("searchbox", { name: "Search by title" }), "pub");
+  it("searches by title or venue", async () => {
+    render(<QuizNightBrowser nights={[{ ...nights[1], id: "v1", title: "Friday quiz", venue: "Village Market" }, ...nights]} liveGameTitle={null} />);
+    await openPast();
+    const search = screen.getByRole("searchbox", { name: "Search by title or venue" });
+    await userEvent.type(search, "pub");
     expect(titles()).toEqual(["Old pub quiz"]);
     expect(screen.getByRole("status")).toHaveTextContent("1 night match");
-    await userEvent.type(screen.getByRole("searchbox", { name: "Search by title" }), "zzz");
-    expect(screen.getByText(/No nights match that title/)).toBeInTheDocument();
+    await userEvent.clear(search);
+    await userEvent.type(search, "village");
+    expect(titles()).toEqual(["Friday quiz"]);
   });
 
-  it("explains an empty filter", async () => {
-    render(<QuizNightBrowser nights={[nights[0]]} liveGameTitle={null} />);
-    await chooseStatus("Past");
-    expect(screen.getByText(/No nights match these filters/)).toBeInTheDocument();
-  });
-
-  it("lines the status chips up in one column, whether or not a row has Go live", () => {
+  it("says nothing matched, with a way to clear the filters", async () => {
     render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
-    const rows = within(screen.getByRole("list", { name: "Quiz nights" })).getAllByRole("listitem");
-    // Each row ends with the same action slot, so the chip column starts at the same place.
-    for (const row of rows) expect(row.querySelector(".w-28")).not.toBeNull();
+    await userEvent.type(screen.getByRole("searchbox", { name: "Search by title or venue" }), "zzz");
+    expect(screen.getByText(/No nights match\. Try other words or fewer filters\./)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(titles()).toEqual(["Next Friday"]);
+  });
+
+  it("says when nothing is coming up", () => {
+    render(<QuizNightBrowser nights={nights.slice(1)} liveGameTitle={null} />);
+    expect(screen.getByText(/Nothing coming up/)).toBeInTheDocument();
+  });
+
+  it("puts question count and % right in quiet text, not chips", async () => {
+    render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
+    await openPast();
+    const row = screen.getByRole("link", { name: /Last Friday/ }).closest("li") as HTMLElement;
+    expect(row).toHaveTextContent("40 questions, 55% right");
   });
 });
 
 describe("QuizNightBrowser drafts and venues", () => {
-  it("tags every draft Draft and shows 0 questions for an empty one", () => {
-    render(<QuizNightBrowser nights={[{ id: "e1", title: "Empty night", venue: "Ballpoint", night_date: "2026-12-10", status: "draft" as const }, ...nights]} liveGameTitle={null} />);
+  it("says whether a night coming up is ready, and shows 0 questions for an empty one", () => {
+    const empty = { id: "e1", title: "Empty night", venue: "Ballpoint", night_date: "2026-12-10", status: "draft" as const, readiness: { ...readiness, questionCount: 0, label: "No rounds yet", labelTone: "neutral" as const } };
+    render(<QuizNightBrowser nights={[empty, ...nights]} liveGameTitle={null} />);
     const row = screen.getByRole("link", { name: /Empty night/ }).closest("li") as HTMLElement;
-    expect(row).toHaveTextContent("Draft");
+    expect(row).toHaveTextContent("No rounds yet");
     expect(row).toHaveTextContent("0 questions");
+    expect(screen.getByRole("link", { name: /Next Friday/ }).closest("li")).toHaveTextContent("Ready to go live");
   });
 
   it("filters by venue, including nights with none", async () => {
     render(<QuizNightBrowser nights={[{ ...nights[1], id: "b1", title: "At Ballpoint", venue: "Ballpoint" }, ...nights]} liveGameTitle={null} />);
+    await openPast();
     await userEvent.click(screen.getByRole("button", { name: /^Filters/ }));
     await userEvent.click(await screen.findByRole("combobox", { name: "Venue" }));
     await userEvent.click(await screen.findByRole("option", { name: "Ballpoint" }));
@@ -115,27 +126,15 @@ describe("QuizNightBrowser drafts and venues", () => {
 describe("QuizNightBrowser with a night live", () => {
   const live = { id: "l1", title: "Tonight", venue: "", night_date: "2026-11-25", status: "live" as const, readiness };
 
-  it("keeps the live night at the top of the list with Resume instead of Go live, and a Live now filter", async () => {
-    render(<QuizNightBrowser nights={[live, nights[0]]} liveGameTitle="Tonight" />);
+  it("keeps the live night at the top of Coming up with Resume instead of Go live", () => {
+    render(<QuizNightBrowser nights={[nights[0], live]} liveGameTitle="Tonight" />);
     expect(titles()).toEqual(["Tonight", "Next Friday"]);
     expect(screen.getByRole("link", { name: "Resume" })).toHaveAttribute("href", "/live/game");
     expect(screen.getByRole("link", { name: /Tonight/ })).toHaveAttribute("href", "/nights/l1");
-    // The live night has no Go live; the draft's is disabled, with why printed under it.
     const goLive = screen.getByRole("button", { name: "Go live" });
     expect(goLive).toBeDisabled();
     expect(goLive).toHaveAccessibleDescription(/Tonight is live right now\. Only one night can run at a time: resume or end it first\./);
     expect(screen.getAllByText(/is live right now/)).toHaveLength(1);
-
-    await chooseStatus("Live now");
-    expect(titles()).toEqual(["Tonight"]);
-  });
-
-  it("has no Live now filter when nothing is live", async () => {
-    render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
-    await userEvent.click(screen.getByRole("button", { name: /^Filters/ }));
-    await userEvent.click(await screen.findByRole("combobox", { name: "Status" }));
-    expect(await screen.findByRole("option", { name: "Draft" })).toBeInTheDocument();
-    expect(screen.queryByRole("option", { name: "Live now" })).not.toBeInTheDocument();
   });
 });
 
@@ -144,71 +143,65 @@ describe("QuizNightBrowser selection and export", () => {
 
   it("gives every night but the live one a tick box in the list and on cards", async () => {
     render(<QuizNightBrowser nights={[{ id: "l1", title: "Tonight", venue: "", night_date: "2026-11-25", status: "live" as const, readiness }, ...nights]} liveGameTitle="Tonight" />);
-    expect(box("Last Friday")).toBeInTheDocument();
     expect(box("Next Friday")).toBeInTheDocument();
     expect(box("Tonight")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Actions for Tonight" })).not.toBeInTheDocument();
-    // What exporting covers sits behind an info icon, not in a line of text.
+    await openPast();
+    expect(box("Last Friday")).toBeInTheDocument();
     expect(screen.queryByText("Only past nights have results to export.")).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "About exporting results" }));
     expect(await screen.findByText("Only past nights have results to export.")).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
     await userEvent.click(screen.getByRole("button", { name: "Cards" }));
     expect(box("Two weeks ago")).toBeInTheDocument();
-    expect(box("Tonight")).not.toBeInTheDocument();
   });
 
-  it("shows the actions in the list's header once a night is ticked, selects all nights, and clears", async () => {
+  it("shows the actions in the list's header once a night is ticked, selects all in the tab, and clears", async () => {
     render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
-    expect(screen.queryByText(/selected$/)).not.toBeInTheDocument();
+    await openPast();
     expect(screen.queryByRole("button", { name: "Export" })).not.toBeInTheDocument();
     await userEvent.click(box("Last Friday")!);
     expect(screen.getByText("1 selected")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Export" })).toBeEnabled();
-
     await userEvent.click(screen.getByRole("checkbox", { name: "Select all nights" }));
-    expect(screen.getByText("4 selected")).toBeInTheDocument();
+    expect(screen.getByText("3 selected")).toBeInTheDocument();
     expect(box("Old pub quiz")).toBeChecked();
-
     await userEvent.click(screen.getByRole("button", { name: "Clear" }));
-    expect(screen.queryByText(/selected$/)).not.toBeInTheDocument();
     expect(box("Last Friday")).not.toBeChecked();
   });
 
   it("selects every night, on later pages too", async () => {
     const many = Array.from({ length: 14 }, (_, index) => ({ ...nights[1], id: `n${index}`, title: `Night ${index}`, night_date: `2026-10-${String(index + 1).padStart(2, "0")}` }));
     render(<QuizNightBrowser nights={many} liveGameTitle={null} />);
+    await openPast();
     await userEvent.click(screen.getByRole("checkbox", { name: "Select all nights" }));
     expect(screen.getByText("14 selected")).toBeInTheDocument();
   });
 
   it("exports the ticked nights as Excel or CSV", async () => {
     render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
+    await openPast();
     await userEvent.click(box("Last Friday")!);
     await userEvent.click(box("Old pub quiz")!);
     await userEvent.click(screen.getByRole("button", { name: "Export" }));
     await userEvent.click(await screen.findByRole("menuitem", { name: "Export as CSV" }));
     expect(exportNightResults).toHaveBeenCalledWith(["p1", "i1"]);
     expect(saveResults).toHaveBeenCalledWith(expect.arrayContaining([expect.objectContaining({ id: "p1" })]), "csv");
-
     await userEvent.click(screen.getByRole("button", { name: "Export" }));
     await userEvent.click(await screen.findByRole("menuitem", { name: "Export as Excel" }));
     expect(saveResults).toHaveBeenLastCalledWith(expect.any(Array), "xlsx");
   });
 
-  it("exports only the past nights ticked, and has nothing to export for drafts alone", async () => {
+  it("has nothing to export for nights coming up alone", async () => {
     render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
     await userEvent.click(box("Next Friday")!);
     expect(screen.getByRole("button", { name: "Export" })).toBeDisabled();
-    await userEvent.click(box("Last Friday")!);
-    await userEvent.click(screen.getByRole("button", { name: "Export" }));
-    await userEvent.click(await screen.findByRole("menuitem", { name: "Export as CSV" }));
-    expect(exportNightResults).toHaveBeenLastCalledWith(["p1"]);
   });
 
-  it("deletes the ticked nights, with their questions, after asking", async () => {
+  it("deletes the ticked nights, across tabs, after asking", async () => {
     render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
     await userEvent.click(box("Next Friday")!);
+    await openPast();
     await userEvent.click(box("Last Friday")!);
     await userEvent.click(screen.getByRole("button", { name: "Delete" }));
     const confirm = await screen.findByRole("alertdialog", { name: "Delete 2 nights?" });
@@ -219,6 +212,7 @@ describe("QuizNightBrowser selection and export", () => {
 
   it("deletes one night from its ⋮ menu", async () => {
     render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
+    await openPast();
     await userEvent.click(screen.getByRole("button", { name: "Actions for Last Friday" }));
     await userEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
     const confirm = await screen.findByRole("alertdialog", { name: "Delete “Last Friday”?" });
@@ -227,9 +221,20 @@ describe("QuizNightBrowser selection and export", () => {
     expect(deleteNights).toHaveBeenLastCalledWith(["p1"]);
   });
 
+  it("duplicates a night from its ⋮ menu, starting from the same venue", async () => {
+    render(<QuizNightBrowser nights={[{ ...nights[1], venue: "Kilimani" }]} liveGameTitle={null} venues={[{ id: "v1", name: "Kilimani" } as never]} />);
+    await openPast();
+    await userEvent.click(screen.getByRole("button", { name: "Actions for Last Friday" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Duplicate" }));
+    const dialog = await screen.findByRole("dialog", { name: "Duplicate “Last Friday”" });
+    expect(within(dialog).getByRole("combobox", { name: /Venue/ })).toHaveValue("Kilimani");
+    expect(within(dialog).getByRole("button", { name: "Duplicate night" })).toBeInTheDocument();
+  });
+
   it("shows why an export failed", async () => {
     exportNightResults.mockResolvedValueOnce({ error: "The results couldn’t be loaded. Try again." } as never);
     render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
+    await openPast();
     await userEvent.click(box("Last Friday")!);
     await userEvent.click(screen.getByRole("button", { name: "Export" }));
     await userEvent.click(await screen.findByRole("menuitem", { name: "Export as CSV" }));

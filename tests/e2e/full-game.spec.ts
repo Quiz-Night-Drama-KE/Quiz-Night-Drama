@@ -54,10 +54,11 @@ async function chooseQuestionType(host: Page, editor: Locator, type: string) {
   await expect(editor.getByRole("combobox", { name: "Question type" })).toContainText(type);
 }
 
-/** Opens this run's night from Nights, searching by its unique venue (earlier runs may fill the first page). */
-async function openNight(host: Page, venue: string) {
+/** Opens this run's night from Nights (Coming up, or Past once played), searching by its unique venue. */
+async function openNight(host: Page, venue: string, tab: "Coming up" | "Past" = "Coming up") {
   await host.goto("/nights");
-  await host.getByLabel("Search by title").fill(venue);
+  await host.getByRole("tab", { name: new RegExp(`^${tab}`) }).click();
+  await host.getByLabel("Search by title or venue").fill(venue);
   await host.getByRole("link", { name: new RegExp(venue) }).first().click();
   // A draft shows its Rounds; a played night shows its results. Both carry the night's title.
   await expect(host.getByRole("heading", { level: 1, name: new RegExp(venue) })).toBeVisible();
@@ -238,7 +239,7 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
   });
 
   await test.step("the night is in Nights; delete it to clean up", async () => {
-    await openNight(host, venue);
+    await openNight(host, venue, "Past");
     await expect(host.getByText("What is the capital of Kenya?")).toBeVisible();
     await host.getByRole("button", { name: "Delete quiz" }).click();
     await host.getByRole("alertdialog").getByRole("button", { name: "Delete quiz" }).click();
