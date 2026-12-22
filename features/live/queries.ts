@@ -8,7 +8,8 @@ import type { GamePhase, RevealStep } from "@/lib/live/state";
 import { fromQuestionColumns } from "@/lib/questions/storage";
 import { maxPointsOf } from "@/lib/questions/music";
 import { selectAllPages } from "./actions/liveActionHelpers";
-import { type GameAnswer, type GameDispute, type GameTeam, type HostGame, secondsLeft } from "./hostGameTypes";
+import { gameStage } from "@/lib/live/gameStage";
+import { type GameAnswer, type GameDispute, type GameTeam, type HostGame, type RunningGameSummary, secondsLeft } from "./hostGameTypes";
 
 export * from "./hostGameTypes";
 
@@ -125,17 +126,19 @@ export async function getRunningGame(): Promise<HostGame | null> {
  * The title of the night the host's organization is running now, or null when nothing is live.
  * Only one game runs at a time. Cached per request: the header asks from more than one place.
  */
-export const runningGameTitle = cache(async (): Promise<string | null> => {
+export const runningGameTitle = cache(async (): Promise<RunningGameSummary | null> => {
   await connection();
   const host = await getHost();
   if (!host) return null;
   const { data } = await host.supabase
     .from("games")
-    .select("nights!games_night_id_org_id_fkey(title)")
+    .select("night_id, phase, current_round, nights!games_night_id_org_id_fkey(title)")
     .eq("org_id", host.orgId)
     .neq("phase", "closed")
     .limit(1)
     .maybeSingle();
   if (!data) return null;
-  return data.nights?.title || "Quiz night";
+  const { count } = await host.supabase.from("rounds").select("id", { count: "exact", head: true }).eq("night_id", data.night_id);
+  return { title: data.nights?.title || "Quiz night", stage: gameStage(data.phase, data.current_round, count ?? 0) };
 });
+

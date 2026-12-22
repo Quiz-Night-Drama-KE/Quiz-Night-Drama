@@ -9,6 +9,7 @@ import { SiteFooter } from "@/features/shell/SiteFooter";
 import { CurrentHelpButton } from "@/features/onboarding/CurrentHelpButton";
 import { CurrentWelcomeTour } from "@/features/onboarding/CurrentWelcomeTour";
 import { LiveGameStatus } from "@/features/shell/nav/LiveGameStatus";
+import { HiddenOnLivePage } from "@/features/shell/nav/HiddenOnLivePage";
 import { TabBar, TabBarLinks, TopNav, TopNavLinks } from "@/features/shell/nav/MainNav";
 
 /** The signed-in app. The proxy sends signed-out visitors to /login before they get here. */
@@ -35,14 +36,16 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
           <Suspense fallback={null}>
             <LiveGameStatus layout="header" />
           </Suspense>
-          <Suspense fallback={null}>
-            <CurrentCreateMenu variant="button" />
-          </Suspense>
+          <HiddenOnLivePage>
+            <Suspense fallback={null}>
+              <CurrentCreateMenu variant="button" />
+            </Suspense>
+          </HiddenOnLivePage>
           <Suspense fallback={<span className="size-9 rounded-full bg-ink-100" />}>
             <CurrentAccount />
           </Suspense>
         </div>
-        {/* Phones: the running game gets its own row under the header. */}
+        {/* Phones: the running game gets its own magenta bar under the header. */}
         <Suspense fallback={null}>
           <LiveGameStatus layout="strip" />
         </Suspense>
@@ -55,18 +58,23 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
       </main>
       {/* On phones the fixed tab bar and Create button cover the bottom of the screen, so the footer clears them; laptops have neither. */}
       <SiteFooter className="px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] min-[860px]:pb-2" />
-      <Suspense fallback={null}>
-        <CurrentHelpButton className="bottom-[calc(5.4rem+env(safe-area-inset-bottom))] min-[860px]:bottom-6" />
-      </Suspense>
+      {/* The host controls are a focused mode: no help, Create or tabs while a night is running there. */}
+      <HiddenOnLivePage>
+        <Suspense fallback={null}>
+          <CurrentHelpButton className="bottom-[calc(5.4rem+env(safe-area-inset-bottom))] min-[860px]:bottom-6" />
+        </Suspense>
+      </HiddenOnLivePage>
       <Suspense fallback={null}>
         <CurrentWelcomeTour />
       </Suspense>
-      <Suspense fallback={null}>
-        <CurrentCreateMenu variant="fab" />
-      </Suspense>
-      <Suspense fallback={<TabBarLinks pathname="" />}>
-        <TabBar />
-      </Suspense>
+      <HiddenOnLivePage>
+        <Suspense fallback={null}>
+          <CurrentCreateMenu variant="fab" />
+        </Suspense>
+        <Suspense fallback={<TabBarLinks pathname="" />}>
+          <TabBar />
+        </Suspense>
+      </HiddenOnLivePage>
     </div>
     </UnsavedChangesProvider>
   );

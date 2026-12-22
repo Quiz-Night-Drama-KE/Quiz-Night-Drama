@@ -48,3 +48,6 @@ export type HostGame = {
   /** Every marked round's results, per team and question. */
   roundResults: RoundResults[];
 };
+
+/** The running game for the header: its night's title and where it is ("Lobby", "Round 2 of 4", "The break"). */
+export type RunningGameSummary = { title: string; stage: string };
