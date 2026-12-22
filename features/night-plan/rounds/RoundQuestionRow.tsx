@@ -1,7 +1,8 @@
 "use client";
 
-import { CheckIcon, Trash2Icon } from "@/components/icons";
+import { Trash2Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { CorrectAnswer } from "@/features/questions/CorrectAnswer";
 import { Chip } from "@/components/ui/feedback/badge";
 import { ConfirmDialog } from "@/components/ui/dialogs/confirm-dialog";
 import { Tooltip } from "@/components/ui/popovers/tooltip";
@@ -56,11 +57,7 @@ export function RoundQuestionRow({
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-600">
               {/* The answer leads, as in the question library; the round says how many wait for review. */}
               {answer && (
-                <span className="inline-flex min-w-0 items-center gap-1 font-medium text-ink-900">
-                  <CheckIcon aria-hidden className="size-4 shrink-0 text-success" />
-                  <span className="sr-only">Answer: </span>
-                  <span className="min-w-0">{answer}</span>
-                </span>
+                <CorrectAnswer>{answer}</CorrectAnswer>
               )}
               {outOfDate && <Chip variant="warning">May be out of date</Chip>}
             </span>

@@ -1,6 +1,7 @@
 "use client";
 
-import { CheckIcon, TagIcon } from "@/components/icons";
+import { TagIcon } from "@/components/icons";
+import { CorrectAnswer } from "@/features/questions/CorrectAnswer";
 import { Chip } from "@/components/ui/feedback/badge";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialogs/dialog";
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@/components/ui/popovers/popover";
@@ -33,11 +34,7 @@ export function QuestionMeta({ item }: Readonly<{ item: LibraryItem }>) {
   return (
     <>
       {/* The answer is what a host checks, so it leads, in the text colour; topic and play record stay quiet. */}
-      <span className="inline-flex min-w-0 items-center gap-1 font-medium text-ink-900">
-        <CheckIcon aria-hidden className="size-4 shrink-0 text-success" />
-        <span className="sr-only">Answer: </span>
-        <span className="truncate">{item.answer}</span>
-      </span>
+      <CorrectAnswer className="[&>span:last-child]:truncate">{item.answer}</CorrectAnswer>
       <span className="inline-flex items-center gap-1">
         <TagIcon aria-hidden className="size-4 shrink-0" />
         {item.topic ?? "No topic"}

@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckIcon } from "@/components/icons";
+import { CorrectAnswer } from "@/features/questions/CorrectAnswer";
 import { Chip } from "@/components/ui/feedback/badge";
 import { Checkbox } from "@/components/ui/inputs/checkbox";
 import { ListPanel, ListPanelHeader } from "@/components/ui/layout/list-panel";
@@ -80,11 +80,7 @@ function ResultRow({
           <span className="font-semibold">{item.text}</span>
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-600">
             {/* The answer leads, as in the question library; chips go last. */}
-            <span className="inline-flex min-w-0 items-center gap-1 font-medium text-ink-900">
-              <CheckIcon aria-hidden className="size-4 shrink-0 text-success" />
-              <span className="sr-only">Answer: </span>
-              <span className="min-w-0">{item.answer}</span>
-            </span>
+            <CorrectAnswer>{item.answer}</CorrectAnswer>
             {item.difficulty && (
               <Chip>{DIFFICULTY_LABELS[item.difficulty]}</Chip>
             )}
