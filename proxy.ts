@@ -17,6 +17,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Skip static files, images and Sentry's error-report tunnel (it must reach Sentry untouched).
-    "/((?!monitoring|_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|.*[.](?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!monitoring|_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|.*[.](?:svg|png|jpg|jpeg|gif|webp|html)$).*)",
   ],
 };
