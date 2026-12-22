@@ -5,13 +5,15 @@ import type { LibraryItem, LibraryPage } from "@/features/question-bank/types";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), replace: vi.fn() }), usePathname: () => "/questions" }));
-vi.mock("@/features/question-bank/queries", () => ({ LIBRARY_PAGE_SIZE: 20, listLibraryQuestions: vi.fn() }));
+vi.mock("@/features/question-bank/queries", () => ({ LIBRARY_PAGE_SIZE: 20, listLibraryQuestions: vi.fn(), countLibraryViews: vi.fn() }));
 vi.mock("@/features/question-bank/tagging/overviewActions", () => ({ getBankOverview: vi.fn() }));
 vi.mock("@/features/question-bank/libraryData/libraryActions", () => ({ updateLibraryQuestion: vi.fn(), keepLibraryQuestion: vi.fn(), deleteLibraryQuestion: vi.fn() }));
+vi.mock("@/features/question-bank/libraryData/deleteActions", () => ({ deleteLibraryQuestion: vi.fn(), deleteLibraryQuestions: vi.fn() }));
+vi.mock("@/features/question-bank/tagging/recheckActions", () => ({ recheckLibraryQuestions: vi.fn() }));
 vi.mock("@/features/night-plan/questionActions", () => ({ applyTimelessRewrite: vi.fn() }));
 vi.mock("@/features/import/ImportDialog", () => ({ ImportDialog: () => <button type="button">Import past quizzes</button> }));
 
-const { listLibraryQuestions } = await import("@/features/question-bank/queries");
+const { countLibraryViews, listLibraryQuestions } = await import("@/features/question-bank/queries");
 const { getBankOverview } = await import("@/features/question-bank/tagging/overviewActions");
 const QuestionsPage = (await import("./page")).default;
 
@@ -52,6 +54,7 @@ async function renderPage(params: Record<string, string> = {}) {
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(getBankOverview).mockResolvedValue(overview);
+  vi.mocked(countLibraryViews).mockResolvedValue({ all: 45, outOfDate: 2, archived: 0 });
 });
 
 describe("Questions page", () => {
@@ -60,23 +63,21 @@ describe("Questions page", () => {
     await renderPage();
     expect(screen.getByRole("heading", { level: 1, name: "Questions" })).toBeInTheDocument();
     expect(screen.getAllByRole("listitem").some((row) => row.textContent?.includes("Question a"))).toBe(true);
-    expect(screen.getByRole("status")).toHaveTextContent("45 questions");
+    expect(screen.getAllByRole("status").some((status) => status.textContent === "45 questions")).toBe(true);
     expect(screen.getByRole("navigation", { name: "Pages of questions" })).toBeInTheDocument();
   });
 
-  it("numbers questions on from the earlier pages and drops the bank tip", async () => {
+  it("shows the views as tabs with their counts, and drops the bank tip", async () => {
     vi.mocked(listLibraryQuestions).mockResolvedValue(page({ items: [item("a"), item("b")], total: 45, page: 2, pageCount: 3 }));
     await renderPage({ page: "2" });
-    const rows = screen.getAllByRole("listitem").filter((row) => row.textContent?.includes("Question "));
-    expect(rows[0]).toHaveTextContent("21.Question a");
-    expect(rows[1]).toHaveTextContent("22.Question b");
+    expect(screen.getByRole("tab", { name: "May be out of date (2)" })).toBeInTheDocument();
     expect(screen.queryByText("Your question bank")).not.toBeInTheDocument();
   });
 
   it("reads the filters and page from the address", async () => {
     vi.mocked(listLibraryQuestions).mockResolvedValue(page({ items: [item("a")], total: 1 }));
-    await renderPage({ q: "nairobi", outdated: "1", page: "2" });
-    expect(listLibraryQuestions).toHaveBeenCalledWith({ keyword: "nairobi", outOfDate: true }, 2);
+    await renderPage({ q: "nairobi", outdated: "1", sort: "hardest", page: "2" });
+    expect(listLibraryQuestions).toHaveBeenCalledWith({ keyword: "nairobi", outOfDate: true, sort: "hardest" }, 2);
   });
 
   it("shows a calm empty state with a retry, not the error page, when the questions can't load", async () => {
@@ -90,7 +91,8 @@ describe("Questions page", () => {
   });
 
   it("keeps a way to the archived questions when every question is archived", async () => {
-    vi.mocked(listLibraryQuestions).mockImplementation(async (filters) => (filters.archived ? page({ items: [item("a")], total: 7 }) : page({})));
+    vi.mocked(listLibraryQuestions).mockResolvedValue(page({}));
+    vi.mocked(countLibraryViews).mockResolvedValue({ all: 0, outOfDate: 0, archived: 7 });
     await renderPage();
     expect(screen.queryByRole("heading", { name: "No questions yet" })).not.toBeInTheDocument();
     expect(screen.getByRole("search")).toBeInTheDocument();
@@ -100,6 +102,7 @@ describe("Questions page", () => {
 
   it("explains an empty library and links to importing past quizzes", async () => {
     vi.mocked(listLibraryQuestions).mockResolvedValue(page({}));
+    vi.mocked(countLibraryViews).mockResolvedValue({ all: 0, outOfDate: 0, archived: 0 });
     await renderPage();
     expect(screen.getByRole("heading", { name: "No questions yet" })).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "Import past quizzes" })).toHaveLength(1);
@@ -120,6 +123,12 @@ describe("Questions page", () => {
     await renderPage();
     expect(screen.queryByText("AI is tidying up your older questions")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Sort with AI|Check for out-of-date/ })).not.toBeInTheDocument();
+  });
+
+  it("says when nothing is out of date", async () => {
+    vi.mocked(listLibraryQuestions).mockResolvedValue(page({}));
+    await renderPage({ outdated: "1" });
+    expect(screen.getByText("Nothing looks out of date right now.")).toBeInTheDocument();
   });
 
   it("shows the same retry state when the overview can't load", async () => {

@@ -10,24 +10,28 @@ const actions = {
   updateLibraryQuestion: vi.fn(),
   keepLibraryQuestion: vi.fn(),
   deleteLibraryQuestion: vi.fn(),
-  archiveLibraryQuestion: vi.fn(),
   restoreLibraryQuestion: vi.fn(),
-  archiveManyLibraryQuestions: vi.fn(),
   restoreManyLibraryQuestions: vi.fn(),
-  deleteArchivedQuestions: vi.fn(),
+  keepManyLibraryQuestions: vi.fn(),
+  deleteManyLibraryQuestions: vi.fn(),
+  recheckLibraryQuestions: vi.fn(),
   selectAllLibraryQuestions: vi.fn(),
   applyTimelessRewrite: vi.fn(),
 };
 vi.mock("../libraryData/libraryActions", () => ({
   updateLibraryQuestion: (...args: unknown[]) => actions.updateLibraryQuestion(...args),
   keepLibraryQuestion: (...args: unknown[]) => actions.keepLibraryQuestion(...args),
-  deleteLibraryQuestion: (...args: unknown[]) => actions.deleteLibraryQuestion(...args),
-  archiveLibraryQuestion: (...args: unknown[]) => actions.archiveLibraryQuestion(...args),
+  keepLibraryQuestions: (...args: unknown[]) => actions.keepManyLibraryQuestions(...args),
   restoreLibraryQuestion: (...args: unknown[]) => actions.restoreLibraryQuestion(...args),
-  archiveLibraryQuestions: (...args: unknown[]) => actions.archiveManyLibraryQuestions(...args),
   restoreLibraryQuestions: (...args: unknown[]) => actions.restoreManyLibraryQuestions(...args),
-  deleteArchivedQuestions: (...args: unknown[]) => actions.deleteArchivedQuestions(...args),
   selectAllLibraryQuestions: (...args: unknown[]) => actions.selectAllLibraryQuestions(...args),
+}));
+vi.mock("../libraryData/deleteActions", () => ({
+  deleteLibraryQuestion: (...args: unknown[]) => actions.deleteLibraryQuestion(...args),
+  deleteLibraryQuestions: (...args: unknown[]) => actions.deleteManyLibraryQuestions(...args),
+}));
+vi.mock("../tagging/recheckActions", () => ({
+  recheckLibraryQuestions: (...args: unknown[]) => actions.recheckLibraryQuestions(...args),
 }));
 vi.mock("@/features/night-plan/questionActions", () => ({
   applyTimelessRewrite: (...args: unknown[]) => actions.applyTimelessRewrite(...args),
@@ -78,10 +82,10 @@ beforeEach(() => {
   actions.updateLibraryQuestion.mockResolvedValue({});
   actions.keepLibraryQuestion.mockResolvedValue({});
   actions.deleteLibraryQuestion.mockResolvedValue({});
-  actions.archiveLibraryQuestion.mockResolvedValue({});
   actions.restoreLibraryQuestion.mockResolvedValue({});
-  actions.archiveManyLibraryQuestions.mockResolvedValue({});
   actions.restoreManyLibraryQuestions.mockResolvedValue({});
+  actions.keepManyLibraryQuestions.mockResolvedValue({});
+  actions.deleteManyLibraryQuestions.mockResolvedValue({});
   actions.applyTimelessRewrite.mockResolvedValue({});
 });
 
@@ -107,17 +111,17 @@ async function chooseType(name: string, scope: { getByRole: typeof screen.getByR
 }
 
 describe("LibraryQuestionList rows", () => {
-  it("shows a compact row: number, text, type, topic, answer and an out-of-date chip", () => {
+  it("shows a compact row: text, type, topic, answer and an out-of-date chip", () => {
     render(<LibraryQuestionList items={[item(), flagged]} topics={topics} />);
     const rows = screen.getAllByRole("listitem");
     expect(rows).toHaveLength(2);
-    expect(rows[0]).toHaveTextContent("1.What is the capital of Kenya?");
+    expect(rows[0]).toHaveTextContent("What is the capital of Kenya?");
     expect(rows[0]).toHaveTextContent("Geography");
     expect(rows[0]).toHaveTextContent("Type answer");
     expect(rows[0]).toHaveTextContent("Answer: Nairobi");
     expect(within(rows[0]).getByText("Answer:", { exact: false })).toHaveClass("sr-only");
     expect(rows[0]).not.toHaveTextContent("May be out of date");
-    expect(rows[1]).toHaveTextContent("2.Who is the current president of Kenya?");
+    expect(rows[1]).toHaveTextContent("Who is the current president of Kenya?");
     expect(rows[1]).toHaveTextContent("May be out of date");
     expect(rows[1]).not.toHaveTextContent("Office holders change.");
     expect(rows[1]).not.toHaveTextContent("Who became president of Kenya in 2022?");
@@ -167,20 +171,33 @@ describe("LibraryQuestionList rows", () => {
     expect(dialog).toHaveTextContent("Not measured yet");
   });
 
-  it("carries the numbering on from the start number, for later pages", () => {
-    render(<LibraryQuestionList items={[item(), flagged]} topics={topics} startNumber={21} />);
+  it("leaves numbers off the rows, and shows how often each was asked and how many got it right", () => {
+    render(<LibraryQuestionList items={[item({ timesPlayed: 3, percentCorrect: 62 }), flagged]} topics={topics} />);
     const rows = screen.getAllByRole("listitem");
-    expect(rows[0]).toHaveTextContent("21.What is");
-    expect(rows[1]).toHaveTextContent("22.Who is");
+    expect(rows[0]).not.toHaveTextContent(/^\d+\./);
+    expect(rows[0]).toHaveTextContent("Asked 3 times, 62% right");
   });
 
-  it("keeps Edit and Archive in a menu per row, not as buttons", async () => {
+  it("names the type only when it isn't Button, since nearly every imported question is", () => {
+    render(<LibraryQuestionList items={[item({ type: "button" }), item({ id: "q2", type: "typeanswer" })]} topics={topics} />);
+    const rows = screen.getAllByRole("listitem");
+    expect(rows[0]).not.toHaveTextContent("Button");
+    expect(rows[1]).toHaveTextContent("Type answer");
+  });
+
+  it("opens Edit from the question itself", async () => {
     render(<LibraryQuestionList items={[item()]} topics={topics} />);
-    expect(screen.queryByRole("button", { name: /^(Edit|Archive)/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "What is the capital of Kenya?" }));
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("keeps Edit and Delete in a menu per row, with no Archive", async () => {
+    render(<LibraryQuestionList items={[item()]} topics={topics} />);
+    expect(screen.queryByRole("button", { name: /^(Edit|Delete)/ })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Actions for “What is the capital of Kenya?”" }));
     expect(await screen.findByRole("menuitem", { name: "Edit" })).toBeInTheDocument();
-    expect(screen.getByRole("menuitem", { name: "Archive" })).toBeInTheDocument();
-    expect(screen.queryByRole("menuitem", { name: "Delete" })).not.toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "Delete" })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Archive" })).not.toBeInTheDocument();
   });
 
   it("names a long question's menu after its start", () => {
@@ -371,7 +388,7 @@ describe("selecting several", () => {
   it("shows no bulk actions until something is selected", () => {
     render(<LibraryQuestionList items={[item(), second]} topics={topics} />);
     expect(screen.getByText("Select all on this page")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Archive" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
   });
 
   it("counts the selection, selects all on the page and clears", async () => {
@@ -385,35 +402,63 @@ describe("selecting several", () => {
     expect(screen.getByRole("checkbox", { name: "Select “What is the capital of Kenya?”" })).not.toBeChecked();
   });
 
-  it("archives everything selected after one confirmation", async () => {
+  it("deletes everything selected after one confirmation", async () => {
     render(<LibraryQuestionList items={[item(), second]} topics={topics} />);
     await userEvent.click(screen.getByRole("checkbox", { name: "Select all on this page" }));
-    await userEvent.click(screen.getByRole("button", { name: "Archive" }));
-    const dialog = await screen.findByRole("alertdialog", { name: "Archive 2 questions?" });
-    expect(actions.archiveManyLibraryQuestions).not.toHaveBeenCalled();
-    await userEvent.click(within(dialog).getByRole("button", { name: "Archive 2 questions" }));
-    await waitFor(() => expect(actions.archiveManyLibraryQuestions).toHaveBeenCalledWith(["q1", "q3"]));
+    await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Delete 2 questions?" });
+    expect(dialog).toHaveTextContent("can’t undo");
+    expect(actions.deleteManyLibraryQuestions).not.toHaveBeenCalled();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Delete 2 questions" }));
+    await waitFor(() => expect(actions.deleteManyLibraryQuestions).toHaveBeenCalledWith(["q1", "q3"]));
     await waitFor(() => expect(refresh).toHaveBeenCalled());
     expect(screen.getByText("Select all on this page")).toBeInTheDocument();
   });
 
-  it("archives nothing when the confirmation is cancelled, and keeps the selection", async () => {
+  it("deletes nothing when the confirmation is cancelled, and keeps the selection", async () => {
     render(<LibraryQuestionList items={[item(), second]} topics={topics} />);
     await userEvent.click(screen.getByRole("checkbox", { name: "Select “Which river flows through Cairo?”" }));
-    await userEvent.click(screen.getByRole("button", { name: "Archive" }));
-    await userEvent.click(within(await screen.findByRole("alertdialog", { name: "Archive 1 question?" })).getByRole("button", { name: "Cancel" }));
-    expect(actions.archiveManyLibraryQuestions).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+    await userEvent.click(within(await screen.findByRole("alertdialog", { name: "Delete 1 question?" })).getByRole("button", { name: "Cancel" }));
+    expect(actions.deleteManyLibraryQuestions).not.toHaveBeenCalled();
     expect(screen.getByText("1 selected")).toBeInTheDocument();
   });
 
-  it("keeps the dialog and selection when the bulk archive fails", async () => {
-    actions.archiveManyLibraryQuestions.mockResolvedValue({ error: "The questions couldn’t be archived. Try again." });
+  it("keeps the dialog and selection when the bulk delete fails", async () => {
+    actions.deleteManyLibraryQuestions.mockResolvedValue({ error: "The questions couldn’t be deleted. Try again." });
     render(<LibraryQuestionList items={[item(), second]} topics={topics} />);
     await userEvent.click(screen.getByRole("checkbox", { name: "Select all on this page" }));
-    await userEvent.click(screen.getByRole("button", { name: "Archive" }));
-    await userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Archive 2 questions" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("couldn’t be archived");
+    await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+    await userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Delete 2 questions" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("couldn’t be deleted");
     expect(refresh).not.toHaveBeenCalled();
+    expect(screen.getByText("2 selected")).toBeInTheDocument();
+  });
+
+  it("marks everything selected as up to date", async () => {
+    render(<LibraryQuestionList items={[item(), second]} topics={topics} />);
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select all on this page" }));
+    await userEvent.click(screen.getByRole("button", { name: "Mark as up to date" }));
+    await waitFor(() => expect(actions.keepManyLibraryQuestions).toHaveBeenCalledWith(["q1", "q3"]));
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+  });
+
+  it("checks the selection with AI and says what it found", async () => {
+    actions.recheckLibraryQuestions.mockResolvedValue({ checked: 2, flagged: 1, leftOver: 0 });
+    render(<LibraryQuestionList items={[item(), second]} topics={topics} />);
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select all on this page" }));
+    await userEvent.click(screen.getByRole("button", { name: "Check with AI" }));
+    await waitFor(() => expect(actions.recheckLibraryQuestions).toHaveBeenCalledWith(["q1", "q3"]));
+    expect(await screen.findByText("Checked 2 questions: 1 may be out of date.")).toBeInTheDocument();
+    expect(refresh).toHaveBeenCalled();
+  });
+
+  it("shows why the AI check failed and keeps the selection", async () => {
+    actions.recheckLibraryQuestions.mockResolvedValue({ error: "AI is busy. Try again." });
+    render(<LibraryQuestionList items={[item(), second]} topics={topics} />);
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select all on this page" }));
+    await userEvent.click(screen.getByRole("button", { name: "Check with AI" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("AI is busy");
     expect(screen.getByText("2 selected")).toBeInTheDocument();
   });
 
@@ -421,7 +466,7 @@ describe("selecting several", () => {
     const archived = (over: Partial<LibraryItem>) => item({ archivedAt: "2025-06-01T00:00:00Z", ...over });
     render(<LibraryQuestionList items={[archived({}), archived({ id: "q3", text: "Which river flows through Cairo?" })]} topics={topics} filters={{ archived: true }} />);
     await userEvent.click(screen.getByRole("checkbox", { name: "Select all on this page" }));
-    expect(screen.queryByRole("button", { name: "Archive" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Check with AI" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Restore" }));
     await waitFor(() => expect(actions.restoreManyLibraryQuestions).toHaveBeenCalledWith(["q1", "q3"]));
     await waitFor(() => expect(refresh).toHaveBeenCalled());
@@ -433,16 +478,15 @@ describe("selecting across pages", () => {
 
   it("offers every match once the page is selected, and acts on all of them", async () => {
     actions.selectAllLibraryQuestions.mockResolvedValue({ ids: ["q1", "q3", "q9"] });
-    actions.archiveManyLibraryQuestions.mockResolvedValue({});
     render(<LibraryQuestionList items={[item(), second]} topics={topics} total={3} filters={{ topic: "Geography" }} />);
     expect(screen.queryByRole("button", { name: "Select all 3 questions" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("checkbox", { name: "Select all on this page" }));
     await userEvent.click(screen.getByRole("button", { name: "Select all 3 questions" }));
     expect(actions.selectAllLibraryQuestions).toHaveBeenCalledWith({ topic: "Geography" });
     expect(await screen.findByText("All 3 questions selected")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Archive" }));
-    await userEvent.click(within(await screen.findByRole("alertdialog", { name: "Archive 3 questions?" })).getByRole("button", { name: "Archive 3 questions" }));
-    await waitFor(() => expect(actions.archiveManyLibraryQuestions).toHaveBeenCalledWith(["q1", "q3", "q9"]));
+    await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+    await userEvent.click(within(await screen.findByRole("alertdialog", { name: "Delete 3 questions?" })).getByRole("button", { name: "Delete 3 questions" }));
+    await waitFor(() => expect(actions.deleteManyLibraryQuestions).toHaveBeenCalledWith(["q1", "q3", "q9"]));
   });
 
   it("drops back to this page's selection when one is unticked", async () => {
@@ -465,86 +509,22 @@ describe("selecting across pages", () => {
   });
 });
 
-describe("deleting archived questions permanently", () => {
+describe("questions archived before", () => {
   const archived = (over: Partial<LibraryItem> = {}) => item({ archivedAt: "2025-06-01T00:00:00Z", ...over });
 
-  it("offers Delete permanently in the archived view, and only after a warning", async () => {
-    actions.deleteArchivedQuestions.mockResolvedValue({});
-    render(<LibraryQuestionList items={[archived(), archived({ id: "q3", text: "Which river flows through Cairo?" })]} topics={topics} filters={{ archived: true }} />);
-    await userEvent.click(screen.getByRole("checkbox", { name: "Select all on this page" }));
-    await userEvent.click(screen.getByRole("button", { name: "Delete permanently" }));
-    const dialog = await screen.findByRole("alertdialog", { name: "Delete 2 questions permanently?" });
-    expect(dialog).toHaveTextContent("can’t undo");
-    expect(actions.deleteArchivedQuestions).not.toHaveBeenCalled();
-    await userEvent.click(within(dialog).getByRole("button", { name: "Delete 2 questions" }));
-    await waitFor(() => expect(actions.deleteArchivedQuestions).toHaveBeenCalledWith(["q1", "q3"]));
-    await waitFor(() => expect(refresh).toHaveBeenCalled());
-  });
-
-  it("isn't offered for questions that aren't archived", async () => {
-    render(<LibraryQuestionList items={[item()]} topics={topics} />);
-    await userEvent.click(screen.getByRole("checkbox", { name: "Select all on this page" }));
-    expect(screen.queryByRole("button", { name: "Delete permanently" })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: /^Actions for/ }));
-    expect(screen.queryByRole("menuitem", { name: /Delete/ })).not.toBeInTheDocument();
-  });
-
-  it("deletes one archived question from its menu", async () => {
-    actions.deleteArchivedQuestions.mockResolvedValue({});
-    render(<LibraryQuestionList items={[archived()]} topics={topics} filters={{ archived: true }} />);
-    await chooseAction("What is the capital of Kenya?", "Delete permanently");
-    const dialog = await screen.findByRole("alertdialog", { name: "Delete this question permanently?" });
-    expect(dialog).toHaveTextContent("Quiz at The Arc");
-    await userEvent.click(within(dialog).getByRole("button", { name: "Delete permanently" }));
-    await waitFor(() => expect(actions.deleteArchivedQuestions).toHaveBeenCalledWith(["q1"]));
-  });
-});
-
-describe("archiving", () => {
-  it("offers Archive, not Delete, for a question from a played or imported quiz", async () => {
-    render(<LibraryQuestionList items={[item()]} topics={topics} />);
-    await userEvent.click(screen.getByRole("button", { name: /^Actions for/ }));
-    expect(await screen.findByRole("menuitem", { name: "Archive" })).toBeInTheDocument();
-    expect(screen.queryByRole("menuitem", { name: "Delete" })).not.toBeInTheDocument();
-  });
-
-  it("explains what archiving does and archives only when confirmed", async () => {
-    render(<LibraryQuestionList items={[item()]} topics={topics} />);
-    await chooseAction("What is the capital of Kenya?", "Archive");
-    const dialog = await screen.findByRole("alertdialog", { name: "Archive this question?" });
-    expect(dialog).toHaveTextContent("won’t be offered");
-    expect(dialog).toHaveTextContent("Quiz at The Arc");
-    expect(dialog).toHaveTextContent("restore");
-    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
-    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
-    expect(actions.archiveLibraryQuestion).not.toHaveBeenCalled();
-
-    await chooseAction("What is the capital of Kenya?", "Archive");
-    await userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Archive question" }));
-    await waitFor(() => expect(actions.archiveLibraryQuestion).toHaveBeenCalledWith("q1"));
-    await waitFor(() => expect(refresh).toHaveBeenCalled());
-  });
-
-  it("keeps the dialog open with the error when archiving fails", async () => {
-    actions.archiveLibraryQuestion.mockResolvedValue({ error: "The question couldn’t be archived. Try again." });
-    render(<LibraryQuestionList items={[item()]} topics={topics} />);
-    await chooseAction("What is the capital of Kenya?", "Archive");
-    await userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Archive question" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("couldn’t be archived");
-    expect(refresh).not.toHaveBeenCalled();
-  });
-
-  it("marks an archived question with text and offers Restore instead of Archive", async () => {
-    render(<LibraryQuestionList items={[item({ archivedAt: "2025-06-01T00:00:00Z" })]} topics={topics} />);
+  it("marks an archived question with text and offers Restore and Delete", async () => {
+    render(<LibraryQuestionList items={[archived()]} topics={topics} />);
     expect(screen.getByText("Archived")).toBeInTheDocument();
     await chooseAction("What is the capital of Kenya?", "Restore");
     await waitFor(() => expect(actions.restoreLibraryQuestion).toHaveBeenCalledWith("q1"));
     await waitFor(() => expect(refresh).toHaveBeenCalled());
+    await userEvent.click(screen.getByRole("button", { name: /^Actions for/ }));
+    expect(await screen.findByRole("menuitem", { name: "Delete" })).toBeInTheDocument();
   });
 
   it("shows the error when restoring fails", async () => {
     actions.restoreLibraryQuestion.mockResolvedValue({ error: "The question couldn’t be restored. Try again." });
-    render(<LibraryQuestionList items={[item({ archivedAt: "2025-06-01T00:00:00Z" })]} topics={topics} />);
+    render(<LibraryQuestionList items={[archived()]} topics={topics} />);
     await chooseAction("What is the capital of Kenya?", "Restore");
     expect(await screen.findByRole("alert")).toHaveTextContent("couldn’t be restored");
     expect(refresh).not.toHaveBeenCalled();
@@ -552,10 +532,11 @@ describe("archiving", () => {
 });
 
 describe("deleting", () => {
-  it("asks first, naming the question, and deletes only when confirmed", async () => {
-    render(<LibraryQuestionList items={[item({ canDelete: true })]} topics={topics} />);
+  it("deletes any question, even from a played or imported quiz, after one confirmation", async () => {
+    render(<LibraryQuestionList items={[item()]} topics={topics} />);
     await chooseAction("What is the capital of Kenya?", "Delete");
     const dialog = await screen.findByRole("alertdialog", { name: "Delete this question?" });
+    expect(dialog).toHaveTextContent("can’t undo");
     expect(actions.deleteLibraryQuestion).not.toHaveBeenCalled();
     await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
@@ -567,9 +548,15 @@ describe("deleting", () => {
     await waitFor(() => expect(refresh).toHaveBeenCalled());
   });
 
+  it("warns that a played question's answers and points go with it", async () => {
+    render(<LibraryQuestionList items={[item({ timesPlayed: 3 })]} topics={topics} />);
+    await chooseAction("What is the capital of Kenya?", "Delete");
+    expect(await screen.findByRole("alertdialog")).toHaveTextContent("answers and points");
+  });
+
   it("keeps the dialog open with the error when deleting fails", async () => {
     actions.deleteLibraryQuestion.mockResolvedValue({ error: "The question couldn’t be deleted. Try again." });
-    render(<LibraryQuestionList items={[item({ canDelete: true })]} topics={topics} />);
+    render(<LibraryQuestionList items={[item()]} topics={topics} />);
     await chooseAction("What is the capital of Kenya?", "Delete");
     await userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Delete question" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("couldn’t be deleted");

@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { ArchiveIcon, CircleCheckIcon, EllipsisIcon, InfoIcon, PencilIcon, RestoreIcon, Trash2Icon } from "@/components/icons";
@@ -9,13 +10,13 @@ import { Chip } from "@/components/ui/feedback/badge";
 import { ConfirmDialog } from "@/components/ui/dialogs/confirm-dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/popovers/dropdown-menu";
 import { FormMessage } from "@/features/auth/form/FormMessage";
-import { archiveLibraryQuestion, deleteArchivedQuestions, deleteLibraryQuestion, keepLibraryQuestion, restoreLibraryQuestion } from "../libraryData/libraryActions";
+import { deleteLibraryQuestion } from "../libraryData/deleteActions";
+import { keepLibraryQuestion, restoreLibraryQuestion } from "../libraryData/libraryActions";
 import { OutOfDateChip, QuestionDetailsDialog, QuestionMeta } from "./LibraryQuestionParts";
 import type { LibraryItem } from "../types";
 
 type Props = {
   item: LibraryItem;
-  number: number;
   isSelected: boolean;
   onSelectedChange: (isSelected: boolean) => void;
   onEdit: () => void;
@@ -28,20 +29,27 @@ function questionStart(text: string): string {
   return text.length > MENU_LABEL_LENGTH ? `${text.slice(0, MENU_LABEL_LENGTH).trimEnd()}…` : text;
 }
 
+/** What deleting takes with it: a played question's answers and results go too. */
+function deleteWarning(item: LibraryItem): string {
+  const from = `It’s removed from ${item.fromTitle ? `“${item.fromTitle}”` : "its quiz"}`;
+  if (item.timesPlayed) return `${from}, with the teams’ answers and points for it. You can’t undo this.`;
+  return `${from} for good. You can’t undo this.`;
+}
+
 /**
- * One past question as a compact row: a checkbox to select it, its number and text, then a quiet line with its type,
- * topic and answer. Details, Edit, Mark as up to date, Archive, Restore and Delete (permanently, once archived) live in the row's menu.
+ * One past question as a compact row: a checkbox to select it, its text, then a quiet line with its type,
+ * topic and answer. Details, Edit, Mark as up to date, Restore (for questions archived before) and Delete live in the row's menu.
  */
-export function LibraryQuestionRow({ item, number, isSelected, onSelectedChange, onEdit }: Readonly<Props>) {
+export function LibraryQuestionRow({ item, isSelected, onSelectedChange, onEdit }: Readonly<Props>) {
   const router = useRouter();
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const [confirming, setConfirming] = useState<"archive" | "delete" | "details" | null>(null);
+  const [confirming, setConfirming] = useState<"delete" | "details" | null>(null);
   const [problem, setProblem] = useState("");
   const [isWorking, startWork] = useTransition();
   const isArchived = !!item.archivedAt;
 
   /** Focus returns to the menu button first, so closing a dialog doesn't land on an item that has gone. */
-  const ask = (which: "archive" | "delete" | "details") => () => {
+  const ask = (which: "delete" | "details") => () => {
     triggerRef.current?.focus();
     setConfirming(which);
   };
@@ -53,12 +61,19 @@ export function LibraryQuestionRow({ item, number, isSelected, onSelectedChange,
       router.refresh();
     });
   return (
-    <li className="grid gap-2 px-3 py-3 min-[860px]:px-4">
+    // A thin amber edge marks a question that may be out of date, so it's easy to spot while scrolling.
+    <li className={cn("grid gap-2 border-l-4 px-3 py-3 min-[860px]:px-4", item.outOfDate && !isArchived ? "border-l-warning" : "border-l-transparent")}>
       <div className="flex items-start gap-2">
         <Checkbox checked={isSelected} onCheckedChange={onSelectedChange} aria-label={`Select “${questionStart(item.text)}”`} className="mt-0.5" />
-        <span className="w-6 shrink-0 pt-px text-right text-sm font-medium text-ink-600 tabular-nums">{number}.</span>
         <div className="grid min-w-0 flex-1 gap-1">
-          <p className="line-clamp-2 font-semibold break-words">{item.text}</p>
+          {/* The question opens Edit (or Details, once archived): one tap instead of two. */}
+          <button
+            type="button"
+            onClick={isArchived ? ask("details") : onEdit}
+            className="line-clamp-2 cursor-pointer rounded-sm text-start font-semibold break-words underline-offset-3 hover:underline focus-visible:outline-2 focus-visible:outline-(--color-focus-ring)"
+          >
+            {item.text}
+          </button>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-600">
             {isArchived && (
               <Chip>
@@ -96,50 +111,26 @@ export function LibraryQuestionRow({ item, number, isSelected, onSelectedChange,
                     Mark as up to date
                   </DropdownMenuItem>
                 )}
-                <DropdownMenuItem variant="destructive" onClick={ask("archive")}>
-                  <ArchiveIcon aria-hidden />
-                  Archive
-                </DropdownMenuItem>
               </>
             )}
-            {(item.canDelete || isArchived) && (
-              <>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem variant="destructive" onClick={ask("delete")}>
-                  <Trash2Icon aria-hidden />
-                  {isArchived ? "Delete permanently" : "Delete"}
-                </DropdownMenuItem>
-              </>
-            )}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onClick={ask("delete")}>
+              <Trash2Icon aria-hidden />
+              Delete
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
       <FormMessage>{problem}</FormMessage>
       <QuestionDetailsDialog item={item} open={confirming === "details"} onOpenChange={(open) => !open && setConfirming(null)} />
       <ConfirmDialog
-        open={confirming === "archive"}
-        onOpenChange={(open) => !open && setConfirming(null)}
-        title="Archive this question?"
-        description={`“${item.text}” won’t be offered when you pick questions for new nights. The past quiz it was asked in (${item.fromTitle || "untitled"}) and its history are kept, and you can restore it any time from “Show archived”.`}
-        confirmLabel="Archive question"
-        onConfirm={async () => {
-          const result = await archiveLibraryQuestion(item.id);
-          if (!result.error) router.refresh();
-          return result;
-        }}
-      />
-      <ConfirmDialog
         open={confirming === "delete"}
         onOpenChange={(open) => !open && setConfirming(null)}
-        title={isArchived ? "Delete this question permanently?" : "Delete this question?"}
-        description={
-          isArchived
-            ? `“${item.text}” is removed from every past night (${item.fromTitle || "untitled"} included), with the teams’ answers and results, and it may be asked again at venues that have heard it. You can’t undo this.`
-            : `“${item.text}” was never part of a played or imported quiz, so deleting it loses no history. You can’t undo this.`
-        }
-        confirmLabel={isArchived ? "Delete permanently" : "Delete question"}
+        title="Delete this question?"
+        description={deleteWarning(item)}
+        confirmLabel="Delete question"
         onConfirm={async () => {
-          const result = isArchived ? await deleteArchivedQuestions([item.id]) : await deleteLibraryQuestion(item.id);
+          const result = await deleteLibraryQuestion(item.id);
           if (!result.error) router.refresh();
           return result;
         }}

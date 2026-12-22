@@ -3,11 +3,11 @@ import { EmptyQuestionsIcon } from "@/components/icons";
 import { Suspense } from "react";
 import { ImportDialog } from "@/features/import/ImportDialog";
 import { getBankOverview } from "@/features/question-bank/tagging/overviewActions";
-import { hasLibraryFilters, libraryHref, parseLibraryParams } from "@/features/question-bank/libraryData/libraryParams";
+import { libraryHref, parseLibraryParams } from "@/features/question-bank/libraryData/libraryParams";
 import { LibraryFilters } from "@/features/question-bank/library/LibraryFilters";
 import { LibraryPager } from "@/features/question-bank/library/LibraryPager";
 import { LibraryQuestionList } from "@/features/question-bank/library/LibraryQuestionList";
-import { LIBRARY_PAGE_SIZE, listLibraryQuestions } from "@/features/question-bank/queries";
+import { countLibraryViews, LIBRARY_PAGE_SIZE, listLibraryQuestions } from "@/features/question-bank/queries";
 import { EmptyState } from "@/components/ui/feedback/empty-state";
 import { ListSkeleton } from "@/components/ui/feedback/list-skeleton";
 import { PageHeader } from "@/features/shell/PageHeader";
@@ -19,11 +19,14 @@ export const maxDuration = 300;
 
 export const metadata: Metadata = { title: "Questions – Quiz Night Drama" };
 
+/** Whether search or a Filters choice narrows the view (the tab alone doesn't). */
+const isNarrowed = (filters: { keyword?: string; topic?: string; type?: string; difficulty?: string }) => !!(filters.keyword || filters.topic || filters.type || filters.difficulty);
+
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 async function Questions({ searchParams }: Readonly<{ searchParams: SearchParams }>) {
   const { filters, page: requestedPage } = parseLibraryParams(await searchParams);
-  const loaded = await Promise.all([listLibraryQuestions(filters, requestedPage), getBankOverview()]).catch((error: unknown) => {
+  const loaded = await Promise.all([listLibraryQuestions(filters, requestedPage), getBankOverview(), countLibraryViews()]).catch((error: unknown) => {
     console.error("Couldn't load the Questions page", error);
     return null;
   });
@@ -46,12 +49,11 @@ async function Questions({ searchParams }: Readonly<{ searchParams: SearchParams
       </>
     );
   }
-  const [library, overview] = loaded;
-  const isFiltered = hasLibraryFilters(filters);
+  const [library, overview, counts] = loaded;
+  const archivedCount = counts.archived;
 
-  // With every question archived, the page still shows the filters, so "Show archived" can bring them back.
-  const archivedCount = !library.total && !isFiltered ? (await listLibraryQuestions({ archived: true }, 1).catch(() => null))?.total ?? 0 : 0;
-  if (!library.total && !isFiltered && !archivedCount) {
+  // With every question archived, the page still shows its tabs, so Archived can bring them back.
+  if (!counts.all && !archivedCount) {
     // The empty state's own Import button is the only one, so the header leaves it out.
     return (
       <>
@@ -66,22 +68,24 @@ async function Questions({ searchParams }: Readonly<{ searchParams: SearchParams
   return (
     <>
       <QuestionsHeader actions={<ImportDialog variant="outline" />} />
-      <LibraryFilters filters={filters} topics={overview.topics} total={library.total} />
+      <LibraryFilters filters={filters} topics={overview.topics} total={library.total} counts={counts} />
       <div className="mt-3">
         {library.items.length ? (
           <>
-            <LibraryQuestionList items={library.items} startNumber={(library.page - 1) * LIBRARY_PAGE_SIZE + 1} total={library.total} filters={filters} topics={overview.topics.map((topic) => topic.name)} />
+            <LibraryQuestionList items={library.items} total={library.total} filters={filters} topics={overview.topics.map((topic) => topic.name)} />
             <LibraryPager filters={filters} page={library.page} pageCount={library.pageCount} pageSize={LIBRARY_PAGE_SIZE} total={library.total} />
           </>
         ) : (
           <p className="grid justify-items-center gap-2 rounded-md bg-ink-50 px-4 py-8 text-center text-ink-600">
-            {archivedCount
-              ? `All your questions are archived (${archivedCount}). Open them to restore or delete them for good.`
-              : filters.archived
-                ? "No archived questions match. Try other words or fewer filters."
-                : "No questions match. Try other words or fewer filters."}
-            <Link href={libraryHref(archivedCount ? { archived: true } : {})} className={buttonVariants({ variant: "outline", size: "sm" })}>
-              {archivedCount ? "Show archived questions" : "Clear filters"}
+            {!counts.all && !filters.archived
+              ? `All your questions are archived (${archivedCount}). Open Archived to restore or delete them for good.`
+              : filters.outOfDate && !isNarrowed(filters)
+                ? "Nothing looks out of date right now."
+                : filters.archived
+                  ? "No archived questions match. Try other words or fewer filters."
+                  : "No questions match. Try other words or fewer filters."}
+            <Link href={libraryHref(!counts.all && !filters.archived ? { archived: true } : { archived: filters.archived, outOfDate: filters.outOfDate })} className={buttonVariants({ variant: "outline", size: "sm" })}>
+              {!counts.all && !filters.archived ? "Show archived questions" : "Clear filters"}
             </Link>
           </p>
         )}

@@ -22,15 +22,25 @@ export function lastUsedLine(item: Pick<LibraryItem, "lastUsedOn" | "lastUsedVen
   return [formatShortDate(item.lastUsedOn.slice(0, 10)), item.lastUsedVenue ?? ""].filter(Boolean).join(", ");
 }
 
-/** The quiet line under a question: its type, topic and answer, each with its own small icon, all one muted colour. */
+/** "Asked 3 times, 62% right", or "Not asked yet": what helps decide whether to reuse it. */
+export function askedSummary(item: Pick<LibraryItem, "timesPlayed" | "percentCorrect">): string {
+  if (!item.timesPlayed) return "Not asked yet";
+  const times = item.timesPlayed === 1 ? "Asked once" : `Asked ${item.timesPlayed} times`;
+  return item.percentCorrect === null ? times : `${times}, ${item.percentCorrect}% right`;
+}
+
+/** The quiet line under a question: its type (unless Button), topic, answer and play record, all one muted colour. */
 export function QuestionMeta({ item }: Readonly<{ item: LibraryItem }>) {
   const { icon: TypeIcon, label: typeLabel } = QUESTION_TYPE_INFO[item.type];
   return (
     <>
-      <span className="inline-flex items-center gap-1">
-        <TypeIcon aria-hidden className="size-4 shrink-0" />
-        {typeLabel}
-      </span>
+      {/* Nearly every imported question is Button (four choices), so only the other types are named. */}
+      {item.type !== "button" && (
+        <span className="inline-flex items-center gap-1">
+          <TypeIcon aria-hidden className="size-4 shrink-0" />
+          {typeLabel}
+        </span>
+      )}
       <span className="inline-flex items-center gap-1">
         <TagIcon aria-hidden className="size-4 shrink-0" />
         {item.topic ?? "No topic"}
@@ -40,6 +50,7 @@ export function QuestionMeta({ item }: Readonly<{ item: LibraryItem }>) {
         <span className="sr-only">Answer: </span>
         <span className="truncate">{item.answer}</span>
       </span>
+      <span className="tabular-nums">{askedSummary(item)}</span>
     </>
   );
 }
