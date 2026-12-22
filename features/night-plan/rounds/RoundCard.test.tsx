@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { PlannedRound } from "../queries";
 import { RoundCard } from "./RoundCard";
 
-vi.mock("../actions", () => ({ removeRound: vi.fn() }));
+vi.mock("../actions", () => ({ removeRound: vi.fn(), addRound: vi.fn(), updateRound: vi.fn() }));
 const openLibrary = vi.fn();
 vi.mock("@/features/question-bank/picker/BankDialog", () => ({
   BankDialog: ({ renderTrigger }: { renderTrigger: (open: () => void) => React.ReactNode }) => renderTrigger(openLibrary),
@@ -102,5 +102,23 @@ describe("RoundCard", () => {
   it("still shows when AI couldn't fill the round", () => {
     renderCard({ aiMessage: { roundId: "r1", text: "AI is busy right now.", isError: true } });
     expect(screen.getByRole("alert")).toHaveTextContent("AI is busy right now.");
+  });
+
+  it("once full, offers Add more questions, which opens Edit round on the number of questions", async () => {
+    const full = { ...round, plannedCount: 2, aiNotes: "", questions: [{ id: "a" }, { id: "b" }] } as unknown as PlannedRound;
+    renderCard({ round: full });
+    expect(screen.queryByRole("button", { name: "Add questions" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Add more questions" }));
+    const dialog = await screen.findByRole("dialog", { name: "Edit round 1" });
+    expect(dialog).toHaveTextContent("It has all 2 of its questions. Raise the number to add more.");
+    expect(screen.getByRole("spinbutton", { name: /Number of questions/ })).toHaveFocus();
+  });
+
+  it("keeps Edit round and Remove round behind the round's ⋮ menu", async () => {
+    renderCard();
+    await userEvent.click(screen.getByRole("button", { name: "More actions for round 1" }));
+    expect(await screen.findByRole("menuitem", { name: "Edit round" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("menuitem", { name: "Remove round" }));
+    expect(await screen.findByRole("alertdialog", { name: "Remove round 1: Sport?" })).toBeInTheDocument();
   });
 });

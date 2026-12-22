@@ -29,4 +29,10 @@ describe("AddRoundForm", () => {
     await userEvent.click(screen.getByRole("button", { name: "Discard and leave" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
+
+  it("offers the next round as a slot at the end of the list, numbered", async () => {
+    render(<AddRoundDialog nightId="n1" roundCount={2} topics={[]} appearance="slot" />);
+    await userEvent.click(screen.getByRole("button", { name: "Add round 3" }));
+    expect(await screen.findByRole("dialog", { name: "Add round 3" })).toBeInTheDocument();
+  });
 });

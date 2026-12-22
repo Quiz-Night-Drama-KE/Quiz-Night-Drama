@@ -1,5 +1,6 @@
 "use client";
 
+import { roundWithTopic } from "@/lib/nights/topics";
 import { PlusIcon } from "@/components/icons";
 import { useActionState, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,7 @@ import {
   useUnsavedChanges,
 } from "@/components/ui/unsaved-changes";
 import { FormMessage } from "@/features/auth/form/FormMessage";
-import { addRound } from "../actions";
+import { addRound, updateRound } from "../actions";
 import type { RoundFormState } from "./roundSchema";
 
 type Field = "topic" | "planned_count" | "ai_notes";
@@ -23,6 +24,10 @@ type Field = "topic" | "planned_count" | "ai_notes";
 type AddRoundFormProps = {
   nightId: string;
   topics: string[];
+  /** Topics the night's rounds already use: left out of the suggestions (mixed ones like General Knowledge stay). */
+  usedTopics?: string[];
+  /** Set to edit this round instead of adding one; `focusCount` starts on the number of questions. */
+  editing?: { roundId: string; topic: string; plannedCount: number; aiNotes: string; focusCount?: boolean };
   onSaved: () => void;
 };
 
@@ -30,12 +35,14 @@ type AddRoundFormProps = {
 export function AddRoundForm({
   nightId,
   topics,
+  usedTopics = [],
+  editing,
   onSaved,
 }: Readonly<AddRoundFormProps>) {
   const [state, formAction, isPending] = useActionState<
     RoundFormState,
     FormData
-  >(addRound.bind(null, nightId), {});
+  >(editing ? updateRound.bind(null, nightId, editing.roundId) : addRound.bind(null, nightId), {});
   const [fixed, setFixed] = useState<{
     result: RoundFormState;
     fields: Set<Field>;
@@ -49,7 +56,7 @@ export function AddRoundForm({
       result: state,
       fields: new Set(fixed.result === state ? fixed.fields : []).add(field),
     });
-  const [topic, setTopic] = useState("");
+  const [topic, setTopic] = useState(editing?.topic ?? "");
   const formRef = useRef<HTMLFormElement>(null);
   useUnsavedChanges(useFormDirty(formRef, { resetKey: state.savedCount }));
   const [savedFor, setSavedFor] = useState(state.savedCount);
@@ -61,9 +68,9 @@ export function AddRoundForm({
   }
   // Topics created here show straight away; once a round uses one, it's offered org-wide from then on.
   const [createdTopics, setCreatedTopics] = useState<string[]>([]);
-  const topicOptions = [...new Set([...topics, ...createdTopics])].sort(
-    (a, b) => a.localeCompare(b),
-  );
+  const topicOptions = [...new Set([...topics, ...createdTopics])]
+    .filter((option) => roundWithTopic(option, usedTopics) === null)
+    .sort((a, b) => a.localeCompare(b));
 
   return (
     <form ref={formRef} action={formAction} noValidate className="grid gap-3">
@@ -96,7 +103,9 @@ export function AddRoundForm({
         inputMode="numeric"
         min={1}
         max={21}
-        defaultValue={10}
+        defaultValue={editing?.plannedCount ?? 10}
+        autoFocus={editing?.focusCount}
+        onFocus={(event) => editing?.focusCount && event.currentTarget.select()}
         error={errorFor("planned_count")}
         onChange={clear("planned_count")}
       />
@@ -107,6 +116,7 @@ export function AddRoundForm({
         label="Notes for AI"
         hint="Optional. Used whenever you generate questions for this round."
         placeholder="Optional, e.g. “focus on 2000s Genge” or “no politics after 2013”"
+        defaultValue={editing?.aiNotes ?? ""}
         error={errorFor("ai_notes")}
         onChange={clear("ai_notes")}
       />
@@ -116,8 +126,8 @@ export function AddRoundForm({
           Cancel
         </DialogClose>
         <Button type="submit" disabled={isPending}>
-          <PlusIcon aria-hidden />
-          {isPending ? "Adding…" : "Add round"}
+          {!editing && <PlusIcon aria-hidden />}
+          {editing ? (isPending ? "Saving…" : "Save round") : isPending ? "Adding…" : "Add round"}
         </Button>
       </DialogFooter>
     </form>

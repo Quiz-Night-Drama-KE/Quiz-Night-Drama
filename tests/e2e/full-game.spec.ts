@@ -105,7 +105,7 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     await dialog.getByRole("button", { name: "Create quiz night" }).click();
     await expect(dialog).toBeHidden();
     await openNight(host, venue);
-    await expect(host.getByRole("heading", { name: "Rounds" })).toBeVisible();
+    await expect(host.getByRole("heading", { name: "Plan your first round" })).toBeVisible();
     await expectNoAxeViolations(host, "night plan");
 
     await host.getByRole("button", { name: "Add round" }).click();
@@ -139,7 +139,7 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     await editor.getByLabel("Wrong answer 3", { exact: true }).fill("Ewaso Ng'iro");
     await editor.getByRole("button", { name: "Save and finish round" }).click();
     await expect(editor).toBeHidden();
-    await expect(host.getByText("2 of 2 questions (complete)")).toBeVisible();
+    await expect(host.getByText("2 of 2 questions", { exact: true })).toBeVisible();
     await expectNoAxeViolations(host, "night plan with a full round");
   });
 

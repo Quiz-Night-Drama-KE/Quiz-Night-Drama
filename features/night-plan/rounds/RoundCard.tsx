@@ -9,6 +9,8 @@ import { RoundActions } from "./RoundActions";
 import { requestReview } from "../review/reviewRequest";
 import { RoundQuestions } from "./RoundQuestions";
 
+import type { AllowanceNote } from "@/lib/ai/allowance";
+
 export type AiFillMessage = { roundId: string; text: string; isError: boolean };
 
 type RoundCardProps = {
@@ -18,9 +20,11 @@ type RoundCardProps = {
   roundNumber: number;
   fillingRoundId: string | null;
   aiMessage: AiFillMessage | null;
+  aiNote?: AllowanceNote | null;
   onFillWithAi: () => void;
   onAddQuestion: () => void;
   onEditQuestion: (item: PlannedQuestion) => void;
+  otherTopics?: string[];
 };
 
 /** One round: progress towards its planned count, picking from the database first (AI fills the gaps), add question and its question list. */
@@ -31,9 +35,11 @@ export function RoundCard({
   roundNumber,
   fillingRoundId,
   aiMessage,
+  aiNote = null,
   onFillWithAi,
   onAddQuestion,
   onEditQuestion,
+  otherTopics = [],
 }: Readonly<RoundCardProps>) {
   const have = round.questions.length;
   const left = Math.max(0, round.plannedCount - have);
@@ -57,7 +63,6 @@ export function RoundCard({
           <p className="text-sm text-ink-600">
             {have} of {round.plannedCount} question
             {round.plannedCount === 1 ? "" : "s"}
-            {left ? "" : " (complete)"}
           </p>
           {left > 0 && (
             <Progress
@@ -74,8 +79,10 @@ export function RoundCard({
           roundNumber={roundNumber}
           left={left}
           fillingRoundId={fillingRoundId}
+          aiNote={aiNote}
           onFillWithAi={onFillWithAi}
           onAddQuestion={onAddQuestion}
+          otherTopics={otherTopics}
         />
       </div>
       {toReview > 0 && (

@@ -1,11 +1,10 @@
 "use client";
 
-import { Trash2Icon } from "@/components/icons";
+import { CheckIcon, Trash2Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/feedback/badge";
 import { ConfirmDialog } from "@/components/ui/dialogs/confirm-dialog";
-import { QuestionTypeChip } from "@/features/questions/questionTypes";
-import { kindOfQuestion } from "@/lib/questions/kinds";
+import { Tooltip } from "@/components/ui/popovers/tooltip";
 import { describeAnswer } from "@/lib/questions/storage";
 import { OutOfDateReview } from "../review/OutOfDateReview";
 import { deleteQuestion } from "../questionActions";
@@ -55,23 +54,25 @@ export function RoundQuestionRow({
               {question.text}
             </span>
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-600">
-              <QuestionTypeChip type={question.type} kind={kindOfQuestion(question)} />
-              {answer && <span className="min-w-0">{answer}</span>}
-              {status === "pending" && !outOfDate && (
-                <Chip variant="warning">To review</Chip>
+              {/* The answer leads, as in the question library; the round says how many wait for review. */}
+              {answer && (
+                <span className="inline-flex min-w-0 items-center gap-1 font-medium text-ink-900">
+                  <CheckIcon aria-hidden className="size-4 shrink-0 text-success" />
+                  <span className="sr-only">Answer: </span>
+                  <span className="min-w-0">{answer}</span>
+                </span>
               )}
               {outOfDate && <Chip variant="warning">May be out of date</Chip>}
             </span>
           </span>
         </button>
-        <span className={REVEAL}>
+        <Tooltip content="Delete question" className={REVEAL}>
           <ConfirmDialog
             trigger={
               <Button
                 variant="ghost"
                 size="icon-sm"
                 aria-label={`Delete question ${questionNumber}`}
-                title="Delete question"
                 className="mt-1"
               >
                 <Trash2Icon aria-hidden />
@@ -82,7 +83,7 @@ export function RoundQuestionRow({
             confirmLabel="Delete question"
             onConfirm={() => deleteQuestion(nightId, id)}
           />
-        </span>
+        </Tooltip>
       </div>
       {outOfDate && (
         <OutOfDateReview

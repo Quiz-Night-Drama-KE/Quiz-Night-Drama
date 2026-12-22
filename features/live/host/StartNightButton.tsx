@@ -28,9 +28,10 @@ type StartNightButtonProps = {
   size?: "sm" | "default";
   /** The night's seconds per question, to start the dialog from (30 when not known). */
   questionSeconds?: number;
+  className?: string;
 };
 
-export function StartNightButton({ nightId, blocker = "", showReason = "text", fixHref = null, size = "sm", questionSeconds = DEFAULT_QUESTION_SECONDS }: Readonly<StartNightButtonProps>) {
+export function StartNightButton({ nightId, blocker = "", showReason = "text", fixHref = null, size = "sm", questionSeconds = DEFAULT_QUESTION_SECONDS, className }: Readonly<StartNightButtonProps>) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [playersPerTeam, setPlayersPerTeam] = useState("");
@@ -51,8 +52,8 @@ export function StartNightButton({ nightId, blocker = "", showReason = "text", f
   return (
     <>
       {blocker && showReason === "tooltip" ? (
-        <Tooltip content={blocker}>
-          <Button variant="accent" size={size} disabled aria-describedby={`${nightId}-blocker`}>
+        <Tooltip content={blocker} className={className}>
+          <Button variant="accent" size={size} className={className} disabled aria-describedby={`${nightId}-blocker`}>
             <PlayIcon aria-hidden />
             Go live
           </Button>
@@ -61,7 +62,7 @@ export function StartNightButton({ nightId, blocker = "", showReason = "text", f
           </span>
         </Tooltip>
       ) : (
-        <Button variant="accent" size={size} disabled={!!blocker} aria-describedby={blocker ? `${nightId}-blocker` : undefined} onClick={() => setIsOpen(true)}>
+        <Button variant="accent" size={size} className={className} disabled={!!blocker} aria-describedby={blocker ? `${nightId}-blocker` : undefined} onClick={() => setIsOpen(true)}>
           <PlayIcon aria-hidden />
           Go live
         </Button>

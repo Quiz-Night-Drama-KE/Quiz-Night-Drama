@@ -114,7 +114,8 @@ describe("RoundQuestionRow out-of-date questions", () => {
         onEdit={vi.fn()}
       />,
     );
-    expect(screen.getByText("To review")).toBeInTheDocument();
+    // The round counts questions to review, so the row itself has no chip.
+    expect(screen.queryByText("To review")).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /Keep/ }),
     ).not.toBeInTheDocument();
@@ -136,24 +137,26 @@ describe("RoundQuestionRow out-of-date flag from the question's own columns", ()
   });
 });
 
-describe("RoundQuestionRow type chip", () => {
+describe("RoundQuestionRow details", () => {
   const rowFor = (question: PlannedQuestion["question"]) => <RoundQuestionRow nightId={NIGHT} item={{ ...flagged, aiCheck: null, question }} handle={null} questionNumber={1} onEdit={() => {}} />;
 
-  it("labels a True/False button question as True or false", () => {
+  it("leads with the answer, as the question library does", () => {
+    render(rowFor({ type: "button", text: "Capital?", options: ["Nairobi", "Mombasa", "Kisumu", "Nakuru"], answer: "Nairobi" }));
+    expect(screen.getByText("Answer:", { exact: false }).parentElement).toHaveTextContent("Answer: Nairobi");
+  });
+
+  it("shows no question type, not even for True/False", () => {
     render(rowFor({ type: "button", text: "Is it?", options: ["True", "False"], answer: "True" }));
-    expect(screen.getByText("True or false")).toBeInTheDocument();
+    expect(screen.queryByText("True or false")).not.toBeInTheDocument();
+    expect(screen.queryByText("Button")).not.toBeInTheDocument();
   });
 
-  it("labels an info slide with a check-in as a Poll", () => {
-    render(rowFor({ type: "info", text: "Best snack?", body: "", checkin: { on: true, options: ["Chips", "Nuts"] } }));
-    expect(screen.getByText("Poll")).toBeInTheDocument();
-  });
-
-  it("keeps Button and Info slide for the ordinary ones", () => {
-    const { unmount } = render(rowFor({ type: "button", text: "Capital?", options: ["Nairobi", "Mombasa", "Kisumu", "Nakuru"], answer: "Nairobi" }));
-    expect(screen.getByText("Button")).toBeInTheDocument();
+  it("shows no answer line or type for an info slide, poll or not", () => {
+    const { unmount } = render(rowFor({ type: "info", text: "Best snack?", body: "", checkin: { on: true, options: ["Chips", "Nuts"] } }));
+    expect(screen.queryByText("Poll")).not.toBeInTheDocument();
+    expect(screen.queryByText("Answer:", { exact: false })).not.toBeInTheDocument();
     unmount();
     render(rowFor({ type: "info", text: "Happy hour", body: "" }));
-    expect(screen.getByText("Info slide")).toBeInTheDocument();
+    expect(screen.queryByText("Info slide")).not.toBeInTheDocument();
   });
 });

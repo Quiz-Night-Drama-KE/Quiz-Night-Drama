@@ -7,9 +7,11 @@ const deleteNight = vi.fn(async (_id: string) => ({}));
 vi.mock("./actions", () => ({ deleteNight: (id: string) => deleteNight(id), updateNight: vi.fn() }));
 vi.mock("@/features/live/actions", () => ({ startGame: vi.fn(async () => ({})) }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
+vi.mock("@/features/nights/duplicateAction", () => ({ duplicateNight: vi.fn() }));
 vi.mock("@/features/nights/create/NightDetailsForm", () => ({ NightDetailsForm: () => <p>Details form</p> }));
 
 const { NightHeader } = await import("./NightHeader");
+const { DuplicateNightProvider } = await import("@/features/nights/create/DuplicateNight");
 
 const plan = {
   id: "n1",
@@ -35,6 +37,25 @@ describe("NightHeader", () => {
     await userEvent.click(screen.getByRole("button", { name: "More actions for this night" }));
     await userEvent.click(await screen.findByRole("menuitem", { name: "Edit details" }));
     expect(await screen.findByRole("dialog", { name: "Edit quiz night details" })).toBeInTheDocument();
+  });
+
+  it("shows whether the night can go live, once it has rounds", () => {
+    const { unmount } = render(<NightHeader plan={plan} venues={[]} />);
+    expect(screen.queryByText("Ready")).not.toBeInTheDocument();
+    unmount();
+    render(<NightHeader plan={{ ...plan, rounds: [{ id: "r1", questions: [] }] } as unknown as NightPlan} venues={[]} />);
+    expect(screen.getByText("Ready")).toBeInTheDocument();
+  });
+
+  it("duplicates the night from the ⋮ menu", async () => {
+    render(
+      <DuplicateNightProvider venues={[]}>
+        <NightHeader plan={plan} venues={[]} />
+      </DuplicateNightProvider>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "More actions for this night" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Duplicate" }));
+    expect(await screen.findByRole("dialog", { name: `Duplicate “${plan.title}”` })).toBeInTheDocument();
   });
 
   it("deletes the night after asking", async () => {

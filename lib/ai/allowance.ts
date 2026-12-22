@@ -14,3 +14,16 @@ export function summarizeAllowance(used: number, limit: number): AllowanceSummar
   if (remaining === 0) return { remaining, roundFills, tone: "danger" };
   return { remaining, roundFills, tone: limit > 0 && used / limit >= 0.8 ? "warning" : "quiet" };
 }
+
+/** What the AI buttons say about the allowance: nothing while plenty is left; a warning when low; a stop when used up. */
+export type AllowanceNote = { text: string; isUsedUp: boolean };
+
+export function allowanceNote(used: number, limit: number): AllowanceNote | null {
+  const { roundFills, tone } = summarizeAllowance(used, limit);
+  if (tone === "danger") return { text: "AI has reached today’s limit. It frees up over the next 24 hours; you can still write questions yourself.", isUsedUp: true };
+  if (tone === "warning") {
+    if (!roundFills) return { text: "AI is nearly at today’s limit: not enough left to fill a round.", isUsedUp: false };
+    return { text: `AI is nearly at today’s limit: enough for about ${roundFills} more round${roundFills === 1 ? "" : "s"}.`, isUsedUp: false };
+  }
+  return null;
+}

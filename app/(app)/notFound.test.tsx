@@ -10,6 +10,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/features/night-plan/queries", () => ({ getNightPlan: vi.fn() }));
 vi.mock("@/features/nights/queries", () => ({ listVenues: vi.fn(async () => []), listTopics: vi.fn(async () => []) }));
 vi.mock("@/features/quiz/queries", () => ({ getPastQuiz: vi.fn() }));
+vi.mock("@/features/ai/aiAllowanceNote", () => ({ getAiAllowanceNote: vi.fn(async () => null) }));
 
 const { getNightPlan } = await import("@/features/night-plan/queries");
 const { getPastQuiz } = await import("@/features/quiz/queries");

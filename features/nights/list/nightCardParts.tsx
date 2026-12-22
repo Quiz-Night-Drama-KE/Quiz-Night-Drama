@@ -5,6 +5,7 @@ import { Chip } from "@/components/ui/feedback/badge";
 import { Checkbox } from "@/components/ui/inputs/checkbox";
 import { cn } from "@/lib/utils";
 import { StartNightButton } from "@/features/live/host/StartNightButton";
+import type { NightReadiness } from "@/lib/nights/readiness";
 import type { Night } from "../queries";
 
 export function DateTile({ dateIso }: Readonly<{ dateIso: string }>) {
@@ -32,10 +33,15 @@ const READINESS_CHIP = { neutral: "default", warning: "warning", success: "succe
  * The one status chip every night shows, in the same place: "Live now", "Played" or "Imported", and for a
  * night coming up, whether it can go live ("Ready to go live", "3 of 20 questions", "No rounds yet").
  */
+/** Whether a night coming up can go live: "Ready to go live", "3 to review", "3 of 20 questions". */
+export function ReadinessChip({ readiness }: Readonly<{ readiness: Pick<NightReadiness, "label" | "labelTone"> }>) {
+  return <Chip variant={READINESS_CHIP[readiness.labelTone]}>{readiness.label}</Chip>;
+}
+
 export function NightStatusChip({ night }: Readonly<{ night: Night }>) {
   if (night.status === "live") return <Chip variant="warning">Live now</Chip>;
   if (night.status === "played") return night.imported ? <Chip variant="outline">Imported</Chip> : <Chip>Played</Chip>;
-  if (night.readiness) return <Chip variant={READINESS_CHIP[night.readiness.labelTone]}>{night.readiness.label}</Chip>;
+  if (night.readiness) return <ReadinessChip readiness={night.readiness} />;
   return <Chip>Draft</Chip>;
 }
 

@@ -6,8 +6,6 @@ import {
 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { AiNote } from "@/features/ai/AiNote";
-import { QuestionTypeChip } from "@/features/questions/questionTypes";
-import { kindOfQuestion } from "@/lib/questions/kinds";
 import { describeAnswer } from "@/lib/questions/storage";
 import { RejectDialog } from "./RejectDialog";
 import type { PlannedQuestion } from "../queries";
@@ -41,11 +39,8 @@ export function ReviewCard({
       className="grid gap-3 rounded-lg bg-ink-50 p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="flex flex-wrap items-center gap-1.5">
-          <span className="text-sm font-bold text-ink-600 tabular-nums">
-            Question {index + 1} of {total}
-          </span>
-          <QuestionTypeChip type={question.type} kind={kindOfQuestion(question)} />
+        <span className="text-sm font-bold text-ink-600 tabular-nums">
+          Question {index + 1} of {total}
         </span>
         <span className="flex items-center gap-1">
           <Button
