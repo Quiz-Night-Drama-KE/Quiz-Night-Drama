@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import type { PlayerView } from "@/lib/live/playerView";
 import { PlayerLobby } from "./PlayerLobby";
@@ -14,14 +15,17 @@ describe("PlayerLobby", () => {
     expect(screen.getByRole("button", { name: "Leave game" })).toBeVisible();
   });
 
-  it("shows the team code letter by letter, with Copy", () => {
+  it("folds the team code under Switching phones?, then shows it letter by letter, with Copy", async () => {
     render(<PlayerLobby view={view} leaveGame={null} />);
+    expect(screen.queryByText("X D X D A")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Switching phones?" }));
+    expect(screen.getByText("On the new phone, enter the game PIN, then this team code.")).toBeVisible();
     expect(screen.getByText("X D X D A")).toBeVisible();
     expect(screen.getByRole("button", { name: "Copy" })).toBeVisible();
   });
 
   it("leaves out the code section when the team has none", () => {
     render(<PlayerLobby view={{ ...view, team: { ...view.team, code: null } } as unknown as PlayerView} leaveGame={null} />);
-    expect(screen.queryByText("Team code")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Switching phones?" })).not.toBeInTheDocument();
   });
 });

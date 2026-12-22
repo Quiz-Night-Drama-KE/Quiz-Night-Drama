@@ -81,13 +81,14 @@ describe("PlayerScreen", () => {
     expect(screen.queryByRole("tab")).not.toBeInTheDocument();
   });
 
-  it("shows the team code on screen during play and copies it", async () => {
+  it("shows the team code under Switching phones? during play and copies it", async () => {
     const clipboardDescriptor = Object.getOwnPropertyDescriptor(navigator, "clipboard");
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
     try {
       mockState(view);
       render(<PlayerScreen />);
+      await userEvent.click(await screen.findByRole("button", { name: "Switching phones?" }));
       await userEvent.click(await screen.findByRole("button", { name: "Copy team code" }));
       expect(writeText).toHaveBeenCalledWith("K7Q2M");
       expect(await screen.findByText("Team code copied.")).toBeInTheDocument();
@@ -104,6 +105,7 @@ describe("PlayerScreen", () => {
     try {
       mockState(view);
       render(<PlayerScreen />);
+      await userEvent.click(await screen.findByRole("button", { name: "Switching phones?" }));
       await userEvent.click(await screen.findByRole("button", { name: "Copy team code" }));
       expect(await screen.findByRole("alert")).toHaveTextContent("Select the code to copy it manually.");
       expect(screen.queryByText("Team code copied.")).not.toBeInTheDocument();
@@ -330,8 +332,8 @@ describe("PlayerScreen", () => {
     render(<PlayerScreen />);
     expect(await screen.findByRole("heading", { level: 1, name: view.team.name })).toBeVisible();
     expect(screen.getByText("You’re in. Waiting for the host…")).toHaveAttribute("role", "status");
+    await userEvent.click(screen.getByRole("button", { name: "Switching phones?" }));
     expect(screen.getByText("K 7 Q 2 M")).toBeVisible();
-    expect(screen.getByText("Switching phones? Enter the game PIN, then this code.")).toBeVisible();
     expect(screen.queryByRole("button", { name: /Keep screen awake/ })).not.toBeInTheDocument();
   });
 
