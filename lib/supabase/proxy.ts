@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import type { Database } from "@/lib/database.types";
 import { isPublicPath } from "@/lib/auth/routes";
+import { SESSION_ONLY_COOKIE, withSessionLifetime } from "./sessionLifetime";
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
@@ -14,6 +15,7 @@ export async function updateSession(request: NextRequest, extraRequestHeaders = 
     return NextResponse.next({ request: { headers: requestHeaders } });
   };
   let supabaseResponse = next();
+  const isSessionOnly = request.cookies.has(SESSION_ONLY_COOKIE);
 
   const supabase = createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -29,7 +31,7 @@ export async function updateSession(request: NextRequest, extraRequestHeaders = 
           );
           supabaseResponse = next();
           cookiesToSet.forEach(({ name, value, options }) =>
-            supabaseResponse.cookies.set(name, value, options),
+            supabaseResponse.cookies.set(name, value, withSessionLifetime(options, isSessionOnly)),
           );
           Object.entries(headers).forEach(([key, value]) =>
             supabaseResponse.headers.set(key, value),

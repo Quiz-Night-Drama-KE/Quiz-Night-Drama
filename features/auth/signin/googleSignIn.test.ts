@@ -3,7 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const signInWithOAuth = vi.fn();
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ auth: { signInWithOAuth } }) }));
-vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "localhost:3000", "x-forwarded-proto": "http" }) }));
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ host: "localhost:3000", "x-forwarded-proto": "http" }),
+  cookies: async () => ({ delete: vi.fn(), set: vi.fn(), has: () => false }),
+}));
 const redirect = vi.fn((url: string) => {
   throw new Error(`redirect:${url}`);
 });

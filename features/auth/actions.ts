@@ -1,9 +1,11 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { fieldErrors } from "@/lib/actions/common";
 import { SITE_URL } from "@/lib/site/seo";
+import { SIGN_UP_OPEN } from "@/lib/auth/signUp";
+import { SESSION_ONLY_COOKIE } from "@/lib/supabase/sessionLifetime";
 import { createClient } from "@/lib/supabase/server";
 import { CAPTCHA_FAILED, CAPTCHA_MESSAGE, captchaToken } from "./form/captchaToken";
 import { signUpErrorMessage } from "./signup/signUpErrors";
@@ -40,7 +42,15 @@ export async function signIn(_previous: AuthFormState, formData: FormData): Prom
     return { errors: fieldErrors<AuthField | "form">(parsed.error.issues), email: text(formData, "email") };
   }
 
-  const supabase = await createClient();
+  // "Keep me signed in" unticked: sign-in cookies end with the browser (shared venue laptops).
+  const sessionOnly = formData.get("remember") !== "on";
+  const cookieStore = await cookies();
+  if (sessionOnly) {
+    cookieStore.set(SESSION_ONLY_COOKIE, "1", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" });
+  } else {
+    cookieStore.delete(SESSION_ONLY_COOKIE);
+  }
+  const supabase = await createClient({ sessionOnly });
   const { error } = await supabase.auth.signInWithPassword({ ...parsed.data, options: { captchaToken: captchaToken(formData) } });
   if (error) {
     const message =
@@ -55,6 +65,9 @@ export async function signIn(_previous: AuthFormState, formData: FormData): Prom
 }
 
 export async function signUp(_previous: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  if (!SIGN_UP_OPEN) {
+    return { errors: { form: "New accounts are by invitation for now. Ask for a demo on WhatsApp." }, email: text(formData, "email") };
+  }
   const parsed = signUpSchema.safeParse({
     name: text(formData, "name"),
     organization: text(formData, "organization"),
@@ -131,7 +144,9 @@ export async function updatePassword(_previous: AuthFormState, formData: FormDat
 }
 
 export async function signInWithGoogle(): Promise<void> {
-  const supabase = await createClient();
+  // Google sign-in has no checkbox, so it keeps the host signed in.
+  (await cookies()).delete(SESSION_ONLY_COOKIE);
+  const supabase = await createClient({ sessionOnly: false });
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
@@ -150,5 +165,6 @@ export async function signInWithGoogle(): Promise<void> {
 export async function signOut(): Promise<void> {
   const supabase = await createClient();
   await supabase.auth.signOut();
+  (await cookies()).delete(SESSION_ONLY_COOKIE);
   redirect("/login");
 }
