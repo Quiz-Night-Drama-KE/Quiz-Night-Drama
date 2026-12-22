@@ -1,31 +1,27 @@
+import Link from "next/link";
 import { Wordmark } from "@/components/brand/Wordmark";
-import { LiveStagePreview } from "@/features/auth/signin/LiveStagePreview";
+import { AuthCrowd } from "@/features/auth/form/AuthCrowd";
 
-/** Sign-in pages: a brand panel beside the form from 860px; just the wordmark on phones. */
+/** Sign-in pages: the wordmark, then the form on a card with a crowd of team avatars peeking over it. */
 export default function AuthLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr] min-[860px]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] min-[860px]:grid-rows-1">
-      <aside className="flex flex-col justify-between gap-10 bg-secondary border-b border-ink-200 px-5 py-4 min-[860px]:sticky min-[860px]:top-0 min-[860px]:h-dvh min-[860px]:min-h-140 min-[860px]:border-r min-[860px]:border-b-0 min-[860px]:px-[clamp(1.5rem,4vw,3.5rem)] min-[860px]:py-10">
-        <Wordmark size="lg" className="self-start" />
-        <div className="hidden min-[860px]:block">
-          <p className="max-w-[13ch] font-display text-[clamp(2.1rem,3.6vw,3.2rem)] leading-[1.04] font-extrabold tracking-tight">
-            Run better quiz nights with less prep.
-          </p>
-          <p className="mt-4 max-w-[36ch] text-[1.05rem] text-ink-600">
-            Keep every question you have asked, fill the gaps with AI, and run the
-            night from your phone.
-          </p>
+    <div className="grid min-h-dvh grid-rows-[auto_1fr] bg-secondary">
+      <header className="px-5 py-3 min-[860px]:px-8 [@media(max-height:700px)]:py-2">
+        <Link href="/" aria-label="Quiz Night Drama, home" className="inline-flex rounded-sm">
+          <Wordmark size="lg" />
+        </Link>
+      </header>
+      <main className="grid grid-cols-[minmax(0,1fr)] content-start justify-items-center px-3 pt-1 pb-8 min-[380px]:px-4 [@media(max-height:800px)]:pb-3 min-[860px]:content-center min-[860px]:py-8">
+        <div className="w-full max-w-110">
+          <AuthCrowd />
+          <div className="relative grid gap-4 rounded-3xl border-[3px] border-ink-900 bg-white p-4 min-[380px]:p-6 shadow-[0_6px_0_var(--ink-900)] min-[480px]:p-8 [@media(max-height:800px)]:gap-3 [@media(max-height:800px)]:p-5">
+            {children}
+          </div>
         </div>
-        <div className="hidden min-[860px]:block">
-          <LiveStagePreview />
-        </div>
-      </aside>
-      <main className="grid grid-cols-[minmax(0,1fr)] content-start justify-items-center px-5 pt-8 pb-10 min-[860px]:content-center min-[860px]:py-10">
-        <div className="grid w-full max-w-100 gap-5">{children}</div>
       </main>
     </div>
   );

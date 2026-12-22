@@ -254,3 +254,12 @@
     animation-range: exit 0% exit 100%;
   }
 }
+
+/* Browser autofill paints fields pale blue; keep them on the input's own white with ink text. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--white) inset;
+  -webkit-text-fill-color: var(--ink-900);
+  caret-color: var(--ink-900);
+}

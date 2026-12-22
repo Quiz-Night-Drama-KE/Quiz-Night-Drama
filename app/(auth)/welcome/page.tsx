@@ -28,7 +28,7 @@ async function Welcome() {
         Ask your organization’s owner or admin to send a new one. Already
         joined?{" "}
         <Link href="/login" className={authLinkClass}>
-          Login
+          Log in
         </Link>
       </AuthHeading>
     );

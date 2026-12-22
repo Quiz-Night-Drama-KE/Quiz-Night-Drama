@@ -12,7 +12,7 @@ describe("SignInForm", () => {
 
   it("shows example values inside the empty fields", () => {
     render(<SignInForm />);
-    expect(screen.getByLabelText("Email")).toHaveAttribute("placeholder", "Enter email e.g. alex@quiznights.com");
+    expect(screen.getByLabelText("Email")).toHaveAttribute("placeholder", "alex@quiznights.com");
     expect(screen.getByLabelText("Password")).toHaveAttribute("placeholder", "Enter your password");
   });
 
@@ -31,7 +31,7 @@ describe("SignInForm", () => {
     });
     render(<SignInForm />);
 
-    await userEvent.click(screen.getByRole("button", { name: "Login" }));
+    await userEvent.click(screen.getByRole("button", { name: "Log in" }));
 
     const email = screen.getByLabelText("Email");
     await waitFor(() => expect(email).toHaveFocus());
@@ -51,7 +51,7 @@ describe("SignInForm", () => {
 
     await userEvent.type(screen.getByLabelText("Email"), "host@example.com");
     await userEvent.type(screen.getByLabelText("Password"), "wrong-password1");
-    await userEvent.click(screen.getByRole("button", { name: "Login" }));
+    await userEvent.click(screen.getByRole("button", { name: "Log in" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("That email and password don’t match an account.");
     expect(screen.getByLabelText("Email")).toHaveValue("host@example.com");
@@ -59,4 +59,26 @@ describe("SignInForm", () => {
     expect(sent.get("email")).toBe("host@example.com");
   });
 
+  it("flags a mistyped email on leaving the field and clears it while typing", async () => {
+    render(<SignInForm />);
+    const email = screen.getByLabelText("Email");
+    await userEvent.type(email, "host@");
+    await userEvent.tab();
+    expect(email).toHaveAccessibleDescription("Enter an email address like name@example.com.");
+    await userEvent.type(email, "example.com");
+    expect(email).toHaveAttribute("aria-invalid", "false");
+  });
+
+  it("signs in for this browser session by default, and keeps the host signed in when ticked", async () => {
+    signIn.mockResolvedValue({ errors: { form: "That email and password don’t match an account." }, email: "host@example.com" });
+    render(<SignInForm />);
+    const remember = screen.getByRole("checkbox", { name: /Keep me signed in/ });
+    expect(remember).not.toBeChecked();
+    await userEvent.click(remember);
+    await userEvent.type(screen.getByLabelText("Email"), "host@example.com");
+    await userEvent.type(screen.getByLabelText("Password"), "Password123");
+    await userEvent.click(screen.getByRole("button", { name: "Log in" }));
+    await screen.findByRole("alert");
+    expect(signIn.mock.calls[0][1].get("remember")).toBe("on");
+  });
 });

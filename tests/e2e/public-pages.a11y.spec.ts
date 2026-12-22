@@ -3,7 +3,7 @@ import { expectNoAxeViolations } from "./axe";
 
 /** Pages anyone can open, checked with axe on desktop and phone sizes. */
 const PAGES = [
-  { path: "/login", heading: "Log in to Quiz Night Drama" },
+  { path: "/login", heading: "Ready for tonight’s round?" },
   { path: "/signup", heading: "Create your organization" },
   { path: "/forgot-password", heading: /password/i },
   { path: "/privacy", heading: "Privacy Policy" },
