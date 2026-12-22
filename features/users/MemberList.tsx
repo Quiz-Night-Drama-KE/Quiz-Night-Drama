@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { EllipsisIcon, PencilIcon, Trash2Icon } from "@/components/icons";
-import { AVATAR_COUNT, TEAM_COLOURS, TeamAvatar } from "@/components/brand/TeamAvatar";
+import { TeamAvatar } from "@/components/brand/TeamAvatar";
+import { avatarFor } from "@/lib/account/avatar";
 import { Chip } from "@/components/ui/feedback/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialogs/confirm-dialog";
@@ -15,13 +16,6 @@ import { EditMemberDialog } from "./EditMemberDialog";
 
 type Viewer = { userId: string; role: Role };
 type MemberListProps = { members: Member[]; viewer: Viewer; organizationName: string };
-
-/** The same team avatar for a person every time, picked from their id. */
-export function avatarFor(userId: string): { avatar: number; colour: number } {
-  let hash = 0;
-  for (const character of userId) hash = (hash * 31 + character.charCodeAt(0)) >>> 0;
-  return { avatar: hash % AVATAR_COUNT, colour: Math.floor(hash / AVATAR_COUNT) % TEAM_COLOURS.length };
-}
 
 function MemberRow({ member, viewer, organizationName }: Readonly<{ member: Member; viewer: Viewer; organizationName: string }>) {
   const [dialog, setDialog] = useState<"edit" | "remove" | null>(null);
