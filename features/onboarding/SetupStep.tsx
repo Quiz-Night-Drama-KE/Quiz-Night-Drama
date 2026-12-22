@@ -1,32 +1,23 @@
 import { CheckIcon } from "@/components/icons";
+import { cn } from "@/lib/utils";
 
-type StepProps = { number: number; title: string; why: string; isDone: boolean; action: React.ReactNode };
+type StepProps = { title: string; isDone: boolean; action: React.ReactNode };
 
-export function SetupStep({ number, title, why, isDone, action }: Readonly<StepProps>) {
+/** One row of the setup checklist: ticked and struck through when done, otherwise its action button. */
+export function SetupStep({ title, isDone, action }: Readonly<StepProps>) {
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0">
+    <li className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 py-1.5">
       <span
         aria-hidden
-        className={
-          isDone
-            ? "grid size-9 shrink-0 place-items-center rounded-full bg-success-bg text-success"
-            : "grid size-9 shrink-0 place-items-center rounded-full bg-indigo-50 font-display font-extrabold text-indigo-700"
-        }
+        className={cn("grid size-6 shrink-0 place-items-center rounded-full", isDone ? "bg-indigo-700 text-white" : "border-2 border-ink-400")}
       >
-        {isDone ? <CheckIcon className="size-5" /> : number}
+        {isDone && <CheckIcon className="size-3.5" />}
       </span>
-      <div className="grid min-w-48 flex-1 gap-0.5">
-        <h3 className="font-display text-lg leading-tight font-extrabold">{title}</h3>
-        <p className="text-ink-600">{why}</p>
-      </div>
-      {isDone ? (
-        <span className="inline-flex min-h-11 items-center gap-1.5 font-bold text-success">
-          <CheckIcon aria-hidden className="size-4.5" />
-          Done
-        </span>
-      ) : (
-        action
-      )}
+      <h3 className={cn("min-w-0 flex-1 text-sm font-bold", isDone && "text-ink-600 line-through decoration-ink-400")}>
+        {title}
+        {isDone && <span className="sr-only"> (done)</span>}
+      </h3>
+      {!isDone && action}
     </li>
   );
 }

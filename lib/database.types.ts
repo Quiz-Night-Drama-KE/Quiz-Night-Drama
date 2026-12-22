@@ -856,6 +856,10 @@ export type Database = {
         Args: { game_pin: string; team_code: string; device_key: string; client_ip: string }
         Returns: { team_token: string; joined_game_id: string; error_code: string }[]
       }
+      restore_setup_checklist: {
+        Args: { target_org_id: string }
+        Returns: undefined
+      }
       submit_checkin: {
         Args: { team_token: string; picked: number }
         Returns: undefined

@@ -1,12 +1,8 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { resetDismissalsForTests } from "./dismissals";
-import { SETUP_LATER_KEY, SetupChecklist } from "./SetupChecklist";
-import { tourDismissedKey } from "./WelcomeTour";
+import { SetupChecklist } from "./SetupChecklist";
 import type { SetupState } from "./setup";
-
-const USER_ID = "00000000-0000-4000-8000-000000000001";
 
 vi.mock("@/features/nights/actions", () => ({ createNight: vi.fn() }));
 vi.mock("@/features/import/importQuiz", () => ({ importQuiz: vi.fn(), listLibraryQuestionTexts: vi.fn() }));
@@ -19,103 +15,80 @@ const dismissSetupChecklist = vi.fn<() => Promise<{ error?: string }>>();
 vi.mock("./actions", () => ({ dismissSetupChecklist: () => dismissSetupChecklist() }));
 
 const NOTHING_DONE: SetupState = { hasVenue: false, hasImport: false, hasTeam: false, hasNight: false };
-
-const stepNamed = (title: string) => screen.getByRole("heading", { name: title }).closest("li")!;
+const renderChecklist = (state: SetupState = NOTHING_DONE, canInvite = true) => render(<SetupChecklist state={state} venues={[]} canInvite={canInvite} />);
+const row = (title: string) => screen.getByRole("heading", { name: new RegExp(title) }).closest("li")!;
 
 describe("SetupChecklist", () => {
   beforeEach(() => {
     dismissSetupChecklist.mockReset().mockResolvedValue({});
-    localStorage.clear();
-    sessionStorage.clear();
-    resetDismissalsForTests();
-    // The checklist waits until the welcome tour has been closed.
-    localStorage.setItem(tourDismissedKey(USER_ID), "1");
   });
 
-  it("lists the four steps in order, each with its action", () => {
-    render(<SetupChecklist state={NOTHING_DONE} venues={[]} canInvite userId={USER_ID} />);
-    const steps = within(screen.getAllByRole("list")[0]).getAllByRole("heading").map((heading) => heading.textContent);
-    expect(steps).toEqual(["Add your venues", "Import past quizzes", "Invite your team", "Plan your first night"]);
-    for (const name of ["Add venue", "Import quizzes", "Invite teammate", "Plan a night"]) {
-      expect(screen.getByRole("button", { name })).toBeInTheDocument();
+  it("lists the four steps in order, each with its own button", () => {
+    renderChecklist();
+    const titles = within(screen.getByRole("list")).getAllByRole("heading").map((heading) => heading.textContent);
+    expect(titles).toEqual(["Add your venues", "Import past quizzes", "Invite your team", "Add your first night"]);
+    for (const [title, button] of [
+      ["Add your venues", "Add venue"],
+      ["Import past quizzes", "Import"],
+      ["Invite your team", "Invite"],
+      ["Add your first night", "Plan"],
+    ]) {
+      expect(within(row(title)).getByRole("button", { name: button })).toBeInTheDocument();
     }
-    expect(screen.getByText(/0 of 4 done/)).toBeInTheDocument();
+    expect(screen.getByText("0 of 4 done")).toBeInTheDocument();
   });
 
   it.each([
-    ["Add your venues", { hasVenue: true }, "Add venue"],
-    ["Import past quizzes", { hasImport: true }, "Import quizzes"],
-    ["Invite your team", { hasTeam: true }, "Invite teammate"],
-    ["Plan your first night", { hasNight: true }, "Plan a night"],
-  ] as const)("marks %s done with text, not colour alone, and drops its button", (title, done, buttonName) => {
-    render(<SetupChecklist state={{ ...NOTHING_DONE, ...done }} venues={[]} canInvite userId={USER_ID} />);
-    expect(within(stepNamed(title)).getByText("Done")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: buttonName })).not.toBeInTheDocument();
-    expect(screen.getByText(/1 of 4 done/)).toBeInTheDocument();
+    ["Add your venues", { hasVenue: true }],
+    ["Import past quizzes", { hasImport: true }],
+    ["Invite your team", { hasTeam: true }],
+    ["Add your first night", { hasNight: true }],
+  ] as const)("ticks %s and strikes it through when done, saying so in text, without its button", (title, done) => {
+    renderChecklist({ ...NOTHING_DONE, ...done });
+    const heading = screen.getByRole("heading", { name: new RegExp(`^${title}\\s*\\(done\\)$`) });
+    expect(heading).toHaveClass("line-through");
+    expect(within(row(title)).queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.getByText("1 of 4 done")).toBeInTheDocument();
   });
 
-  it("counts the steps that are done", () => {
-    render(<SetupChecklist state={{ ...NOTHING_DONE, hasVenue: true, hasNight: true }} venues={[]} canInvite userId={USER_ID} />);
-    expect(screen.getByText(/2 of 4 done/)).toBeInTheDocument();
-  });
-
-  it("is a pop-up, not a section of the page", () => {
-    render(<SetupChecklist state={NOTHING_DONE} venues={[]} canInvite userId={USER_ID} />);
-    expect(screen.getByRole("dialog", { name: "Get set up" })).toBeInTheDocument();
-  });
-
-  it("waits for the welcome tour to be closed", () => {
-    localStorage.clear();
-    resetDismissalsForTests();
-    render(<SetupChecklist state={NOTHING_DONE} venues={[]} canInvite userId={USER_ID} />);
-    expect(screen.queryByRole("dialog", { name: "Get set up" })).not.toBeInTheDocument();
-  });
-
-  it("Later closes it until the next visit, without hiding it for the organization", async () => {
-    const { unmount } = render(<SetupChecklist state={NOTHING_DONE} venues={[]} canInvite userId={USER_ID} />);
-    await userEvent.click(screen.getByRole("button", { name: "Later" }));
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Get set up" })).not.toBeInTheDocument());
-    expect(sessionStorage.getItem(SETUP_LATER_KEY)).toBe("1");
-    expect(dismissSetupChecklist).not.toHaveBeenCalled();
-    unmount();
-    render(<SetupChecklist state={NOTHING_DONE} venues={[]} canInvite userId={USER_ID} />);
-    expect(screen.queryByRole("dialog", { name: "Get set up" })).not.toBeInTheDocument();
-  });
-
-  it("opens each step's dialog from the pop-up", async () => {
-    render(<SetupChecklist state={NOTHING_DONE} venues={[]} canInvite userId={USER_ID} />);
+  it("opens each step's dialog from its button", async () => {
+    renderChecklist();
     for (const [button, dialog] of [
       ["Add venue", "Add a venue"],
-      ["Import quizzes", "Import past quizzes"],
-      ["Invite teammate", "Invite someone"],
-      ["Plan a night", "New quiz night"],
+      ["Import", "Import past quizzes"],
+      ["Invite", "Invite someone"],
+      ["Plan", "New quiz night"],
     ]) {
       await userEvent.click(screen.getByRole("button", { name: button }));
       expect(await screen.findByRole("dialog", { name: dialog })).toBeInTheDocument();
       await userEvent.keyboard("{Escape}");
       await waitFor(() => expect(screen.queryByRole("dialog", { name: dialog })).not.toBeInTheDocument());
-      expect(screen.getByRole("dialog", { name: "Get set up" })).toBeInTheDocument();
     }
   });
 
   it("tells people who aren't the owner to ask the owner to invite", () => {
-    render(<SetupChecklist state={NOTHING_DONE} venues={[]} canInvite={false} userId={USER_ID} />);
-    expect(screen.queryByRole("button", { name: "Invite teammate" })).not.toBeInTheDocument();
-    expect(within(stepNamed("Invite your team")).getByText(/Ask your organization’s owner/)).toBeInTheDocument();
+    renderChecklist(NOTHING_DONE, false);
+    expect(within(row("Invite your team")).queryByRole("button")).not.toBeInTheDocument();
+    expect(within(row("Invite your team")).getByText("Ask the owner")).toBeInTheDocument();
   });
 
-  it("hides for the organization when the host dismisses it", async () => {
-    render(<SetupChecklist state={NOTHING_DONE} venues={[]} canInvite userId={USER_ID} />);
-    await userEvent.click(screen.getByRole("button", { name: "Hide checklist" }));
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Get set up" })).not.toBeInTheDocument());
-    expect(dismissSetupChecklist).toHaveBeenCalledTimes(1);
+  it("says You're all set once every step is done, and remembers it as finished", async () => {
+    renderChecklist({ hasVenue: true, hasImport: true, hasTeam: true, hasNight: true });
+    expect(screen.getByRole("region", { name: "You’re all set!" })).toBeInTheDocument();
+    await waitFor(() => expect(dismissSetupChecklist).toHaveBeenCalledTimes(1));
   });
 
-  it("stays and says so when hiding fails", async () => {
-    dismissSetupChecklist.mockResolvedValue({ error: "The checklist couldn’t be hidden. Try again." });
-    render(<SetupChecklist state={NOTHING_DONE} venues={[]} canInvite userId={USER_ID} />);
-    await userEvent.click(screen.getByRole("button", { name: "Hide checklist" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("couldn’t be hidden");
-    expect(screen.getByRole("dialog", { name: "Get set up" })).toBeInTheDocument();
+  it("doesn't mark an unfinished checklist as finished", () => {
+    renderChecklist({ ...NOTHING_DONE, hasVenue: true });
+    expect(dismissSetupChecklist).not.toHaveBeenCalled();
+  });
+
+  it("makes only the next step's button the primary one; the rest are quiet links", () => {
+    renderChecklist({ ...NOTHING_DONE, hasVenue: true });
+    expect(screen.getByRole("button", { name: "Import" })).not.toHaveAttribute("data-variant", "link");
+    for (const name of ["Invite", "Plan"]) {
+      expect(screen.getByRole("button", { name }).className).toMatch(/text-link/);
+    }
+    expect(screen.getByRole("button", { name: "Import" }).className).not.toMatch(/text-link/);
   });
 });

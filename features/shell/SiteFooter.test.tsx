@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { SUPPORT_EMAIL } from "@/lib/site/contact";
+import { SUPPORT_EMAIL, whatsAppSupportUrl } from "@/lib/site/contact";
 import { SiteFooter } from "./SiteFooter";
 
 describe("SiteFooter", () => {
@@ -17,5 +17,6 @@ describe("SiteFooter", () => {
       "href",
       `mailto:${SUPPORT_EMAIL}`,
     );
+    expect(screen.getByRole("link", { name: /WhatsApp us/ })).toHaveAttribute("href", whatsAppSupportUrl());
   });
 });

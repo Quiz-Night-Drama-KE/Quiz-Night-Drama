@@ -6,6 +6,7 @@ vi.mock("@/features/shell/menus/CurrentCreateMenu", () => ({ CurrentCreateMenu: 
 vi.mock("@/features/shell/menus/CurrentAccount", () => ({ CurrentAccount: () => <button type="button">Account</button> }));
 vi.mock("@/features/shell/SiteFooter", () => ({ SiteFooter: () => null }));
 vi.mock("@/features/onboarding/CurrentWelcomeTour", () => ({ CurrentWelcomeTour: () => null }));
+vi.mock("@/features/onboarding/CurrentHelpButton", () => ({ CurrentHelpButton: () => null }));
 vi.mock("@/features/shell/nav/LiveGameStatus", () => ({ LiveGameStatus: () => null }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/nights" }));
 
@@ -26,9 +27,9 @@ describe("App header", () => {
     expect(right).toHaveTextContent("CreateAccount");
   });
 
-  it("keeps the floating WhatsApp support button, the usual way to reach support", () => {
+  it("has one floating button, help, with WhatsApp support moved to the footer", () => {
     render(<AppLayout>page</AppLayout>);
-    expect(screen.getByRole("link", { name: "Chat with support on WhatsApp" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Chat with support on WhatsApp" })).not.toBeInTheDocument();
   });
 
   it("links the logo home to Nights", () => {

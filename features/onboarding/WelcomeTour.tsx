@@ -2,9 +2,20 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialogs/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialogs/dialog";
 import { cn } from "@/lib/utils";
 import { dismiss, undismiss, useIsDismissed } from "./dismissals";
+import {
+  LiveScene,
+  NightsScene,
+  QuestionsScene,
+  ReadyScene,
+} from "./scenes/TourScenes";
 
 /**
  * Remembered per account, so every new account sees the tour once, even in a browser
@@ -14,27 +25,27 @@ export function tourDismissedKey(userId: string): string {
   return `qnd:welcome-tour-dismissed:${userId}`;
 }
 
-/** One idea per step, in the order a host meets them. */
+/** One idea per step, in the order a host meets them, each with a picture of the screen it describes. */
 export const TOUR_STEPS = [
   {
     title: "Nights",
-    body: "Every quiz night lives here, coming up or past, imports too. Plan one, then go live from its card.",
+    body: "Welcome! Every quiz night lives in Nights, coming up or past. Go live from a night’s card.",
+    Scene: NightsScene,
   },
   {
     title: "Questions",
-    body: "Every question you’ve played or imported, ready to fix and reuse. Questions never repeat at the same venue.",
+    body: "Everything you’ve played or imported, ready to reuse. Questions never repeat at the same venue.",
+    Scene: QuestionsScene,
   },
   {
     title: "Going live",
-    body: "Open the venue screen on the TV. Teams join on their phones with the game PIN, no app to install.",
-  },
-  {
-    title: "Scoring",
-    body: "The leaderboard shows after every question, and ties go to the faster team. Typed answers must be spelled right, and you can change any mark.",
+    body: "Put the venue screen on the TV. Teams join on their phones with the game PIN, no app needed.",
+    Scene: LiveScene,
   },
   {
     title: "You’re ready",
-    body: "Plan your first quiz night from the Create button: add its details, build the rounds, then go live from its card.",
+    body: "Next, four quick steps to get set up. They wait in the help button at the bottom right, so take them at your own pace.",
+    Scene: ReadyScene,
   },
 ] as const;
 
@@ -68,8 +79,8 @@ function useReplayCount(): number {
 }
 
 /**
- * The welcome tour: a pop-up that opens once for a new host, offering the tour or a skip.
- * Closing it any way (Skip, Finish, X, Escape) remembers the choice; the account menu replays it.
+ * The welcome tour: a pop-up that opens once for a new host, one picture and one sentence per step.
+ * Closing it any way (Get started, X, Escape) remembers the choice; the account menu replays it.
  */
 export function WelcomeTour({ userId }: Readonly<{ userId: string }>) {
   const key = tourDismissedKey(userId);
@@ -79,67 +90,60 @@ export function WelcomeTour({ userId }: Readonly<{ userId: string }>) {
   return (
     <Dialog open={!isDismissed} onOpenChange={(open) => !open && close()}>
       <DialogContent className="min-[860px]:w-[min(480px,calc(100vw-1.5rem))]">
-        {/* A replay remounts the steps, so it starts at step 1 instead of the offer. */}
-        <TourSteps key={replays} startAtFirstStep={replays > 0} onClose={close} />
+        {/* A replay remounts the steps, so it starts again at step 1. */}
+        <TourSteps key={replays} onClose={close} />
       </DialogContent>
     </Dialog>
   );
 }
 
-function TourSteps({ startAtFirstStep, onClose }: Readonly<{ startAtFirstStep: boolean; onClose: () => void }>) {
-  const [step, setStep] = useState<number | null>(startAtFirstStep ? 0 : null);
-
-  if (step === null) {
-    return (
-      <div className="grid gap-4 pe-8">
-        <div className="grid gap-1.5">
-          <DialogTitle>Welcome to Quiz Night Drama</DialogTitle>
-          <DialogDescription>New here, or coming from quiz.com? A quick tour shows where everything is. It takes under a minute.</DialogDescription>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button onClick={() => setStep(0)}>Take the tour</Button>
-          <Button variant="ghost" onClick={onClose}>
-            Skip
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
+function TourSteps({ onClose }: Readonly<{ onClose: () => void }>) {
+  const [step, setStep] = useState(0);
   const current = TOUR_STEPS[step];
+  const isFirst = step === 0;
   const isLast = step === TOUR_STEPS.length - 1;
   return (
-    <div className="grid gap-4">
-      <div className="flex items-center gap-3 pe-10">
-        <p className="text-sm text-ink-600" aria-live="polite">
-          Step {step + 1} of {TOUR_STEPS.length}
-        </p>
-        <ol aria-hidden className="flex gap-1.5">
-          {TOUR_STEPS.map((tourStep, index) => (
-            <li key={tourStep.title} className={cn("h-1.5 rounded-pill transition-all duration-300 ease-out", index === step ? "w-5 bg-indigo-700" : "w-1.5 bg-ink-200")} />
-          ))}
-        </ol>
+    <div className="grid min-w-0 gap-4">
+      <div
+        key={step}
+        className="grid gap-4 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-right-2 motion-safe:duration-300"
+      >
+        <div className="grid gap-1.5 pe-10">
+          <DialogTitle>{current.title}</DialogTitle>
+          <DialogDescription>{current.body}</DialogDescription>
+        </div>
+        <current.Scene />
       </div>
-      <div key={step} className="grid gap-1.5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-right-2 motion-safe:duration-300">
-        <DialogTitle>{current.title}</DialogTitle>
-        <DialogDescription>{current.body}</DialogDescription>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        {step > 0 && (
-          <Button variant="outline" onClick={() => setStep(step - 1)}>
-            Back
-          </Button>
-        )}
-        {isLast ? (
-          <Button onClick={onClose}>Finish</Button>
-        ) : (
-          <Button onClick={() => setStep(step + 1)}>Next</Button>
-        )}
-        {!isLast && (
-          <Button variant="ghost" className="ms-auto" onClick={onClose}>
-            Skip tour
-          </Button>
-        )}
+      {/* Progress on the left; Back (after step 1), then the way forward, on the right where the thumb is. */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="flex items-center gap-2.5">
+          <p className="text-sm text-ink-600" aria-live="polite">
+            {step + 1} of {TOUR_STEPS.length}
+          </p>
+          <ol aria-hidden className="flex gap-1.5">
+            {TOUR_STEPS.map((tourStep, index) => (
+              <li
+                key={tourStep.title}
+                className={cn(
+                  "h-1.5 rounded-pill transition-all duration-300 ease-out",
+                  index === step ? "w-5 bg-indigo-700" : "w-1.5 bg-ink-200",
+                )}
+              />
+            ))}
+          </ol>
+        </div>
+        <div className="ms-auto flex gap-2">
+          {!isFirst && (
+            <Button variant="outline" onClick={() => setStep(step - 1)}>
+              Back
+            </Button>
+          )}
+          {isLast ? (
+            <Button onClick={onClose}>Get started!</Button>
+          ) : (
+            <Button onClick={() => setStep(step + 1)}>Next</Button>
+          )}
+        </div>
       </div>
     </div>
   );
