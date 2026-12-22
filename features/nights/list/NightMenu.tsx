@@ -2,19 +2,21 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { EllipsisIcon, Trash2Icon } from "@/components/icons";
+import { CopyIcon, EllipsisIcon, Trash2Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialogs/confirm-dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/popovers/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/popovers/dropdown-menu";
+import { useDuplicateNight } from "../create/DuplicateNight";
 import { deleteNights } from "../actions";
 import { nightQuestionCount, questionCountLabel } from "./nightCardParts";
 import type { Night } from "../queries";
 
-/** A night's ⋮ menu: Delete, which takes its rounds and questions with it. The live night has none. */
+/** A night's ⋮ menu: Duplicate (a new night with the same rounds and questions) and Delete. The live night has none. */
 export function NightMenu({ night }: Readonly<{ night: Night }>) {
   const router = useRouter();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [isConfirming, setIsConfirming] = useState(false);
+  const duplicate = useDuplicateNight();
   if (night.status === "live") return null;
   const count = nightQuestionCount(night);
   return (
@@ -24,6 +26,20 @@ export function NightMenu({ night }: Readonly<{ night: Night }>) {
           <EllipsisIcon aria-hidden />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-auto">
+          {duplicate && (
+            <>
+              <DropdownMenuItem
+                onClick={() => {
+                  triggerRef.current?.focus();
+                  duplicate(night);
+                }}
+              >
+                <CopyIcon aria-hidden />
+                Duplicate
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+            </>
+          )}
           <DropdownMenuItem
             variant="destructive"
             onClick={() => {
