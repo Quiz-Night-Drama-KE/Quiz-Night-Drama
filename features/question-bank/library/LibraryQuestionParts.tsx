@@ -4,7 +4,6 @@ import { CheckIcon, TagIcon } from "@/components/icons";
 import { Chip } from "@/components/ui/feedback/badge";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialogs/dialog";
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@/components/ui/popovers/popover";
-import { QUESTION_TYPE_INFO } from "@/features/questions/questionTypes";
 import { formatShortDate } from "@/lib/nights/title";
 import { DIFFICULTIES } from "../picker/BankFilters";
 import type { LibraryItem } from "../types";
@@ -29,18 +28,10 @@ export function askedSummary(item: Pick<LibraryItem, "timesPlayed" | "percentCor
   return item.percentCorrect === null ? times : `${times}, ${item.percentCorrect}% right`;
 }
 
-/** The quiet line under a question: its type (unless Button), topic, answer and play record, all one muted colour. */
+/** The quiet line under a question: its topic, answer and play record, all one muted colour. */
 export function QuestionMeta({ item }: Readonly<{ item: LibraryItem }>) {
-  const { icon: TypeIcon, label: typeLabel } = QUESTION_TYPE_INFO[item.type];
   return (
     <>
-      {/* Nearly every imported question is Button (four choices), so only the other types are named. */}
-      {item.type !== "button" && (
-        <span className="inline-flex items-center gap-1">
-          <TypeIcon aria-hidden className="size-4 shrink-0" />
-          {typeLabel}
-        </span>
-      )}
       <span className="inline-flex items-center gap-1">
         <TagIcon aria-hidden className="size-4 shrink-0" />
         {item.topic ?? "No topic"}

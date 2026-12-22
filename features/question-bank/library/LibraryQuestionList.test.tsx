@@ -111,13 +111,12 @@ async function chooseType(name: string, scope: { getByRole: typeof screen.getByR
 }
 
 describe("LibraryQuestionList rows", () => {
-  it("shows a compact row: text, type, topic, answer and an out-of-date chip", () => {
+  it("shows a compact row: text, topic, answer and an out-of-date chip", () => {
     render(<LibraryQuestionList items={[item(), flagged]} topics={topics} />);
     const rows = screen.getAllByRole("listitem");
     expect(rows).toHaveLength(2);
     expect(rows[0]).toHaveTextContent("What is the capital of Kenya?");
     expect(rows[0]).toHaveTextContent("Geography");
-    expect(rows[0]).toHaveTextContent("Type answer");
     expect(rows[0]).toHaveTextContent("Answer: Nairobi");
     expect(within(rows[0]).getByText("Answer:", { exact: false })).toHaveClass("sr-only");
     expect(rows[0]).not.toHaveTextContent("May be out of date");
@@ -129,10 +128,10 @@ describe("LibraryQuestionList rows", () => {
     expect(screen.queryByRole("button", { name: /Keep|Use the suggested|to fix it/ })).not.toBeInTheDocument();
   });
 
-  it("gives type, topic and answer one icon each and no middle dots", () => {
+  it("gives topic and answer one icon each and no middle dots", () => {
     render(<LibraryQuestionList items={[item()]} topics={topics} />);
     const row = screen.getByRole("listitem");
-    expect(row.querySelectorAll("p.text-sm svg")).toHaveLength(3);
+    expect(row.querySelectorAll("p.text-sm svg")).toHaveLength(2);
     expect(row).not.toHaveTextContent("·");
   });
 
@@ -178,11 +177,11 @@ describe("LibraryQuestionList rows", () => {
     expect(rows[0]).toHaveTextContent("Asked 3 times, 62% right");
   });
 
-  it("names the type only when it isn't Button, since nearly every imported question is", () => {
+  it("leaves the question type out of the row", () => {
     render(<LibraryQuestionList items={[item({ type: "button" }), item({ id: "q2", type: "typeanswer" })]} topics={topics} />);
     const rows = screen.getAllByRole("listitem");
     expect(rows[0]).not.toHaveTextContent("Button");
-    expect(rows[1]).toHaveTextContent("Type answer");
+    expect(rows[1]).not.toHaveTextContent("Type answer");
   });
 
   it("opens Edit from the question itself", async () => {
