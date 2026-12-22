@@ -28,18 +28,19 @@ export function askedSummary(item: Pick<LibraryItem, "timesPlayed" | "percentCor
   return item.percentCorrect === null ? times : `${times}, ${item.percentCorrect}% right`;
 }
 
-/** The quiet line under a question: its topic, answer and play record, all one muted colour. */
+/** The quiet line under a question: its answer, topic and play record, all one muted colour. */
 export function QuestionMeta({ item }: Readonly<{ item: LibraryItem }>) {
   return (
     <>
+      {/* The answer is what a host checks, so it leads, in the text colour; topic and play record stay quiet. */}
+      <span className="inline-flex min-w-0 items-center gap-1 font-medium text-ink-900">
+        <CheckIcon aria-hidden className="size-4 shrink-0 text-success" />
+        <span className="sr-only">Answer: </span>
+        <span className="truncate">{item.answer}</span>
+      </span>
       <span className="inline-flex items-center gap-1">
         <TagIcon aria-hidden className="size-4 shrink-0" />
         {item.topic ?? "No topic"}
-      </span>
-      <span className="inline-flex min-w-0 items-center gap-1">
-        <CheckIcon aria-hidden className="size-4 shrink-0" />
-        <span className="sr-only">Answer: </span>
-        <span className="truncate">{item.answer}</span>
       </span>
       <span className="tabular-nums">{askedSummary(item)}</span>
     </>
