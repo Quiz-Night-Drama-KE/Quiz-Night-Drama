@@ -42,7 +42,7 @@ describe("HelpButton", () => {
     expect(screen.getByRole("region", { name: "Get set up" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Take the tour" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Close help" }));
-    expect(toggle()).toHaveAccessibleName("Help and setup, 1 of 4 done");
+    expect(toggle()).toHaveAccessibleName("Help, 1/4 setup steps done");
   });
 
   it("waits for the welcome tour to close", () => {

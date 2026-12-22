@@ -115,7 +115,7 @@ export function HelpButton({ userId, setup, className }: Readonly<HelpButtonProp
       <button
         type="button"
         aria-expanded={isOpen}
-        aria-label={hasBadge ? `Help and setup, ${done} of ${SETUP_STEP_COUNT} done` : "Help"}
+        aria-label={hasBadge ? `Help, ${done}/${SETUP_STEP_COUNT} setup steps done` : "Help"}
         onClick={() => (isOpen ? close() : setChoice(true))}
         className="relative grid size-14 place-items-center rounded-full border-[3px] border-ink-900 bg-(--color-action-primary-bg) text-(--color-action-primary-fg) shadow-[0_3px_0_var(--ink-900)] transition-transform hover:scale-105 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
       >
