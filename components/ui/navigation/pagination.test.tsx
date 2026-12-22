@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { useState } from "react"
 import { describe, expect, it } from "vitest"
-import { PaginationFor, usePagination } from "./pagination"
+import { Pagination, PaginationFor, usePagination } from "./pagination"
 
 const numbers = (count: number) => Array.from({ length: count }, (_, index) => `Item ${index + 1}`)
 
@@ -39,3 +39,25 @@ describe("pagination", () => {
     expect(screen.queryByRole("navigation")).not.toBeInTheDocument()
   })
 })
+
+describe("Pagination paged on the server", () => {
+  const props = { label: "questions", page: 2, pageCount: 3, first: 21, last: 40, total: 45 };
+
+  it("renders nothing for a single page", () => {
+    const { container } = render(<Pagination {...props} page={1} pageCount={1} hrefs={{ previous: null, next: null }} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("links to the neighbouring pages, in the same look as the button pager", () => {
+    render(<Pagination {...props} hrefs={{ previous: "/questions?q=x", next: "/questions?q=x&page=3" }} />);
+    expect(screen.getByRole("navigation", { name: "Pages of questions" })).toHaveTextContent("21–40 of 45");
+    expect(screen.getByRole("link", { name: "Previous" })).toHaveAttribute("href", "/questions?q=x");
+    expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute("href", "/questions?q=x&page=3");
+  });
+
+  it("disables Previous on the first page and Next on the last", () => {
+    render(<Pagination {...props} page={3} hrefs={{ previous: "/questions?page=2", next: null }} />);
+    expect(screen.queryByRole("link", { name: "Next" })).not.toBeInTheDocument();
+    expect(screen.getByText("Next").closest("[aria-disabled]")).toBeInTheDocument();
+  });
+});

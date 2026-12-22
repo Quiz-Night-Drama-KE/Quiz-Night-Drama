@@ -5,7 +5,7 @@ import { ImportDialog } from "@/features/import/ImportDialog";
 import { getBankOverview } from "@/features/question-bank/tagging/overviewActions";
 import { libraryHref, parseLibraryParams } from "@/features/question-bank/libraryData/libraryParams";
 import { LibraryFilters } from "@/features/question-bank/library/LibraryFilters";
-import { LibraryPager } from "@/features/question-bank/library/LibraryPager";
+import { Pagination } from "@/components/ui/navigation/pagination";
 import { LibraryQuestionList } from "@/features/question-bank/library/LibraryQuestionList";
 import { countLibraryViews, LIBRARY_PAGE_SIZE, listLibraryQuestions } from "@/features/question-bank/queries";
 import { EmptyState } from "@/components/ui/feedback/empty-state";
@@ -73,7 +73,20 @@ async function Questions({ searchParams }: Readonly<{ searchParams: SearchParams
         {library.items.length ? (
           <>
             <LibraryQuestionList items={library.items} total={library.total} filters={filters} topics={overview.topics.map((topic) => topic.name)} />
-            <LibraryPager filters={filters} page={library.page} pageCount={library.pageCount} pageSize={LIBRARY_PAGE_SIZE} total={library.total} />
+            <div className="mt-2">
+              <Pagination
+                label="questions"
+                page={library.page}
+                pageCount={library.pageCount}
+                first={(library.page - 1) * LIBRARY_PAGE_SIZE + 1}
+                last={Math.min(library.page * LIBRARY_PAGE_SIZE, library.total)}
+                total={library.total}
+                hrefs={{
+                  previous: library.page > 1 ? libraryHref(filters, library.page - 1) : null,
+                  next: library.page < library.pageCount ? libraryHref(filters, library.page + 1) : null,
+                }}
+              />
+            </div>
           </>
         ) : (
           <p className="grid justify-items-center gap-2 rounded-md bg-ink-50 px-4 py-8 text-center text-ink-600">

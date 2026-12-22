@@ -1,8 +1,10 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 
 export const PAGE_SIZE = 10
 
@@ -33,11 +35,39 @@ type PaginationProps = {
   total: number
   /** What the list holds, for screen readers, e.g. "quiz nights". */
   label: string
-  onPageChange: (page: number) => void
+} & (
+  | { onPageChange: (page: number) => void; hrefs?: never }
+  /** Pages paged on the server: real links, so each page has an address and Back works. Null at either end. */
+  | { hrefs: { previous: string | null; next: string | null }; onPageChange?: never }
+)
+
+const STEP = buttonVariants({ variant: "outline", size: "sm" })
+
+/** Previous or Next: a link to the page when paging by address, otherwise a button. */
+function Step({ href, isDisabled, onClick, rel, children }: Readonly<{ href?: string | null; isDisabled: boolean; onClick?: () => void; rel: string; children: React.ReactNode }>) {
+  if (href === undefined) {
+    return (
+      <Button variant="outline" size="sm" disabled={isDisabled} onClick={onClick}>
+        {children}
+      </Button>
+    )
+  }
+  if (isDisabled || !href) {
+    return (
+      <span aria-disabled className={cn(STEP, "pointer-events-none opacity-45")}>
+        {children}
+      </span>
+    )
+  }
+  return (
+    <Link href={href} rel={rel} className={STEP}>
+      {children}
+    </Link>
+  )
 }
 
-/** "11–20 of 34" with Previous and Next. Hidden when everything fits on one page. */
-function Pagination({ page, pageCount, first, last, total, label, onPageChange }: Readonly<PaginationProps>) {
+/** "11–20 of 34" with Previous and Next, as buttons or (paged on the server) links. Hidden when everything fits on one page. */
+function Pagination({ page, pageCount, first, last, total, label, onPageChange, hrefs }: Readonly<PaginationProps>) {
   if (pageCount <= 1) return null
   return (
     <nav aria-label={`Pages of ${label}`} className="flex flex-wrap items-center justify-between gap-3 pt-2">
@@ -45,14 +75,14 @@ function Pagination({ page, pageCount, first, last, total, label, onPageChange }
         {first}–{last} of {total}
       </p>
       <div className="flex gap-2">
-        <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
+        <Step href={hrefs?.previous} isDisabled={page <= 1} onClick={() => onPageChange?.(page - 1)} rel="prev">
           <ChevronLeftIcon aria-hidden />
           Previous
-        </Button>
-        <Button variant="outline" size="sm" disabled={page >= pageCount} onClick={() => onPageChange(page + 1)}>
+        </Step>
+        <Step href={hrefs?.next} isDisabled={page >= pageCount} onClick={() => onPageChange?.(page + 1)} rel="next">
           Next
           <ChevronRightIcon aria-hidden />
-        </Button>
+        </Step>
       </div>
     </nav>
   )
