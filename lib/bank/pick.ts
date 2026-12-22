@@ -10,7 +10,7 @@ export type BankQuestion = {
 };
 
 export type PickOptions = {
-  /** At most this many from any one past night, so a new round never feels like a rerun. */
+  /** Spread picks so no more than this many come from one past night, unless the round would otherwise come up short. */
   maxPerNight?: number;
   /** Questions already chosen or in the night: near-duplicates of these are skipped. */
   avoidTexts?: string[];
@@ -39,8 +39,8 @@ function weightOf(
 }
 
 /**
- * Picks up to `count` questions at random, favouring fresh ones, with no more than
- * `maxPerNight` from any single past night and no near-duplicates.
+ * Picks up to `count` questions at random, favouring fresh ones, with no near-duplicates. It spreads
+ * them across past nights (`maxPerNight` each) and only goes over that to fill the round.
  */
 export function pickQuestions<Q extends BankQuestion>(
   candidates: Q[],
@@ -66,13 +66,18 @@ export function pickQuestions<Q extends BankQuestion>(
   const chosen: Q[] = [];
   const perNight = new Map<string, number>();
   const texts = [...avoidTexts];
-  for (const question of order) {
-    if (chosen.length >= count) break;
-    if ((perNight.get(question.nightId) ?? 0) >= maxPerNight) continue;
-    if (findDuplicate(question.text, texts)) continue;
-    chosen.push(question);
-    perNight.set(question.nightId, (perNight.get(question.nightId) ?? 0) + 1);
-    texts.push(question.text);
+  // First pass spreads the picks across past nights; when that leaves the round short (a small library
+  // with few nights), a second pass tops it up from the same nights rather than stopping early.
+  for (const isSpreading of [true, false]) {
+    for (const question of order) {
+      if (chosen.length >= count) break;
+      if (chosen.includes(question)) continue;
+      if (isSpreading && (perNight.get(question.nightId) ?? 0) >= maxPerNight) continue;
+      if (findDuplicate(question.text, texts)) continue;
+      chosen.push(question);
+      perNight.set(question.nightId, (perNight.get(question.nightId) ?? 0) + 1);
+      texts.push(question.text);
+    }
   }
   return chosen;
 }

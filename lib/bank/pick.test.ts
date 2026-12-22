@@ -35,9 +35,9 @@ describe("pickQuestions", () => {
     expect(pickQuestions(bank, 5, { random: seeded(1) })).toHaveLength(5);
   });
 
-  it("takes no more than the cap from any one past night", () => {
+  it("takes no more than the cap from any one past night while the others can fill the round", () => {
     for (let seed = 1; seed <= 20; seed++) {
-      const picked = pickQuestions(bank, 7, {
+      const picked = pickQuestions(bank, 5, {
         maxPerNight: 2,
         random: seeded(seed),
       });
@@ -47,10 +47,16 @@ describe("pickQuestions", () => {
     }
   });
 
-  it("returns fewer when the cap leaves too few, rather than breaking it", () => {
+  it("spreads across nights first, then tops up from the same nights instead of coming up short", () => {
+    const spread = pickQuestions(bank, 3, { maxPerNight: 1, random: seeded(3) });
+    expect(new Set(spread.map((entry) => entry.nightId)).size).toBe(3);
     expect(
       pickQuestions(bank, 7, { maxPerNight: 1, random: seeded(3) }),
-    ).toHaveLength(3);
+    ).toHaveLength(7);
+  });
+
+  it("returns fewer only when the bank has no more distinct questions", () => {
+    expect(pickQuestions(bank, 12, { random: seeded(4) })).toHaveLength(7);
   });
 
   it("skips near-duplicates of each other and of questions already in the night", () => {
