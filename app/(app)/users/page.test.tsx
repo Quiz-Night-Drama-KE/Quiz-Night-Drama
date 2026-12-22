@@ -54,7 +54,7 @@ describe("Team page invitations", () => {
   it("explains what each role can do", async () => {
     getHost.mockResolvedValue(host("admin"));
     await renderUsers();
-    expect(screen.getByText(/including inviting and removing people/)).toBeInTheDocument();
+    expect(screen.getByText(/invites or removes people/)).toBeInTheDocument();
     expect(screen.getByText(/can rename the organization/)).toBeInTheDocument();
   });
 

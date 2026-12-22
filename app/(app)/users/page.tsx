@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { UsersIcon } from "@/components/icons";
+import { Chip } from "@/components/ui/feedback/badge";
 import { EmptyState } from "@/components/ui/feedback/empty-state";
 import { Notice } from "@/components/ui/feedback/notice";
 import { ListSkeleton } from "@/components/ui/feedback/list-skeleton";
@@ -11,27 +12,30 @@ import { InviteForm } from "@/features/users/InviteForm";
 import { MemberList } from "@/features/users/MemberList";
 import { PendingInvitations } from "@/features/users/PendingInvitations";
 import { listInvitations, listMembers } from "@/features/users/queries";
+import { ROLE_LABELS, type Role } from "@/lib/account/identity";
 import { manageableRoles } from "@/lib/account/members";
 import { getHost } from "@/lib/auth/host";
 
 export const metadata: Metadata = { title: "Team – Quiz Night Drama" };
 
-/** What each role can do, in one line each. */
-const ROLE_KEY: [string, string][] = [
-  ["Owner", "everything, including inviting and removing people"],
-  ["Admin", "plans and runs quiz nights, and can rename the organization"],
-  ["Host", "plans and runs quiz nights"],
+/** What each role can do, in a few words each; the chips match the ones on member rows. */
+const ROLE_KEY: [Role, string][] = [
+  ["owner", "Runs everything, and invites or removes people"],
+  ["admin", "Plans and runs nights, and can rename the organization"],
+  ["host", "Plans and runs nights"],
 ];
 
 function TeamHeader({ actions }: Readonly<{ actions?: React.ReactNode }>) {
   return (
     <>
       <PageHeader title="Team" description="Everyone in your organization. Only the owner invites people." actions={actions} />
-      <dl className="-mt-2 mb-5 grid gap-x-4 gap-y-0.5 text-sm text-ink-600 min-[700px]:flex min-[700px]:flex-wrap">
+      <dl aria-label="What each role can do" className="-mt-2 mb-6 grid overflow-hidden rounded-lg border border-ink-200 bg-ink-50 min-[700px]:grid-cols-3">
         {ROLE_KEY.map(([role, can]) => (
-          <div key={role}>
-            <dt className="inline font-bold text-ink-900">{role}: </dt>
-            <dd className="inline">{can}</dd>
+          <div key={role} className="grid content-start justify-items-start gap-1.5 border-ink-200 px-4 py-3 not-first:border-t min-[700px]:not-first:border-t-0 min-[700px]:not-first:border-l">
+            <dt>
+              <Chip variant={role === "host" ? "default" : "button"}>{ROLE_LABELS[role]}</Chip>
+            </dt>
+            <dd className="text-sm text-pretty text-ink-600">{can}</dd>
           </div>
         ))}
       </dl>
