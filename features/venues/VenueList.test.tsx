@@ -78,8 +78,9 @@ describe("VenueList", () => {
     const first = screen.getByRole("heading", { name: "Kilimani Taproom" }).closest("li") as HTMLElement;
     expect(first).toHaveTextContent("Last played Wednesday 21 October 2026, 1 night planned");
     expect(first).toHaveTextContent("3played");
-    expect(screen.getByRole("heading", { name: "Westlands Pub" }).closest("li")).toHaveTextContent("2 nights planned, none played yet");
-    expect(screen.getByRole("heading", { name: "Rooftop Bar" }).closest("li")).toHaveTextContent("No nights here yet");
+    expect(screen.getByRole("heading", { name: "Westlands Pub" }).closest("li")).toHaveTextContent("2 nights planned");
+    // Nothing yet: the 0 played says it all, so there's no second line.
+    expect(screen.getByRole("heading", { name: "Rooftop Bar" }).closest("li")).toHaveTextContent(/^Rooftop Bar0played$/);
   });
 
   it("lists venues in one bordered table, with a checkbox and a menu per row, and no List / Cards switch", () => {

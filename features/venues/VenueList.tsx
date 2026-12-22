@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useState, useTransition } from "react";
+import { useId, useMemo, useState, useTransition } from "react";
 import { ArchiveIcon, ChevronDownIcon, MapPinIcon, PlusIcon, Trash2Icon, XIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/inputs/checkbox";
@@ -9,6 +9,8 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { ConfirmDialog } from "@/components/ui/dialogs/confirm-dialog";
 import { FormMessage } from "@/features/auth/form/FormMessage";
 import { EmptyState } from "@/components/ui/feedback/empty-state";
+import { PaginationFor, usePagination } from "@/components/ui/navigation/pagination";
+import { filterVenues, NO_VENUE_FILTERS, VenueFilters } from "./VenueFilters";
 import { archiveVenues, deleteVenues, restoreVenues } from "./actions";
 import { deleteBlocker } from "./VenueDeleteButton";
 import type { VenueRow } from "./queries";
@@ -36,7 +38,7 @@ export function VenueHeaderActions() {
   return <AddVenueButton />;
 }
 
-/** From this many venues, the list shows Select all; below it, ticking a row brings the bar up. */
+/** From this many venues, the list shows search, filters and Select all; below it, ticking a row brings the bar up. */
 const SELECT_ALL_FROM = 6;
 
 const venueCount = (count: number) => `${count} venue${count === 1 ? "" : "s"}`;
@@ -141,28 +143,44 @@ function VenueTable({ venues, label, isArchived = false }: Readonly<{ venues: Ve
         {!!selected.length && <BulkActions venues={selected} isArchived={isArchived} onClear={() => setSelectedIds(new Set())} />}
       </div>
   );
-  const items = venues.map((venue) => (
+  const pager = usePagination(venues);
+  const items = pager.pageItems.map((venue) => (
     <VenueItem key={venue.id} venue={venue} isSelected={selectedIds.has(venue.id)} onSelectedChange={(isSelected) => toggle(venue.id, isSelected)} />
   ));
   const showsHeader = venues.length >= SELECT_ALL_FROM || selected.length > 0;
   return (
-    <div className="overflow-hidden rounded-md border border-ink-200 bg-white">
-      {showsHeader && header}
-      <ul aria-label={label} className="divide-y divide-ink-100">
-        {items}
-      </ul>
+    <div className="grid gap-3">
+      <div className="overflow-hidden rounded-md border border-ink-200 bg-white">
+        {showsHeader && header}
+        <ul aria-label={label} className="divide-y divide-ink-100">
+          {items}
+        </ul>
+      </div>
+      <PaginationFor pager={pager} label={label.toLowerCase()} />
     </div>
   );
 }
 
 /** The organization's saved venues: add, edit, archive and delete (and restore archived ones). Archived ones wait in a collapsed section. */
 export function VenueList({ venues }: Readonly<{ venues: VenueRow[] }>) {
-  const active = venues.filter((venue) => !venue.archivedAt);
-  const archived = venues.filter((venue) => venue.archivedAt);
+  const [filters, setFilters] = useState(NO_VENUE_FILTERS);
+  const active = useMemo(() => venues.filter((venue) => !venue.archivedAt), [venues]);
+  const archived = useMemo(() => venues.filter((venue) => venue.archivedAt), [venues]);
+  // A new array only when the venues or filters change, so the pager keeps its page between renders.
+  const shown = useMemo(() => filterVenues(active, filters), [active, filters]);
   return (
     <div className="grid gap-6">
       {active.length ? (
-        <VenueTable venues={active} label="Venues" />
+        <div className="grid gap-3">
+          {active.length >= SELECT_ALL_FROM && <VenueFilters filters={filters} onChange={setFilters} />}
+          {shown.length ? (
+            <VenueTable venues={shown} label="Venues" />
+          ) : (
+            <p className="rounded-md border border-dashed border-ink-200 bg-ink-50 px-4 py-6 text-center text-ink-600">
+              No venues match. Try another name, or set Show to All venues.
+            </p>
+          )}
+        </div>
       ) : (
         // With nothing saved yet, the page header leaves Add venue out, so this is the only one.
         archived.length ? (

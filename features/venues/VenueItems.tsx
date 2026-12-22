@@ -17,12 +17,11 @@ import { VenueDialog } from "./VenueDialog";
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
-/** What's happened here: played nights and the last one, then any being planned. */
+/** What the played count beside it doesn't say: when the last night was, and any being planned. Empty when there's neither. */
 export function venueSummary(venue: VenueRow): string {
   const planned = venue.plannedCount ? `${plural(venue.plannedCount, "night")} planned` : "";
-  if (!venue.playedCount) return planned ? `${planned}, none played yet` : "No nights here yet";
-  const played = `Last played ${formatLongDate(venue.lastPlayedOn)}`;
-  return planned ? `${played}, ${planned}` : played;
+  const played = venue.playedCount ? `Last played ${formatLongDate(venue.lastPlayedOn)}` : "";
+  return [played, planned].filter(Boolean).join(", ");
 }
 
 type Props = { venue: VenueRow; isSelected: boolean; onSelectedChange: (isSelected: boolean) => void };
@@ -72,9 +71,9 @@ export function VenueItem({ venue, isSelected, onSelectedChange }: Readonly<Prop
                 )}
                 {venue.isLive && <Badge variant="success">Live now</Badge>}
               </h3>
-              <p className="text-sm text-ink-600">{venueSummary(venue)}</p>
+              {venueSummary(venue) && <p className="text-sm text-ink-600">{venueSummary(venue)}</p>}
             </div>
-            <p className="hidden shrink-0 text-end leading-tight min-[480px]:grid">
+            <p className="grid shrink-0 text-end leading-tight">
               <span className="font-display text-xl font-extrabold tabular-nums text-ink-900">{venue.playedCount}</span>
               <span className="text-xs text-ink-600">played</span>
             </p>
