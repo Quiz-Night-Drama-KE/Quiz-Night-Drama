@@ -7,16 +7,16 @@ import type { Invitation } from "./PendingInvitations";
 
 const isRole = (role: string): role is Role => role in ROLE_LABELS;
 
-/** Everyone in the host's organization, owner first. */
+/** Everyone in the host's organization, owner first, then newest to join first. */
 export async function listMembers(host: Host): Promise<Member[] | null> {
   const { data, error } = await host.supabase.rpc("list_organization_members", { target_org_id: host.orgId });
   if (error) {
     console.error("Couldn't list organization members", error.code, error.message);
     return null;
   }
-  return data.flatMap((row) =>
-    isRole(row.role) ? [{ userId: row.user_id, email: row.email, displayName: row.display_name, role: row.role, joinedAt: row.joined_at }] : [],
-  );
+  return data
+    .flatMap((row) => (isRole(row.role) ? [{ userId: row.user_id, email: row.email, displayName: row.display_name, role: row.role, joinedAt: row.joined_at }] : []))
+    .sort((a, b) => Number(b.role === "owner") - Number(a.role === "owner") || b.joinedAt.localeCompare(a.joinedAt));
 }
 
 /** Invitations not yet accepted or expired. */
