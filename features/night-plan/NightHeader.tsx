@@ -87,7 +87,7 @@ export function NightHeader({ plan, venues }: Readonly<NightHeaderProps>) {
           onConfirm={() => deleteNight(plan.id)}
         />
         {/* Hover (or focus) the disabled button to see what's still needed. */}
-        <StartNightButton nightId={plan.id} blocker={readiness.blocker} showReason="tooltip" size="default" />
+        <StartNightButton nightId={plan.id} blocker={readiness.blocker} showReason="tooltip" size="default" questionSeconds={plan.questionSeconds} />
       </div>
       <Dialog open={isEditing} onOpenChange={setIsEditing}>
         <DialogContent>
@@ -96,7 +96,7 @@ export function NightHeader({ plan, venues }: Readonly<NightHeaderProps>) {
             key={formKey}
             action={updateNight.bind(null, plan.id)}
             venues={venues}
-            initialValues={{ venue: plan.venue, night_date: plan.nightDate, title: plan.title, question_seconds: String(plan.questionSeconds), final_bonus: plan.finalBonus ? "on" : "" }}
+            initialValues={{ venue: plan.venue, night_date: plan.nightDate, title: plan.title }}
             submitLabel="Save details"
             pendingLabel="Saving…"
             onSaved={() => setIsEditing(false)}

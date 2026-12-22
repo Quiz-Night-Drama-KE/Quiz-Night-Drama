@@ -3,10 +3,10 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { StartNightButton } from "./StartNightButton";
 
-const startGame = vi.fn<(nightId: string, limits: { maxTeams: string; playersPerTeam: string }) => Promise<{ error?: string }>>();
+const startGame = vi.fn<(nightId: string, limits: { maxTeams: string; playersPerTeam: string; questionSeconds: string }) => Promise<{ error?: string }>>();
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
-vi.mock("../actions", () => ({ startGame: (nightId: string, limits: { maxTeams: string; playersPerTeam: string }) => startGame(nightId, limits) }));
+vi.mock("../actions", () => ({ startGame: (nightId: string, limits: { maxTeams: string; playersPerTeam: string; questionSeconds: string }) => startGame(nightId, limits) }));
 
 describe("StartNightButton", () => {
   beforeEach(() => {
@@ -14,23 +14,33 @@ describe("StartNightButton", () => {
     push.mockReset();
   });
 
-  it("asks only for players per team before going live: any number of teams can join", async () => {
+  it("asks for seconds per question (30 to start) and players per team before going live: any number of teams can join", async () => {
     render(<StartNightButton nightId="n1" />);
     await userEvent.click(screen.getByRole("button", { name: "Go live" }));
     expect(screen.getByRole("dialog", { name: "Before you go live" })).toBeInTheDocument();
     expect(startGame).not.toHaveBeenCalled();
 
     expect(screen.queryByLabelText("Most teams")).not.toBeInTheDocument();
+    const seconds = screen.getByLabelText(/Seconds per question/);
+    expect(seconds).toHaveValue(30);
+    await userEvent.clear(seconds);
+    await userEvent.type(seconds, "45");
     await userEvent.type(screen.getByLabelText("Players per team"), "6");
     await userEvent.click(screen.getByRole("button", { name: "Start the night" }));
-    await waitFor(() => expect(startGame).toHaveBeenCalledWith("n1", { maxTeams: "", playersPerTeam: "6" }));
+    await waitFor(() => expect(startGame).toHaveBeenCalledWith("n1", { maxTeams: "", playersPerTeam: "6", questionSeconds: "45" }));
+  });
+
+  it("starts from the night's own seconds per question", async () => {
+    render(<StartNightButton nightId="n1" questionSeconds={20} />);
+    await userEvent.click(screen.getByRole("button", { name: "Go live" }));
+    expect(screen.getByLabelText(/Seconds per question/)).toHaveValue(20);
   });
 
   it("starts with no limit when players per team is left blank", async () => {
     render(<StartNightButton nightId="n1" />);
     await userEvent.click(screen.getByRole("button", { name: "Go live" }));
     await userEvent.click(screen.getByRole("button", { name: "Start the night" }));
-    await waitFor(() => expect(startGame).toHaveBeenCalledWith("n1", { maxTeams: "", playersPerTeam: "" }));
+    await waitFor(() => expect(startGame).toHaveBeenCalledWith("n1", { maxTeams: "", playersPerTeam: "", questionSeconds: "30" }));
     await waitFor(() => expect(push).toHaveBeenCalledWith("/live/game"));
   });
 

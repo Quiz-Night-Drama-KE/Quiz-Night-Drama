@@ -10,12 +10,12 @@ import { TextField } from "@/components/ui/fields/form-fields";
 import { Tooltip } from "@/components/ui/popovers/tooltip";
 import { UnsavedChanges } from "@/components/ui/unsaved-changes";
 import { FormMessage } from "@/features/auth/form/FormMessage";
-import { MAX_PLAYERS_PER_TEAM } from "@/lib/live/teamLimits";
+import { DEFAULT_QUESTION_SECONDS, MAX_PLAYERS_PER_TEAM } from "@/lib/live/teamLimits";
 import { startGame } from "../actions";
 
 /**
  * Starts a ready night, then opens its host controls.
- * First asks for an optional limit on players per team (any number of teams can join).
+ * First asks how long teams get per question and, optionally, the players per team (any number of teams can join).
  */
 type StartNightButtonProps = {
   nightId: string;
@@ -26,16 +26,19 @@ type StartNightButtonProps = {
   /** Where to fix the blocker, when there is a page for it: shown as a link beside the reason (text mode). */
   fixHref?: string | null;
   size?: "sm" | "default";
+  /** The night's seconds per question, to start the dialog from (30 when not known). */
+  questionSeconds?: number;
 };
 
-export function StartNightButton({ nightId, blocker = "", showReason = "text", fixHref = null, size = "sm" }: Readonly<StartNightButtonProps>) {
+export function StartNightButton({ nightId, blocker = "", showReason = "text", fixHref = null, size = "sm", questionSeconds = DEFAULT_QUESTION_SECONDS }: Readonly<StartNightButtonProps>) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [playersPerTeam, setPlayersPerTeam] = useState("");
+  const [seconds, setSeconds] = useState(String(questionSeconds));
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
 
-  const start = (limits: { maxTeams: string; playersPerTeam: string }) =>
+  const start = (limits: { maxTeams: string; playersPerTeam: string; questionSeconds: string }) =>
     startTransition(async () => {
       const result = await startGame(nightId, limits);
       setError(result.error ?? "");
@@ -78,23 +81,33 @@ export function StartNightButton({ nightId, blocker = "", showReason = "text", f
       )}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent>
-          <UnsavedChanges isDirty={playersPerTeam !== ""} />
+          <UnsavedChanges isDirty={playersPerTeam !== "" || seconds !== String(questionSeconds)} />
           <DialogTitle>Before you go live</DialogTitle>
-          <DialogDescription>
-            Set how many players each team can have, so teams know the limit (prizes usually set it). Leave it blank for no limit.
-          </DialogDescription>
+          <DialogDescription>How long teams get per question, and how big a team can be.</DialogDescription>
           <form
             className="grid gap-4"
             onSubmit={(event) => {
               event.preventDefault();
               // Any number of teams can join: hosts don't cap teams, only their size.
-              start({ maxTeams: "", playersPerTeam });
+              start({ maxTeams: "", playersPerTeam, questionSeconds: seconds });
             }}
           >
             <TextField
+              id="limit-seconds"
+              label="Seconds per question"
+              hint="The clock shows on the venue screen and phones."
+              type="number"
+              inputMode="numeric"
+              min={5}
+              max={300}
+              required
+              value={seconds}
+              onChange={(event) => setSeconds(event.target.value)}
+            />
+            <TextField
               id="limit-players"
               label="Players per team"
-              hint="Shown on the venue screen and to teams when they join."
+              hint="Leave it blank for no limit. Teams see it when they join."
               type="number"
               inputMode="numeric"
               min={1}

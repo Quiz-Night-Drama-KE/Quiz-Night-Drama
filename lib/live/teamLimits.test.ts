@@ -3,11 +3,11 @@ import { teamLimitsSchema } from "./teamLimits";
 
 describe("teamLimitsSchema", () => {
   it("treats blank limits as no limit", () => {
-    expect(teamLimitsSchema.parse({ maxTeams: "", playersPerTeam: undefined })).toEqual({ maxTeams: null, playersPerTeam: null });
+    expect(teamLimitsSchema.parse({ maxTeams: "", playersPerTeam: undefined })).toEqual({ maxTeams: null, playersPerTeam: null, questionSeconds: null });
   });
 
   it("accepts whole numbers in range", () => {
-    expect(teamLimitsSchema.parse({ maxTeams: "12", playersPerTeam: 6 })).toEqual({ maxTeams: 12, playersPerTeam: 6 });
+    expect(teamLimitsSchema.parse({ maxTeams: "12", playersPerTeam: 6 })).toEqual({ maxTeams: 12, playersPerTeam: 6, questionSeconds: null });
   });
 
   it.each([

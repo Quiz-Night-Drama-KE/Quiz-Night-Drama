@@ -76,6 +76,29 @@ describe("startGame", () => {
     expect(revalidatePath).toHaveBeenCalledWith("/nights");
   });
 
+  it("uses the seconds per question chosen when going live, and the night's own when none is given", async () => {
+    const night = {
+      id: NIGHT,
+      org_id: ORG,
+      status: "draft",
+      question_seconds: 20,
+      rounds: [{ id: ROUND, position: 0, topic: "Kenya" }],
+      questions: [{ id: QUESTION, round_id: ROUND, position: 0, created_at: "2026-01-01", status: "approved" }],
+    };
+    const { queries } = signIn((query) => {
+      if (query.table === "nights" && query.action === "select") return { data: night };
+      if (query.table === "games" && query.action === "insert") return { data: { id: GAME } };
+    });
+    expect(await startGame(NIGHT, { questionSeconds: "45" })).toEqual({});
+    expect(writes(queries, "games", "insert")[0].payload).toMatchObject({ question_seconds: 45 });
+    expect(await startGame(NIGHT, {})).toEqual({});
+    expect(writes(queries, "games", "insert")[1].payload).toMatchObject({ question_seconds: 20 });
+  });
+
+  it("refuses seconds per question outside 5 to 300", async () => {
+    expect(await startGame(NIGHT, { questionSeconds: "3" })).toEqual({ error: "Give teams at least 5 seconds." });
+  });
+
   it("doubles the night's last scored question when the host turned on the final bonus", async () => {
     const LAST = "00000000-0000-4000-8000-0000000000a1";
     const SLIDE = "00000000-0000-4000-8000-0000000000a2";
