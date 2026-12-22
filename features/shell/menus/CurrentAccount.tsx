@@ -10,5 +10,5 @@ export async function CurrentAccount() {
   const [organizations, { data: claims }] = await Promise.all([listMyOrganizations(host), host.supabase.auth.getClaims()]);
   const organization = organizations.find((entry) => entry.id === host.orgId);
   const displayName = claims?.claims.user_metadata?.display_name;
-  return <AccountMenu userId={host.userId} email={host.email} name={typeof displayName === "string" ? displayName : undefined} organizationName={organization?.name} role={host.role} organizations={organizations} activeOrgId={host.orgId} />;
+  return <AccountMenu email={host.email} name={typeof displayName === "string" ? displayName : undefined} organizationName={organization?.name} role={host.role} organizations={organizations} activeOrgId={host.orgId} />;
 }

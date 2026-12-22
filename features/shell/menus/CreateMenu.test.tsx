@@ -20,7 +20,7 @@ describe("CreateMenu", () => {
   it("offers a Create button that lists what a host can start", async () => {
     render(<CreateMenu variant="button" venues={[]} canInvite />);
     await openMenu();
-    expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["New quiz night", "Import past quizzes", "Add venue", "Invite a teammate"]);
+    expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Add venue", "Import past quizzes", "Invite a teammate", "New quiz night"]);
   });
 
   it("leaves out Invite for anyone but the owner", async () => {
@@ -52,8 +52,8 @@ describe("CreateMenu", () => {
     await userEvent.keyboard("{Enter}");
     expect(await screen.findByRole("menu")).toBeInTheDocument();
     // Base UI moves focus into the menu a frame after it opens.
-    await waitFor(() => expect(screen.getByRole("menuitem", { name: "New quiz night" })).toHaveFocus());
-    await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+    await waitFor(() => expect(screen.getByRole("menuitem", { name: "Add venue" })).toHaveFocus());
+    await userEvent.keyboard("{Enter}");
     expect(await screen.findByRole("dialog", { name: "Add a venue" })).toBeInTheDocument();
   });
 

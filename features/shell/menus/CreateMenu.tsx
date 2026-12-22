@@ -72,20 +72,20 @@ export function CreateMenu({ variant, venues, canInvite }: Readonly<CreateMenuPr
           </DropdownMenuTrigger>
         )}
         <DropdownMenuContent align="end" side={isFab ? "top" : "bottom"} sideOffset={isFab ? 12 : 8} className="w-64">
-          <CreateItem icon={CalendarIcon} onSelect={start("night")}>
-            New quiz night
+          <CreateItem icon={MapPinIcon} onSelect={start("venue")}>
+            Add venue
           </CreateItem>
           <CreateItem icon={UploadIcon} onSelect={start("import")}>
             Import past quizzes
-          </CreateItem>
-          <CreateItem icon={MapPinIcon} onSelect={start("venue")}>
-            Add venue
           </CreateItem>
           {canInvite && (
             <CreateItem icon={MailIcon} onSelect={start("invite")}>
               Invite a teammate
             </CreateItem>
           )}
+          <CreateItem icon={CalendarIcon} onSelect={start("night")}>
+            New quiz night
+          </CreateItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <NewNightDialog venues={venues} renderTrigger={(open) => <Opener action="night" open={open} register={register} />} />
