@@ -32,7 +32,7 @@ export function AccountForms({ displayName, email, pendingEmail, emailChangeStep
   const canSaveName = name.isDirty && nameValue.trim() !== "" && nameValue.trim() !== saved.name;
 
   return (
-    <div className="grid max-w-260">
+    <div className="grid">
       {/* Who's signed in, and where: the summary people check first. */}
       <div className="mb-6 flex flex-wrap items-center gap-4 rounded-lg border border-ink-200 bg-white p-4 min-[860px]:p-5">
         <span

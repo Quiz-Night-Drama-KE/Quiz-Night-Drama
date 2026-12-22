@@ -16,13 +16,14 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
   return (
     // Asks before leaving any editor with unsaved changes (links, Back, closing the tab).
     <UnsavedChangesProvider>
-    <div className="group flex min-h-dvh flex-col">
+    {/* One content width for every page, centred, with room either side on laptops; the header lines up with it. */}
+    <div className="group flex min-h-dvh flex-col [--page-gutter:max(2rem,calc((100%-var(--page-width))/2+2rem))] [--page-width:1120px]">
       {/* Keyboard and screen reader users jump past the header; it shows only when focused. */}
       <a href="#main" className="sr-only z-50 rounded-md bg-white px-4 py-2 font-bold text-indigo-700 shadow-raised focus:not-sr-only focus:fixed focus:top-2 focus:left-2 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring)">
         Skip to content
       </a>
       {/* From 860px: logo left, tabs in the true centre of the page, Create and the avatar right. Phones put the tabs at the bottom. */}
-      <header className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b border-ink-200 bg-white px-4 py-2 min-[860px]:grid min-[860px]:grid-cols-[1fr_auto_1fr] min-[860px]:gap-4 min-[860px]:px-5 min-[860px]:py-2.5">
+      <header className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b border-ink-200 bg-white px-4 py-2 min-[860px]:grid min-[860px]:grid-cols-[1fr_auto_1fr] min-[860px]:gap-4 min-[860px]:px-(--page-gutter) min-[860px]:py-2.5">
         <Link href="/nights" aria-label="Quiz Night Drama, Nights" className="inline-flex min-h-11 items-center justify-self-start rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring)">
           <Wordmark size="sm" />
         </Link>
@@ -46,7 +47,7 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
           <LiveGameStatus layout="strip" />
         </Suspense>
       </header>
-      <main id="main" tabIndex={-1} className="outline-none mx-auto w-full max-w-[1280px] flex-1 px-4 pt-6 pb-12 min-[860px]:px-6 min-[860px]:pt-7">
+      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-(--page-width) flex-1 px-4 pt-6 pb-12 outline-none min-[860px]:px-8 min-[860px]:pt-7">
         <Suspense fallback={null}>
           <PendingInvitationsPrompt />
         </Suspense>
