@@ -69,7 +69,7 @@ describe("AccountForms", () => {
   });
 
   it("changes the email, showing the current one", async () => {
-    render(<AccountForms {...props} />);
+    render(<AccountForms {...props}  initialTab="sign-in" />);
     expect(screen.getByLabelText("Current email")).toHaveValue("host@example.com");
     // Paste rather than type key by key: same change for the guard, far less work under full-suite load.
     await userEvent.click(screen.getByLabelText("New email"));
@@ -82,7 +82,7 @@ describe("AccountForms", () => {
     const pending = { ...props, pendingEmail: "new@example.com" };
 
     it("says which inboxes still need opening, and tucks the form away so the host doesn't ask again", async () => {
-      render(<AccountForms {...pending} />);
+      render(<AccountForms {...pending}  initialTab="sign-in" />);
       const email = section("Email address");
       expect(email).toHaveTextContent("Your email change is waiting for confirmation");
       expect(email).toHaveTextContent("We sent one to host@example.com and one to new@example.com.");
@@ -112,7 +112,7 @@ describe("AccountForms", () => {
 
   it("asks for the current password and shows errors", async () => {
     actions.updatePassword.mockResolvedValue({ error: "Your current password isn’t right." });
-    render(<AccountForms {...props} />);
+    render(<AccountForms {...props}  initialTab="sign-in" />);
     await userEvent.type(screen.getByLabelText("Current password"), "old-pass1");
     await userEvent.type(screen.getByLabelText("New password"), "trivia2026");
     await userEvent.type(screen.getByLabelText("Confirm new password"), "trivia2026");
@@ -136,7 +136,7 @@ describe("AccountForms", () => {
   });
 
   it("lets someone who signs in with Google set a first password, without a current one", async () => {
-    render(<AccountForms {...props} hasPassword={false} usesGoogle />);
+    render(<AccountForms {...props} hasPassword={false} usesGoogle  initialTab="sign-in" />);
     expect(screen.getByText(/You sign in with Google/)).toBeInTheDocument();
     expect(screen.queryByLabelText("Current password")).not.toBeInTheDocument();
     await userEvent.type(screen.getByLabelText("Password", { selector: "input" }), "trivia2026");
@@ -145,23 +145,27 @@ describe("AccountForms", () => {
     await waitFor(() => expect(actions.updatePassword.mock.calls[0][1].get("password")).toBe("trivia2026"));
   });
 
-  it("links to each section from the top of the page", () => {
+  it("splits settings into Profile, Authentication and Danger zone tabs, and keeps typing when switching", async () => {
     render(<AccountForms {...props} />);
-    const links = within(screen.getByRole("navigation", { name: "On this page" })).getAllByRole("link");
-    expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
-      ["Profile", "#profile"],
-      ["Organization", "#organization"],
-      ["Email", "#email"],
-      ["Password", "#security"],
-      ["Danger zone", "#danger"],
-    ]);
-    for (const link of links) expect(document.querySelector(link.getAttribute("href")!)).not.toBeNull();
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["Profile", "Authentication", "Danger zone"]);
+    expect(screen.getByLabelText("Name")).toBeVisible();
+    await userEvent.type(screen.getByLabelText("Name"), " K");
+    await userEvent.click(screen.getByRole("tab", { name: "Authentication" }));
+    expect(screen.getByLabelText("New email")).toBeVisible();
+    expect(window.location.search).toBe("?tab=sign-in");
+    await userEvent.click(screen.getByRole("tab", { name: "Profile" }));
+    expect(screen.getByLabelText("Name")).toHaveValue("Imali K");
   });
 
-  it("puts deleting the organization last, in a Danger zone", () => {
-    render(<AccountForms {...props} />);
-    const regions = screen.getAllByRole("region").map((region) => region.getAttribute("aria-labelledby"));
-    expect(regions.at(-2)).toBe("danger-group");
+  it("opens Authentication when arriving from an email change link", () => {
+    render(<AccountForms {...props} emailChangeStep="done" />);
+    expect(screen.getByRole("tab", { name: "Authentication" })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("gives hosts no Danger zone tab, even from a link", () => {
+    render(<AccountForms {...props} role="host" initialTab="danger" />);
+    expect(screen.queryByRole("tab", { name: "Danger zone" })).not.toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Profile" })).toHaveAttribute("aria-selected", "true");
   });
 
   it("hides deleting the organization from hosts", () => {
@@ -171,7 +175,7 @@ describe("AccountForms", () => {
 
   it("deletes the organization only after its name is typed", async () => {
     deleteOrganization.mockResolvedValue({ error: "Something went wrong." });
-    render(<AccountForms {...props} />);
+    render(<AccountForms {...props}  initialTab="danger" />);
     await userEvent.click(screen.getByRole("button", { name: "Delete organization" }));
     const dialog = await screen.findByRole("alertdialog");
     const confirm = within(dialog).getByRole("button", { name: "Delete organization" });

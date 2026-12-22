@@ -11,7 +11,8 @@ import type { DeletionImpact } from "@/lib/account/members";
 import { updateDisplayName } from "./actions";
 import { DeleteOrganization, OrganizationSettings } from "./OrganizationSettings";
 import { SecuritySettings } from "./SecuritySettings";
-import { CardForm, SettingsGroup, SettingsSection, useDirtyForm } from "./SettingsLayout";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/navigation/tabs";
+import { CardForm, SettingsSection, useDirtyForm } from "./SettingsLayout";
 
 type AccountFormsProps = {
   displayName: string;
@@ -27,16 +28,21 @@ type AccountFormsProps = {
   userId: string;
   hasPassword: boolean;
   usesGoogle: boolean;
+  /** The tab to open on, from ?tab= (an email change link opens Sign-in). */
+  initialTab?: AccountTab;
 };
 
-const JUMP_LINKS = [
-  ["profile", "Profile"],
-  ["organization", "Organization"],
-  ["email", "Email"],
-  ["security", "Password"],
-] as const;
+export type AccountTab = "profile" | "sign-in" | "danger";
 
-export function AccountForms({ displayName, email, pendingEmail, emailChangeStep, organizationName, role, deletionImpact, userId, hasPassword, usesGoogle }: Readonly<AccountFormsProps>) {
+export function AccountForms({ displayName, email, pendingEmail, emailChangeStep, organizationName, role, deletionImpact, userId, hasPassword, usesGoogle, initialTab }: Readonly<AccountFormsProps>) {
+  const [tab, setTab] = useState<AccountTab>(initialTab === "danger" && role !== "owner" ? "profile" : (initialTab ?? (emailChangeStep ? "sign-in" : "profile")));
+  /** Keeps the tab in the address, so Back, refresh and shared links land on it, without loading the page again. */
+  const chooseTab = (next: AccountTab) => {
+    setTab(next);
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", next);
+    window.history.replaceState(null, "", url);
+  };
   const name = useDirtyForm(updateDisplayName);
   const [nameValue, setNameValue] = useState(displayName);
   // The name as last saved: Save is only on when the field holds a different, non-empty name.
@@ -64,21 +70,14 @@ export function AccountForms({ displayName, email, pendingEmail, emailChangeStep
         </div>
       </div>
 
-      {/* Laptops: jump straight to a section. Phones scroll; the list would only add height there. */}
-      <nav aria-label="On this page" className="mb-6 hidden flex-wrap gap-x-5 gap-y-1 text-sm font-bold min-[860px]:flex">
-        {[...JUMP_LINKS, ...(role === "owner" ? [["danger", "Danger zone"] as const] : [])].map(([id, label]) => (
-          <a key={id} href={`#${id}`} className="rounded-sm text-indigo-700 underline-offset-3 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring)">
-            {label}
-          </a>
-        ))}
-      </nav>
-
-      <div className="grid gap-6">
-        <SettingsGroup
-          id="account-details"
-          title="Account details"
-          description="Your name and organization."
-        >
+      <Tabs value={tab} onValueChange={(next) => chooseTab(next as AccountTab)}>
+        <TabsList aria-label="Account settings" className="mb-6">
+          <TabsTrigger value="profile">Profile</TabsTrigger>
+          <TabsTrigger value="sign-in">Authentication</TabsTrigger>
+          {role === "owner" && <TabsTrigger value="danger">Danger zone</TabsTrigger>}
+        </TabsList>
+        {/* Panels stay mounted, so switching tabs never loses what's been typed. */}
+        <TabsContent value="profile" keepMounted>
           <SettingsSection
             id="profile"
             icon={UserIcon}
@@ -110,23 +109,19 @@ export function AccountForms({ displayName, email, pendingEmail, emailChangeStep
             </CardForm>
           </SettingsSection>
           <OrganizationSettings organizationName={organizationName} role={role} />
-        </SettingsGroup>
+        </TabsContent>
 
-        <SettingsGroup
-          id="sign-in"
-          title="Security"
-          description="How you sign in."
-        >
+        <TabsContent value="sign-in" keepMounted>
           <SecuritySettings email={email} pendingEmail={pendingEmail} emailChangeStep={emailChangeStep} hasPassword={hasPassword} usesGoogle={usesGoogle} />
-        </SettingsGroup>
+        </TabsContent>
 
-        {/* Last and set apart: the one action that can't be undone. */}
+        {/* Its own tab, set apart: the one action that can't be undone. */}
         {role === "owner" && (
-          <SettingsGroup id="danger" title="Danger zone" description="This can’t be undone.">
+          <TabsContent value="danger">
             <DeleteOrganization organizationName={organizationName} deletionImpact={deletionImpact} />
-          </SettingsGroup>
+          </TabsContent>
         )}
-      </div>
+      </Tabs>
     </div>
   );
 }

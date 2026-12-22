@@ -9,21 +9,6 @@ import type { FormState } from "./actions";
 
 type Action = (previous: FormState, formData: FormData) => Promise<FormState>;
 
-/** A group of related settings, e.g. "Account details" or "Security": a heading and a rule, no box, so cards don't nest. */
-export function SettingsGroup({ id, title, description, children }: Readonly<{ id: string; title: string; description: string; children: React.ReactNode }>) {
-  return (
-    <section id={id} aria-labelledby={`${id}-group`} className="scroll-mt-24 grid gap-2 border-t-2 border-ink-900 pt-5">
-      <div className="grid gap-1">
-        <h2 id={`${id}-group`} className="font-display text-xl font-extrabold">
-          {title}
-        </h2>
-        <p className="text-[0.92rem] text-ink-600">{description}</p>
-      </div>
-      {children}
-    </section>
-  );
-}
-
 /** One settings section: what it is on the left, the form on the right (stacked on phones). */
 export function SettingsSection({ id, icon: Icon, title, description, children }: Readonly<{ id: string; icon: AppIcon; title: string; description: string; children: React.ReactNode }>) {
   return (

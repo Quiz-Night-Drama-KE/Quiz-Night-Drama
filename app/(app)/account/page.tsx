@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { AccountForms } from "@/features/account/AccountForms";
+import { AccountForms, type AccountTab } from "@/features/account/AccountForms";
 import { ListSkeleton } from "@/components/ui/feedback/list-skeleton";
 import { PageHeader } from "@/features/shell/PageHeader";
 import { getHost } from "@/lib/auth/host";
@@ -11,8 +11,9 @@ import { hasPassword, usesGoogle } from "@/lib/account/signInMethod";
 export const metadata: Metadata = { title: "Account settings – Quiz Night Drama" };
 
 type EmailChangeStep = "half" | "done";
+const TABS: AccountTab[] = ["profile", "sign-in", "danger"];
 
-async function Account({ emailChangeStep }: Readonly<{ emailChangeStep?: EmailChangeStep }>) {
+async function Account({ emailChangeStep, initialTab }: Readonly<{ emailChangeStep?: EmailChangeStep; initialTab?: AccountTab }>) {
   await connection();
   const host = await getHost();
   if (!host) redirect("/login");
@@ -35,18 +36,21 @@ async function Account({ emailChangeStep }: Readonly<{ emailChangeStep?: EmailCh
       userId={host.userId}
       hasPassword={hasPassword(user.user)}
       usesGoogle={usesGoogle(user.user)}
+      initialTab={initialTab}
     />
   );
 }
 
 export default async function AccountPage({ searchParams }: Readonly<{ searchParams: Promise<{ [key: string]: string | string[] | undefined }> }>) {
-  const step = (await searchParams).email_change;
+  const params = await searchParams;
+  const step = params.email_change;
   const emailChangeStep = step === "half" || step === "done" ? step : undefined;
+  const initialTab = TABS.find((tab) => tab === params.tab);
   return (
     <>
       <PageHeader title="Account settings" description="Your sign-in details and your organization." />
       <Suspense fallback={<ListSkeleton />}>
-        <Account emailChangeStep={emailChangeStep} />
+        <Account emailChangeStep={emailChangeStep} initialTab={initialTab} />
       </Suspense>
     </>
   );
