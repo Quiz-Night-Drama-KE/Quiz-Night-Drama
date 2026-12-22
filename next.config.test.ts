@@ -47,7 +47,7 @@ describe("old addresses", () => {
 });
 
 describe("client cache", () => {
-  it("keeps visited pages for 30 seconds, so going back and forth doesn't refetch", () => {
-    expect(nextConfig.experimental?.staleTimes?.dynamic).toBe(30);
+  it("keeps visited pages for 5 minutes, so going back and forth doesn't refetch", () => {
+    expect(nextConfig.experimental?.staleTimes?.dynamic).toBe(300);
   });
 });

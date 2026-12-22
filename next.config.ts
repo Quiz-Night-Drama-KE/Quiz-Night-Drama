@@ -7,9 +7,9 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
     // Pages render per request (CSP nonce), so Next keeps none in the browser by default and refetches on every
-    // visit. Keeping them 30 seconds makes going back and forth instant. Saving anything (revalidatePath,
+    // visit. Keeping them 5 minutes makes moving between pages instant; teammates' changes show on reload or within 5 minutes. Saving anything (revalidatePath,
     // router.refresh) clears this cache, so your own changes still show at once.
-    staleTimes: { dynamic: 30 },
+    staleTimes: { dynamic: 300 },
   },
   // Off: every page renders per request so it can carry the CSP nonce (see lib/http/securityHeaders.ts).
   // Lets phones on the same Wi-Fi use the dev server through the laptop's local address (pnpm dev only).
