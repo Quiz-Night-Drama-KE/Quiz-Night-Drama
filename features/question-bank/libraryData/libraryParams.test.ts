@@ -52,3 +52,16 @@ describe("hasLibraryFilters", () => {
     expect(hasLibraryFilters({ keyword: "a" })).toBe(true);
   });
 });
+
+describe("sort", () => {
+  it("round-trips through the address without counting as a filter", () => {
+    const href = libraryHref({ sort: "hardest" });
+    expect(href).toBe("/questions?sort=hardest");
+    expect(parseLibraryParams({ sort: "hardest" }).filters).toEqual({ sort: "hardest" });
+    expect(hasLibraryFilters({ sort: "az" })).toBe(false);
+  });
+
+  it("ignores an unknown order", () => {
+    expect(parseLibraryParams({ sort: "random" }).filters).toEqual({});
+  });
+});

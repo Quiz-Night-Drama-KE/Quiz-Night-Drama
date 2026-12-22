@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { Host } from "@/lib/auth/host";
-import { type BankFilters, likePattern, wordsFilter } from "@/lib/bank/filters";
+import { type BankFilters, type LibrarySort, likePattern, wordsFilter } from "@/lib/bank/filters";
 
 export const NIGHT_COLUMNS = "nights!questions_night_id_fkey!inner(title, night_date, venue, status, imported)";
 export const ROW_COLUMNS = `id, night_id, type, text, body, options, answer, topic, times_played, times_correct, is_time_sensitive, freshness_reason, timeless_rewrite, archived_at, type_changed_at, ${NIGHT_COLUMNS}`;
@@ -36,3 +36,12 @@ export function applyFilters<Query>(query: Query, host: Host, filters: BankFilte
 
 type Ordered = { order: (column: string, options?: { ascending: boolean }) => Ordered };
 export const newestFirst = <Query>(query: Query): Query => (query as unknown as Ordered).order("created_at", { ascending: false }).order("id") as unknown as Query;
+
+/** The Questions page's order, in the database. "Hardest" is a share of answers, so it's sorted after reading (see scannedIds). */
+export function inOrder<Query>(query: Query, sort: LibrarySort | undefined): Query {
+  const ordered = query as unknown as Ordered;
+  if (sort === "most-asked") return newestFirst(ordered.order("times_played", { ascending: false }) as unknown as Query);
+  if (sort === "least-asked") return newestFirst(ordered.order("times_played", { ascending: true }) as unknown as Query);
+  if (sort === "az") return ordered.order("text", { ascending: true }).order("id") as unknown as Query;
+  return newestFirst(query);
+}

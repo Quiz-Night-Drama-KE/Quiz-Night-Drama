@@ -13,6 +13,7 @@ export function parseLibraryParams(params: RawParams): { filters: BankFilters; p
     difficulty: first(params.difficulty) || undefined,
     outOfDate: first(params.outdated) === "1" ? true : undefined,
     archived: first(params.archived) === "1" ? true : undefined,
+    sort: first(params.sort) || undefined,
   };
   const parsed = bankFiltersSchema.safeParse(candidate);
   const filters = parsed.success ? parsed.data : {};
@@ -29,12 +30,13 @@ export function libraryHref(filters: BankFilters, page = 1): string {
   if (filters.difficulty) query.set("difficulty", filters.difficulty);
   if (filters.outOfDate) query.set("outdated", "1");
   if (filters.archived) query.set("archived", "1");
+  if (filters.sort) query.set("sort", filters.sort);
   if (page > 1) query.set("page", String(page));
   const text = query.toString();
   return text ? `/questions?${text}` : "/questions";
 }
 
-/** Whether any filter narrows the list. */
+/** Whether any filter narrows the list (the order doesn't). */
 export function hasLibraryFilters(filters: BankFilters): boolean {
   return !!(filters.keyword || filters.topic || filters.type || filters.difficulty || filters.outOfDate || filters.archived);
 }

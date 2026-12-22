@@ -6,7 +6,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/server", () => ({ connection: vi.fn(async () => {}) }));
 vi.mock("@/lib/auth/host", () => ({ getHost: vi.fn() }));
 
-const { LIBRARY_PAGE_SIZE, listLibraryQuestions } = await import("./queries");
+const { countLibraryViews, LIBRARY_PAGE_SIZE, listLibraryQuestions } = await import("./queries");
 
 const ORG = "00000000-0000-4000-8000-000000000001";
 const night = { title: "Quiz at The Arc", night_date: "2025-05-01", venue: "The Arc" };
@@ -172,9 +172,44 @@ describe("listLibraryQuestions", () => {
     expect(page.items.map((item) => item.id)).toEqual(["a", "c"]);
   });
 
+  it("puts the hardest first (lowest share right), with never-asked questions last", async () => {
+    const light = [
+      { id: "easy", times_played: 10, times_correct: 9 },
+      { id: "new", times_played: 0, times_correct: 0 },
+      { id: "hard", times_played: 10, times_correct: 1 },
+    ];
+    const { queries } = signIn({ light, rows: [row("easy"), row("new"), row("hard")] });
+    const page = await listLibraryQuestions({ sort: "hardest" }, 1);
+    expect(queries.find((query) => has(query, "in", "id"))?.filters.find(([method]) => method === "in")?.[2]).toEqual(["hard", "easy", "new"]);
+    expect(page.items.map((item) => item.id)).toEqual(["hard", "easy", "new"]);
+  });
+
+  it("orders most asked in the database", async () => {
+    const { queries } = signIn({ count: 1, rows: [row("a")] });
+    await listLibraryQuestions({ sort: "most-asked" }, 1);
+    expect(queries.some((query) => has(query, "order", "times_played", { ascending: false }))).toBe(true);
+  });
+
   it("throws when the database fails, so the page shows its error state", async () => {
     const fake = fakeSupabase(() => ({ error: { message: "boom" } }));
     vi.mocked(getHost).mockResolvedValue({ supabase: fake.supabase, orgId: ORG, userId: "u" } as never);
     await expect(listLibraryQuestions({}, 1)).rejects.toThrow("Couldn't load your questions: boom");
+  });
+});
+
+describe("countLibraryViews", () => {
+  it("counts all, out-of-date and archived questions", async () => {
+    const fake = fakeSupabase((query) => {
+      if (has(query, "not", "archived_at")) return { count: 7 };
+      if (has(query, "eq", "is_time_sensitive", true)) return { count: 2 };
+      return { count: 45 };
+    });
+    vi.mocked(getHost).mockResolvedValue({ supabase: fake.supabase, orgId: ORG, userId: "u" } as never);
+    expect(await countLibraryViews()).toEqual({ all: 45, outOfDate: 2, archived: 7 });
+  });
+
+  it("counts nothing when signed out", async () => {
+    vi.mocked(getHost).mockResolvedValue(null);
+    expect(await countLibraryViews()).toEqual({ all: 0, outOfDate: 0, archived: 0 });
   });
 });

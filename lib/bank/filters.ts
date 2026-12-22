@@ -16,6 +16,8 @@ export const bankFiltersSchema = z.object({
   outOfDate: z.boolean().optional(),
   /** The Questions page lists archived questions instead of live ones. */
   archived: z.boolean().optional(),
+  /** The Questions page's order; newest first when left out. */
+  sort: z.enum(["most-asked", "least-asked", "hardest", "az"]).optional(),
 });
 
 /** The venue filter value for past quizzes with no venue (most imports). */
@@ -40,6 +42,7 @@ export function matchesNight(filters: Pick<BankFilters, "venue" | "from" | "to">
 
 export type BankFilters = z.infer<typeof bankFiltersSchema>;
 export type DifficultyFilter = Difficulty | "unmeasured";
+export type LibrarySort = NonNullable<BankFilters["sort"]>;
 
 /** Whether a question's measured difficulty matches the filter ("unmeasured" = fewer than 3 answers so far). */
 export function matchesDifficulty(filter: DifficultyFilter | undefined, timesPlayed: number, timesCorrect: number): boolean {
