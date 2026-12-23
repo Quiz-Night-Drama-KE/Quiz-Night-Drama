@@ -42,7 +42,7 @@ export function cuesForChange(previous: SoundSnapshot | null, next: SoundSnapsho
   if (next.teamCount > previous.teamCount) cues.push("pop");
   if (next.questionKey !== null && next.questionKey !== previous.questionKey) cues.push("newQuestion");
   if (next.isAnswerShown && !previous.isAnswerShown) cues.push("answer");
-  if (next.revealPlace !== null && next.revealPlace !== previous.revealPlace) cues.push("reveal");
+  if (next.revealPlace !== null && next.revealPlace !== previous.revealPlace) cues.push(`reveal${next.revealPlace as 1 | 2 | 3}`);
   return cues;
 }
 

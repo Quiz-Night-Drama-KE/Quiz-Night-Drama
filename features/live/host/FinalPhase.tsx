@@ -54,7 +54,11 @@ export function FinalPhase({ game, isPending, run }: Readonly<{ game: HostGame; 
   return (
     <StepPanel
       label={isOver ? "The quiz is over" : "The break"}
-      onScreen={onScreenPlace ? `${onScreenPlace.label}: ${onScreenPlace.teams.join(" & ")}` : "The break: winners after it"}
+      onScreen={
+        onScreenPlace
+          ? `${onScreenPlace.label}: ${onScreenPlace.teams.join(" & ")}${onScreenPlace.place === 1 ? ", then the final rankings with every round’s scores" : ", on the podium"}`
+          : "The break: winners after it"
+      }
       status={
         isOver
           ? "The quiz is over and tonight’s results are saved."

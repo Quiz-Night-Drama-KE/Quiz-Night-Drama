@@ -38,6 +38,12 @@ export type VenueTeam = { name: string; avatar: number; colour: number };
 /** One of the first teams to answer the open question. Only who, in order: no time or score. */
 export type VenueFastTeam = VenueTeam;
 
+/** One team on the final rankings board: its overall rank, a score per round (in round order) and the total. */
+export type VenueRankingRow = { name: string; rank: number; roundScores: number[]; total: number };
+
+/** The final rankings board: the night's rounds as columns, every team as a row in rank order. */
+export type VenueRankings = { rounds: { number: number; topic: string }[]; rows: VenueRankingRow[] };
+
 /** What the venue screen shows. Never includes a correct answer while teams can still answer. */
 export type VenueView = {
   gameId: string;
@@ -63,6 +69,10 @@ export type VenueView = {
   roundResults: RoundResults | null;
   /** During the break: the podium place the host has revealed, or null for the break screen. */
   reveal: PodiumPlace | null;
+  /** Every podium place revealed so far, from the 2nd runner-up up to the latest (the last one is `reveal`). */
+  revealed: PodiumPlace[];
+  /** Once the winner is revealed: every team's score per round and in total, for the final rankings board. */
+  rankings: VenueRankings | null;
   openDisputes: number;
   /** After a question's time is up and the host shows it: the leaderboard, or null. */
   /** While a question is open: the first 3 teams to lock in, fastest first (never whether they're right). */

@@ -8,6 +8,8 @@ import type { VenueView } from "./venueTypes";
 import {
   currentQuestion,
   fastestTeams,
+  finalRankings,
+  revealedPlaces,
   revealedPlace,
   venueTeam,
 } from "./venueRows";
@@ -54,6 +56,8 @@ export async function getVenueView(): Promise<VenueView | null> {
     resultsShown: game.phase === "marking" && game.leaderboardShown,
     roundResults: game.phase === "marking" ? (game.roundResults.find((entry) => entry.roundNumber === game.currentRound) ?? null) : null,
     reveal: revealedPlace(game, openDisputes),
+    revealed: revealedPlaces(game, openDisputes),
+    rankings: finalRankings(game, openDisputes),
     openDisputes,
     fastest: fastestTeams(game),
     checkin: game.phase === "marking" ? checkinTallyFor(game) : null,

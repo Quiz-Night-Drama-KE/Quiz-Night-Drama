@@ -4,7 +4,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({ headers: vi.fn() }));
 
 import type { HostGame } from "../queries";
-import { currentQuestion, fastestTeams, isLocalHost, revealedPlace } from "./venue";
+import { currentQuestion, fastestTeams, finalRankings, isLocalHost, revealedPlace, revealedPlaces } from "./venue";
 
 describe("isLocalHost", () => {
   it("treats this computer and private network addresses as local (served over http)", () => {
@@ -131,5 +131,51 @@ describe("revealedPlace", () => {
 
   it("shows nothing for a night that ended without a reveal", () => {
     expect(revealedPlace({ ...ended, revealStep: null }, 0)).toBeNull();
+  });
+});
+
+describe("revealedPlaces and finalRankings", () => {
+  const game = (revealStep: number | null, phase = "final") =>
+    ({
+      phase,
+      revealStep,
+      standings: [
+        { teamId: "a", name: "Brainiacs", score: 9, timeMs: 0, rank: 1 },
+        { teamId: "b", name: "Cheetahs", score: 6, timeMs: 0, rank: 2 },
+        { teamId: "c", name: "Dolphins", score: 4, timeMs: 0, rank: 3 },
+        { teamId: "d", name: "Eagles", score: 1, timeMs: 0, rank: 4 },
+      ],
+      roundResults: [
+        { roundNumber: 1, topic: "Music", rows: [{ teamId: "a", roundScore: 5 }, { teamId: "b", roundScore: 2 }, { teamId: "c", roundScore: 4 }] },
+        { roundNumber: 0, topic: "Art", rows: [{ teamId: "a", roundScore: 4 }, { teamId: "b", roundScore: 4 }, { teamId: "d", roundScore: 1 }] },
+      ],
+    }) as unknown as HostGame;
+
+  it("carries every place revealed so far, 2nd runner-up first, so the podium fills step by step", () => {
+    expect(revealedPlaces(game(null), 0)).toEqual([]);
+    expect(revealedPlaces(game(3), 0).map((place) => place.place)).toEqual([3]);
+    expect(revealedPlaces(game(2), 0).map((place) => place.teams[0])).toEqual(["Dolphins", "Cheetahs"]);
+    expect(revealedPlaces(game(1, "closed"), 0).map((place) => place.place)).toEqual([3, 2, 1]);
+  });
+
+  it("hides the podium while a flagged mark is open", () => {
+    expect(revealedPlaces(game(2), 1)).toEqual([]);
+    expect(finalRankings(game(1, "closed"), 1)).toBeNull();
+  });
+
+  it("keeps the rankings back until the winner is revealed", () => {
+    expect(finalRankings(game(2), 0)).toBeNull();
+  });
+
+  it("ranks every team with a score per round, in round order, and the total", () => {
+    expect(finalRankings(game(1, "closed"), 0)).toEqual({
+      rounds: [{ number: 0, topic: "Art" }, { number: 1, topic: "Music" }],
+      rows: [
+        { name: "Brainiacs", rank: 1, roundScores: [4, 5], total: 9 },
+        { name: "Cheetahs", rank: 2, roundScores: [4, 2], total: 6 },
+        { name: "Dolphins", rank: 3, roundScores: [0, 4], total: 4 },
+        { name: "Eagles", rank: 4, roundScores: [1, 0], total: 1 },
+      ],
+    });
   });
 });

@@ -6,6 +6,7 @@ import { musicAsk } from "@/lib/questions/music";
 import type { HostGame } from "../queries";
 import type {
   VenueFastTeam,
+  VenueRankings,
   VenueQuestion,
   VenueTeam,
 } from "./venueTypes";
@@ -51,6 +52,30 @@ export function revealedPlace(game: HostGame, openDisputes: number): PodiumPlace
   return podium(game.standings).find((place) => place.place === game.revealStep) ?? null;
 }
 
+/** Every place revealed so far, 2nd runner-up first, so the venue podium fills one step at a time. */
+export function revealedPlaces(game: HostGame, openDisputes: number): PodiumPlace[] {
+  const latest = revealedPlace(game, openDisputes);
+  if (!latest) return [];
+  return podium(game.standings)
+    .filter((place) => place.place >= latest.place)
+    .sort((a, b) => b.place - a.place);
+}
+
+/** Once the winner is out: every team in final order, with its score per marked round and the total. */
+export function finalRankings(game: HostGame, openDisputes: number): VenueRankings | null {
+  if (revealedPlace(game, openDisputes)?.place !== 1) return null;
+  const rounds = [...game.roundResults].sort((a, b) => a.roundNumber - b.roundNumber);
+  const scoreOf = new Map(rounds.flatMap((round) => round.rows.map((row) => [`${round.roundNumber}:${row.teamId}`, row.roundScore] as const)));
+  return {
+    rounds: rounds.map((round) => ({ number: round.roundNumber, topic: round.topic })),
+    rows: game.standings.map((entry) => ({
+      name: entry.name,
+      rank: entry.rank,
+      roundScores: rounds.map((round) => scoreOf.get(`${round.roundNumber}:${entry.teamId}`) ?? 0),
+      total: entry.score,
+    })),
+  };
+}
 
 /** How many of the quickest teams the venue screen names while a question is open. */
 export const FASTEST_COUNT = 4;

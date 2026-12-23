@@ -22,6 +22,8 @@ const baseView: VenueView = {
   questionSeconds: 30,
   roundResults: null,
   reveal: null,
+  revealed: [],
+  rankings: null,
   openDisputes: 0,
   fastest: [],
   checkin: null,
@@ -62,8 +64,8 @@ describe("cuesForChange", () => {
     expect(cuesForChange(snap(), snap({ questionKey: "1:Q" }))).toEqual(["newQuestion"]);
     expect(cuesForChange(snap({ questionKey: "1:Q" }), snap({ questionKey: "1:Q" }))).toEqual([]);
     expect(cuesForChange(snap({ questionKey: "1:Q" }), snap({ questionKey: "1:Q", isAnswerShown: true }))).toEqual(["answer"]);
-    expect(cuesForChange(snap(), snap({ revealPlace: 3 }))).toEqual(["reveal"]);
-    expect(cuesForChange(snap({ revealPlace: 3 }), snap({ revealPlace: 2 }))).toEqual(["reveal"]);
+    expect(cuesForChange(snap(), snap({ revealPlace: 3 }))).toEqual(["reveal3"]);
+    expect(cuesForChange(snap({ revealPlace: 3 }), snap({ revealPlace: 2 }))).toEqual(["reveal2"]);
     expect(cuesForChange(snap({ revealPlace: 3 }), snap({ revealPlace: 3 }))).toEqual([]);
     expect(cuesForChange(snap({ revealPlace: 1 }), snap())).toEqual([]);
   });
@@ -122,7 +124,7 @@ describe("useVenueSound", () => {
     hook.rerender({ view: { ...questionView("Q1", 30), question: { ...questionView("Q1", 30).question!, answer: "Nairobi" } } });
     expect(engine.play).toHaveBeenLastCalledWith("answer");
     hook.rerender({ view: { ...baseView, phase: "final", reveal: { place: 3, label: "2nd runner-up", teams: ["A"], score: 1 } } });
-    expect(engine.play).toHaveBeenLastCalledWith("reveal");
+    expect(engine.play).toHaveBeenLastCalledWith("reveal3");
   });
 
   it("ticks in the last 5 seconds and sounds the sting at zero", async () => {
