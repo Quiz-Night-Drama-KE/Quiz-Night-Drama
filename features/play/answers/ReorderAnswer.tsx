@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
-import { Button } from "@/components/ui/button";
 import { SortableList } from "@/components/ui/layout/sortable-list";
 import { cn } from "@/lib/utils";
 import type { AnswerProps } from "./answerTypes";
+import { LockItIn } from "./LockItIn";
 
 const row = "flex min-w-0 items-center gap-2 rounded-md bg-type-reorder-bg py-1.5 ps-1 pe-3 font-bold text-type-reorder-fg";
 
@@ -28,7 +28,7 @@ export function ReorderAnswer({ question, onSave, disabled = false }: Readonly<A
         </ol>
       ) : (
         <>
-          <p className="text-sm text-ink-600">Drag the handles to put these in order, first at the top.</p>
+          <p className="text-sm text-ink-900">Drag the handles to put these in order, first at the top.</p>
           <SortableList
             items={items}
             itemLabel={(item) => item.id}
@@ -47,9 +47,7 @@ export function ReorderAnswer({ question, onSave, disabled = false }: Readonly<A
           />
         </>
       )}
-      <Button className="w-full" disabled={disabled} onClick={() => onSave(order)}>
-        Submit this order
-      </Button>
+      <LockItIn disabled={disabled} onClick={() => onSave(order)} />
     </div>
   );
 }

@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/inputs/input";
 import type { CurrentQuestion } from "@/lib/live/playerView";
 import type { AnswerProps } from "./answerTypes";
+import { LockItIn } from "./LockItIn";
 
 function placeholderFor(question: CurrentQuestion): string {
   if (question.type !== "range") return "Your answer";
@@ -15,7 +15,7 @@ export function TextAnswer({ question, onSave, disabled = false }: Readonly<Answ
   const [text, setText] = useState("");
   return (
     <form
-      className="grid gap-2 min-[400px]:flex"
+      className="grid gap-2"
       onSubmit={(event) => {
         event.preventDefault();
         if (!disabled && text.trim()) onSave(text.trim());
@@ -28,7 +28,7 @@ export function TextAnswer({ question, onSave, disabled = false }: Readonly<Answ
         value={text}
         maxLength={100}
         enterKeyHint="done"
-        className="scroll-mb-24"
+        className="h-(--control-height) scroll-mb-24 text-lg"
         onFocus={(event) => {
           // Keep the box and Submit above the phone keyboard once it opens.
           const field = event.currentTarget;
@@ -37,7 +37,7 @@ export function TextAnswer({ question, onSave, disabled = false }: Readonly<Answ
         disabled={disabled}
         onChange={(event) => setText(event.target.value)}
       />
-      <Button type="submit" disabled={disabled} className="w-full min-[400px]:w-auto">Submit answer</Button>
+      <LockItIn type="submit" disabled={disabled} />
     </form>
   );
 }

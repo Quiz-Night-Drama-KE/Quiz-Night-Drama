@@ -174,10 +174,10 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
 
     await brainiacs.getByLabel("Answer to question 1").fill("nairobi");
     await brainiacs.getByLabel("Answer to question 1").press("Enter");
-    await expect(brainiacs.getByRole("region", { name: "Question 1" }).getByText("Saved")).toBeVisible();
+    await expect(brainiacs.getByRole("region", { name: "Question 1" }).getByText("Locked in!")).toBeVisible();
     await cheetahs.getByLabel("Answer to question 1").fill("Mombasa");
     await cheetahs.getByLabel("Answer to question 1").press("Enter");
-    await expect(cheetahs.getByRole("region", { name: "Question 1" }).getByText("Saved")).toBeVisible();
+    await expect(cheetahs.getByRole("region", { name: "Question 1" }).getByText("Locked in!")).toBeVisible();
     await expect(host.getByText("Every team has answered.")).toBeVisible();
     await expectNoAxeViolations(host, "host controls during a question");
     await expectNoAxeViolations(brainiacs, "phone answering a question");
@@ -196,11 +196,11 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
 
     await host.getByRole("button", { name: "Next question" }).click();
     await brainiacs.getByRole("button", { name: /\. Tana$/ }).click();
-    await brainiacs.getByRole("button", { name: "Lock in answer" }).click();
-    await expect(brainiacs.getByRole("region", { name: "Question 2" }).getByText(/Locked in/)).toBeVisible();
+    await brainiacs.getByRole("button", { name: "Lock it in" }).click();
+    await expect(brainiacs.getByRole("region", { name: "Question 2" }).getByText("Locked in!")).toBeVisible();
     await cheetahs.getByRole("button", { name: /\. Athi$/ }).click();
-    await cheetahs.getByRole("button", { name: "Lock in answer" }).click();
-    await expect(cheetahs.getByRole("region", { name: "Question 2" }).getByText(/Locked in/)).toBeVisible();
+    await cheetahs.getByRole("button", { name: "Lock it in" }).click();
+    await expect(cheetahs.getByRole("region", { name: "Question 2" }).getByText("Locked in!")).toBeVisible();
 
     await host.getByRole("button", { name: /^Reveal the answer/ }).click();
     // Marking the question takes several database round trips: allow for a slow connection.

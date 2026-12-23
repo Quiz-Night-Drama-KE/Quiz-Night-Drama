@@ -9,6 +9,7 @@ import { Notice } from "@/components/ui/feedback/notice";
 import { leaveGame } from "../actions";
 import { PlayerHeader } from "./PlayerHeader";
 import { PlayerLobby } from "./PlayerLobby";
+import { FinalPlace } from "../results/FinalPlace";
 import { PostGameRecap } from "../results/PostGameRecap";
 import { TeamHero } from "../join/TeamHero";
 import { ThisRound } from "../results/ThisRound";
@@ -31,13 +32,6 @@ function NotJoined() {
   );
 }
 
-/** "1st", "2nd", "3rd", "11th", "22nd"… */
-function ordinal(rank: number): string {
-  const tens = rank % 100;
-  const suffix = tens >= 11 && tens <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[rank % 10] ?? "th";
-  return `${rank}${suffix}`;
-}
-
 function GameEnded({ view }: Readonly<{ view: PlayerView | null }>) {
   const joinAnother = (
     <Link href="/join" className={buttonVariants({ variant: "outline" })}>
@@ -56,22 +50,11 @@ function GameEnded({ view }: Readonly<{ view: PlayerView | null }>) {
     );
   }
   // The last leaderboard the team saw is their final place.
-  const place = view.result ? `${ordinal(view.result.rank)} of ${view.result.teamCount} teams` : null;
   return (
     <div className="grid gap-5">
       <h1 className="text-center font-display text-[1.6rem] font-extrabold">This game has ended</h1>
       <TeamHero as="h2" name={view.team.name} avatar={view.team.avatar} colour={view.team.colour} subtitle={view.title}>
-        <dl className="grid w-full grid-cols-2 gap-2">
-          <div className="grid gap-0.5 rounded-lg bg-indigo-50 px-3 py-3">
-            <dt className="text-sm text-indigo-800">Score</dt>
-            <dd className="font-display text-[1.75rem] leading-none font-extrabold text-indigo-800 tabular-nums">{view.score} pts</dd>
-          </div>
-          <div className="grid gap-0.5 rounded-lg bg-pink-50 px-3 py-3">
-            <dt className="text-sm text-magenta-800">Finished</dt>
-            <dd className="font-display text-[1.75rem] leading-none font-extrabold text-magenta-800">{place ? ordinal(view.result!.rank) : "—"}</dd>
-          </div>
-        </dl>
-        <p className="text-ink-600">{place ? `You finished ${place}. Thanks for playing!` : "Thanks for playing! Your host has the final standings."}</p>
+        <FinalPlace rank={view.result?.rank ?? null} teamCount={view.result?.teamCount ?? null} score={view.score} />
       </TeamHero>
       {view.marked.length > 0 ? (
         <PostGameRecap view={view} />
