@@ -880,6 +880,7 @@ export type Database = {
         Args: { marks: Json; target_game_id: string }
         Returns: number
       }
+      host_new_team_code: { Args: { target_team_id: string }; Returns: string }
       host_show_leaderboard_early: {
         Args: {
           target_game_id: string
@@ -889,6 +890,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      host_team_code: { Args: { target_team_id: string }; Returns: string }
       player_game_data: { Args: { team_token: string }; Returns: Json }
       reorder_questions: {
         Args: { ordered_question_ids: string[]; target_round_id: string }
