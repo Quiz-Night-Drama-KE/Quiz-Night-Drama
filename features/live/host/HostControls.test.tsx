@@ -15,6 +15,8 @@ const actions = {
   revealPlace: vi.fn(),
   showLeaderboard: vi.fn(),
   showRoundResults: vi.fn(),
+  getTeamCode: vi.fn(),
+  newTeamCode: vi.fn(),
 };
 vi.mock("../actions", () => ({
   advance: (...args: unknown[]) => actions.advance(...args),
@@ -27,6 +29,8 @@ vi.mock("../actions", () => ({
   revealPlace: (...args: unknown[]) => actions.revealPlace(...args),
   showLeaderboard: (...args: unknown[]) => actions.showLeaderboard(...args),
   showRoundResults: (...args: unknown[]) => actions.showRoundResults(...args),
+  getTeamCode: (...args: unknown[]) => actions.getTeamCode(...args),
+  newTeamCode: (...args: unknown[]) => actions.newTeamCode(...args),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("../useGameEvents", () => ({ useGameEvents: () => () => {} }));
@@ -296,6 +300,22 @@ describe("HostControls", () => {
     const table = screen.getByRole("table");
     expect(within(table).queryByRole("columnheader", { name: "Total" })).not.toBeInTheDocument();
     expect(within(table).getByRole("rowheader", { name: "Brainiacs" })).toBeInTheDocument();
+  });
+
+  it("shows a team's code only when the host asks, and makes a new one after confirming", async () => {
+    actions.getTeamCode.mockResolvedValue({ code: "K7Q2M" });
+    actions.newTeamCode.mockResolvedValue({ code: "ZX3PQ" });
+    render(<HostControls game={{ ...base, phase: "question", shown: 1, teams, secondsLeft: 12 }} joinUrl="" />);
+    expect(screen.queryByText("K7Q2M")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /Teams \(2\)/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Team code for Cheetahs" }));
+    expect(await screen.findByText("K7Q2M")).toBeInTheDocument();
+    expect(actions.getTeamCode).toHaveBeenCalledWith("b");
+    await userEvent.click(screen.getByRole("button", { name: "New code" }));
+    expect(actions.newTeamCode).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Make a new code" }));
+    expect(await screen.findByText("ZX3PQ")).toBeInTheDocument();
+    expect(actions.newTeamCode).toHaveBeenCalledWith("b");
   });
 
   it("copies the join link from the icon beside the PIN", async () => {

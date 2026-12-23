@@ -15,6 +15,7 @@ const { advance, abandonGame, revealPlace } = await import("./gameActions");
 const { addTime, showLeaderboard, showRoundResults } = await import("./leaderboardActions");
 const { setMark, setPoints, settleDispute } = await import("./markActions");
 const { closeGame } = await import("./closeActions");
+const { getTeamCode, newTeamCode } = await import("./teamCodeActions");
 
 const ORG = "00000000-0000-4000-8000-000000000001";
 const NIGHT = "00000000-0000-4000-8000-000000000002";
@@ -591,5 +592,32 @@ describe("closeGame", () => {
     expect(writes(queries, "questions", "update")[0].payload).toEqual({ times_played: 6, times_correct: 2 });
     expect(writes(queries, "nights", "update")[0].payload).toEqual({ status: "played" });
     expect(writes(queries, "games", "update")[0].payload).toMatchObject({ phase: "closed" });
+  });
+});
+
+describe("team codes", () => {
+  it("rejects a malformed id and a signed-out host", async () => {
+    expect(await getTeamCode("nope")).toEqual({ error: "That team’s code couldn’t be found. Refresh and try again." });
+    expect(await getTeamCode(TEAM)).toEqual({ error: SIGNED_OUT });
+    expect(await newTeamCode(TEAM)).toEqual({ error: SIGNED_OUT });
+  });
+
+  it("reads a team's code through the guarded database function", async () => {
+    const { rpc } = signIn();
+    rpc.mockResolvedValueOnce({ data: "K7Q2M", error: null });
+    expect(await getTeamCode(TEAM)).toEqual({ code: "K7Q2M" });
+    expect(rpc).toHaveBeenCalledWith("host_team_code", { target_team_id: TEAM });
+  });
+
+  it("says so when the team isn't the host's or the game is over", async () => {
+    signIn();
+    expect(await getTeamCode(TEAM)).toEqual({ error: "That team’s code couldn’t be found. Refresh and try again." });
+  });
+
+  it("makes a new code", async () => {
+    const { rpc } = signIn();
+    rpc.mockResolvedValueOnce({ data: "ZX3PQ", error: null });
+    expect(await newTeamCode(TEAM)).toEqual({ code: "ZX3PQ" });
+    expect(rpc).toHaveBeenCalledWith("host_new_team_code", { target_team_id: TEAM });
   });
 });

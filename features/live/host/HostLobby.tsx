@@ -9,6 +9,7 @@ import { formatPin } from "./hostHelpers";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popovers/popover";
 import { Tooltip } from "@/components/ui/popovers/tooltip";
 import { StepPanel } from "./StepPanel";
+import { TeamCodeButton } from "./TeamCodeButton";
 import { TeamLabel } from "./TeamLabel";
 import type { HostGame } from "../queries";
 
@@ -120,17 +121,20 @@ export function HostLobby({ game, joinUrl, isPending, onError, onStart, withNoti
           {game.teams.map((team) => (
             <li key={team.id} className="flex items-center justify-between gap-2 border-b border-ink-100 py-1.5">
               <TeamLabel team={team} />
-              <ConfirmDialog
-                trigger={
-                  <Button variant="ghost" size="icon-sm" aria-label={`Remove ${team.name}`}>
-                    <Trash2Icon aria-hidden />
-                  </Button>
-                }
-                title={`Remove ${team.name}?`}
-                description="Their phone is disconnected and any answers they gave tonight are deleted."
-                confirmLabel="Remove team"
-                onConfirm={() => withNotify(() => removeTeam(game.id, team.id))}
-              />
+              <span className="flex shrink-0 items-center gap-1">
+                <TeamCodeButton teamId={team.id} teamName={team.name} />
+                <ConfirmDialog
+                  trigger={
+                    <Button variant="ghost" size="icon-sm" aria-label={`Remove ${team.name}`}>
+                      <Trash2Icon aria-hidden />
+                    </Button>
+                  }
+                  title={`Remove ${team.name}?`}
+                  description="Their phone is disconnected and any answers they gave tonight are deleted."
+                  confirmLabel="Remove team"
+                  onConfirm={() => withNotify(() => removeTeam(game.id, team.id))}
+                />
+              </span>
             </li>
           ))}
         </ul>

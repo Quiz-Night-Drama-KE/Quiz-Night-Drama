@@ -15,6 +15,7 @@ import { formatPin, nightProgress, plural, type AnswerOf } from "./hostHelpers";
 import { Progress } from "@/components/ui/feedback/progress";
 import { MarkingPhase } from "../marking/MarkingPhase";
 import { QuestionPhase } from "./QuestionPhase";
+import { TeamsFold } from "./TeamsFold";
 import type { HostGame } from "../queries";
 import { useGameEvents } from "../useGameEvents";
 
@@ -95,6 +96,9 @@ export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinU
       {game.phase === "question" && round && <QuestionPhase game={game} roundIndex={game.currentRound} isPending={isPending} onStep={step} answerOf={answerOf} run={run} />}
 
       {game.phase === "marking" && round && <MarkingPhase game={game} round={round} isPending={isPending} onStep={step} answerOf={answerOf} run={run} />}
+
+      {/* A team whose phone died needs its code: one quiet line until then. Rejoining closes at the break. */}
+      {(game.phase === "question" || game.phase === "marking") && <TeamsFold teams={game.teams} />}
 
       {/* Folded away under the game mid-play; first thing at the break, where they unlock the final scores. */}
       {game.phase !== "lobby" && game.disputes.length > 0 && <Disputes game={game} disputes={game.disputes} teamName={teamName} answerOf={answerOf} onSettle={run} />}
