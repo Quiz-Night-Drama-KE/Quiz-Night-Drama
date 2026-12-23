@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import {
   ChevronDownIcon,
   DownloadIcon,
@@ -15,13 +14,12 @@ import { ConfirmDialog } from "@/components/ui/dialogs/confirm-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/popovers/dropdown-menu";
 import { deleteNights } from "../actions";
 import { ExportInfo } from "./ExportInfo";
-import { exportNightResults } from "./exportActions";
-import { type ExportFormat, saveResults } from "./exportFiles";
+import { ExportChoices } from "./ExportChoices";
+import { useResultsExport } from "./useResultsExport";
 
 /** The most nights one export takes; the server action checks the same limit. */
 export const MAX_EXPORT_NIGHTS = 50;
@@ -38,7 +36,7 @@ type NightExportBarProps = {
 
 /**
  * The header of the nights list, like the Questions list's: "Select all" ticks every past night that matches
- * (on every page), then, once one is ticked, how many are chosen with Export (Excel or CSV) and Clear.
+ * (on every page), then, once one is ticked, how many are chosen with Export and Clear.
  */
 export function NightExportBar({
   selectableIds,
@@ -47,9 +45,8 @@ export function NightExportBar({
   onSelectAll,
   onClear,
 }: Readonly<NightExportBarProps>) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
   const router = useRouter();
+  const { busy, error, exportAs } = useResultsExport(exportableIds);
   const count = selectedIds.length;
   const exportCount = exportableIds.length;
   const shownSelected = selectableIds.filter((nightId) =>
@@ -58,23 +55,6 @@ export function NightExportBar({
   const allShown =
     selectableIds.length > 0 && shownSelected === selectableIds.length;
   const tooMany = exportCount > MAX_EXPORT_NIGHTS;
-
-  async function exportAs(format: ExportFormat) {
-    setBusy(true);
-    setError("");
-    try {
-      const result = await exportNightResults(exportableIds);
-      if (result.error || !result.sheets)
-        setError(
-          result.error ?? "The results couldn’t be exported. Try again.",
-        );
-      else await saveResults(result.sheets, format);
-    } catch {
-      setError("The results couldn’t be exported. Try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
 
   const problem = tooMany
     ? `Export up to ${MAX_EXPORT_NIGHTS} nights at a time. Untick ${exportCount - MAX_EXPORT_NIGHTS} to continue.`
@@ -106,19 +86,8 @@ export function NightExportBar({
                 {busy ? "Exporting" : "Export"}
                 <ChevronDownIcon aria-hidden />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-60">
-                <DropdownMenuItem
-                  onClick={() => exportAs("xlsx")}
-                  className="min-h-10 pointer-coarse:min-h-11"
-                >
-                  Export as Excel
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => exportAs("csv")}
-                  className="min-h-10 pointer-coarse:min-h-11"
-                >
-                  Export as CSV
-                </DropdownMenuItem>
+              <DropdownMenuContent align="end" className="w-64">
+                <ExportChoices onChoose={exportAs} />
               </DropdownMenuContent>
             </DropdownMenu>
             <ConfirmDialog

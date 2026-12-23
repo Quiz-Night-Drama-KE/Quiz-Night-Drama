@@ -48,11 +48,12 @@ describe("exportNightResults", () => {
       if (query.table === "nights")
         return { data: [{ id: PLAYED, title: "Last Friday", night_date: "2026-11-20" }, { id: IMPORTED, title: "Old quiz", night_date: "2025-06-06" }] };
       if (query.table === "games") return { data: [{ id: "g1", night_id: PLAYED, created_at: "2026-11-20" }] };
-      if (query.table === "game_questions") return { data: [{ game_id: "g1", question_id: "q1", round_number: 0, position: 0, points_multiplier: 2 }] };
+      if (query.table === "game_questions") return { data: [{ game_id: "g1", question_id: "q1", round_number: 0, round_topic: "Kenya", position: 0, points_multiplier: 2 }] };
       if (query.table === "teams") return { data: [{ id: "t1", game_id: "g1", name: "Quizzly Bears" }] };
       if (query.table === "answers")
         return { data: [{ game_id: "g1", team_id: "t1", question_id: "q1", payload: { value: "A" }, auto_correct: true, auto_points: 2, override: null, override_points: null, answer_ms: 2000 }] };
-      if (query.table === "rounds") return { data: [{ id: "r1", position: 0 }] };
+      if (query.table === "disputes") return { data: [{ game_id: "g1", team_id: "t1", question_id: "q1", status: "awarded" }] };
+      if (query.table === "rounds") return { data: [{ id: "r1", position: 0, topic: "Old times" }] };
       if (query.table === "questions" && query.filters.some(([op, column]) => op === "in" && column === "night_id"))
         return { data: [{ id: "q9", night_id: IMPORTED, round_id: "r1", position: 0, ...button("Imported question") }] };
       if (query.table === "questions") return { data: [{ id: "q1", ...button("Played question") }] };
@@ -65,6 +66,11 @@ describe("exportNightResults", () => {
     // The final bonus counts double: right on a question worth 2.
     expect(played.rows[4].slice(0, 1)).toEqual(["Quizzly Bears"]);
     expect(played.rows[4].slice(11)).toEqual([1, "", "", "", 2]);
+    expect(played.standingsRows[0].slice(0, 3)).toEqual(["Place", "Team", "Round 1: Kenya"]);
+    expect(played.standingsRows[1]).toEqual([1, "Quizzly Bears", 2, 2, 2, 1, 1, 1, 1]);
+    expect(played.questionRows[1].slice(0, 3)).toEqual(["Round 1: Kenya", 1, "Played question"]);
+    expect(played.questionRows[1][5]).toBe(2);
+    expect(imported.questionRows[1].slice(0, 3)).toEqual(["Round 1: Old times", 1, "Imported question"]);
     expect(imported.rows).toHaveLength(4);
     expect(imported.rows[1][11]).toBe("Imported question");
     // Every table is read within the organization.

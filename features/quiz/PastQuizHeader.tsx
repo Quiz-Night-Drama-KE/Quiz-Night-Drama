@@ -3,6 +3,7 @@ import { Chip } from "@/components/ui/feedback/badge";
 import { DateTile } from "@/features/nights/list/NightCard";
 import { formatLongDate } from "@/lib/nights/dates";
 import { DeleteQuizButton } from "./DeleteQuizButton";
+import { DownloadResults } from "./DownloadResults";
 import type { PastQuiz } from "./queries";
 
 function Stat({ label, value }: Readonly<{ label: string; value: string }>) {
@@ -42,7 +43,10 @@ export function PastQuizHeader({ quiz }: Readonly<{ quiz: PastQuiz }>) {
             </p>
           </div>
         </div>
-        <DeleteQuizButton nightId={quiz.id} title={quiz.title} questionCount={quiz.questionCount} />
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <DownloadResults nightId={quiz.id} hasTeamResults={quiz.hasTeamResults} />
+          <DeleteQuizButton nightId={quiz.id} title={quiz.title} questionCount={quiz.questionCount} />
+        </div>
       </div>
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-ink-200 bg-ink-200 min-[700px]:grid-cols-4">
         <Stat label="Questions" value={String(quiz.questionCount)} />

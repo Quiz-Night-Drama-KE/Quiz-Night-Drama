@@ -16,6 +16,8 @@ export type PastQuiz = {
   nightDate: string;
   imported: boolean;
   questionCount: number;
+  /** Played in the app with teams, so there are results to download; imports have none. */
+  hasTeamResults: boolean;
   /** Every question, numbered in quiz order. */
   questions: { id: string; number: number; question: Question | null; difficulty: ReturnType<typeof measuredDifficulty> }[];
   /** The whole quiz, from recorded results (Quiz.com exports and closed nights). */
@@ -60,6 +62,10 @@ export async function getPastQuiz(nightId: string): Promise<PastQuiz | null> {
     if (level) difficulty[level]++;
   }
 
+  const { data: games } = await supabase.from("games").select("id").eq("night_id", nightId).eq("phase", "closed");
+  const gameIds = (games ?? []).map((game) => game.id);
+  const { count: teamCount } = gameIds.length ? await supabase.from("teams").select("id", { count: "exact", head: true }).in("game_id", gameIds) : { count: 0 };
+
   return {
     id: night.id,
     title: night.title,
@@ -67,6 +73,7 @@ export async function getPastQuiz(nightId: string): Promise<PastQuiz | null> {
     nightDate: night.night_date,
     imported: night.imported,
     questionCount,
+    hasTeamResults: (teamCount ?? 0) > 0,
     questions: rows.map((row, index) => ({
       id: row.id,
       number: index + 1,
