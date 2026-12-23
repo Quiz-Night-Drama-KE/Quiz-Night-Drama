@@ -1,6 +1,7 @@
 "use server";
 
 import { getHost } from "@/lib/auth/host";
+import { isCheckinTone, nightCheckins, readCheckin } from "@/lib/live/checkins";
 import { generatePin } from "@/lib/live/pin";
 import { teamLimitsSchema } from "@/lib/live/teamLimits";
 import { id, loadGame, refresh, SIGNED_OUT, UNIQUE_VIOLATION, type ActionResult } from "./liveActionHelpers";
@@ -20,13 +21,17 @@ export async function startGame(nightId: string, limits: { maxTeams?: string | n
 
   const { data: night } = await supabase
     .from("nights")
-    .select("id, org_id, status, question_seconds, final_bonus, rounds!rounds_night_id_fkey(id, position, topic), questions!questions_night_id_fkey(id, round_id, position, created_at, status, type)")
+    .select("id, org_id, status, question_seconds, final_bonus, checkin_tone, rounds!rounds_night_id_fkey(id, position, topic, checkin), questions!questions_night_id_fkey(id, round_id, position, created_at, status, type)")
     .eq("id", nightId)
     .maybeSingle();
   if (!night || night.status !== "draft") return { error: "That quiz night can’t be started." };
   if (night.questions.some((question) => question.status === "pending")) return { error: "Review every question before making the night live." };
 
   const rounds = [...night.rounds].sort((a, b) => a.position - b.position);
+  // The check-in after each round, as the night page previews it, kept for the rounds that are played.
+  const tone = isCheckinTone(night.checkin_tone) ? night.checkin_tone : "playful";
+  const planned = nightCheckins(night.id, tone, rounds.map((round) => readCheckin(round.checkin)));
+  const checkinOf = new Map(rounds.map((round, index) => [round.id, planned[index]]));
   const slots = rounds
     .map((round) =>
       night.questions
@@ -36,11 +41,12 @@ export async function startGame(nightId: string, limits: { maxTeams?: string | n
     )
     .filter((roundSlots) => roundSlots.length > 0);
   if (!slots.length) return { error: "Add questions to the night before making it live." };
+  const checkins = slots.map((roundSlots) => checkinOf.get(roundSlots[0].round.id) ?? null);
 
   // Retry with a new PIN in the rare case another running game already has it.
   let gameId: string | null = null;
   for (let attempt = 0; attempt < 5 && !gameId; attempt++) {
-    const { data, error } = await supabase.from("games").insert({ org_id: night.org_id, night_id: night.id, pin: generatePin(), max_teams: maxTeams, players_per_team: playersPerTeam, question_seconds: questionSeconds ?? night.question_seconds, final_bonus: night.final_bonus }).select("id").single();
+    const { data, error } = await supabase.from("games").insert({ org_id: night.org_id, night_id: night.id, pin: generatePin(), max_teams: maxTeams, players_per_team: playersPerTeam, question_seconds: questionSeconds ?? night.question_seconds, final_bonus: night.final_bonus, checkins }).select("id").single();
     if (data) gameId = data.id;
     else if (error?.code !== UNIQUE_VIOLATION) return { error: "The game couldn’t be started. Try again." };
     else if (error.message.includes("games_running_org_key")) return { error: "Another game is already running. End it first." };

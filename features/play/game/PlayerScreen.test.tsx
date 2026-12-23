@@ -27,6 +27,7 @@ const view: PlayerView = {
   result: null,
   leaderboardShown: false,
   checkinChoice: null,
+  checkin: null,
   score: 1,
   round: { number: 1, topic: "Geography", questionCount: 8 },
   current: [
@@ -317,9 +318,10 @@ describe("PlayerScreen", () => {
   });
 
   it("asks how it's going between rounds", async () => {
-    mockState({ ...view, phase: "marking", current: [] });
+    mockState({ ...view, phase: "marking", current: [], checkin: { question: "Coffee count?", answers: ["0", "1", "2", "Lost count"] } });
     render(<PlayerScreen />);
     const checkin = await screen.findByRole("region", { name: "Check-in" });
+    expect(within(checkin).getByRole("heading", { name: "Coffee count?" })).toBeInTheDocument();
     const answers = within(checkin).getAllByRole("button");
     expect(answers).toHaveLength(4);
     await userEvent.click(answers[1]);
@@ -330,6 +332,13 @@ describe("PlayerScreen", () => {
     answers.forEach((answer) => expect(answer).toBeDisabled());
     await userEvent.click(answers[2]);
     expect(submitCheckin).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks nothing between rounds when the night has no check-ins", async () => {
+    mockState({ ...view, phase: "marking", current: [], checkin: null });
+    render(<PlayerScreen />);
+    expect(await screen.findByText("Round marked. Watch the screen for the scores.")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Check-in" })).not.toBeInTheDocument();
   });
 
   it("shows the team's card with its code while waiting in the lobby", async () => {

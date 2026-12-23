@@ -2,17 +2,16 @@
 
 import { useState } from "react";
 import { Toggle } from "@/components/ui/inputs/toggle";
-import { checkinFor } from "@/lib/live/checkins";
+import type { Checkin } from "@/lib/live/checkins";
 import { submitCheckin } from "../actions";
 
-type Props = { gameId: string; roundNumber: number; choice: number | null; refresh: () => Promise<void> };
+type Props = { checkin: Checkin; choice: number | null; refresh: () => Promise<void> };
 
 /**
  * Between rounds: "How's it going?" with 4 answers. Just for fun, not scored; the venue screen shows the tally.
  * The first tap locks in, like any other answer.
  */
-export function CheckinCard({ gameId, roundNumber, choice, refresh }: Readonly<Props>) {
-  const checkin = checkinFor(gameId, roundNumber);
+export function CheckinCard({ checkin, choice, refresh }: Readonly<Props>) {
   const [picked, setPicked] = useState<number | null>(choice);
   const [error, setError] = useState("");
   const isLocked = picked !== null;

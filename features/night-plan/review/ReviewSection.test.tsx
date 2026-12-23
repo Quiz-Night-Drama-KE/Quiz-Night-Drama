@@ -41,7 +41,7 @@ const pending: PlannedQuestion[] = [
     aiCheck: { verdict: "unsure", note: "AI wasn’t fully confident about this one.", suggest: "", by: "writer", promptVersion: "test" },
   },
 ];
-const rounds = [{ id: "r1", number: 1, topic: "Geography", plannedCount: 10, aiNotes: "", questions: pending }];
+const rounds = [{ id: "r1", number: 1, topic: "Geography", plannedCount: 10, aiNotes: "", checkin: null, questions: pending }];
 
 /** Opens the review window the way a round's Review button does. */
 async function openReview(roundId: string | null = "r1") {
@@ -118,7 +118,7 @@ describe("ReviewSection", () => {
 
   it("opens on just the round that asked, so another round's questions wait their turn", async () => {
     const other = { ...pending[1], id: "q9", roundId: "r2", question: { ...pending[1].question, text: "Longest river?" } } as PlannedQuestion;
-    const twoRounds = [...rounds, { id: "r2", number: 2, topic: "Rivers", plannedCount: 10, aiNotes: "", questions: [other] }];
+    const twoRounds = [...rounds, { id: "r2", number: 2, topic: "Rivers", plannedCount: 10, aiNotes: "", checkin: null, questions: [other] }];
     render(<ReviewSection nightId={NIGHT} pending={[...pending, other]} rounds={twoRounds} />);
     const dialog = await openReview("r2");
     expect(within(dialog).getByRole("article", { name: "Question 1 of 1" })).toHaveTextContent("Longest river?");

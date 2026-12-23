@@ -19,7 +19,7 @@ const plan = {
   venue: "Ballpoint",
   nightDate: "2026-11-27",
   questionSeconds: 30,
-  finalBonus: false,
+  finalBonus: false, checkinTone: "playful",
   status: "draft",
   rounds: [],
   pending: [],

@@ -12,6 +12,7 @@ import { AddRoundDialog } from "@/features/night-plan/rounds/AddRoundDialog";
 import { NightHeader } from "@/features/night-plan/NightHeader";
 import { ReviewSection } from "@/features/night-plan/review/ReviewSection";
 import { RoundsSection } from "@/features/night-plan/rounds/RoundsSection";
+import { CheckinsSection } from "@/features/night-plan/checkins/CheckinsSection";
 import { LiveNightView } from "@/features/night-plan/LiveNightView";
 import { getNightPlan } from "@/features/night-plan/queries";
 import { PastQuizView } from "@/features/quiz/PastQuizView";
@@ -79,6 +80,7 @@ async function NightPlanPage({ params }: Readonly<{ params: Params }>) {
           </EmptyState>
         </div>
       )}
+      {plan.rounds.length > 0 && <CheckinsSection nightId={plan.id} tone={plan.checkinTone} rounds={plan.rounds} />}
     </DuplicateNightProvider>
   );
 }

@@ -79,7 +79,7 @@ export function ThisRound(props: Readonly<Props>) {
       return (
         <div className="grid gap-3">
           <p>Round marked. Watch the screen for the scores.</p>
-          <CheckinCard gameId={props.view.gameId} roundNumber={props.view.round?.number ?? 0} choice={props.view.checkinChoice} refresh={props.refresh} />
+          {props.view.checkin && <CheckinCard key={props.view.round?.number} checkin={props.view.checkin} choice={props.view.checkinChoice} refresh={props.refresh} />}
         </div>
       );
     default:

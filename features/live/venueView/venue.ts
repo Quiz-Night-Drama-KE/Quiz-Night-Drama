@@ -1,8 +1,8 @@
 import "server-only";
 
-import { checkinTally } from "@/lib/live/checkins";
+import { checkinTally, gameCheckin } from "@/lib/live/checkins";
 import QRCode from "qrcode";
-import { getRunningGame } from "../queries";
+import { getRunningGame, type HostGame } from "../queries";
 import { joinAddressOf, joinUrlFor } from "./venueJoin";
 import type { VenueView } from "./venueTypes";
 import {
@@ -16,8 +16,14 @@ export * from "./venueTypes";
 export * from "./venueJoin";
 export * from "./venueRows";
 
+/** The break's check-in with its tally, or null when the night has none this break. */
+function checkinTallyFor(game: HostGame) {
+  const checkin = gameCheckin(game, game.currentRound);
+  return checkin ? checkinTally(checkin, game.checkinCounts ?? []) : null;
+}
+
 export async function getVenueView(): Promise<VenueView | null> {
-  const game = await getRunningGame();
+  const game = await getRunningGame({ recentWinner: true });
   if (!game) return null;
   const joinUrl = await joinUrlFor(game.pin);
   const openDisputes = game.disputes.filter((dispute) => dispute.status === "open").length;
@@ -50,6 +56,6 @@ export async function getVenueView(): Promise<VenueView | null> {
     reveal: revealedPlace(game, openDisputes),
     openDisputes,
     fastest: fastestTeams(game),
-    checkin: game.phase === "marking" ? checkinTally(game.id, game.currentRound, game.checkinCounts ?? []) : null,
+    checkin: game.phase === "marking" ? checkinTallyFor(game) : null,
   };
 }

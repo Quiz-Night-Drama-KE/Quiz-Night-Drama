@@ -1,6 +1,8 @@
 import "server-only";
 
 import { cookies } from "next/headers";
+import { z } from "zod";
+import { type Checkin, readCheckin } from "@/lib/live/checkins";
 import { buildPlayerView, type PlayerView } from "@/lib/live/playerView";
 import { createClient } from "@/lib/supabase/server";
 
@@ -29,6 +31,14 @@ export type PlayerState =
   | { status: "ended"; view?: PlayerView }
   | { status: "playing"; view: PlayerView };
 
+/** This break's check-in from the game's frozen list; an older game keeps the built-in one. */
+async function nightCheckin(supabase: Awaited<ReturnType<typeof createClient>>, token: string, builtIn: Checkin | null): Promise<Checkin | null> {
+  const { data } = await supabase.rpc("player_checkin", { team_token: token });
+  const parsed = z.object({ isFrozen: z.boolean(), checkin: z.unknown() }).safeParse(data);
+  if (!parsed.success || !parsed.data.isFrozen) return builtIn;
+  return readCheckin(parsed.data.checkin);
+}
+
 export async function loadPlayerState(): Promise<PlayerState> {
   const token = await teamToken();
   if (!token) return { status: "not_joined" };
@@ -40,6 +50,7 @@ export async function loadPlayerState(): Promise<PlayerState> {
   }
   const view = buildPlayerView(data);
   if (!view) return { status: "ended" };
+  if (view.phase === "marking") view.checkin = await nightCheckin(supabase, token, view.checkin);
   return view.phase === "closed" ? { status: "ended", view } : { status: "playing", view };
 }
 

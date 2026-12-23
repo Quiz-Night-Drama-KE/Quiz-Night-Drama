@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Checkin } from "@/lib/live/checkins";
 import type { OpenQuestion } from "../answers";
 import { GAME_PHASES, type GamePhase } from "../state";
 
@@ -93,6 +94,8 @@ export type PlayerView = {
   result: PlayerResult | null;
   /** Between rounds: the team's pick in the "How's it going?" check-in, or null. */
   checkinChoice: number | null;
+  /** Between rounds: the night's check-in for this break, or null when it has none. */
+  checkin: Checkin | null;
   score: number;
   round: { number: number; topic: string; questionCount: number } | null;
   /** The open round's revealed questions, while answers are being taken. Only the last (newest) takes answers. */

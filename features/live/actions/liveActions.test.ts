@@ -77,6 +77,29 @@ describe("startGame", () => {
     expect(revalidatePath).toHaveBeenCalledWith("/nights");
   });
 
+  it("freezes the night's check-ins onto the game: a round's own, skipping empty rounds, or none when they're off", async () => {
+    const custom = { question: "Coffee count?", answers: ["0", "1", "2", "Lost count"] };
+    const night = (tone: string) => ({
+      id: NIGHT,
+      org_id: ORG,
+      status: "draft",
+      checkin_tone: tone,
+      rounds: [
+        { id: "00000000-0000-4000-8000-0000000000e1", position: 0, topic: "Empty", checkin: null },
+        { id: ROUND, position: 1, topic: "Kenya", checkin: custom },
+      ],
+      questions: [{ id: QUESTION, round_id: ROUND, position: 0, created_at: "2026-01-01", status: "approved" }],
+    });
+    for (const [tone, expected] of [["workplace", [custom]], ["none", [null]]] as const) {
+      const { queries } = signIn((query) => {
+        if (query.table === "nights" && query.action === "select") return { data: night(tone) };
+        if (query.table === "games" && query.action === "insert") return { data: { id: GAME } };
+      });
+      expect(await startGame(NIGHT)).toEqual({});
+      expect(writes(queries, "games", "insert")[0].payload).toMatchObject({ checkins: expected });
+    }
+  });
+
   it("uses the seconds per question chosen when going live, and the night's own when none is given", async () => {
     const night = {
       id: NIGHT,
