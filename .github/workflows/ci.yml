@@ -161,4 +161,5 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Apply new migrations
         if: env.SUPABASE_DB_URL != ''
-        run: pnpm exec supabase db push --remote="$SUPABASE_DB_URL"
+        # Newer CLIs ask before applying to a hosted database; CI can't answer, so confirm here.
+        run: pnpm exec supabase db push --remote="$SUPABASE_DB_URL" --yes
