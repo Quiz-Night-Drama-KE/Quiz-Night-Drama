@@ -36,12 +36,26 @@ function DisputeStatusChip({ status }: Readonly<{ status: GameDispute["status"] 
 export function DisputeCard({ dispute, team, where, question, theirAnswer, onSettle }: Readonly<DisputeCardProps>) {
   const [reply, setReply] = useState("");
   const [acceptInFuture, setAcceptInFuture] = useState(false);
+  // Once settled, the card slides out of view straight away; the server's refresh then drops it.
+  const [isLeaving, setIsLeaving] = useState(false);
   const isOpen = dispute.status === "open";
-  useUnsavedChanges(isOpen && (reply.trim() !== "" || acceptInFuture));
+  useUnsavedChanges(isOpen && !isLeaving && (reply.trim() !== "" || acceptInFuture));
+  const settle = (outcome: "kept" | "awarded") =>
+    onSettle(async () => {
+      setIsLeaving(true);
+      const result = await settleDispute(dispute.id, outcome, reply, outcome === "awarded" && acceptInFuture);
+      if (result.error) setIsLeaving(false);
+      return result;
+    });
   return (
     <article
       aria-label={`${team.name}’s flag`}
-      className={cn("grid gap-3 rounded-lg border bg-white p-4", isOpen ? "border-warning/40 shadow-[inset_4px_0_0_var(--color-warning)]" : "border-ink-200")}
+      aria-busy={isLeaving}
+      className={cn(
+        "grid gap-3 rounded-lg border bg-white p-4",
+        isOpen ? "border-warning/40 shadow-[inset_4px_0_0_var(--color-warning)]" : "border-ink-200",
+        isLeaving && "pointer-events-none animate-out fill-mode-forwards fade-out-0 slide-out-to-right-12 duration-(--duration-slow)",
+      )}
     >
       <header className="flex flex-wrap items-center justify-between gap-2">
         <span className="grid min-w-0 gap-0.5">
@@ -87,10 +101,10 @@ export function DisputeCard({ dispute, team, where, question, theirAnswer, onSet
               className="min-w-0 flex-1 basis-60"
             />
             <div className="flex gap-2">
-              <Button variant="outline" size="sm" onClick={() => onSettle(() => settleDispute(dispute.id, "kept", reply, false))}>
+              <Button variant="outline" size="sm" disabled={isLeaving} onClick={() => settle("kept")}>
                 Keep the mark
               </Button>
-              <Button size="sm" onClick={() => onSettle(() => settleDispute(dispute.id, "awarded", reply, acceptInFuture))}>
+              <Button size="sm" disabled={isLeaving} onClick={() => settle("awarded")}>
                 Award the point
               </Button>
             </div>

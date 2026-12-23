@@ -15,11 +15,13 @@ type DisputesProps = {
 };
 
 /**
- * Marks teams have flagged, newest first. Settled at the break, where the final scores wait for them:
+ * Marks teams have flagged and the host hasn't settled yet, newest first. A settled flag slides away,
+ * and once none are left the section goes too. Settled at the break, where the final scores wait for them:
  * mid-game they fold into one quiet line, so the host keeps their eyes on the next question.
  */
 export function Disputes({ game, disputes, teamName, answerOf, onSettle }: Readonly<DisputesProps>) {
-  const open = disputes.filter((dispute) => dispute.status === "open").length;
+  const openDisputes = disputes.filter((dispute) => dispute.status === "open");
+  const open = openDisputes.length;
   const isBreak = game.phase === "final";
   const questionOf = (questionId: string) => game.rounds.flatMap((round) => round.questions).find((item) => item.id === questionId)?.question;
   const teamOf = (teamId: string) => game.teams.find((team) => team.id === teamId) ?? { name: teamName(teamId), avatar: 0, colour: 0 };
@@ -32,7 +34,7 @@ export function Disputes({ game, disputes, teamName, answerOf, onSettle }: Reado
     }
     return null;
   };
-  const cards = [...disputes].reverse().map((dispute) => (
+  const cards = [...openDisputes].reverse().map((dispute) => (
     <DisputeCard
       key={dispute.id}
       dispute={dispute}
@@ -44,12 +46,14 @@ export function Disputes({ game, disputes, teamName, answerOf, onSettle }: Reado
     />
   ));
 
+  if (!open) return null;
+
   if (isBreak) {
     return (
       <section aria-labelledby="disputes-heading" className="grid gap-3 rounded-lg border border-ink-200 bg-white p-4">
         <h2 id="disputes-heading" className="flex items-center gap-2 font-bold">
           <FlagIcon aria-hidden className="size-4 text-ink-600" />
-          Flagged marks {open ? <Chip variant="warning">{open} to review</Chip> : <Chip variant="success">All settled</Chip>}
+          Flagged marks <Chip variant="warning">{open} to review</Chip>
         </h2>
         {cards}
       </section>
@@ -61,16 +65,10 @@ export function Disputes({ game, disputes, teamName, answerOf, onSettle }: Reado
       <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg px-4 py-2.5 text-sm text-ink-600 hover:bg-ink-50 [&::-webkit-details-marker]:hidden">
         <FlagIcon aria-hidden className="size-4 shrink-0" />
         <span className="min-w-0 flex-1">
-          {open ? (
-            <>
-              <b className="text-ink-900">
-                {open} flagged mark{plural(open)}
-              </b>{" "}
-              to review at the break
-            </>
-          ) : (
-            <>Flagged marks: all settled</>
-          )}
+          <b className="text-ink-900">
+            {open} flagged mark{plural(open)}
+          </b>{" "}
+          to review at the break
         </span>
         <span className="shrink-0 font-semibold text-ink-900">
           <span className="group-open:hidden">Review now</span>
