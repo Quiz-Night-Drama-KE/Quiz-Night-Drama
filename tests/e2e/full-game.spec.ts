@@ -185,7 +185,7 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     // After each scored question the host reveals its answer when ready, then moves on.
     await host.getByRole("button", { name: /^Reveal the answer/ }).click();
     // Marking the question takes several database round trips: allow for a slow connection.
-    await expect(host.getByText("The answer is on the venue screen.")).toBeVisible({ timeout: 30_000 });
+    await expect(host.getByText(/, with its answer$/)).toBeVisible({ timeout: 30_000 });
 
     // Each team sees its result once the answer is shown; the Cheetahs think their wrong mark is unfair.
     await cheetahs.getByRole("button", { name: "Flag this mark" }).click();
@@ -204,10 +204,10 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
 
     await host.getByRole("button", { name: /^Reveal the answer/ }).click();
     // Marking the question takes several database round trips: allow for a slow connection.
-    await expect(host.getByText("The answer is on the venue screen.")).toBeVisible({ timeout: 30_000 });
+    await expect(host.getByText(/, with its answer$/)).toBeVisible({ timeout: 30_000 });
     await host.getByRole("button", { name: "End round and mark" }).click();
     // The venue shows the check-in first; the host reveals the round's results when ready.
-    await expect(host.getByText("The venue screen shows the check-in. Check the marks, then reveal the results.")).toBeVisible();
+    await expect(host.getByText("The check-in poll, no scores yet")).toBeVisible();
     await host.getByRole("button", { name: "Reveal the round results" }).click();
     await expectNoAxeViolations(host, "host controls after marking");
   });
@@ -223,6 +223,7 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
   });
 
   await test.step("final scores, then end the quiz", async () => {
+    await host.getByRole("button", { name: "Final standings" }).click();
     const standings = host.getByRole("heading", { name: "Final standings" }).locator("..");
     await expect(standings.getByText("1. Brainiacs")).toBeVisible();
     await expect(standings.getByText("2. Cheetahs")).toBeVisible();

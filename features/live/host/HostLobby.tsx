@@ -8,7 +8,7 @@ import { newPin, removeTeam } from "../actions";
 import { formatPin } from "./hostHelpers";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popovers/popover";
 import { Tooltip } from "@/components/ui/popovers/tooltip";
-import { StepActions } from "./StepActions";
+import { StepPanel } from "./StepPanel";
 import { TeamLabel } from "./TeamLabel";
 import type { HostGame } from "../queries";
 
@@ -35,7 +35,17 @@ export function HostLobby({ game, joinUrl, isPending, onError, onStart, withNoti
   };
 
   return (
-    <section aria-label="Lobby" className="grid gap-4 rounded-lg border border-ink-200 bg-white p-4">
+    <StepPanel
+      label="Lobby"
+      onScreen="The join screen, with the PIN and QR code"
+      status={game.teams.length ? `${game.teams.length} team${game.teams.length === 1 ? "" : "s"} in. Late teams can still join.` : "Waiting for the first team to join."}
+      action={
+        <Button disabled={!game.teams.length || isPending} onClick={onStart}>
+          Start round 1
+        </Button>
+      }
+    >
+      <div className="grid gap-4">
       <ol aria-label="Get the room ready" className="grid gap-3">
         <li className="flex flex-wrap items-center gap-3">
           <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-indigo-700 font-display text-sm font-extrabold text-white">
@@ -127,12 +137,7 @@ export function HostLobby({ game, joinUrl, isPending, onError, onStart, withNoti
       ) : (
         <p className="text-ink-600">No teams yet. They appear here as they join.</p>
       )}
-      <StepActions>
-        {!game.teams.length && <span className="text-sm text-ink-600">Waiting for the first team to join.</span>}
-        <Button disabled={!game.teams.length || isPending} onClick={onStart}>
-          Start round 1
-        </Button>
-      </StepActions>
-    </section>
+      </div>
+    </StepPanel>
   );
 }
