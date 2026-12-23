@@ -178,7 +178,7 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     await cheetahs.getByLabel("Answer to question 1").fill("Mombasa");
     await cheetahs.getByLabel("Answer to question 1").press("Enter");
     await expect(cheetahs.getByRole("region", { name: "Question 1" }).getByText("Saved")).toBeVisible();
-    await expect(host.getByText("2 of 2 teams have answered.")).toBeVisible();
+    await expect(host.getByText("Every team has answered.")).toBeVisible();
     await expectNoAxeViolations(host, "host controls during a question");
     await expectNoAxeViolations(brainiacs, "phone answering a question");
 
