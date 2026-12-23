@@ -13,6 +13,7 @@ import { NightHeader } from "@/features/night-plan/NightHeader";
 import { ReviewSection } from "@/features/night-plan/review/ReviewSection";
 import { RoundsSection } from "@/features/night-plan/rounds/RoundsSection";
 import { CheckinsSection } from "@/features/night-plan/checkins/CheckinsSection";
+import { NightPlanTabs } from "@/features/night-plan/NightPlanTabs";
 import { LiveNightView } from "@/features/night-plan/LiveNightView";
 import { getNightPlan } from "@/features/night-plan/queries";
 import { PastQuizView } from "@/features/quiz/PastQuizView";
@@ -54,9 +55,14 @@ async function NightPlanPage({ params }: Readonly<{ params: Params }>) {
       )}
       <ReviewSection nightId={plan.id} pending={plan.pending} rounds={plan.rounds} />
       {plan.rounds.length ? (
-        <section aria-labelledby="rounds-heading" className="mt-6 grid gap-3">
+        <NightPlanTabs
+          roundCount={plan.rounds.length}
+          checkinTone={plan.checkinTone}
+          checkins={<CheckinsSection nightId={plan.id} tone={plan.checkinTone} rounds={plan.rounds} />}
+          rounds={
+        <section aria-labelledby="rounds-heading" className="grid gap-3">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <h2 id="rounds-heading" className="font-display text-xl font-extrabold">
+            <h2 id="rounds-heading" className="sr-only">
               Rounds
             </h2>
             <div className="flex flex-wrap items-start justify-end gap-2">
@@ -68,6 +74,8 @@ async function NightPlanPage({ params }: Readonly<{ params: Params }>) {
           <RoundsSection nightId={plan.id} orgId={plan.orgId} rounds={plan.rounds} aiNote={aiNote} />
           <AddRoundDialog nightId={plan.id} roundCount={plan.rounds.length} topics={topics} usedTopics={plan.rounds.map((round) => round.topic)} appearance="slot" />
         </section>
+          }
+        />
       ) : (
         <div className="mt-6">
           <EmptyState
@@ -80,7 +88,6 @@ async function NightPlanPage({ params }: Readonly<{ params: Params }>) {
           </EmptyState>
         </div>
       )}
-      {plan.rounds.length > 0 && <CheckinsSection nightId={plan.id} tone={plan.checkinTone} rounds={plan.rounds} />}
     </DuplicateNightProvider>
   );
 }

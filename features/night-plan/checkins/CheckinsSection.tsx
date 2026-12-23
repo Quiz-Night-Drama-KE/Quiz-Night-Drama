@@ -42,10 +42,10 @@ export function CheckinsSection({ nightId, tone, rounds }: Readonly<CheckinsSect
   };
 
   return (
-    <section aria-labelledby="checkins-heading" className="mt-8 grid gap-3">
+    <section aria-labelledby="checkins-heading" className="grid gap-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid gap-1">
-          <h2 id="checkins-heading" className="font-display text-xl font-extrabold">
+          <h2 id="checkins-heading" className="sr-only">
             Check-ins
           </h2>
           <p className="text-sm text-ink-600">While you mark each round, teams answer a quick question on their phones. Just for fun, not scored.</p>
