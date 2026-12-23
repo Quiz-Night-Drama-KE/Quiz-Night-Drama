@@ -150,7 +150,7 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     // Players per team: left blank (no limit).
     await host.getByRole("dialog", { name: "Before you go live" }).getByRole("button", { name: "Start the night" }).click();
     await expect(host.getByText("Game PIN for tonight")).toBeVisible();
-    pin = /(\d{3}) (\d{3})/.exec((await host.getByText(/Game PIN \d{3} \d{3}/).textContent()) ?? "")!.slice(1).join("");
+    pin = /(\d{3}) (\d{3})/.exec((await host.getByText(/^PIN \d{3} \d{3}/).textContent()) ?? "")!.slice(1).join("");
     expect(pin).toMatch(/^\d{6}$/);
     await expectNoAxeViolations(host, "host controls before the first round");
   });

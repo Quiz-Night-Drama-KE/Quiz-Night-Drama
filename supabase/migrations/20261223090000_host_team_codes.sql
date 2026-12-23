@@ -1,6 +1,6 @@
 -- A host can look up a team's rejoin code, to read out to a team whose phone died mid-game,
--- and swap it for a new one if the code got around. The column stays unreadable to the API:
--- only these functions hand it out, and only to members of the game's organization.
+-- and swap it for a new one if the code got around. Only members of the game's organization,
+-- and only while the game is still running.
 
 create function public.host_team_code(target_team_id uuid)
 returns text

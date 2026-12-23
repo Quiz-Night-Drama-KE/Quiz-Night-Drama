@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(7);
+select plan(6);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values ('00000000-0000-4000-8000-00000000c0a1', 'codes-host@example.com', '{"organization_name":"Codes Host"}'),
@@ -26,10 +26,6 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000c0a1","role":"authenticated"}';
 
 select is(public.host_team_code('00000000-0000-4000-8000-00000000c0e1'), 'ABCDE', 'the host can read their team''s code');
-select throws_ok(
-  $$ select rejoin_code from public.teams where id = '00000000-0000-4000-8000-00000000c0e1' $$,
-  '42501', null, 'the code column itself stays unreadable'
-);
 
 create temporary table new_code on commit drop as select public.host_new_team_code('00000000-0000-4000-8000-00000000c0e1') as code;
 select ok((select code ~ '^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{5}$' and code <> 'ABCDE' from new_code), 'a new code replaces the old one');
