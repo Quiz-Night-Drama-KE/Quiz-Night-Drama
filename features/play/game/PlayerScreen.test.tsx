@@ -325,6 +325,11 @@ describe("PlayerScreen", () => {
     await userEvent.click(answers[1]);
     await waitFor(() => expect(submitCheckin).toHaveBeenCalledWith(1));
     expect(answers[1]).toHaveAttribute("aria-pressed", "true");
+    // Locked in, like any answer: the other choices can't be picked now.
+    expect(await within(checkin).findByText(/Locked in/)).toBeInTheDocument();
+    answers.forEach((answer) => expect(answer).toBeDisabled());
+    await userEvent.click(answers[2]);
+    expect(submitCheckin).toHaveBeenCalledTimes(1);
   });
 
   it("shows the team's card with its code while waiting in the lobby", async () => {
@@ -377,5 +382,30 @@ describe("PlayerScreen", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Loving it" }));
     await waitFor(() => expect(submitAnswer).toHaveBeenCalledWith("s1", "Loving it"));
     expect(container.querySelector("img")).toHaveAttribute("src", "https://example.supabase.co/storage/v1/object/public/slide-images/a.jpg");
+  });
+
+  it("locks an info slide's check-in once the team has picked", async () => {
+    mockState({
+      ...view,
+      current: [
+        {
+          id: "s1",
+          type: "info",
+          text: "How's it going?",
+          body: null,
+          options: null,
+          items: null,
+          unit: null,
+          imageUrl: null,
+          checkinOptions: ["Loving it", "Too hard"],
+          number: null,
+          myAnswer: "Loving it",
+        },
+      ],
+    });
+    render(<PlayerScreen />);
+    expect(await screen.findByRole("button", { name: "Too hard" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Loving it" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("Locked in. Thanks!")).toBeInTheDocument();
   });
 });

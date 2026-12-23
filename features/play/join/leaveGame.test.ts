@@ -64,4 +64,10 @@ describe("submitCheckin", () => {
     expect(rpc).toHaveBeenCalledWith("submit_checkin", { team_token: "team-token", picked: 2 });
     expect(await submitCheckin(7)).toEqual({ error: "Pick one of the answers." });
   });
+
+  it("says the team has already answered when it tries to change its pick", async () => {
+    teamToken.mockResolvedValue("team-token");
+    rpc.mockResolvedValue({ error: { code: "TNP11", message: "Your team has already answered." } });
+    expect(await submitCheckin(1)).toEqual({ error: "Your team has already answered." });
+  });
 });

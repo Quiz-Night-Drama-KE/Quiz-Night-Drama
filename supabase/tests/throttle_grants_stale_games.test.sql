@@ -28,11 +28,15 @@ insert into public.teams (id, org_id, game_id, name, token_hash)
 select '00000000-0000-4000-8000-00000000c7e1', org_id, '00000000-0000-4000-8000-00000000c7d1', 'Brainiacs', private.hash_token('throttle-brainiacs')
 from orgs where user_id = '00000000-0000-4000-8000-00000000c7a1';
 
-set local role anon;
+-- A check-in locks in, so clear the vote between tries: the limit counts every try all the same.
 select lives_ok(
-  $$ do $do$ begin for i in 1..30 loop perform public.submit_checkin('throttle-brainiacs', 1::smallint); end loop; end $do$ $$,
+  $$ do $do$ begin for i in 1..30 loop
+       perform public.submit_checkin('throttle-brainiacs', 1::smallint);
+       delete from public.checkin_votes where team_id = '00000000-0000-4000-8000-00000000c7e1';
+     end loop; end $do$ $$,
   'a team can act 30 times in a minute'
 );
+set local role anon;
 select throws_ok(
   $$ select public.submit_checkin('throttle-brainiacs', 1::smallint) $$,
   'TNP10', null,
