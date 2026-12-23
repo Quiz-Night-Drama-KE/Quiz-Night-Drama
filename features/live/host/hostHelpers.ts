@@ -23,6 +23,7 @@ export function nightProgress(game: ProgressGame): { label: string; value: numbe
   const total = game.rounds.length;
   if (game.phase === "lobby" || !total) return null;
   if (game.phase === "final") return { label: `The break: all ${total} rounds played`, value: total, max: total };
+  if (game.phase === "closed") return { label: `Quiz over: all ${total} rounds played`, value: total, max: total };
   const round = game.rounds.find((entry) => entry.number === game.currentRound);
   if (!round) return null;
   const where = `Round ${round.number + 1} of ${total}: ${round.topic}`;

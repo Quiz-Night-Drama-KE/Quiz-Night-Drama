@@ -4,7 +4,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({ headers: vi.fn() }));
 
 import type { HostGame } from "../queries";
-import { currentQuestion, fastestTeams, isLocalHost } from "./venue";
+import { currentQuestion, fastestTeams, isLocalHost, revealedPlace } from "./venue";
 
 describe("isLocalHost", () => {
   it("treats this computer and private network addresses as local (served over http)", () => {
@@ -112,5 +112,24 @@ describe("optionCounts", () => {
       { option: "Mombasa", count: 1, isCorrect: false },
       { option: "Nairobi", count: 2, isCorrect: true },
     ]);
+  });
+});
+
+describe("revealedPlace", () => {
+  const ended = {
+    phase: "closed",
+    revealStep: 1,
+    standings: [
+      { teamId: "a", name: "Brainiacs", score: 5, timeMs: 0, rank: 1 },
+      { teamId: "b", name: "Cheetahs", score: 3, timeMs: 0, rank: 2 },
+    ],
+  } as unknown as HostGame;
+
+  it("keeps the winner on screen after revealing them ends the quiz", () => {
+    expect(revealedPlace(ended, 0)).toMatchObject({ place: 1, teams: ["Brainiacs"] });
+  });
+
+  it("shows nothing for a night that ended without a reveal", () => {
+    expect(revealedPlace({ ...ended, revealStep: null }, 0)).toBeNull();
   });
 });

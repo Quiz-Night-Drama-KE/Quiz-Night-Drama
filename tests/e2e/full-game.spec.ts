@@ -222,16 +222,22 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     await expect(host.getByRole("button", { name: "Award the point" })).toHaveCount(0);
   });
 
-  await test.step("final scores, then end the quiz", async () => {
+  await test.step("final scores, then revealing the winner ends the quiz", async () => {
     await host.getByRole("button", { name: "Final standings" }).click();
     const standings = host.getByRole("heading", { name: "Final standings" }).locator("..");
     await expect(standings.getByText("1. Brainiacs")).toBeVisible();
     await expect(standings.getByText("2. Cheetahs")).toBeVisible();
     await expectNoAxeViolations(host, "final scores");
 
-    await host.getByRole("button", { name: "End the quiz" }).click();
-    await host.getByRole("alertdialog").getByRole("button", { name: "End the quiz", exact: true }).click();
-    await expect(host.getByRole("heading", { name: "The break" })).toHaveCount(0);
+    await host.getByRole("button", { name: "Reveal 1st runner-up" }).click();
+    await host.getByRole("button", { name: "Reveal winner" }).click();
+    await expect(host.getByRole("heading", { name: "The quiz is over" })).toBeVisible();
+    // The venue keeps the winner up after the quiz ends.
+    const screen = await host.context().newPage();
+    await screen.goto("/screen");
+    await expect(screen.getByText("Brainiacs").first()).toBeVisible();
+    await expect(screen.getByText("The quiz starts soon")).toHaveCount(0);
+    await screen.close();
     await brainiacs.reload();
     await expect(brainiacs.getByRole("heading", { name: "This game has ended" })).toBeVisible();
     await expect(brainiacs.getByRole("heading", { name: "Final results" })).toBeVisible();

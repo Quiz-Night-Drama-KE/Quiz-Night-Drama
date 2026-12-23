@@ -67,9 +67,11 @@ export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinU
               </a>
             )}
             {/* A plain button, not a one-item menu; type-to-confirm guards it. */}
-            <Button variant="ghost" size="sm" className="text-danger hover:text-danger" onClick={() => setIsEndDialogOpen(true)}>
-              End without saving
-            </Button>
+            {game.phase !== "closed" && (
+              <Button variant="ghost" size="sm" className="text-danger hover:text-danger" onClick={() => setIsEndDialogOpen(true)}>
+                End without saving
+              </Button>
+            )}
             <ConfirmDialog
               open={isEndDialogOpen}
               onOpenChange={setIsEndDialogOpen}
@@ -103,7 +105,7 @@ export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinU
       {/* Folded away under the game mid-play; first thing at the break, where they unlock the final scores. */}
       {game.phase !== "lobby" && game.disputes.length > 0 && <Disputes game={game} disputes={game.disputes} teamName={teamName} answerOf={answerOf} onSettle={run} />}
 
-      {game.phase === "final" && <FinalPhase game={game} isPending={isPending} run={run} />}
+      {(game.phase === "final" || game.phase === "closed") && <FinalPhase game={game} isPending={isPending} run={run} />}
     </div>
   );
 }

@@ -1,13 +1,13 @@
 "use client";
 
 import { CheckIcon, TrophyTileIcon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/dialogs/confirm-dialog";
+import Link from "next/link";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Notice } from "@/components/ui/feedback/notice";
 import { downloadResultsCsv } from "@/lib/live/resultsCsv";
 import { podium, type PodiumPlace } from "@/lib/live/scoring";
 import { cn } from "@/lib/utils";
-import { closeGame, revealPlace } from "../actions";
+import { revealPlace } from "../actions";
 import { plural, type RunAction } from "./hostHelpers";
 import { StepPanel } from "./StepPanel";
 import type { HostGame } from "../queries";
@@ -37,7 +37,7 @@ function PodiumCard({ place, isOnScreen }: Readonly<{ place: PodiumPlace; isOnSc
   );
 }
 
-/** The break: the podium for the host only, an optional reveal one place at a time, then closing the night. */
+/** The break: the podium for the host only, revealed one place at a time; revealing the winner ends the quiz. */
 export function FinalPhase({ game, isPending, run }: Readonly<{ game: HostGame; isPending: boolean; run: RunAction }>) {
   const openDisputes = game.disputes.filter((dispute) => dispute.status === "open");
   const places = podium(game.standings);
@@ -47,47 +47,33 @@ export function FinalPhase({ game, isPending, run }: Readonly<{ game: HostGame; 
   const isRevealedOnScreen = (place: PodiumPlace) => game.revealStep !== null && place.place >= game.revealStep;
   const revealedCount = places.filter(isRevealedOnScreen).length;
 
-  const leader = places.at(0);
-  const leaderLine = leader && game.standings.length ? ` ${leader.teams.join(" & ")} ${leader.teams.length > 1 ? "lead" : "leads"} with ${leader.score} point${plural(leader.score)}.` : "";
-  const endDescription = `Phones and the venue screen will show the quiz is over, and tonight’s questions are marked as used at ${game.venue}.${leaderLine} You can’t undo this.`;
+  const isOver = game.phase === "closed";
 
-  const endButton = (
-    <ConfirmDialog
-      trigger={
-        <Button variant={nextPlace && !openDisputes.length ? "outline" : "default"} disabled={!!openDisputes.length || isPending}>
-          End the quiz
-        </Button>
-      }
-      title="End the quiz for everyone?"
-      description={endDescription}
-      confirmLabel="End the quiz"
-      pendingLabel="Ending…"
-      extra={
-        <Button type="button" variant="outline" className="justify-self-start" onClick={() => downloadResultsCsv(game.title, game.standings, game.roundResults)}>
-          Download results first
-        </Button>
-      }
-      onConfirm={async () => {
-        run(() => closeGame(game.id));
-      }}
-    />
-  );
   const onScreenPlace = places.find((place) => place.place === game.revealStep);
 
   return (
     <StepPanel
-      label="The break"
+      label={isOver ? "The quiz is over" : "The break"}
       onScreen={onScreenPlace ? `${onScreenPlace.label}: ${onScreenPlace.teams.join(" & ")}` : "The break: winners after it"}
-      status={openDisputes.length ? null : `${revealedCount} of ${places.length} revealed. Revealing is optional.`}
+      status={
+        isOver
+          ? "The quiz is over and tonight’s results are saved."
+          : openDisputes.length
+            ? null
+            : nextPlace?.place === 1
+              ? "Revealing the winner ends the quiz and saves the results."
+              : `${revealedCount} of ${places.length} revealed, ending with the winner.`
+      }
       action={
-        <>
-          {endButton}
-          {nextPlace && !openDisputes.length && (
-            <Button disabled={isPending} onClick={() => run(() => revealPlace(game.id, nextPlace.place))}>
-              {REVEAL_LABELS[nextPlace.place]}
-            </Button>
-          )}
-        </>
+        isOver ? (
+          <Link href={`/nights/${game.nightId}`} className={buttonVariants()}>
+            See tonight’s results
+          </Link>
+        ) : nextPlace ? (
+          <Button disabled={isPending || !!openDisputes.length} onClick={() => run(() => revealPlace(game.id, nextPlace.place))}>
+            {REVEAL_LABELS[nextPlace.place]}
+          </Button>
+        ) : null
       }
       details={
         openDisputes.length
@@ -115,7 +101,7 @@ export function FinalPhase({ game, isPending, run }: Readonly<{ game: HostGame; 
             }
       }
     >
-      <h2 className="font-display text-xl font-extrabold">The break</h2>
+      <h2 className="font-display text-xl font-extrabold">{isOver ? "The quiz is over" : "The break"}</h2>
       {openDisputes.length ? (
         <Notice tone="warning">
           Settle {openDisputes.length} flagged mark{plural(openDisputes.length)} below to unlock the final scores.

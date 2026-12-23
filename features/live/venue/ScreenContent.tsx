@@ -19,6 +19,6 @@ export function ScreenContent({
     return <QuestionScreen view={view} question={view.question} />;
   // After a round: the check-in first, then the results once the host reveals them.
   if (view.phase === "marking") return <VenueMarking view={view} />;
-  if (view.phase === "final") return <BreakScreen view={view} />;
+  if (view.phase === "final" || (view.phase === "closed" && view.reveal)) return <BreakScreen view={view} />;
   return <Centered title={roundLabel(view.round)} />;
 }

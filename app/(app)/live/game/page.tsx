@@ -9,8 +9,8 @@ import { ListSkeleton } from "@/components/ui/feedback/list-skeleton";
 export const metadata: Metadata = { title: "Live game – Quiz Night Drama" };
 
 async function RunningGame() {
-  const game = await getRunningGame();
-  // Ended or closed (here or on another device): back to Go live.
+  // A night that just ended on its winner stays here, with its podium; any other ended night goes back to Nights.
+  const game = await getRunningGame({ recentWinner: true });
   if (!game) redirect("/nights");
   return <HostControls game={game} joinUrl={await joinUrlFor(game.pin)} />;
 }

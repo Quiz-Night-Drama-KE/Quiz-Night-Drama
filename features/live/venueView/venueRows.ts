@@ -46,7 +46,8 @@ export function currentQuestion(game: HostGame): VenueQuestion | null {
 
 /** The podium place the host revealed. Final scores stay hidden until every flagged mark is settled. */
 export function revealedPlace(game: HostGame, openDisputes: number): PodiumPlace | null {
-  if (game.phase !== "final" || game.revealStep === null || openDisputes) return null;
+  // A night that ended on the winner's reveal keeps the winner up.
+  if ((game.phase !== "final" && game.phase !== "closed") || game.revealStep === null || openDisputes) return null;
   return podium(game.standings).find((place) => place.place === game.revealStep) ?? null;
 }
 
