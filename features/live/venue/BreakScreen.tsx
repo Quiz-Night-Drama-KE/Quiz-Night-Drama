@@ -45,8 +45,38 @@ function PlaceReveal({ place }: Readonly<{ place: PodiumPlace }>) {
 /** Teams shown at the break before a count of the rest, so the screen never scrolls. */
 const BREAK_TEAM_LIMIT = 24;
 
+/** The empty podium, runner-ups either side of the winner: the reveal still to come. */
+const PODIUM_STEPS = [
+  { place: 2, height: "h-[clamp(4.5rem,min(9vw,14.4vh),8rem)]", delay: "motion-safe:delay-150" },
+  { place: 1, height: "h-[clamp(6.5rem,min(13vw,20.8vh),11.5rem)]", delay: "" },
+  { place: 3, height: "h-[clamp(3.25rem,min(6.5vw,10.4vh),6rem)]", delay: "motion-safe:delay-300" },
+];
+
+function EmptyPodium() {
+  return (
+    <div aria-hidden className="grid w-[clamp(260px,min(46vw,73.6vh),620px)] grid-cols-3 items-end gap-[clamp(0.5rem,1.2vw,1rem)]">
+      {PODIUM_STEPS.map((step) => (
+        <div key={step.place} className="grid justify-items-center gap-2">
+          {step.place === 1 && (
+            <TrophyTileIcon className="size-[clamp(2.75rem,min(5.5vw,8.8vh),4.75rem)] text-pink-500 motion-safe:animate-bounce motion-safe:[animation-duration:2.4s]" />
+          )}
+          <div
+            className={cn(
+              "grid w-full place-items-center rounded-t-lg border-(length:--outline-width) border-b-0 border-(--color-outline) bg-white font-display font-extrabold text-indigo-700 shadow-[inset_0_calc(-1*var(--lift))_0_var(--pink-500)] motion-safe:animate-in motion-safe:slide-in-from-bottom-6 motion-safe:fade-in-0 motion-safe:duration-700 motion-safe:fill-mode-both",
+              step.height,
+              step.delay,
+            )}
+          >
+            <span className="text-[clamp(1.75rem,min(4vw,6.4vh),3.5rem)] leading-none">{step.place}</span>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /**
- * The venue screen between the last round and the winners, in the lobby's look: a chunky trophy card,
+ * The venue screen between the last round and the winners: an empty podium waiting for its teams,
  * the promise of winners, and every team that played. Then the podium reveal, one place at a time.
  */
 export function BreakScreen({ view }: Readonly<{ view: VenueView }>) {
@@ -59,29 +89,24 @@ export function BreakScreen({ view }: Readonly<{ view: VenueView }>) {
   }
   const teamCount = view.teams.length;
   return (
-    <div className="grid items-center gap-[clamp(1.5rem,min(4vw,6.4vh),4rem)] min-[860px]:grid-cols-[auto_1fr]">
-      <div
-        aria-hidden
-        className="grid size-[clamp(160px,min(24vw,38vh),300px)] place-items-center justify-self-center rounded-lg border-(length:--outline-width) border-(--color-outline) bg-white shadow-[0_var(--lift)_0_var(--pink-500)]"
-      >
-        <TrophyTileIcon className="size-1/2 text-pink-500 motion-safe:animate-bounce motion-safe:[animation-duration:2.4s]" />
-      </div>
-      <div className="grid gap-[clamp(1rem,2.5vh,1.75rem)] max-[859px]:justify-items-center max-[859px]:text-center">
-        <h1 className={cn(big, "text-[clamp(2.4rem,min(5.5vw,8.8vh),5rem)]")}>The break</h1>
+    <div className="grid justify-items-center gap-[clamp(1.25rem,min(3vw,4.8vh),2.5rem)] text-center">
+      <div className="grid justify-items-center gap-[clamp(0.5rem,1.5vh,1rem)]">
+        <h1 className={cn(big, "text-[clamp(2.6rem,min(6vw,9.6vh),5.5rem)]")}>The break</h1>
         <p className="w-fit rounded-pill bg-pink-500 px-5 py-1.5 font-display text-[clamp(1.1rem,min(2vw,3.2vh),1.8rem)] font-extrabold text-indigo-700">
           Winners announced after the break
         </p>
         <p className="text-[clamp(1rem,min(1.6vw,2.56vh),1.4rem)] text-(--color-screen-muted)">Grab a drink, we’ll be right back.</p>
-        {teamCount > 0 && (
-          <div className="grid gap-2 rounded-lg bg-(--color-screen-surface) px-4 py-3 max-[859px]:w-full">
-            <p className="flex items-center gap-2 font-bold max-[859px]:justify-center">
-              <UsersIcon aria-hidden className="size-5" />
-              {teamCount} team{plural(teamCount)} played tonight
-            </p>
-            <VenueTeamChips teams={view.teams} limit={BREAK_TEAM_LIMIT} className="max-[859px]:justify-center" />
-          </div>
-        )}
       </div>
+      <EmptyPodium />
+      {teamCount > 0 && (
+        <div className="grid w-fit max-w-5xl justify-items-center gap-2.5 rounded-lg bg-(--color-screen-surface) px-5 py-4">
+          <p className="flex items-center gap-2 font-bold">
+            <UsersIcon aria-hidden className="size-5" />
+            {teamCount} team{plural(teamCount)} played tonight
+          </p>
+          <VenueTeamChips teams={view.teams} limit={BREAK_TEAM_LIMIT} className="justify-center" />
+        </div>
+      )}
     </div>
   );
 }
