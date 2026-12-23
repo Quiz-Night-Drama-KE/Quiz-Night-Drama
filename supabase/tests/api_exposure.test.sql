@@ -62,7 +62,7 @@ select is(
   (select array_agg(p.proname::text order by p.proname) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')
      and pg_get_function_result(p.oid) not in ('trigger', 'event_trigger')),
-  array['can_listen_to_game', 'flag_mark', 'leave_game', 'player_game_data', 'submit_answer', 'submit_checkin'],
+  array['can_listen_to_game', 'flag_mark', 'leave_game', 'player_checkin', 'player_game_data', 'submit_answer', 'submit_checkin'],
   'Anonymous visitors can call only the known token-guarded functions');
 
 select ok(

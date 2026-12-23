@@ -16,9 +16,13 @@ select is((select checkin_tone from public.nights where id = '00000000-0000-4000
 select throws_ok(
   $$ update public.nights set checkin_tone = 'spicy' where id = '00000000-0000-4000-8000-00000000c9b1' $$,
   '23514', null, 'only the known tones are allowed');
+-- A draft night: a live night's rounds can't change.
+insert into public.nights (id, org_id, owner_id, title, venue, night_date, status)
+select '00000000-0000-4000-8000-00000000c9b2', org_id, '00000000-0000-4000-8000-00000000c9a1', 'Office quiz 2', 'Boardroom', '2026-02-09', 'draft'
+from checkin_org;
 select throws_ok(
-  $$ insert into public.rounds (night_id, org_id, position, topic, checkin)
-     select '00000000-0000-4000-8000-00000000c9b1', org_id, 0, 'Music', '{"question":"How is it going?","answers":["Good","Fine"]}'
+  $$ insert into public.rounds (night_id, org_id, position, topic, planned_count, checkin)
+     select '00000000-0000-4000-8000-00000000c9b2', org_id, 0, 'Music', 5, '{"question":"How is it going?","answers":["Good","Fine"]}'
      from checkin_org $$,
   '23514', null, 'a custom check-in needs 4 answers');
 
