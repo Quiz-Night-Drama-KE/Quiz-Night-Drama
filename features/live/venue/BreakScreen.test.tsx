@@ -35,9 +35,10 @@ describe("the venue screen at the end of the night", () => {
     render(<ScreenContent view={view} />);
     expect(screen.getByRole("heading", { name: "The break" })).toBeInTheDocument();
     expect(screen.getByText("Winners announced after the break")).toBeInTheDocument();
-    expect(screen.getByText("Friday trivia")).toBeInTheDocument();
     expect(screen.getByText(/3 teams played tonight/)).toBeInTheDocument();
-    expect(screen.queryByText("Brainiacs")).not.toBeInTheDocument();
+    // Every team that played, in the order they joined: names only, never a score or a place.
+    expect(screen.getByText("Brainiacs")).toBeInTheDocument();
+    expect(screen.queryByText(/points?\b|1st|2nd|3rd|runner-up/i)).not.toBeInTheDocument();
   });
 
   it("reveals a podium place after a drum roll, tied teams together", () => {

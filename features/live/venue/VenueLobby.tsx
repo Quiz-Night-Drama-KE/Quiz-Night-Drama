@@ -1,7 +1,7 @@
-import { TeamAvatar } from "@/components/brand/TeamAvatar";
 import { UsersIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { PinTiles } from "./PinTiles";
+import { VenueTeamChips } from "./VenueTeamChips";
 import type { VenueView } from "../venueView/venue";
 import { big, plural } from "./venueStyles";
 
@@ -27,8 +27,6 @@ export function VenueLobby({ view }: Readonly<{ view: VenueView }>) {
     },
   ];
   const teamCount = view.teams.length;
-  const shownTeams = view.teams.slice(-LOBBY_TEAM_LIMIT);
-  const hiddenCount = teamCount - shownTeams.length;
   return (
     <div className="grid items-center gap-[clamp(1.5rem,min(4vw,6.4vh),4rem)] min-[860px]:grid-cols-[auto_1fr]">
       {view.qrSvg && (
@@ -80,24 +78,7 @@ export function VenueLobby({ view }: Readonly<{ view: VenueView }>) {
               />
             )}
           </p>
-          {teamCount > 0 && (
-            <ul className="flex flex-wrap gap-1.5 max-[859px]:justify-center">
-              {hiddenCount > 0 && (
-                <li className="rounded-pill px-3 py-1 text-[clamp(0.9rem,min(1.2vw,1.92vh),1.1rem)] font-bold text-(--color-screen-muted)">
-                  +{hiddenCount} more
-                </li>
-              )}
-              {shownTeams.map((team) => (
-                <li
-                  key={team.name}
-                  className="flex items-center gap-2 rounded-pill bg-(--color-screen-bg) py-1 ps-1 pe-3 text-[clamp(0.9rem,min(1.2vw,1.92vh),1.1rem)] font-bold animate-in fade-in-0 zoom-in-95"
-                >
-                  <TeamAvatar avatar={team.avatar} colour={team.colour} className="size-[1.9em]" />
-                  {team.name}
-                </li>
-              ))}
-            </ul>
-          )}
+          {teamCount > 0 && <VenueTeamChips teams={view.teams} limit={LOBBY_TEAM_LIMIT} className="max-[859px]:justify-center" />}
         </div>
       </div>
     </div>

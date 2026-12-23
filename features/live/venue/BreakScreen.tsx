@@ -1,25 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { TrophyTileIcon } from "@/components/icons";
+import { TrophyTileIcon, UsersIcon } from "@/components/icons";
 import type { PodiumPlace } from "@/lib/live/scoring";
 import { cn } from "@/lib/utils";
 import type { VenueView } from "../venueView/venue";
 import { big, eyebrow, plural } from "./venueStyles";
+import { VenueTeamChips } from "./VenueTeamChips";
 
 /** How long the drum roll lasts before a podium place is shown. */
 export const DRUM_ROLL_MS = 2500;
-
-/** Soft shapes drifting behind the break screen. Still when the viewer prefers reduced motion. */
-function Backdrop() {
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-      <span className="absolute -top-[10%] -left-[5%] size-[38vmin] rounded-full bg-pink-500/25 blur-3xl motion-safe:animate-pulse motion-safe:[animation-duration:5s]" />
-      <span className="absolute top-[30%] -right-[8%] size-[44vmin] rounded-full bg-indigo-700/15 blur-3xl motion-safe:animate-pulse motion-safe:[animation-delay:1.5s] motion-safe:[animation-duration:7s]" />
-      <span className="absolute -bottom-[12%] left-[30%] size-[34vmin] rounded-full bg-mint-400/25 blur-3xl motion-safe:animate-pulse motion-safe:[animation-delay:3s] motion-safe:[animation-duration:6s]" />
-    </div>
-  );
-}
 
 /** One podium place, after a short drum roll. */
 function PlaceReveal({ place }: Readonly<{ place: PodiumPlace }>) {
@@ -52,23 +42,46 @@ function PlaceReveal({ place }: Readonly<{ place: PodiumPlace }>) {
   );
 }
 
-/** The venue screen between the last round and the winners: the break, then the podium reveal. */
+/** Teams shown at the break before a count of the rest, so the screen never scrolls. */
+const BREAK_TEAM_LIMIT = 24;
+
+/**
+ * The venue screen between the last round and the winners, in the lobby's look: a chunky trophy card,
+ * the promise of winners, and every team that played. Then the podium reveal, one place at a time.
+ */
 export function BreakScreen({ view }: Readonly<{ view: VenueView }>) {
-  return (
-    <div className="relative isolate grid min-h-[50vh] place-items-center">
-      <Backdrop />
-      {view.reveal ? (
+  if (view.reveal) {
+    return (
+      <div className="grid min-h-[50vh] place-items-center">
         <PlaceReveal key={view.reveal.place} place={view.reveal} />
-      ) : (
-        <div className="grid justify-items-center gap-4 text-center">
-          <p className={eyebrow}>{view.title}</p>
-          <h1 className={cn(big, "text-[clamp(2.4rem,min(5.5vw,8.8vh),5rem)]")}>The break</h1>
-          <p className="max-w-[24ch] font-display text-[clamp(1.4rem,min(2.8vw,4.48vh),2.6rem)] font-bold">Winners announced after the break</p>
-          <p className="text-[clamp(1rem,min(1.6vw,2.56vh),1.4rem)] text-(--color-screen-muted)">
-            {view.teams.length} team{plural(view.teams.length)} played tonight. Grab a drink, we’ll be right back.
-          </p>
-        </div>
-      )}
+      </div>
+    );
+  }
+  const teamCount = view.teams.length;
+  return (
+    <div className="grid items-center gap-[clamp(1.5rem,min(4vw,6.4vh),4rem)] min-[860px]:grid-cols-[auto_1fr]">
+      <div
+        aria-hidden
+        className="grid size-[clamp(160px,min(24vw,38vh),300px)] place-items-center justify-self-center rounded-lg border-(length:--outline-width) border-(--color-outline) bg-white shadow-[0_var(--lift)_0_var(--pink-500)]"
+      >
+        <TrophyTileIcon className="size-1/2 text-pink-500 motion-safe:animate-bounce motion-safe:[animation-duration:2.4s]" />
+      </div>
+      <div className="grid gap-[clamp(1rem,2.5vh,1.75rem)] max-[859px]:justify-items-center max-[859px]:text-center">
+        <h1 className={cn(big, "text-[clamp(2.4rem,min(5.5vw,8.8vh),5rem)]")}>The break</h1>
+        <p className="w-fit rounded-pill bg-pink-500 px-5 py-1.5 font-display text-[clamp(1.1rem,min(2vw,3.2vh),1.8rem)] font-extrabold text-indigo-700">
+          Winners announced after the break
+        </p>
+        <p className="text-[clamp(1rem,min(1.6vw,2.56vh),1.4rem)] text-(--color-screen-muted)">Grab a drink, we’ll be right back.</p>
+        {teamCount > 0 && (
+          <div className="grid gap-2 rounded-lg bg-(--color-screen-surface) px-4 py-3 max-[859px]:w-full">
+            <p className="flex items-center gap-2 font-bold max-[859px]:justify-center">
+              <UsersIcon aria-hidden className="size-5" />
+              {teamCount} team{plural(teamCount)} played tonight
+            </p>
+            <VenueTeamChips teams={view.teams} limit={BREAK_TEAM_LIMIT} className="max-[859px]:justify-center" />
+          </div>
+        )}
+      </div>
     </div>
   );
 }
