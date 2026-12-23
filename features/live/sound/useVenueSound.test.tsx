@@ -25,6 +25,7 @@ const baseView: VenueView = {
   openDisputes: 0,
   fastest: [],
   checkin: null,
+  resultsShown: false,
 };
 
 const question = (text: string) =>

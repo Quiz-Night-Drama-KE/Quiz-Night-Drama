@@ -182,8 +182,8 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     await expectNoAxeViolations(host, "host controls during a question");
     await expectNoAxeViolations(brainiacs, "phone answering a question");
 
-    // After each scored question the host shows its answer, then moves on.
-    await host.getByRole("button", { name: /^Show answer/ }).click();
+    // After each scored question the host reveals its answer when ready, then moves on.
+    await host.getByRole("button", { name: /^Reveal the answer/ }).click();
     // Marking the question takes several database round trips: allow for a slow connection.
     await expect(host.getByText("The answer is on the venue screen.")).toBeVisible({ timeout: 30_000 });
 
@@ -202,11 +202,13 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     await cheetahs.getByRole("button", { name: "Lock in answer" }).click();
     await expect(cheetahs.getByRole("region", { name: "Question 2" }).getByText(/Locked in/)).toBeVisible();
 
-    await host.getByRole("button", { name: /^Show answer/ }).click();
+    await host.getByRole("button", { name: /^Reveal the answer/ }).click();
     // Marking the question takes several database round trips: allow for a slow connection.
     await expect(host.getByText("The answer is on the venue screen.")).toBeVisible({ timeout: 30_000 });
     await host.getByRole("button", { name: "End round and mark" }).click();
-    await expect(host.getByText("Round 1 marked")).toBeVisible();
+    // The venue shows the check-in first; the host reveals the round's results when ready.
+    await expect(host.getByText("The venue screen shows the check-in. Check the marks, then reveal the results.")).toBeVisible();
+    await host.getByRole("button", { name: "Reveal the round results" }).click();
     await expectNoAxeViolations(host, "host controls after marking");
   });
 

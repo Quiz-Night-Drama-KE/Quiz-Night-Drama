@@ -25,6 +25,7 @@ const view: VenueView = {
   openDisputes: 0,
   fastest: [],
   checkin: null,
+  resultsShown: false,
 };
 
 afterEach(() => vi.useRealTimers());
@@ -50,12 +51,13 @@ describe("the venue screen at the end of the night", () => {
     expect(screen.getByText("7 points, tied")).toBeInTheDocument();
   });
 
-  it("shows the round's results after marking", () => {
+  it("shows the round's results after marking, once the host reveals them", () => {
     render(
       <ScreenContent
         view={{
           ...view,
           phase: "marking",
+          resultsShown: true,
           roundResults: { roundNumber: 2, topic: "Music", questionCount: 1, isFinalRound: true, rows: [{ teamId: "a", name: "Brainiacs", rank: 1, results: ["correct"], roundScore: 1, total: null }] },
         }}
       />,
@@ -63,5 +65,21 @@ describe("the venue screen at the end of the night", () => {
     expect(screen.getByRole("heading", { name: "Last round marked" })).toBeInTheDocument();
     expect(screen.getByRole("rowheader", { name: "Brainiacs" })).toBeInTheDocument();
     expect(screen.queryByRole("columnheader", { name: "Total" })).not.toBeInTheDocument();
+  });
+
+  it("shows the check-in on its own after a round, with no scores until the host reveals them", () => {
+    render(
+      <ScreenContent
+        view={{
+          ...view,
+          phase: "marking",
+          round: { number: 0, topic: "Art" },
+          checkin: { question: "Be honest: how did that last round go?", answers: [{ text: "We ate", count: 1 }] },
+          roundResults: { roundNumber: 0, topic: "Art", questionCount: 1, isFinalRound: false, rows: [{ teamId: "a", name: "Brainiacs", rank: 1, results: ["correct"], roundScore: 1, total: 1 }] },
+        }}
+      />,
+    );
+    expect(screen.getByRole("region", { name: "Check-in" })).toBeInTheDocument();
+    expect(screen.queryByText("Brainiacs")).not.toBeInTheDocument();
   });
 });

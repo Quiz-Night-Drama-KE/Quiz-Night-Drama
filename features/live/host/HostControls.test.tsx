@@ -14,6 +14,7 @@ const actions = {
   removeTeam: vi.fn(),
   revealPlace: vi.fn(),
   showLeaderboard: vi.fn(),
+  showRoundResults: vi.fn(),
 };
 vi.mock("../actions", () => ({
   advance: (...args: unknown[]) => actions.advance(...args),
@@ -25,6 +26,7 @@ vi.mock("../actions", () => ({
   removeTeam: (...args: unknown[]) => actions.removeTeam(...args),
   revealPlace: (...args: unknown[]) => actions.revealPlace(...args),
   showLeaderboard: (...args: unknown[]) => actions.showLeaderboard(...args),
+  showRoundResults: (...args: unknown[]) => actions.showRoundResults(...args),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("../useGameEvents", () => ({ useGameEvents: () => () => {} }));
@@ -98,7 +100,7 @@ describe("HostControls", () => {
     expect(screen.getByText("Every team has answered.")).toBeInTheDocument();
     expect(screen.queryByRole("list", { name: "Teams still to answer" })).not.toBeInTheDocument();
     expect(screen.getByText("Round 1 of 1: Geography, question 1 of 2")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Show answer" }));
+    await userEvent.click(screen.getByRole("button", { name: "Reveal the answer" }));
     await waitFor(() => expect(actions.showLeaderboard).toHaveBeenCalledWith("g"));
   });
 
@@ -112,7 +114,8 @@ describe("HostControls", () => {
 
   it("waits for the clock before the answer, and offers no End round mid-round", () => {
     render(<HostControls game={{ ...base, phase: "question", shown: 1, teams, secondsLeft: 12 }} joinUrl="" />);
-    expect(screen.getByRole("button", { name: "Next question in 12s" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Reveal the answer in 12s" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: /Next question/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /End round/ })).not.toBeInTheDocument();
   });
 
@@ -126,7 +129,7 @@ describe("HostControls", () => {
       isCloseMatch: false,
     }));
     render(<HostControls game={{ ...base, phase: "question", shown: 1, teams, answers, secondsLeft: 12 }} joinUrl="" />);
-    const button = screen.getByRole("button", { name: "Show answer now" });
+    const button = screen.getByRole("button", { name: "Reveal the answer now" });
     expect(button).toBeEnabled();
     await userEvent.click(button);
     await waitFor(() => expect(actions.showLeaderboard).toHaveBeenCalledWith("g"));
@@ -146,7 +149,7 @@ describe("HostControls", () => {
     vi.useFakeTimers();
     try {
       const { rerender } = render(<HostControls game={{ ...base, phase: "question", shown: 2, teams, secondsLeft: 5 }} joinUrl="" />);
-      expect(screen.getByRole("button", { name: "End round and mark in 5s" })).toBeDisabled();
+      expect(screen.getByRole("button", { name: "Reveal the answer in 5s" })).toBeDisabled();
       rerender(<HostControls game={{ ...base, phase: "question", shown: 2, teams, secondsLeft: 0, leaderboardShown: true }} joinUrl="" />);
       expect(screen.getByRole("button", { name: "Revealing the answer…" })).toBeDisabled();
       act(() => vi.advanceTimersByTime(3000));
@@ -157,12 +160,13 @@ describe("HostControls", () => {
     }
   });
 
-  it("shows the answer by itself when the clock runs out", async () => {
+  it("never reveals the answer by itself when the clock runs out: the host chooses the moment", async () => {
     const { rerender } = render(<HostControls game={{ ...base, phase: "question", shown: 1, teams, secondsLeft: 3 }} joinUrl="" />);
-    expect(actions.showLeaderboard).not.toHaveBeenCalled();
     rerender(<HostControls game={{ ...base, phase: "question", shown: 1, teams, secondsLeft: 0 }} joinUrl="" />);
-    await waitFor(() => expect(actions.showLeaderboard).toHaveBeenCalledTimes(1));
-    expect(actions.showLeaderboard).toHaveBeenCalledWith("g");
+    expect(screen.getByText("Time’s up. Reveal the answer when the room is ready.")).toBeInTheDocument();
+    expect(actions.showLeaderboard).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Reveal the answer" }));
+    await waitFor(() => expect(actions.showLeaderboard).toHaveBeenCalledWith("g"));
   });
 
   it("lets the host change a mark while marking", async () => {
@@ -178,6 +182,14 @@ describe("HostControls", () => {
     expect(screen.getAllByText("close match")).toHaveLength(1);
     await userEvent.click(screen.getByRole("button", { name: "Brainiacs: marked right. Change it." }));
     await waitFor(() => expect(actions.setMark).toHaveBeenCalledWith("g", "a", "q1", false));
+    // The venue shows the check-in until the host reveals the round's results; only then can the night move on.
+    expect(screen.queryByRole("button", { name: "Start the break" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Reveal the round results" }));
+    await waitFor(() => expect(actions.showRoundResults).toHaveBeenCalledWith("g"));
+  });
+
+  it("moves on once the round's results are on the venue screen", async () => {
+    render(<HostControls game={{ ...base, phase: "marking", shown: 2, markedRounds: 1, teams, leaderboardShown: true }} joinUrl="" />);
     await userEvent.click(screen.getByRole("button", { name: "Start the break" }));
     await waitFor(() => expect(actions.advance).toHaveBeenCalledWith("g", "finish"));
   });
@@ -260,7 +272,7 @@ describe("HostControls", () => {
     expect(actions.abandonGame).not.toHaveBeenCalled();
   });
 
-  it("shows the round's answers first, and its rankings on a tab of their own", async () => {
+  it("shows the round's rankings first, with its questions on a tab of their own, and no check-in for the host", async () => {
     const game: HostGame = {
       ...base,
       phase: "marking",
@@ -278,9 +290,10 @@ describe("HostControls", () => {
       ],
     };
     render(<HostControls game={game} joinUrl="" />);
-    expect(screen.getByRole("tab", { name: "Answers" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.queryByRole("table")).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("tab", { name: "Rankings" }));
+    // Rankings lead; each question's answers sit on the Questions tab.
+    expect(screen.getByRole("tab", { name: "Rankings" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "Questions" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Check-in" })).not.toBeInTheDocument();
     const table = screen.getByRole("table");
     expect(within(table).queryByRole("columnheader", { name: "Total" })).not.toBeInTheDocument();
     expect(within(table).getByRole("rowheader", { name: "Brainiacs" })).toBeInTheDocument();

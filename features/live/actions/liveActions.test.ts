@@ -12,7 +12,7 @@ vi.mock("../queries", () => ({ getRunningGame: () => getRunningGame() }));
 
 const { startGame, newPin, removeTeam } = await import("./startActions");
 const { advance, abandonGame, revealPlace } = await import("./gameActions");
-const { addTime, showLeaderboard } = await import("./leaderboardActions");
+const { addTime, showLeaderboard, showRoundResults } = await import("./leaderboardActions");
 const { setMark, setPoints, settleDispute } = await import("./markActions");
 const { closeGame } = await import("./closeActions");
 
@@ -33,7 +33,7 @@ function signIn(respond?: Respond) {
   return fake;
 }
 
-const runningGame = (overrides: Record<string, unknown> = {}) => ({ id: GAME, night_id: NIGHT, phase: "question", current_round: 0, shown: 1, marked_rounds: 0, pin: "123456", ...overrides });
+const runningGame = (overrides: Record<string, unknown> = {}) => ({ id: GAME, night_id: NIGHT, phase: "question", current_round: 0, shown: 1, marked_rounds: 0, pin: "123456", leaderboard_shown: true, ...overrides });
 const isGameLoad = (query: FakeQuery) => query.table === "games" && query.action === "select";
 const writes = (queries: FakeQuery[], table: string, action: FakeQuery["action"]) => queries.filter((query) => query.table === table && query.action === action);
 
@@ -213,13 +213,13 @@ describe("advance", () => {
     expect(hasEq(update, "shown", 1) && hasEq(update, "phase", "question")).toBe(true);
   });
 
-  it("won't move on while the question's clock is still running", async () => {
+  it("won't move on before the host reveals the answer", async () => {
     const { queries } = signIn((query) => {
-      if (isGameLoad(query)) return { data: { ...runningGame(), revealed_at: new Date().toISOString(), question_seconds: 30 } };
+      if (isGameLoad(query)) return { data: runningGame({ revealed_at: new Date().toISOString(), question_seconds: 30, leaderboard_shown: false }) };
       if (query.table === "game_questions") return { data: [0, 1, 2].map((position) => ({ question_id: QUESTION, round_number: 0, position })) };
       if (query.table === "questions") return { data: { type: "button" } };
     });
-    expect(await advance(GAME, "revealNext")).toEqual({ error: "Wait for the clock to run out first." });
+    expect(await advance(GAME, "revealNext")).toEqual({ error: "Reveal the answer first." });
     expect(writes(queries, "games", "update")).toHaveLength(0);
   });
 
@@ -232,15 +232,16 @@ describe("advance", () => {
     expect(writes(queries, "games", "update")[0].payload).toMatchObject({ phase: "question", shown: 2 });
   });
 
-  it("moves on once the clock has run out, or straight away from an info slide", async () => {
+  it("waits for the reveal even after the clock runs out, but moves straight on from an info slide", async () => {
     const expired = new Date(Date.now() - 31_000).toISOString();
     signIn((query) => {
-      if (isGameLoad(query)) return { data: { ...runningGame(), revealed_at: expired, question_seconds: 30 } };
+      if (isGameLoad(query)) return { data: runningGame({ revealed_at: expired, question_seconds: 30, leaderboard_shown: false }) };
       if (query.table === "game_questions") return { data: [0, 1, 2].map((position) => ({ question_id: QUESTION, round_number: 0, position })) };
+      if (query.table === "questions") return { data: { type: "typeanswer" } };
     });
-    expect(await advance(GAME, "revealNext")).toEqual({});
+    expect(await advance(GAME, "revealNext")).toEqual({ error: "Reveal the answer first." });
     signIn((query) => {
-      if (isGameLoad(query)) return { data: { ...runningGame(), revealed_at: new Date().toISOString(), question_seconds: 30 } };
+      if (isGameLoad(query)) return { data: runningGame({ revealed_at: new Date().toISOString(), question_seconds: 30, leaderboard_shown: false }) };
       if (query.table === "game_questions") return { data: [0, 1, 2].map((position) => ({ question_id: QUESTION, round_number: 0, position })) };
       if (query.table === "questions") return { data: { type: "info" } };
     });
@@ -400,6 +401,27 @@ describe("showLeaderboard", () => {
       marks: [{ team_id: TEAM, question_id: QUESTION, auto_correct: true, auto_points: 2, is_close_match: false }],
     });
     expect(writes(queries, "games", "update")[0].payload).toEqual({ leaderboard_shown: true, question_results: {} });
+  });
+});
+
+describe("showRoundResults", () => {
+  it("only reveals a marked round", async () => {
+    signIn((query) => (isGameLoad(query) ? { data: runningGame({ phase: "question" }) } : undefined));
+    expect(await showRoundResults(GAME)).toEqual({ error: "There’s no marked round to reveal." });
+  });
+
+  it("swaps the check-in for the round's results, from the round it was checked against", async () => {
+    const { queries } = signIn((query) => (isGameLoad(query) ? { data: runningGame({ phase: "marking", leaderboard_shown: false }) } : undefined));
+    expect(await showRoundResults(GAME)).toEqual({});
+    const update = writes(queries, "games", "update")[0];
+    expect(update.payload).toEqual({ leaderboard_shown: true });
+    expect(hasEq(update, "phase", "marking") && hasEq(update, "current_round", 0)).toBe(true);
+  });
+
+  it("does nothing when the results are already up", async () => {
+    const { queries } = signIn((query) => (isGameLoad(query) ? { data: runningGame({ phase: "marking", leaderboard_shown: true }) } : undefined));
+    expect(await showRoundResults(GAME)).toEqual({});
+    expect(writes(queries, "games", "update")).toHaveLength(0);
   });
 });
 

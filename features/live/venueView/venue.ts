@@ -45,6 +45,7 @@ export async function getVenueView(): Promise<VenueView | null> {
     question: currentQuestion(game),
     secondsLeft: game.secondsLeft,
     questionSeconds: game.questionSeconds,
+    resultsShown: game.phase === "marking" && game.leaderboardShown,
     roundResults: game.phase === "marking" ? (game.roundResults.find((entry) => entry.roundNumber === game.currentRound) ?? null) : null,
     reveal: revealedPlace(game, openDisputes),
     openDisputes,

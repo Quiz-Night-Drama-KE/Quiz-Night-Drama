@@ -17,9 +17,9 @@ export type VenueQuestion = {
   musicAsk: MusicAsk | null;
   /** Range questions: whether near misses count, or only the exact number (a year, a count). */
   acceptsRange: boolean;
-  /** The correct answer, only once the question's time is up (null while teams can still answer). */
+  /** The correct answer, only once the host reveals it (null until then, even after time runs out). */
   answer: string | null;
-  /** Put-in-order questions, once time is up: the items in the right order (shown as the tiles, numbered). */
+  /** Put-in-order questions, once the host reveals the answer: the items in the right order (shown as the tiles, numbered). */
   answerOrder: string[] | null;
   /** Double points: the night's final question, when the host turned the bonus on. */
   isBonus: boolean;
@@ -57,6 +57,8 @@ export type VenueView = {
   /** The newest question's clock: seconds left (null outside a question) out of the night's seconds per question. */
   secondsLeft: number | null;
   questionSeconds: number;
+  /** After a round: whether the host has revealed its results. Until then the screen shows the check-in. */
+  resultsShown: boolean;
   /** The round just marked: per team and question, only right or wrong, never the answers. */
   roundResults: RoundResults | null;
   /** During the break: the podium place the host has revealed, or null for the break screen. */

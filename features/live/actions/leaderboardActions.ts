@@ -68,6 +68,23 @@ export async function showLeaderboard(gameId: string): Promise<ActionResult> {
   return {};
 }
 
+/**
+ * After a round, once the host has checked the marks: swaps the check-in on the venue screen for the
+ * round's results. The host chooses the moment, so the scores land as a surprise.
+ */
+export async function showRoundResults(gameId: string): Promise<ActionResult> {
+  if (!id.safeParse(gameId).success) return { error: "That game isn’t running." };
+  const host = await getHost();
+  if (!host) return { error: SIGNED_OUT };
+  const game = await loadGame(host, gameId);
+  if (!game || game.phase !== "marking") return { error: "There’s no marked round to reveal." };
+  if (game.leaderboard_shown) return {};
+  const { error } = await host.supabase.from("games").update({ leaderboard_shown: true }).eq("id", gameId).eq("phase", "marking").eq("current_round", game.current_round);
+  if (error) return { error: "The results couldn’t be shown. Try again." };
+  refresh();
+  return {};
+}
+
 /** Most extra time a host can give one question, in steps of 15 seconds. */
 const MAX_EXTRA_SECONDS = 120;
 

@@ -23,6 +23,12 @@ describe("QuestionScreen", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Nairobi");
   });
 
+  it("says time's up but keeps the answer back until the host reveals it", () => {
+    render(<QuestionScreen view={{ ...view, secondsLeft: 0 }} question={question} />);
+    expect(screen.getByText("Time’s up! The answer is coming…")).toBeInTheDocument();
+    expect(screen.queryByText(/Drumroll/)).not.toBeInTheDocument();
+  });
+
   it("shows the answer straight away on a screen opened after the question closed", () => {
     render(<QuestionScreen view={{ ...view, secondsLeft: 0 }} question={{ ...question, answer: "Nairobi" }} />);
     expect(screen.queryByText(/Drumroll/)).not.toBeInTheDocument();

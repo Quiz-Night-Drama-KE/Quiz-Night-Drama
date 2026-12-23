@@ -12,9 +12,9 @@ import type {
 
 export const venueTeam = (team: HostGame["teams"][number]): VenueTeam => ({ name: team.name, avatar: team.avatar ?? 0, colour: team.colour ?? 0 });
 
-/** The open question is over: its time ran out, or the host showed the answer once every team had answered. */
+/** The host has revealed the open question's answer. Time running out only stops answers: the reveal waits for the host. */
 function isClosed(game: HostGame): boolean {
-  return game.secondsLeft === 0 || game.leaderboardShown;
+  return game.leaderboardShown;
 }
 
 export function currentQuestion(game: HostGame): VenueQuestion | null {

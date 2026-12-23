@@ -69,6 +69,10 @@ export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinU
               <ExternalLinkIcon aria-hidden className="size-3.5" />
             </a>
           )}
+          {/* Beside the venue screen, apart from the step's own actions below; type-to-confirm guards it. */}
+          <Button variant="destructive" size="sm" onClick={() => setIsEndDialogOpen(true)}>
+            End without saving
+          </Button>
           <ConfirmDialog
             open={isEndDialogOpen}
             onOpenChange={setIsEndDialogOpen}
@@ -93,13 +97,6 @@ export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinU
       {game.phase !== "lobby" && game.disputes.length > 0 && <Disputes game={game} disputes={game.disputes} teamName={teamName} answerOf={answerOf} onSettle={run} />}
 
       {game.phase === "final" && <FinalPhase game={game} isPending={isPending} run={run} />}
-
-      {/* Away from the game's own actions, at the foot of the page: a destructive button, guarded by type-to-confirm. */}
-      <div className="flex justify-end border-t border-ink-200 pt-4">
-        <Button variant="destructive" size="sm" onClick={() => setIsEndDialogOpen(true)}>
-          End without saving
-        </Button>
-      </div>
     </div>
   );
 }

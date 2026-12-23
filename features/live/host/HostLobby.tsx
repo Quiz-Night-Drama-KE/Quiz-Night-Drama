@@ -128,10 +128,10 @@ export function HostLobby({ game, joinUrl, isPending, onError, onStart, withNoti
         <p className="text-ink-600">No teams yet. They appear here as they join.</p>
       )}
       <StepActions>
+        {!game.teams.length && <span className="text-sm text-ink-600">Waiting for the first team to join.</span>}
         <Button disabled={!game.teams.length || isPending} onClick={onStart}>
           Start round 1
         </Button>
-        {!game.teams.length && <span className="text-sm text-ink-600">Waiting for the first team to join.</span>}
       </StepActions>
     </section>
   );

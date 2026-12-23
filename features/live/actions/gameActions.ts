@@ -19,14 +19,13 @@ export async function advance(gameId: string, step: HostStep): Promise<ActionRes
   const roundSizes: number[] = [];
   for (const slot of slots ?? []) roundSizes[slot.round_number] = (roundSizes[slot.round_number] ?? 0) + 1;
 
-  // A leaderboard closes the question early only after every team has answered.
-  if ((step === "revealNext" || step === "endRound") && game.phase === "question" && !game.leaderboard_shown && game.revealed_at) {
-    const endsAt = new Date(game.revealed_at).getTime() + (game.question_seconds + (game.extra_seconds ?? 0)) * 1000;
+  // A scored question moves on only once the host has revealed its answer (which also marks it).
+  if ((step === "revealNext" || step === "endRound") && game.phase === "question" && !game.leaderboard_shown) {
     const current = slots?.find((slot) => slot.round_number === game.current_round && slot.position === game.shown - 1);
-    if (current && Date.now() < endsAt) {
+    if (current) {
       const { data: question } = await supabase.from("questions").select("type").eq("id", current.question_id).maybeSingle();
-      // Info slides have no clock.
-      if (question?.type !== "info") return { error: "Wait for the clock to run out first." };
+      // Info slides have no answer to reveal.
+      if (question?.type !== "info") return { error: "Reveal the answer first." };
     }
   }
 

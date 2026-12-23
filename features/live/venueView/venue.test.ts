@@ -35,8 +35,9 @@ describe("currentQuestion", () => {
     expect(currentQuestion(game(null))?.answer).toBeNull();
   });
 
-  it("includes the answer once time is up", () => {
-    expect(currentQuestion(game(0))?.answer).toBe("Nairobi");
+  it("keeps the answer back when time is up, until the host reveals it", () => {
+    expect(currentQuestion(game(0))?.answer).toBeNull();
+    expect(currentQuestion({ ...game(0), leaderboardShown: true, answers: [] } as unknown as HostGame)?.answer).toBe("Nairobi");
   });
 
   it("includes the answer, and how teams answered, when the host shows it early because every team answered", () => {
@@ -45,10 +46,10 @@ describe("currentQuestion", () => {
     expect(currentQuestion(closedEarly)?.optionCounts).not.toBeNull();
   });
 
-  it("sends a put-in-order question's right order, not a sentence, once time is up", () => {
+  it("sends a put-in-order question's right order, not a sentence, once the host reveals it", () => {
     const ordered = (secondsLeft: number) =>
       ({
-        phase: "question", currentRound: 0, shown: 1, secondsLeft,
+        phase: "question", currentRound: 0, shown: 1, secondsLeft, leaderboardShown: secondsLeft === 0,
         rounds: [{ number: 0, topic: "History", questions: [{ id: "gq2", position: 0, question: { type: "reorder", text: "Oldest first", items: ["Kenyatta", "Moi", "Kibaki"] } }] }],
       }) as unknown as HostGame;
     expect(currentQuestion(ordered(5))?.answerOrder).toBeNull();
@@ -93,7 +94,7 @@ describe("fastestTeams", () => {
 describe("optionCounts", () => {
   const game = (secondsLeft: number) =>
     ({
-      phase: "question", currentRound: 0, shown: 1, secondsLeft,
+      phase: "question", currentRound: 0, shown: 1, secondsLeft, leaderboardShown: secondsLeft === 0,
       rounds: [{ number: 0, topic: "Geography", questions: [{ id: "q1", position: 0, question: { type: "button", text: "Capital?", options: ["Mombasa", "Nairobi"], answer: "Nairobi" } }] }],
       answers: [
         { teamId: "a", questionId: "q1", payload: { value: "Nairobi" } },
@@ -106,7 +107,7 @@ describe("optionCounts", () => {
     expect(currentQuestion(game(10))?.optionCounts).toBeNull();
   });
 
-  it("counts teams per option once time is up, marking the right one", () => {
+  it("counts teams per option once the answer is revealed, marking the right one", () => {
     expect(currentQuestion(game(0))?.optionCounts).toEqual([
       { option: "Mombasa", count: 1, isCorrect: false },
       { option: "Nairobi", count: 2, isCorrect: true },
