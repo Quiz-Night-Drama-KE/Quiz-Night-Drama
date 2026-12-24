@@ -6,12 +6,12 @@ insert into auth.users (id, email, raw_user_meta_data)
 values ('00000000-0000-4000-8000-00000000e1a1', 'played-stay@example.com', '{"organization_name":"Played Stay"}');
 
 insert into public.nights (id, org_id, owner_id, title, venue, night_date, status, imported)
-select v.id::uuid, m.org_id, m.user_id, v.title, 'Boardroom', '2026-03-02', v.status, v.imported
+select v.id::uuid, m.org_id, m.user_id, v.title, 'Boardroom', v.night_date::date, v.status, v.imported
 from public.organization_members m, (values
-  ('00000000-0000-4000-8000-00000000e1b1', 'Draft', 'draft', false),
-  ('00000000-0000-4000-8000-00000000e1b2', 'Played', 'played', false),
-  ('00000000-0000-4000-8000-00000000e1b3', 'Imported', 'played', true)
-) as v(id, title, status, imported)
+  ('00000000-0000-4000-8000-00000000e1b1', 'Draft', 'draft', false, '2026-03-02'),
+  ('00000000-0000-4000-8000-00000000e1b2', 'Played', 'played', false, '2026-03-09'),
+  ('00000000-0000-4000-8000-00000000e1b3', 'Imported', 'played', true, '2026-03-16')
+) as v(id, title, status, imported, night_date)
 where m.user_id = '00000000-0000-4000-8000-00000000e1a1';
 
 set local role authenticated;
