@@ -35,7 +35,7 @@ describe("deleteLibraryQuestions", () => {
     expect(await deleteLibraryQuestions([QUESTION])).toEqual({ error: SIGNED_OUT });
   });
 
-  it("deletes questions from played or imported quizzes in this organization, archived or not, with their copies", async () => {
+  it("deletes questions in this organization, archived or not, with their copies in any night", async () => {
     const { queries } = signIn((query) => {
       if (query.action === "delete") return { data: [{ id: COPY }, { id: QUESTION }] };
       if (query.filters.some(([method, column]) => method === "in" && column === "copied_from")) return { data: [{ id: COPY }] };
@@ -45,7 +45,8 @@ describe("deleteLibraryQuestions", () => {
     const lookup = queries[0];
     expect(lookup.filters.some(([method, column]) => method === "not" && column === "archived_at")).toBe(false);
     expect(hasEq(lookup, "org_id", ORG)).toBe(true);
-    expect(queries[1].filters).toContainEqual(["or", "status.eq.played,imported.eq.true", { referencedTable: "nights" }]);
+    expect(hasIn(queries[1], "copied_from", [QUESTION])).toBe(true);
+    expect(queries[1].filters.some(([method]) => method === "or")).toBe(false);
     const del = queries.find((query) => query.action === "delete")!;
     expect(hasIn(del, "id", [COPY, QUESTION]) && hasEq(del, "org_id", ORG)).toBe(true);
     expect(revalidatePath).toHaveBeenCalledWith("/questions");
@@ -55,6 +56,12 @@ describe("deleteLibraryQuestions", () => {
     const { queries } = signIn((query) => (query.action === "delete" ? { data: [{ id: QUESTION }] } : { data: [{ id: QUESTION }] }));
     expect(await deleteLibraryQuestions([QUESTION])).toEqual({});
     expect(queries.some((query) => query.table === "nights" && query.action === "delete")).toBe(false);
+  });
+
+  it("refuses while the question or a copy is in the night that's live, deleting nothing", async () => {
+    const { queries } = signIn((query) => (query.filters.some(([method, column, value]) => method === "eq" && column === "nights.status" && value === "live") ? { count: 1 } : { data: [{ id: QUESTION }] }));
+    expect((await deleteLibraryQuestion(QUESTION)).error).toMatch(/live/);
+    expect(queries.some((query) => query.action === "delete")).toBe(false);
   });
 
   it("doesn't pretend to delete another organization's question", async () => {

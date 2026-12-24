@@ -5,10 +5,12 @@ import { type ActionResult, id, SIGNED_OUT } from "@/lib/actions/common";
 import { getHost } from "@/lib/auth/host";
 import { bulkIds, chunks, NOT_FOUND } from "./bulkIds";
 
+export const IN_LIVE_NIGHT = "One of these questions is in the night that’s live. Delete it once that night ends.";
+
 /**
- * Permanently deletes questions, and with them every trace in past nights: their answers,
- * results and the venue record that stops them repeating. Copies reused in later played or imported
- * nights go too, so a deleted question never comes back.
+ * Permanently deletes questions and every copy of them, in any night: planned, played or imported, with
+ * their answers, results and the venue record that stops them repeating. The confirmation lists those
+ * nights first (questionNights). Refused while any copy is in the night that's live.
  */
 export async function deleteLibraryQuestions(questionIds: string[]): Promise<ActionResult> {
   const parsed = bulkIds.safeParse(questionIds);
@@ -28,11 +30,18 @@ export async function deleteLibraryQuestions(questionIds: string[]): Promise<Act
     if (!foundIds.length) continue;
     const { data: copies, error: copiesError } = await host.supabase
       .from("questions")
-      .select("id, nights!questions_night_id_fkey!inner(status, imported)")
+      .select("id, nights!questions_night_id_fkey(status)")
       .in("copied_from", foundIds)
-      .eq("org_id", host.orgId)
-      .or("status.eq.played,imported.eq.true", { referencedTable: "nights" });
+      .eq("org_id", host.orgId);
     if (copiesError) return failed();
+    const { count: liveCount, error: liveError } = await host.supabase
+      .from("questions")
+      .select("id, nights!questions_night_id_fkey!inner(status)", { count: "exact", head: true })
+      .eq("org_id", host.orgId)
+      .or(`id.in.(${foundIds.join(",")}),copied_from.in.(${foundIds.join(",")})`)
+      .eq("nights.status", "live");
+    if (liveError) return failed();
+    if (liveCount) return { error: IN_LIVE_NIGHT };
     const ids = [...(copies ?? []).map((row) => row.id), ...foundIds];
     const { data, error } = await host.supabase.from("questions").delete().in("id", ids).eq("org_id", host.orgId).select("id");
     if (error) return failed();

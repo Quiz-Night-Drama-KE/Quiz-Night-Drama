@@ -30,6 +30,8 @@ vi.mock("../libraryData/deleteActions", () => ({
   deleteLibraryQuestion: (...args: unknown[]) => actions.deleteLibraryQuestion(...args),
   deleteLibraryQuestions: (...args: unknown[]) => actions.deleteManyLibraryQuestions(...args),
 }));
+const questionNights = vi.fn(async (_ids: string[]): Promise<unknown[] | null> => []);
+vi.mock("../libraryData/questionNights", () => ({ questionNights: (ids: string[]) => questionNights(ids) }));
 vi.mock("../tagging/recheckActions", () => ({
   recheckLibraryQuestions: (...args: unknown[]) => actions.recheckLibraryQuestions(...args),
 }));
@@ -420,6 +422,32 @@ describe("selecting several", () => {
     expect(screen.getByText("Select all on this page")).toBeInTheDocument();
   });
 
+  it("lists the nights the questions are used in before deleting, warning when some were played", async () => {
+    questionNights.mockResolvedValueOnce([
+      { id: "n1", title: "Last Friday", nightDate: "2026-11-20", status: "played", imported: false },
+      { id: "n2", title: "Next Friday", nightDate: "2026-12-04", status: "draft", imported: false },
+    ]);
+    render(<LibraryQuestionList items={[item(), second]} topics={topics} />);
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select all on this page" }));
+    await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Delete 2 questions?" });
+    expect(await within(dialog).findByText("Used in 2 nights")).toBeInTheDocument();
+    expect(dialog).toHaveTextContent("scores and rankings change");
+    expect(within(dialog).getByRole("link", { name: "Last Friday" })).toHaveAttribute("href", "/nights/n1");
+    expect(within(dialog).getByText("Played")).toBeInTheDocument();
+    expect(within(dialog).getByText("Planned")).toBeInTheDocument();
+    expect(questionNights).toHaveBeenCalledWith(["q1", "q3"]);
+  });
+
+  it("says a question in the live night can’t be deleted yet", async () => {
+    questionNights.mockResolvedValueOnce([{ id: "n1", title: "Tonight", nightDate: "2026-12-24", status: "live", imported: false }]);
+    render(<LibraryQuestionList items={[item()]} topics={topics} />);
+    await chooseAction("What is the capital of Kenya?", "Delete");
+    const dialog = await screen.findByRole("alertdialog", { name: "Delete this question?" });
+    expect(await within(dialog).findByText("In the night that’s live")).toBeInTheDocument();
+    expect(within(dialog).getByText("Live now")).toBeInTheDocument();
+  });
+
   it("deletes nothing when the confirmation is cancelled, and keeps the selection", async () => {
     render(<LibraryQuestionList items={[item(), second]} topics={topics} />);
     await userEvent.click(screen.getByRole("checkbox", { name: "Select “Which river flows through Cairo?”" }));
@@ -554,9 +582,12 @@ describe("deleting", () => {
   });
 
   it("warns that a played question's answers and points go with it", async () => {
+    questionNights.mockResolvedValueOnce([{ id: "n1", title: "Last Friday", nightDate: "2026-11-20", status: "played", imported: false }]);
     render(<LibraryQuestionList items={[item({ timesPlayed: 3 })]} topics={topics} />);
     await chooseAction("What is the capital of Kenya?", "Delete");
-    expect(await screen.findByRole("alertdialog")).toHaveTextContent("answers and points");
+    const dialog = await screen.findByRole("alertdialog");
+    expect(await within(dialog).findByText("Used in 1 night")).toBeInTheDocument();
+    expect(dialog).toHaveTextContent("answers and points for it go too");
   });
 
   it("keeps the dialog open with the error when deleting fails", async () => {
