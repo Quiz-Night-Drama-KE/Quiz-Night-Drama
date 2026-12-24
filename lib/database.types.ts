@@ -530,7 +530,7 @@ export type Database = {
           body: string | null
           created_at: string
           id: string
-          night_id: string
+          night_id: string | null
           options: Json | null
           org_id: string
           owner_id: string | null
@@ -558,7 +558,7 @@ export type Database = {
           body?: string | null
           created_at?: string
           id?: string
-          night_id: string
+          night_id?: string | null
           options?: Json | null
           org_id: string
           owner_id?: string | null
@@ -586,7 +586,7 @@ export type Database = {
           body?: string | null
           created_at?: string
           id?: string
-          night_id?: string
+          night_id?: string | null
           options?: Json | null
           org_id?: string
           owner_id?: string | null

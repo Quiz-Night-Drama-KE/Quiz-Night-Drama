@@ -3,7 +3,8 @@ import { findDuplicate } from "@/lib/import/similarity";
 /** A past question that could be reused, with where it came from and when it was last asked. */
 export type BankQuestion = {
   id: string;
-  nightId: string;
+  /** Null for a library question kept outside any night; those are spread as if from one night. */
+  nightId: string | null;
   text: string;
   lastUsedOn: string | null;
   outOfDate?: string | null;
@@ -64,7 +65,7 @@ export function pickQuestions<Q extends BankQuestion>(
     .map((entry) => entry.question);
 
   const chosen: Q[] = [];
-  const perNight = new Map<string, number>();
+  const perNight = new Map<string | null, number>();
   const texts = [...avoidTexts];
   // First pass spreads the picks across past nights; when that leaves the round short (a small library
   // with few nights), a second pass tops it up from the same nights rather than stopping early.

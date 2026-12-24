@@ -68,21 +68,46 @@ export async function rejectQuestion(
     });
     if (error) return { error: "Your feedback couldn’t be saved. Try again." };
   }
-  return deleteQuestion(parsed.data.nightId, parsed.data.questionId);
+  // A rejected draft never joins the library, so it is deleted outright.
+  const { error } = await host.supabase
+    .from("questions")
+    .delete()
+    .eq("id", parsed.data.questionId)
+    .eq("night_id", parsed.data.nightId);
+  if (error) return { error: "The question couldn’t be deleted. Try again." };
+  refresh(parsed.data.nightId);
+  return {};
 }
 
+/**
+ * Takes a question out of its night. An approved original is in the question library, so it is
+ * only detached from the night and stays there; pending questions and copies are deleted.
+ */
 export async function deleteQuestion(
   nightId: string,
   questionId: string,
 ): Promise<ActionResult> {
   const host = await signedInHost();
   if (!host) return { error: SIGNED_OUT };
-  const { error } = await host.supabase
+  const failed = { error: "The question couldn’t be removed. Try again." };
+  const { data: kept, error: keepError } = await host.supabase
     .from("questions")
-    .delete()
+    .update({ night_id: null, round_id: null, position: 0 })
     .eq("id", id.parse(questionId))
-    .eq("night_id", id.parse(nightId));
-  if (error) return { error: "The question couldn’t be deleted. Try again." };
+    .eq("night_id", id.parse(nightId))
+    .eq("status", "approved")
+    .neq("type", "info")
+    .is("copied_from", null)
+    .select("id");
+  if (keepError) return failed;
+  if (!kept?.length) {
+    const { error } = await host.supabase
+      .from("questions")
+      .delete()
+      .eq("id", id.parse(questionId))
+      .eq("night_id", id.parse(nightId));
+    if (error) return failed;
+  }
   refresh(nightId);
   return {};
 }

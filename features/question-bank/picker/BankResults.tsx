@@ -35,9 +35,9 @@ function nightLine(item: BankItem): string {
 /** This page's questions, grouped under the past night each came from, in order. */
 function groupByNight(
   items: BankItem[],
-): { nightId: string; title: string; line: string; items: BankItem[] }[] {
+): { nightId: string | null; title: string; line: string; items: BankItem[] }[] {
   const groups: {
-    nightId: string;
+    nightId: string | null;
     title: string;
     line: string;
     items: BankItem[];
@@ -48,7 +48,8 @@ function groupByNight(
     else
       groups.push({
         nightId: item.nightId,
-        title: item.fromTitle,
+        // Questions taken out of their night only live in the library.
+        title: item.nightId ? item.fromTitle : "Saved in your library",
         line: nightLine(item),
         items: [item],
       });
@@ -105,7 +106,7 @@ export function BankResults({
     <div className="grid gap-3">
       {groupByNight(pager.pageItems).map((group) => (
         <section
-          key={group.nightId}
+          key={group.nightId ?? "library"}
           aria-label={group.title}
         >
           <ListPanel

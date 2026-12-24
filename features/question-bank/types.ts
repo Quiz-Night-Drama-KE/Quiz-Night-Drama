@@ -3,10 +3,11 @@ import type { Question } from "@/lib/questions/types";
 import type { Difficulty } from "@/lib/questions/difficulty";
 import type { QuestionType } from "@/lib/questions/types";
 
-/** A past question shown in the picker. */
+/** A library question shown in the picker. */
 export type BankItem = {
   id: string;
-  nightId: string;
+  /** The night it is in; null once it was taken out of its round or night and only lives in the library. */
+  nightId: string | null;
   text: string;
   type: QuestionType;
   answer: string;
@@ -42,7 +43,7 @@ export type LibraryItem = BankItem & {
   archivedAt: string | null;
   /** When a played question last changed type, so its "% correct" was measured on the old one; null otherwise. */
   typeChangedAt: string | null;
-  /** True only when it was never part of a played or imported night, so deleting loses no history. */
+  /** True only when it isn't part of a played or imported night, so deleting loses no history. */
   canDelete: boolean;
   /** AI's suggested timeless version, when it flagged the question. */
   rewrite: TimelessRewrite | null;

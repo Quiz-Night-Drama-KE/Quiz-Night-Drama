@@ -10,7 +10,7 @@ import type { LibraryItem } from "../types";
 
 export type Row = {
   id: string;
-  night_id: string;
+  night_id: string | null;
   type: string;
   text: string;
   body: string | null;
