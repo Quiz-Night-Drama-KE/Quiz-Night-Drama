@@ -159,9 +159,11 @@ describe("ReviewSection while AI writes", () => {
     });
     const dialog = await screen.findByRole("dialog", { name: "Writing questions with AI" });
     expect(await within(dialog).findByText("AI is writing questions for Geography")).toBeInTheDocument();
-    expect(within(dialog).getByText("Looking at the round: 8 questions to write")).toBeInTheDocument();
+    // The phone view repeats the current step above the full list.
+    expect(within(dialog).getAllByText("Looking at the round: 8 questions to write").length).toBeGreaterThan(0);
     expect(within(dialog).getByText("120")).toBeInTheDocument();
-    expect(within(dialog).getByText("Writing and checking 8 questions")).toBeInTheDocument();
+    // The phone view repeats the current step above the full list.
+    expect(within(dialog).getAllByText("Writing and checking 8 questions").length).toBeGreaterThan(0);
     await act(async () => {
       finishFill({ added: 8 });
       await filling;

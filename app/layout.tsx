@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Quiz Night Drama", statusBarStyle: "default" },
 };
 
-export const viewport: Viewport = { themeColor: "#1f20aa" };
+export const viewport: Viewport = { themeColor: "#1f20aa", viewportFit: "cover" };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Every page renders per request, so its scripts carry that request's CSP nonce.
@@ -45,7 +45,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${atkinson.variable} ${bricolage.variable} ${bagel.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-dvh flex flex-col">
         <script
           type="application/ld+json"
           // JSON-LD is data, not code: built from constants, with "<" escaped so it can't close the tag.

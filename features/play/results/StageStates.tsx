@@ -32,7 +32,7 @@ export function FinalWait({ team }: Readonly<{ team: Team }>) {
       </p>
       <BobbingAvatar team={team} className="size-24" />
       <MiniPodium />
-      <p className="font-bold text-ink-900">Keep this page open.</p>
+      <p className="max-w-[28ch] text-ink-900">Put your phone down and enjoy the break. Open this page again any time: it catches up.</p>
     </section>
   );
 }

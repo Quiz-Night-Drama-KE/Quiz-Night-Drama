@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { type CSSProperties, Fragment } from "react";
 import { TrophyTileIcon } from "@/components/icons";
 import type { PodiumPlace } from "@/lib/live/scoring";
 import { cn } from "@/lib/utils";
@@ -36,11 +36,14 @@ function DrumRoll({ place }: Readonly<{ place: PodiumPlace["place"] }>) {
         <Drum beatMs={BEAT_MS[place]} className={cn("relative", place === 1 ? "w-[clamp(9rem,min(22vw,30vh),17rem)]" : "w-[clamp(8rem,min(18vw,25vh),14rem)]")} />
       </div>
       <p aria-hidden className={cn(big, place === 1 ? "text-[clamp(2.2rem,min(5.5vw,8.8vh),5rem)]" : "text-[clamp(1.8rem,min(4.2vw,6.7vh),3.8rem)]")}>
+        {/* The space sits between the words: inside an animated inline-block it collapses ("Andthewinner"). */}
         {words.map((word, index) => (
-          <span key={word} className={styles.word} style={{ animationDelay: `${Math.round(index * wordGap)}ms` }}>
-            {word}
-            {index < words.length - 1 && " "}
-          </span>
+          <Fragment key={word}>
+            {index > 0 && " "}
+            <span className={styles.word} style={{ animationDelay: `${Math.round(index * wordGap)}ms` }}>
+              {word}
+            </span>
+          </Fragment>
         ))}
       </p>
     </div>

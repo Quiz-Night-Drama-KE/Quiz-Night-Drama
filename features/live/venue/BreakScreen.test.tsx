@@ -138,3 +138,10 @@ describe("the venue screen at the end of the night", () => {
     expect(screen.queryByText("Brainiacs")).not.toBeInTheDocument();
   });
 });
+
+describe("the drum roll's line", () => {
+  it("keeps a space between its words", () => {
+    render(<ScreenContent view={{ ...view, reveal: { place: 1, label: "Winner", teams: ["Brainiacs"], score: 9 }, revealed: [] } as never} />);
+    expect(screen.getAllByText((_, element) => element?.tagName === "P" && /And the winner is/.test(element.textContent ?? "")).length).toBeGreaterThan(0);
+  });
+});

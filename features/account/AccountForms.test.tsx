@@ -33,6 +33,15 @@ describe("AccountForms", () => {
     expect(screen.getAllByText("Owner").length).toBeGreaterThan(0);
   });
 
+  it("shows a long name and email in full, wrapping instead of truncating", () => {
+    const email = "a.very.long.address.for.a.host@some-quiz-company.example.com";
+    render(<AccountForms {...props} displayName="Rachel Wanjiru Kenyani-Muthoni" email={email} />);
+    const nameLine = screen.getAllByText("Rachel Wanjiru Kenyani-Muthoni")[0];
+    expect(nameLine).not.toHaveClass("truncate");
+    expect(screen.getByText(email)).not.toHaveClass("truncate");
+    expect(screen.getAllByText("Quiz Night Drama")[0]).toBeInTheDocument();
+  });
+
   it("keeps Save disabled until something changes, then saves the name", async () => {
     render(<AccountForms {...props} />);
     const save = within(section("Profile")).getByRole("button", { name: "Save" });

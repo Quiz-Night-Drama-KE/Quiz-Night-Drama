@@ -11,6 +11,31 @@ function stepCount(step: ChecklistStep): string {
   return step.total ? `${Math.min(step.done, step.total)} of ${step.total}` : "Nothing to do"
 }
 
+/** The step to show on a phone: the running one, else the first not done, else the last (all done). */
+export function currentStepIndex(steps: ChecklistStep[]): number {
+  const running = steps.findIndex((step) => step.status === "running")
+  if (running >= 0) return running
+  const next = steps.findIndex((step) => step.status !== "done")
+  return next >= 0 ? next : Math.max(steps.length - 1, 0)
+}
+
+/** Phones: only the current step, "Step 2 of 4" above it, announced politely as it changes. */
+function CurrentStep({ steps }: Readonly<{ steps: ChecklistStep[] }>) {
+  const step = steps[currentStepIndex(steps)]
+  if (!step) return null
+  const allDone = steps.every((entry) => entry.status === "done")
+  const position = `Step ${steps.indexOf(step) + 1} of ${steps.length}`
+  return (
+    <div role="status" aria-live="polite" className="grid gap-0.5 sm:hidden">
+      <p className="text-sm font-bold text-ink-700">{allDone ? `${position}: done` : position}</p>
+      <p className="flex items-baseline justify-between gap-3 text-[0.95rem] text-ink-900">
+        <span className="min-w-0">{step.label}</span>
+        <span className="shrink-0 text-sm text-ink-600 tabular-nums">{stepCount(step)}</span>
+      </p>
+    </div>
+  )
+}
+
 /**
  * A long AI job as a checklist: what it's doing, each step with its count, and one bar for the whole job.
  * The person watches; there's nothing to decide until it's done.
@@ -26,7 +51,8 @@ export function StepChecklist({ title, steps }: Readonly<{ title: string; steps:
         {title}
       </p>
       <Progress aria-label={`${title}: progress`} value={finished + runningShare} max={steps.length} />
-      <ol aria-label="What AI is doing" className="grid gap-2.5">
+      <CurrentStep steps={steps} />
+      <ol aria-label="What AI is doing" className="hidden gap-2.5 sm:grid">
         {steps.map((step) => (
           <li key={step.key} className={cn("flex items-center gap-2.5 text-[0.95rem]", step.status === "waiting" ? "text-ink-600" : "text-ink-900")}>
             <span aria-hidden className="flex size-5 shrink-0 items-center justify-center">

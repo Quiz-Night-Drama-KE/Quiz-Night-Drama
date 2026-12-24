@@ -59,7 +59,7 @@ function RankingTable({ rankings, rows, isCompact }: Readonly<{ rankings: VenueR
       </thead>
       <tbody>
         {rows.map((row) => (
-          <tr key={`${row.rank}:${row.name}`} className={cn(row.rank === 1 && "bg-pink-500 text-indigo-700")}>
+          <tr key={`${row.rank}:${row.name}`} className={cn(row.rank === 1 && "bg-indigo-700 text-white")}>
             <td className={cn(cell, "w-[2.5em] rounded-l-md text-left font-display font-extrabold")}>{row.rank}</td>
             <th scope="row" className={cn(cell, "max-w-[18ch] truncate text-left font-bold")}>
               {row.name}
