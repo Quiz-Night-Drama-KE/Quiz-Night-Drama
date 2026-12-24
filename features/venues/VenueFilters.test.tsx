@@ -5,13 +5,12 @@ import type { VenueRow } from "./queries";
 import { filterVenues, NO_VENUE_FILTERS } from "./VenueFilters";
 import { VenueList } from "./VenueList";
 
-vi.mock("./actions", () => ({ archiveVenue: vi.fn(), archiveVenues: vi.fn(), deleteVenue: vi.fn(), deleteVenues: vi.fn(), restoreVenue: vi.fn(), restoreVenues: vi.fn(), saveVenue: vi.fn() }));
+vi.mock("./actions", () => ({ deleteVenue: vi.fn(), deleteVenues: vi.fn(), saveVenue: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }));
 
 const venue = (id: string, name: string, overrides: Partial<VenueRow> = {}): VenueRow => ({
   id,
   name,
-  archivedAt: null,
   nightCount: 0,
   playedCount: 0,
   lastPlayedOn: null,
@@ -58,6 +57,14 @@ describe("VenueList search and pages", () => {
     await userEvent.clear(screen.getByLabelText("Search by name"));
     await userEvent.type(screen.getByLabelText("Search by name"), "nowhere");
     expect(screen.getByText(/No venues match/)).toBeInTheDocument();
+  });
+
+  it("keeps search in view and puts Show and Sort behind one Filters button", async () => {
+    render(<VenueList venues={many} />);
+    expect(screen.queryByLabelText("Show")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /Filters/ }));
+    expect(await screen.findByLabelText("Show")).toBeInTheDocument();
+    expect(screen.getByLabelText("Sort")).toBeInTheDocument();
   });
 
   it("leaves search out for a short list", () => {

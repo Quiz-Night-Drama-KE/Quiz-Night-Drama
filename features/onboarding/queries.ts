@@ -6,7 +6,7 @@ import type { SetupProgress } from "./setup";
 
 /**
  * Which setup steps the host's organization has done, and whether the checklist was hidden.
- * Finishing every step hides it for good (see {@link rememberSetupComplete}). Steps count anything ever added (archived venues too), so archiving a venue
+ * Finishing every step hides it for good (see {@link rememberSetupComplete}). Steps count anything ever added, so deleting a venue
  * later doesn't bring the checklist back, and loading the page never writes to the database.
  * Null when it can't be loaded or there's no signed-in host: the page just goes without a checklist.
  */

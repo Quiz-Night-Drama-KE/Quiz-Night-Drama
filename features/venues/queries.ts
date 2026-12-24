@@ -6,8 +6,7 @@ import { getHost } from "@/lib/auth/host";
 export type VenueRow = {
   id: string;
   name: string;
-  archivedAt: string | null;
-  /** Quiz nights of every status held at this venue; a venue with none can be deleted. */
+  /** Quiz nights of every status held at this venue.. */
   nightCount: number;
   /** Nights already played here. */
   playedCount: number;
@@ -15,13 +14,13 @@ export type VenueRow = {
   lastPlayedOn: string | null;
   /** Nights being planned here, not played yet. */
   plannedCount: number;
-  /** A night here is live right now, so the venue can't be archived or deleted until it ends. */
+  /** A night here is live right now, so the venue can't be edited or deleted until it ends. */
   isLive: boolean;
 };
 
 const venueKey = (name: string) => name.trim().toLowerCase();
 
-/** Every venue of the organization, newest first, active and archived, with how many nights were held at each. Null when it can't be loaded. */
+/** Every venue of the organization, newest first, with how many nights were held at each. Null when it can't be loaded. */
 export async function listVenueRows(): Promise<VenueRow[] | null> {
   await connection();
   const host = await getHost();
@@ -29,7 +28,7 @@ export async function listVenueRows(): Promise<VenueRow[] | null> {
   const [{ data: venues, error }, { data: nights, error: nightsError }] = await Promise.all([
     host.supabase
       .from("venues")
-      .select("id, name, archived_at")
+      .select("id, name")
       .eq("org_id", host.orgId)
       .order("created_at", { ascending: false })
       .order("name"),
@@ -42,7 +41,6 @@ export async function listVenueRows(): Promise<VenueRow[] | null> {
     return {
       id: venue.id,
       name: venue.name,
-      archivedAt: venue.archived_at,
       nightCount: here.length,
       playedCount: played.length,
       lastPlayedOn: played.map((night) => night.night_date).sort().at(-1) ?? null,

@@ -2,6 +2,8 @@
 
 import { ChoiceSelect } from "@/components/ui/select/choice-select";
 import { SearchField } from "@/components/ui/fields/search-field";
+import { Button } from "@/components/ui/button";
+import { FiltersPopover } from "@/components/ui/popovers/filters-popover";
 import type { VenueRow } from "./queries";
 
 export type VenueActivity = "all" | "played" | "planned" | "unused";
@@ -41,13 +43,21 @@ export function filterVenues(venues: VenueRow[], { query, activity, sort }: Venu
   return shown;
 }
 
-/** Search by name, then what's happened at each venue and the order, in one row (stacked on phones). */
+/** Search by name stays in view; what's happened at each venue and the order sit behind one Filters button. */
 export function VenueFilters({ filters, onChange }: Readonly<{ filters: VenueFilterState; onChange: (filters: VenueFilterState) => void }>) {
+  const activeCount = [filters.activity !== NO_VENUE_FILTERS.activity, filters.sort !== NO_VENUE_FILTERS.sort].filter(Boolean).length;
   return (
-    <div role="search" aria-label="Search and filter your venues" className="grid gap-2 min-[700px]:grid-cols-[minmax(0,1fr)_10rem_10rem] min-[700px]:items-end">
-      <SearchField id="venues-search" label="Search by name" placeholder="e.g. The Junction" value={filters.query} onChange={(event) => onChange({ ...filters, query: event.target.value })} />
-      <ChoiceSelect id="venues-show" label="Show" value={filters.activity} options={ACTIVITIES} onChange={(activity) => onChange({ ...filters, activity })} />
-      <ChoiceSelect id="venues-sort" label="Sort" value={filters.sort} options={SORTS} onChange={(sort) => onChange({ ...filters, sort })} />
+    <div role="search" aria-label="Search and filter your venues" className="flex items-end gap-2">
+      <SearchField id="venues-search" label="Search by name" className="flex-1" placeholder="e.g. The Junction" value={filters.query} onChange={(event) => onChange({ ...filters, query: event.target.value })} />
+      <FiltersPopover activeCount={activeCount}>
+        <ChoiceSelect id="venues-show" label="Show" value={filters.activity} options={ACTIVITIES} onChange={(activity) => onChange({ ...filters, activity })} />
+        <ChoiceSelect id="venues-sort" label="Sort" value={filters.sort} options={SORTS} onChange={(sort) => onChange({ ...filters, sort })} />
+        {activeCount > 0 && (
+          <Button variant="outline" size="sm" onClick={() => onChange({ ...filters, activity: NO_VENUE_FILTERS.activity, sort: NO_VENUE_FILTERS.sort })}>
+            Clear filters
+          </Button>
+        )}
+      </FiltersPopover>
     </div>
   );
 }

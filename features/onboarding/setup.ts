@@ -1,5 +1,5 @@
 export type SetupState = {
-  /** At least one active (not archived) venue. */
+  /** At least one venue. */
   hasVenue: boolean;
   /** At least one imported past quiz. */
   hasImport: boolean;
