@@ -11,13 +11,18 @@ import { deleteNights } from "../actions";
 import { nightQuestionCount, questionCountLabel } from "./nightCardParts";
 import type { Night } from "../queries";
 
-/** A night's ⋮ menu: Duplicate (a new night with the same rounds and questions) and Delete. The live night has none. */
+/**
+ * A night's ⋮ menu: Duplicate (a new night with the same rounds and questions) and, for drafts, Delete.
+ * Played and imported nights are kept as the record of what happened. The live night has no menu.
+ */
 export function NightMenu({ night }: Readonly<{ night: Night }>) {
   const router = useRouter();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [isConfirming, setIsConfirming] = useState(false);
   const duplicate = useDuplicateNight();
   if (night.status === "live") return null;
+  const canDelete = night.status === "draft";
+  if (!canDelete && !duplicate) return null;
   const count = nightQuestionCount(night);
   return (
     <>
@@ -37,26 +42,28 @@ export function NightMenu({ night }: Readonly<{ night: Night }>) {
                 <CopyIcon aria-hidden />
                 Duplicate
               </DropdownMenuItem>
-              <DropdownMenuSeparator />
+              {canDelete && <DropdownMenuSeparator />}
             </>
           )}
-          <DropdownMenuItem
-            variant="destructive"
-            onClick={() => {
-              triggerRef.current?.focus();
-              setIsConfirming(true);
-            }}
-          >
-            <Trash2Icon aria-hidden />
-            Delete
-          </DropdownMenuItem>
+          {canDelete && (
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={() => {
+                triggerRef.current?.focus();
+                setIsConfirming(true);
+              }}
+            >
+              <Trash2Icon aria-hidden />
+              Delete
+            </DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
       <ConfirmDialog
         open={isConfirming}
         onOpenChange={setIsConfirming}
         title={`Delete “${night.title}”?`}
-        description={`This removes the night and its ${questionCountLabel(count)}${night.status === "played" ? ", with their results" : ""}. You can’t undo this.`}
+        description={`This removes the night and its ${questionCountLabel(count)}. Approved questions stay in your library. You can’t undo this.`}
         confirmLabel="Delete night"
         onConfirm={async () => {
           const result = await deleteNights([night.id]);

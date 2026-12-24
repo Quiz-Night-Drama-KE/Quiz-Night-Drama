@@ -51,28 +51,9 @@ describe("deleteLibraryQuestions", () => {
     expect(revalidatePath).toHaveBeenCalledWith("/questions");
   });
 
-  it("deletes a past (played or imported) night once its last question is gone", async () => {
-    const NIGHT = "00000000-0000-4000-8000-0000000000bb";
-    const { queries } = signIn((query) => {
-      if (query.table === "nights") return query.action === "delete" ? { data: [] } : { data: [{ id: NIGHT, questions: [{ count: 0 }] }] };
-      if (query.action === "delete") return { data: [{ id: QUESTION, night_id: NIGHT }] };
-      return { data: [{ id: QUESTION }] };
-    });
+  it("keeps a past (played or imported) night, even once its last question is gone", async () => {
+    const { queries } = signIn((query) => (query.action === "delete" ? { data: [{ id: QUESTION }] } : { data: [{ id: QUESTION }] }));
     expect(await deleteLibraryQuestions([QUESTION])).toEqual({});
-    const lookup = queries.find((query) => query.table === "nights" && query.action === "select")!;
-    expect(lookup.filters).toContainEqual(["or", "status.eq.played,imported.eq.true"]);
-    expect(hasEq(lookup, "org_id", ORG)).toBe(true);
-    const nightDelete = queries.find((query) => query.table === "nights" && query.action === "delete")!;
-    expect(hasIn(nightDelete, "id", [NIGHT])).toBe(true);
-  });
-
-  it("keeps a past night that still has questions", async () => {
-    const { queries } = signIn((query) => {
-      if (query.table === "nights") return { data: [{ id: "n", questions: [{ count: 3 }] }] };
-      if (query.action === "delete") return { data: [{ id: QUESTION, night_id: "n" }] };
-      return { data: [{ id: QUESTION }] };
-    });
-    await deleteLibraryQuestions([QUESTION]);
     expect(queries.some((query) => query.table === "nights" && query.action === "delete")).toBe(false);
   });
 

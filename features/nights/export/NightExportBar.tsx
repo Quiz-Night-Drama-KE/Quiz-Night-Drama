@@ -48,6 +48,9 @@ export function NightExportBar({
   const router = useRouter();
   const { busy, error, exportAs } = useResultsExport(exportableIds);
   const count = selectedIds.length;
+  // Only drafts can be deleted: played and imported nights are the record of what happened.
+  const deletableIds = selectedIds.filter((nightId) => !exportableIds.includes(nightId));
+  const deleteCount = deletableIds.length;
   const exportCount = exportableIds.length;
   const shownSelected = selectableIds.filter((nightId) =>
     selectedIds.includes(nightId),
@@ -90,25 +93,27 @@ export function NightExportBar({
                 <ExportChoices onChoose={exportAs} />
               </DropdownMenuContent>
             </DropdownMenu>
-            <ConfirmDialog
-              trigger={
-                <Button size="sm" variant="outline" className="text-danger" disabled={busy}>
-                  <Trash2Icon aria-hidden />
-                  Delete
-                </Button>
-              }
-              title={`Delete ${count} night${count === 1 ? "" : "s"}?`}
-              description="This removes the nights with their rounds, questions and results. You can’t undo this."
-              confirmLabel={`Delete ${count} night${count === 1 ? "" : "s"}`}
-              onConfirm={async () => {
-                const result = await deleteNights(selectedIds);
-                if (!result.error) {
-                  onClear();
-                  router.refresh();
+            {deleteCount > 0 && (
+              <ConfirmDialog
+                trigger={
+                  <Button size="sm" variant="outline" className="text-danger" disabled={busy}>
+                    <Trash2Icon aria-hidden />
+                    Delete
+                  </Button>
                 }
-                return result;
-              }}
-            />
+                title={`Delete ${deleteCount} draft night${deleteCount === 1 ? "" : "s"}?`}
+                description={`This removes the drafts and their rounds. Approved questions stay in your library${deleteCount < count ? ", and played nights stay as they are" : ""}. You can’t undo this.`}
+                confirmLabel={`Delete ${deleteCount} draft${deleteCount === 1 ? "" : "s"}`}
+                onConfirm={async () => {
+                  const result = await deleteNights(deletableIds);
+                  if (!result.error) {
+                    onClear();
+                    router.refresh();
+                  }
+                  return result;
+                }}
+              />
+            )}
             <Button size="sm" variant="ghost" onClick={onClear} disabled={busy}>
               <XIcon aria-hidden />
               Clear

@@ -45,7 +45,10 @@ describe("QuizNightBrowser", () => {
     const search = screen.getByRole("search", { name: "Search and filter your nights" });
     expect(within(search).getByRole("searchbox", { name: "Search by title or venue" })).toBeInTheDocument();
     expect(within(search).getByRole("button", { name: "Filters" })).toBeInTheDocument();
-    expect(within(search).getByRole("group", { name: "Show nights as" })).toBeInTheDocument();
+    // The List / Cards switch waits in the Filters popover with venue and dates.
+    expect(within(search).queryByRole("group", { name: "Show nights as" })).not.toBeInTheDocument();
+    await userEvent.click(within(search).getByRole("button", { name: "Filters" }));
+    expect(screen.getByRole("group", { name: "Show nights as" })).toBeInTheDocument();
   });
 
   it("lists nights coming up soonest first, so this week's comes before next month's", () => {
@@ -152,7 +155,9 @@ describe("QuizNightBrowser selection and export", () => {
     await userEvent.click(screen.getByRole("button", { name: "About exporting results" }));
     expect(await screen.findByText("Only past nights have results to export.")).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
+    await userEvent.click(screen.getByRole("button", { name: /^Filters/ }));
     await userEvent.click(screen.getByRole("button", { name: "Cards" }));
+    await userEvent.keyboard("{Escape}");
     expect(box("Two weeks ago")).toBeInTheDocument();
   });
 
@@ -198,27 +203,41 @@ describe("QuizNightBrowser selection and export", () => {
     expect(screen.getByRole("button", { name: "Export" })).toBeDisabled();
   });
 
-  it("deletes the ticked nights, across tabs, after asking", async () => {
+  it("deletes only the ticked drafts, across tabs, saying played nights stay", async () => {
     render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
     await userEvent.click(box("Next Friday")!);
     await openPast();
     await userEvent.click(box("Last Friday")!);
     await userEvent.click(screen.getByRole("button", { name: "Delete" }));
-    const confirm = await screen.findByRole("alertdialog", { name: "Delete 2 nights?" });
-    expect(confirm).toHaveTextContent("rounds, questions and results");
-    await userEvent.click(within(confirm).getByRole("button", { name: "Delete 2 nights" }));
-    expect(deleteNights).toHaveBeenLastCalledWith(["d1", "p1"]);
+    const confirm = await screen.findByRole("alertdialog", { name: "Delete 1 draft night?" });
+    expect(confirm).toHaveTextContent("played nights stay as they are");
+    await userEvent.click(within(confirm).getByRole("button", { name: "Delete 1 draft" }));
+    expect(deleteNights).toHaveBeenLastCalledWith(["d1"]);
   });
 
-  it("deletes one night from its ⋮ menu", async () => {
+  it("offers no Delete when only played nights are ticked", async () => {
+    render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
+    await openPast();
+    await userEvent.click(box("Last Friday")!);
+    expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
+  });
+
+  it("deletes a draft night from its ⋮ menu", async () => {
+    render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
+    await userEvent.click(screen.getByRole("button", { name: "Actions for Next Friday" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
+    const confirm = await screen.findByRole("alertdialog", { name: "Delete “Next Friday”?" });
+    expect(confirm).toHaveTextContent("Approved questions stay in your library");
+    await userEvent.click(within(confirm).getByRole("button", { name: "Delete night" }));
+    expect(deleteNights).toHaveBeenLastCalledWith(["d1"]);
+  });
+
+  it("keeps played and imported nights: their ⋮ menu has no Delete", async () => {
     render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
     await openPast();
     await userEvent.click(screen.getByRole("button", { name: "Actions for Last Friday" }));
-    await userEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
-    const confirm = await screen.findByRole("alertdialog", { name: "Delete “Last Friday”?" });
-    expect(confirm).toHaveTextContent("its 40 questions, with their results");
-    await userEvent.click(within(confirm).getByRole("button", { name: "Delete night" }));
-    expect(deleteNights).toHaveBeenLastCalledWith(["p1"]);
+    expect(await screen.findByRole("menuitem", { name: "Duplicate" })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Delete" })).not.toBeInTheDocument();
   });
 
   it("duplicates a night from its ⋮ menu, starting from the same venue", async () => {

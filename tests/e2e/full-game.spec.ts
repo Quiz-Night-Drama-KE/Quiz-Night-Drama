@@ -1,4 +1,5 @@
 import { type Browser, expect, type Locator, type Page, test } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
 import { expectNoAxeViolations } from "./axe";
 
 /**
@@ -6,6 +7,18 @@ import { expectNoAxeViolations } from "./axe";
  * answer, the round is marked, a team flags a mark, the host awards it at the break and closes
  * the night, then deletes it again so the test leaves nothing behind.
  */
+
+/**
+ * Hosts can't delete a played night, so the test clears its own with the secret key (the CI job's
+ * environment points at the test project). Without the key it leaves the night in place.
+ */
+async function deleteWithSecretKey(nightId: string) {
+  const secretKey = process.env.SUPABASE_SECRET_KEY;
+  if (!secretKey) return;
+  const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { error } = await admin.from("nights").delete().eq("id", nightId);
+  expect(error).toBeNull();
+}
 
 const email = process.env.E2E_HOST_EMAIL;
 const password = process.env.E2E_HOST_PASSWORD;
@@ -247,11 +260,11 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     await expectNoAxeViolations(brainiacs, "phone after the game");
   });
 
-  await test.step("the night is in Nights; delete it to clean up", async () => {
+  await test.step("the night is in Nights, kept for good; the test removes it behind the scenes", async () => {
     await openNight(host, venue, "Past");
     await expect(host.getByText("What is the capital of Kenya?")).toBeVisible();
-    await host.getByRole("button", { name: "Delete quiz" }).click();
-    await host.getByRole("alertdialog").getByRole("button", { name: "Delete quiz" }).click();
-    await expect(host).toHaveURL(/\/nights$/);
+    // Played nights are the record of what happened, so hosts can't delete them.
+    await expect(host.getByRole("button", { name: "Delete quiz" })).toHaveCount(0);
+    await deleteWithSecretKey(new URL(host.url()).pathname.split("/").at(-1)!);
   });
 });
