@@ -2,6 +2,8 @@ import { z } from "zod";
 import { id } from "@/lib/actions/common";
 import { MAX_SELECT_ALL } from "../queries";
 
+export const IN_LIVE_NIGHT = "One of these questions is in the night that’s live. Delete it once that night ends.";
+
 export const NOT_FOUND = "This question couldn’t be found. Reload the page and try again.";
 
 /** Clears everything about an out-of-date flag, so the question isn't flagged again until it's edited. */

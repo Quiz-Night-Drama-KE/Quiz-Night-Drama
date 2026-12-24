@@ -9,6 +9,7 @@ vi.mock("@/features/question-bank/queries", () => ({ LIBRARY_PAGE_SIZE: 20, list
 vi.mock("@/features/question-bank/tagging/overviewActions", () => ({ getBankOverview: vi.fn() }));
 vi.mock("@/features/question-bank/libraryData/libraryActions", () => ({ updateLibraryQuestion: vi.fn(), keepLibraryQuestion: vi.fn(), deleteLibraryQuestion: vi.fn() }));
 vi.mock("@/features/question-bank/libraryData/deleteActions", () => ({ deleteLibraryQuestion: vi.fn(), deleteLibraryQuestions: vi.fn() }));
+vi.mock("@/features/question-bank/libraryData/questionNights", () => ({ questionNights: vi.fn(async () => []) }));
 vi.mock("@/features/question-bank/tagging/recheckActions", () => ({ recheckLibraryQuestions: vi.fn() }));
 vi.mock("@/features/night-plan/questionActions", () => ({ applyTimelessRewrite: vi.fn() }));
 vi.mock("@/features/import/ImportDialog", () => ({ ImportDialog: () => <button type="button">Import past quizzes</button> }));
