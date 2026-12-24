@@ -5,6 +5,7 @@ import { CheckIcon, FlagIcon, XIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { TextareaField } from "@/components/ui/fields/form-fields";
 import type { PlayerResult } from "@/lib/live/playerView";
+import { AnswerText } from "@/features/questions/OrderedAnswer";
 import { cn } from "@/lib/utils";
 import { flagMark } from "../actions";
 import { buzz, display, stageCard } from "../playStyles";
@@ -85,12 +86,12 @@ export function ResultCard({ result, myAnswer }: Readonly<{ result: PlayerResult
         {myAnswer && (
           <div className="min-w-0">
             <dt className="text-sm text-ink-700">Your answer</dt>
-            <dd className="font-bold break-words">{myAnswer}</dd>
+            <dd className="font-bold break-words"><AnswerText text={myAnswer} /></dd>
           </div>
         )}
         <div className="min-w-0">
           <dt className="text-sm text-ink-700">Correct answer</dt>
-          <dd className="font-bold break-words">{result.answer}</dd>
+          <dd className="font-bold break-words"><AnswerText text={result.answer} /></dd>
         </div>
       </dl>
       {result.answered && (

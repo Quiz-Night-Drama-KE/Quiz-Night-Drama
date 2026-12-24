@@ -1,3 +1,4 @@
+import { AnswerText } from "@/features/questions/OrderedAnswer";
 import type { PlayerView } from "@/lib/live/playerView";
 
 /** The team's marked answers, shown only after the host closes the game. */
@@ -41,12 +42,12 @@ export function PostGameRecap({ view }: Readonly<{ view: PlayerView }>) {
                     <dl className="grid gap-2 text-sm min-[380px]:grid-cols-2">
                       <div className="min-w-0">
                         <dt className="text-ink-600">Your answer</dt>
-                        <dd className="break-words font-semibold">{question.myAnswer}</dd>
+                        <dd className="break-words font-semibold"><AnswerText text={question.myAnswer} /></dd>
                       </div>
                       <div className="min-w-0">
                         <dt className="text-ink-600">Correct answer</dt>
                         <dd className="break-words font-semibold">
-                          {question.correctAnswer || "Not available"}
+                          {question.correctAnswer ? <AnswerText text={question.correctAnswer} /> : "Not available"}
                         </dd>
                       </div>
                     </dl>

@@ -8,6 +8,7 @@ import { Checkbox } from "@/components/ui/inputs/checkbox";
 import { Input } from "@/components/ui/inputs/input";
 import { useUnsavedChanges } from "@/components/ui/unsaved-changes";
 import { CorrectAnswer } from "@/features/questions/CorrectAnswer";
+import { AnswerText } from "@/features/questions/OrderedAnswer";
 import { describeAnswer } from "@/lib/questions/storage";
 import type { Question } from "@/lib/questions/types";
 import { cn } from "@/lib/utils";
@@ -69,9 +70,9 @@ export function DisputeCard({ dispute, team, where, question, theirAnswer, onSet
       <dl className="grid gap-2 min-[560px]:grid-cols-2">
         <div className="grid gap-0.5 rounded-md bg-danger-bg px-3 py-2">
           <dt className="text-sm font-bold text-ink-700">Their answer</dt>
-          <dd className="flex items-center gap-1 font-medium">
-            <XIcon aria-hidden className="size-4 shrink-0 text-danger" />
-            {theirAnswer || "No answer"}
+          <dd className="flex items-start gap-1 font-medium">
+            <XIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-danger" />
+            <span className="min-w-0">{theirAnswer ? <AnswerText text={theirAnswer} /> : "No answer"}</span>
           </dd>
         </div>
         <div className="grid gap-0.5 rounded-md bg-success-bg px-3 py-2">

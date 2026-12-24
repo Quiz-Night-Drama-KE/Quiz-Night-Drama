@@ -23,10 +23,13 @@ describe("QuizQuestionList", () => {
   it("lists every question in order with its quiz number and answer, with no guessed rounds or topics", () => {
     render(<QuizQuestionList nightId={NIGHT} questions={questions} />);
     expect(screen.queryByRole("button", { expanded: false })).not.toBeInTheDocument();
-    const items = within(screen.getByRole("list", { name: "Questions" })).getAllByRole("listitem");
+    const list = screen.getByRole("list", { name: "Questions" });
+    // The questions themselves, not the numbered items inside an order answer.
+    const items = within(list).getAllByRole("listitem").filter((item) => item.parentElement === list);
     expect(items[0]).toHaveTextContent("Question 11: Capital of Kenya?");
     expect(items[0]).toHaveTextContent("Answer: Mombasa");
-    expect(items[1]).toHaveTextContent("Answer: Kenyatta → Moi");
+    // An order shows as a numbered list, not "Kenyatta → Moi".
+    expect(items[1]).toHaveTextContent("Answer: 1Kenyatta2Moi");
     expect(items[2]).toHaveTextContent("Info slide, not scored");
     expect(items[3]).toHaveTextContent("This question couldn’t be read.");
   });
