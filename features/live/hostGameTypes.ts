@@ -43,6 +43,8 @@ export type HostGame = {
   leaderboard: LeaderboardRow[];
   /** Between rounds: teams per answer (4) in the "How's it going?" check-in for the round just played. */
   checkinCounts: number[];
+  /** The check-in after each round, frozen at Go live (null entry: none that break); null for older games. */
+  checkins?: unknown;
   disputes: GameDispute[];
   standings: Standing[];
   /** Every marked round's results, per team and question. */

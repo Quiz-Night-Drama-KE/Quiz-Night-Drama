@@ -1,30 +1,41 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { CircleCheckIcon, CircleIcon, SquareCheckIcon, SquareIcon } from "@/components/icons";
+import { CheckIcon } from "@/components/icons";
 import { Toggle } from "@/components/ui/inputs/toggle";
-import { LETTERS, type AnswerProps } from "./answerTypes";
+import { cn } from "@/lib/utils";
+import { type AnswerProps, optionLabel, optionTone } from "./answerTypes";
+import { LockItIn } from "./LockItIn";
+import { OptionTile } from "./OptionTile";
 
-/** Single-choice (button) question: one toggle per option. */
+type OptionProps = { index: number; option: string; isChosen: boolean; disabled: boolean; onToggle: () => void };
+
+/** One answer: its letter tile, the text, and a tick once picked (so the pick never rests on colour alone). */
+function Option({ index, option, isChosen, disabled, onToggle }: Readonly<OptionProps>) {
+  return (
+    <Toggle
+      variant="option"
+      size="lg"
+      disabled={disabled}
+      pressed={isChosen}
+      aria-label={optionLabel(index, option)}
+      onPressedChange={onToggle}
+      className={cn("gap-3 ps-2", optionTone(index).row, isChosen && "motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-200")}
+    >
+      <OptionTile index={index} />
+      <span className="min-w-0 flex-1 break-words">{option}</span>
+      {isChosen && <CheckIcon aria-hidden className="size-6" />}
+    </Toggle>
+  );
+}
+
+/** Single-choice (button) question: pick one option, then lock it in. */
 export function ButtonAnswer({ question, onSave, disabled = false }: Readonly<AnswerProps>) {
   const [chosen, setChosen] = useState<string | null>(null);
-  const options = question.options ?? [];
-  const selectedIndex = options.indexOf(chosen ?? "");
   return (
     <div className="grid gap-2">
-      <p className="text-sm text-ink-600">Choose an answer, then lock it in. You can change your selection until you confirm.</p>
-      {options.map((option, index) => {
-        const isChosen = chosen === option;
-        return (
-          <Toggle key={option} variant="option" size="lg" disabled={disabled} pressed={isChosen} onPressedChange={() => setChosen(option)}>
-            {isChosen ? <CircleCheckIcon aria-hidden /> : <CircleIcon aria-hidden />}
-            <span className="min-w-0 break-words">{LETTERS[index]}. {option}</span>
-          </Toggle>
-        );
-      })}
-      {chosen !== null && <p className="text-sm font-bold break-words">Selected: {LETTERS[selectedIndex]}. {chosen}</p>}
-      <Button className="w-full" disabled={disabled || chosen === null} onClick={() => chosen !== null && onSave(chosen)}>
-        Lock in answer
-      </Button>
+      {(question.options ?? []).map((option, index) => (
+        <Option key={option} index={index} option={option} isChosen={chosen === option} disabled={disabled} onToggle={() => setChosen(option)} />
+      ))}
+      <LockItIn disabled={disabled || chosen === null} onClick={() => chosen !== null && onSave(chosen)} />
     </div>
   );
 }
@@ -34,44 +45,21 @@ export function CheckboxAnswer({ question, onSave, disabled = false }: Readonly<
   const [chosen, setChosen] = useState<string[]>([]);
   return (
     <div className="grid gap-2">
-      <p className="text-sm text-ink-600">
-        Tick every answer that’s right, then lock it in. You can’t change it
-        after.
-      </p>
+      <p className="text-sm text-ink-900">Tick every answer that’s right.</p>
       {(question.options ?? []).map((option, index) => {
         const isChosen = chosen.includes(option);
         return (
-          <Toggle
+          <Option
             key={option}
-            variant="option"
-            size="lg"
+            index={index}
+            option={option}
+            isChosen={isChosen}
             disabled={disabled}
-            pressed={isChosen}
-            onPressedChange={() =>
-              setChosen(
-                isChosen
-                  ? chosen.filter((item) => item !== option)
-                  : [...chosen, option],
-              )
-            }
-            className="data-pressed:bg-type-checkbox-bg data-pressed:text-type-checkbox-fg"
-          >
-            {isChosen ? (
-              <SquareCheckIcon aria-hidden />
-            ) : (
-              <SquareIcon aria-hidden />
-            )}
-            <span className="min-w-0 break-words">{LETTERS[index]}. {option}</span>
-          </Toggle>
+            onToggle={() => setChosen(isChosen ? chosen.filter((item) => item !== option) : [...chosen, option])}
+          />
         );
       })}
-      <Button
-        className="w-full"
-        disabled={disabled || !chosen.length}
-        onClick={() => onSave(options(chosen, question.options))}
-      >
-        Submit answer
-      </Button>
+      <LockItIn disabled={disabled || !chosen.length} onClick={() => onSave(options(chosen, question.options))} />
     </div>
   );
 }

@@ -52,7 +52,7 @@ describe("listLibraryQuestions", () => {
     expect(await listLibraryQuestions({}, 1)).toEqual({ items: [], total: 0, page: 1, pageCount: 1 });
   });
 
-  it("only looks at this organization's approved questions from played or imported quizzes", async () => {
+  it("looks at this organization's approved originals, whatever night they are in or none", async () => {
     const { queries } = signIn({ count: 0 });
     await listLibraryQuestions({}, 1);
     const [count] = queries;
@@ -61,7 +61,14 @@ describe("listLibraryQuestions", () => {
     expect(has(count, "neq", "type", "info")).toBe(true);
     // Each question once: reused copies are left out.
     expect(has(count, "is", "copied_from", null)).toBe(true);
-    expect(has(count, "or", "status.eq.played,imported.eq.true", { referencedTable: "nights" })).toBe(true);
+    // Approved questions written in nights still being planned, or kept after leaving their round, count too.
+    expect(count.filters.some(([, , options]) => (options as { referencedTable?: string } | undefined)?.referencedTable === "nights")).toBe(false);
+  });
+
+  it("lists a question kept outside any night", async () => {
+    signIn({ count: 1, rows: [row("q1", { night_id: null, nights: null })] });
+    const { items } = await listLibraryQuestions({}, 1);
+    expect(items[0]).toMatchObject({ id: "q1", nightId: null, fromTitle: "", canDelete: true });
   });
 
   it("hides archived questions by default and lists only archived ones with the filter", async () => {

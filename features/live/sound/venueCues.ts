@@ -1,3 +1,4 @@
+import { DRUM_ROLL_MS } from "../venue/PlaceReveal";
 import type { VenueCue } from "./venueSoundTypes";
 
 /** What the cues need from the engine: the live audio nodes (they change as it unlocks and disposes) and its two building blocks. */
@@ -10,6 +11,17 @@ export type Synth = {
 
 export function createCues(synth: Synth): Record<VenueCue, (now: number) => void> {
   const { tone, burst } = synth;
+  /** A drum roll that swells for as long as the screen's roll, then a crash as the name appears; the winner's ends in a fanfare. */
+  const rollThenCrash = (now: number, rollSeconds: number, isWinner: boolean) => {
+    const hits = Math.round(rollSeconds * 16);
+    for (let hit = 0; hit < hits; hit++) {
+      burst(now + (hit / hits) * rollSeconds, 0.09, 0.04 + 0.12 * (hit / hits), "bandpass", 220);
+    }
+    const crash = now + rollSeconds;
+    burst(crash, 1.8, 0.16, "highpass", 6000);
+    tone("triangle", 196, crash, 0.5, 0.12);
+    if (isWinner) [523, 659, 784, 1047].forEach((frequency, index) => tone("triangle", frequency, crash + 0.1 + index * 0.12, 0.5, 0.14));
+  };
   return {
     pop: (now) => {
       const { context, master } = synth;
@@ -45,16 +57,8 @@ export function createCues(synth: Synth): Record<VenueCue, (now: number) => void
       });
       [523, 659, 784].forEach((frequency) => tone("triangle", frequency, now + 0.5, 0.7, 0.1));
     },
-    reveal: (now) => {
-      // A drum-roll that swells, then a cymbal-like crash.
-      const rollSeconds = 1.6;
-      for (let hit = 0; hit < 24; hit++) {
-        const at = now + (hit / 24) * rollSeconds;
-        burst(at, 0.09, 0.05 + 0.1 * (hit / 24), "bandpass", 220);
-      }
-      const crash = now + rollSeconds;
-      burst(crash, 1.8, 0.16, "highpass", 6000);
-      tone("triangle", 196, crash, 0.5, 0.12);
-    },
+    reveal3: (now) => rollThenCrash(now, DRUM_ROLL_MS[3] / 1000, false),
+    reveal2: (now) => rollThenCrash(now, DRUM_ROLL_MS[2] / 1000, false),
+    reveal1: (now) => rollThenCrash(now, DRUM_ROLL_MS[1] / 1000, true),
   };
 }

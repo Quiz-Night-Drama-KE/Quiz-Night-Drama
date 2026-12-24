@@ -2,6 +2,7 @@
 
 import { getHost } from "@/lib/auth/host";
 import { advanceGame, type GamePhase, type HostStep, revealError, type RevealStep } from "@/lib/live/state";
+import { closeGame } from "./closeActions";
 import { id, loadGame, markRound, refresh, SIGNED_OUT, type ActionResult } from "./liveActionHelpers";
 
 const STEPS = ["startRound", "revealNext", "endRound", "nextRound", "finish"] as const;
@@ -19,14 +20,13 @@ export async function advance(gameId: string, step: HostStep): Promise<ActionRes
   const roundSizes: number[] = [];
   for (const slot of slots ?? []) roundSizes[slot.round_number] = (roundSizes[slot.round_number] ?? 0) + 1;
 
-  // A leaderboard closes the question early only after every team has answered.
-  if ((step === "revealNext" || step === "endRound") && game.phase === "question" && !game.leaderboard_shown && game.revealed_at) {
-    const endsAt = new Date(game.revealed_at).getTime() + (game.question_seconds + (game.extra_seconds ?? 0)) * 1000;
+  // A scored question moves on only once the host has revealed its answer (which also marks it).
+  if ((step === "revealNext" || step === "endRound") && game.phase === "question" && !game.leaderboard_shown) {
     const current = slots?.find((slot) => slot.round_number === game.current_round && slot.position === game.shown - 1);
-    if (current && Date.now() < endsAt) {
+    if (current) {
       const { data: question } = await supabase.from("questions").select("type").eq("id", current.question_id).maybeSingle();
-      // Info slides have no clock.
-      if (question?.type !== "info") return { error: "Wait for the clock to run out first." };
+      // Info slides have no answer to reveal.
+      if (question?.type !== "info") return { error: "Reveal the answer first." };
     }
   }
 
@@ -87,7 +87,7 @@ export async function advance(gameId: string, step: HostStep): Promise<ActionRes
 
 /**
  * During the break: shows one podium place on the venue screen, 3 (2nd runner-up), then 2,
- * then 1 (the winner). Skipping the reveal shows nothing.
+ * then 1 (the winner), which also ends the quiz.
  */
 export async function revealPlace(gameId: string, place: number): Promise<ActionResult> {
   if (!id.safeParse(gameId).success) return { error: "That game isn’t running." };
@@ -104,6 +104,8 @@ export async function revealPlace(gameId: string, place: number): Promise<Action
   // Only from the step this was checked against, so a double-click can't skip a place.
   const { error } = await (current === null ? update.is("reveal_step", null) : update.eq("reveal_step", current));
   if (error) return { error: "That place couldn’t be revealed. Try again." };
+  // The winner is the last reveal: it ends the quiz and saves the results. The venue screen keeps the winner up.
+  if (place === 1) return closeGame(gameId);
   refresh();
   return {};
 }

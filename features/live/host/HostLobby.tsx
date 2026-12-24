@@ -8,7 +8,8 @@ import { newPin, removeTeam } from "../actions";
 import { formatPin } from "./hostHelpers";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popovers/popover";
 import { Tooltip } from "@/components/ui/popovers/tooltip";
-import { StepActions } from "./StepActions";
+import { StepPanel } from "./StepPanel";
+import { TeamCodeButton } from "./TeamCodeButton";
 import { TeamLabel } from "./TeamLabel";
 import type { HostGame } from "../queries";
 
@@ -35,7 +36,17 @@ export function HostLobby({ game, joinUrl, isPending, onError, onStart, withNoti
   };
 
   return (
-    <section aria-label="Lobby" className="grid gap-4 rounded-lg border border-ink-200 bg-white p-4">
+    <StepPanel
+      label="Lobby"
+      onScreen="The join screen, with the PIN and QR code"
+      status={game.teams.length ? `${game.teams.length} team${game.teams.length === 1 ? "" : "s"} in. Late teams can still join.` : "Waiting for the first team to join."}
+      action={
+        <Button disabled={!game.teams.length || isPending} onClick={onStart}>
+          Start round 1
+        </Button>
+      }
+    >
+      <div className="grid gap-4">
       <ol aria-label="Get the room ready" className="grid gap-3">
         <li className="flex flex-wrap items-center gap-3">
           <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-indigo-700 font-display text-sm font-extrabold text-white">
@@ -110,29 +121,27 @@ export function HostLobby({ game, joinUrl, isPending, onError, onStart, withNoti
           {game.teams.map((team) => (
             <li key={team.id} className="flex items-center justify-between gap-2 border-b border-ink-100 py-1.5">
               <TeamLabel team={team} />
-              <ConfirmDialog
-                trigger={
-                  <Button variant="ghost" size="icon-sm" aria-label={`Remove ${team.name}`}>
-                    <Trash2Icon aria-hidden />
-                  </Button>
-                }
-                title={`Remove ${team.name}?`}
-                description="Their phone is disconnected and any answers they gave tonight are deleted."
-                confirmLabel="Remove team"
-                onConfirm={() => withNotify(() => removeTeam(game.id, team.id))}
-              />
+              <span className="flex shrink-0 items-center gap-1">
+                <TeamCodeButton teamId={team.id} teamName={team.name} />
+                <ConfirmDialog
+                  trigger={
+                    <Button variant="ghost" size="icon-sm" aria-label={`Remove ${team.name}`}>
+                      <Trash2Icon aria-hidden />
+                    </Button>
+                  }
+                  title={`Remove ${team.name}?`}
+                  description="Their phone is disconnected and any answers they gave tonight are deleted."
+                  confirmLabel="Remove team"
+                  onConfirm={() => withNotify(() => removeTeam(game.id, team.id))}
+                />
+              </span>
             </li>
           ))}
         </ul>
       ) : (
         <p className="text-ink-600">No teams yet. They appear here as they join.</p>
       )}
-      <StepActions>
-        <Button disabled={!game.teams.length || isPending} onClick={onStart}>
-          Start round 1
-        </Button>
-        {!game.teams.length && <span className="text-sm text-ink-600">Waiting for the first team to join.</span>}
-      </StepActions>
-    </section>
+      </div>
+    </StepPanel>
   );
 }

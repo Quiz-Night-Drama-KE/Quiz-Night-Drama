@@ -8,6 +8,7 @@ import type { Difficulty } from "@/lib/questions/difficulty";
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/features/auth/form/FormMessage";
 import { AnswerEditor } from "@/features/import/reviewStep/card/AnswerEditor";
+import { AnswerText } from "@/features/questions/OrderedAnswer";
 import { describeAnswer } from "@/lib/questions/storage";
 import type { Question, QuestionDraft } from "@/lib/questions/types";
 import { completeQuestion } from "@/lib/import/items";
@@ -32,7 +33,7 @@ function AnswerSummary({ question, number, onEdit }: Readonly<AnswerSummaryProps
       <p className="flex min-w-0 items-center gap-1.5 rounded-md bg-success-bg px-2.5 py-1.5 text-[0.92rem] text-success">
         <CheckIcon aria-hidden className="size-4 shrink-0" />
         <span className="sr-only">Answer: </span>
-        <b className="min-w-0">{describeAnswer(question)}</b>
+        <b className="min-w-0"><AnswerText text={describeAnswer(question)} /></b>
       </p>
       {canEditAnswer(question) && (
         <Button variant="outline" size="sm" aria-label={`Edit answer to question ${number}`} onClick={onEdit}>

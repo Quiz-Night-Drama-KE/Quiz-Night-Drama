@@ -3,7 +3,8 @@
 import { z } from "zod";
 import { id, SIGNED_OUT } from "@/lib/actions/common";
 import { getHost } from "@/lib/auth/host";
-import { buildResultsSheet, type ResultsAnswer, type ResultsQuestion, type SheetCell } from "@/lib/nights/resultsSheet";
+import { buildQuestionsSheet, buildStandingsSheet } from "@/lib/nights/resultsReports";
+import { buildResultsSheet, type ResultsAnswer, type ResultsDispute, type ResultsQuestion, type SheetCell } from "@/lib/nights/resultsSheet";
 import { maxPointsOf } from "@/lib/questions/music";
 import { fromQuestionColumns } from "@/lib/questions/storage";
 
@@ -13,13 +14,15 @@ const PAGE = 1000;
 
 const nightIdsSchema = z.array(id).min(1).max(MAX_NIGHTS);
 
-/** One night's report, ready for the browser to save as CSV or a workbook sheet. */
-export type NightSheet = { id: string; title: string; nightDate: string; rows: SheetCell[][] };
-
+/**
+ * One night's reports, ready for the browser to save: rows is the MyQuiz-layout report, standingsRows the
+ * standings by round and questionRows the per-question stats (the last two are extra sheets in a workbook).
+ */
+export type NightSheet = { id: string; title: string; nightDate: string; rows: SheetCell[][]; standingsRows: SheetCell[][]; questionRows: SheetCell[][] };
 
 /**
- * The results report of each chosen past night (played in the app or imported), in the Quiz.com
- * layout. Only the host's own organization's nights; drafts and live nights are left out.
+ * The results reports of each chosen past night (played in the app or imported): the Quiz.com
+ * layout, standings and question stats. Team names only: no emails, IPs or device details. Only the host's own organization's nights; drafts and live nights are left out.
  */
 export async function exportNightResults(nightIds: string[]): Promise<{ error?: string; sheets?: NightSheet[] }> {
   const parsed = nightIdsSchema.safeParse(nightIds);
@@ -55,16 +58,17 @@ export async function exportNightResults(nightIds: string[]): Promise<{ error?: 
   const gameIds = [...gameOf.values()];
   const importedIds = nights.filter((night) => !gameOf.has(night.id)).map((night) => night.id);
 
-  const [{ data: slots }, { data: teams }, answers, { data: importedQuestions }, { data: rounds }] = await Promise.all([
+  const [{ data: slots }, { data: teams }, answers, { data: importedQuestions }, { data: rounds }, { data: disputes }] = await Promise.all([
     gameIds.length
-      ? supabase.from("game_questions").select("game_id, question_id, round_number, position, points_multiplier").eq("org_id", orgId).in("game_id", gameIds).order("round_number").order("position")
+      ? supabase.from("game_questions").select("game_id, question_id, round_number, round_topic, position, points_multiplier").eq("org_id", orgId).in("game_id", gameIds).order("round_number").order("position")
       : Promise.resolve({ data: [] }),
     gameIds.length ? supabase.from("teams").select("id, game_id, name").eq("org_id", orgId).in("game_id", gameIds).order("joined_at") : Promise.resolve({ data: [] }),
     Promise.all(gameIds.map((gameId) => loadAnswers(host.supabase, orgId, gameId))).then((pages) => pages.flat()),
     importedIds.length
       ? supabase.from("questions").select("id, night_id, round_id, position, type, text, body, options, answer").eq("org_id", orgId).in("night_id", importedIds).order("position")
       : Promise.resolve({ data: [] }),
-    importedIds.length ? supabase.from("rounds").select("id, position").eq("org_id", orgId).in("night_id", importedIds) : Promise.resolve({ data: [] }),
+    importedIds.length ? supabase.from("rounds").select("id, position, topic").eq("org_id", orgId).in("night_id", importedIds) : Promise.resolve({ data: [] }),
+    gameIds.length ? supabase.from("disputes").select("game_id, team_id, question_id, status").eq("org_id", orgId).in("game_id", gameIds) : Promise.resolve({ data: [] }),
   ]);
 
   const slotIds = [...new Set((slots ?? []).map((slot) => slot.question_id))];
@@ -75,20 +79,22 @@ export async function exportNightResults(nightIds: string[]): Promise<{ error?: 
     [...(slotQuestions ?? []), ...(importedQuestions ?? [])].map((row) => [row.id, fromQuestionColumns(row)]),
   );
   const roundPosition = new Map((rounds ?? []).map((round) => [round.id, round.position]));
+  const roundTopic = new Map((rounds ?? []).map((round) => [round.id, round.topic]));
 
   const sheets = nights.map((night): NightSheet => {
     const gameId = gameOf.get(night.id);
     const questions: ResultsQuestion[] = gameId
       ? (slots ?? []).filter((slot) => slot.game_id === gameId).flatMap((slot) => {
           const question = questionOf.get(slot.question_id);
-          return question ? [{ id: slot.question_id, question, multiplier: slot.points_multiplier }] : [];
+          return question ? [{ id: slot.question_id, question, multiplier: slot.points_multiplier, round: { number: slot.round_number + 1, topic: slot.round_topic } }] : [];
         })
       : (importedQuestions ?? [])
           .filter((row) => row.night_id === night.id)
           .sort((a, b) => (roundPosition.get(a.round_id ?? "") ?? 0) - (roundPosition.get(b.round_id ?? "") ?? 0) || a.position - b.position)
           .flatMap((row) => {
             const question = questionOf.get(row.id);
-            return question ? [{ id: row.id, question, multiplier: 1 }] : [];
+            const round = row.round_id ? { number: (roundPosition.get(row.round_id) ?? 0) + 1, topic: roundTopic.get(row.round_id) ?? "" } : undefined;
+            return question ? [{ id: row.id, question, multiplier: 1, round }] : [];
           });
     const itemOf = new Map(questions.map((item) => [item.id, item]));
     const nightAnswers: ResultsAnswer[] = gameId
@@ -112,11 +118,17 @@ export async function exportNightResults(nightIds: string[]): Promise<{ error?: 
           })
       : [];
     const nightTeams = gameId ? (teams ?? []).filter((team) => team.game_id === gameId).map((team) => ({ id: team.id, name: team.name })) : [];
+    const nightDisputes: ResultsDispute[] = gameId
+      ? (disputes ?? []).filter((dispute) => dispute.game_id === gameId).map((dispute) => ({ teamId: dispute.team_id, questionId: dispute.question_id, status: dispute.status }))
+      : [];
+    const report = { title: night.title, nightDate: night.night_date, questions, teams: nightTeams, answers: nightAnswers, disputes: nightDisputes };
     return {
       id: night.id,
       title: night.title,
       nightDate: night.night_date,
-      rows: buildResultsSheet({ title: night.title, nightDate: night.night_date, questions, teams: nightTeams, answers: nightAnswers }),
+      rows: buildResultsSheet(report),
+      standingsRows: buildStandingsSheet(report),
+      questionRows: buildQuestionsSheet(report),
     };
   });
   return { sheets };

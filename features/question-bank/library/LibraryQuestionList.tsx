@@ -12,6 +12,7 @@ import { deleteLibraryQuestions } from "../libraryData/deleteActions";
 import { keepLibraryQuestions, restoreLibraryQuestions, selectAllLibraryQuestions } from "../libraryData/libraryActions";
 import { recheckLibraryQuestions } from "../tagging/recheckActions";
 import { LibraryQuestionEditor } from "./LibraryQuestionEditor";
+import { QuestionNightsNotice } from "./QuestionNightsNotice";
 import { LibraryQuestionRow } from "./LibraryQuestionRow";
 import type { LibraryItem } from "../types";
 
@@ -92,7 +93,8 @@ function BulkActions({ ids, isArchivedView, onClear, onNotice }: Readonly<BulkBa
         open={isConfirmingDelete}
         onOpenChange={setConfirmingDelete}
         title={`Delete ${count}?`}
-        description={`${ids.length === 1 ? "It’s" : "They’re"} removed from the quizzes ${ids.length === 1 ? "it was" : "they were"} in, with any teams’ answers and points. You can’t undo this.`}
+        description={`${ids.length === 1 ? "It’s" : "They’re"} deleted for good, with every copy. You can’t undo this.`}
+        extra={isConfirmingDelete ? <QuestionNightsNotice questionIds={ids} /> : undefined}
         confirmLabel={`Delete ${count}`}
         onConfirm={async () => done(await deleteLibraryQuestions(ids))}
       />

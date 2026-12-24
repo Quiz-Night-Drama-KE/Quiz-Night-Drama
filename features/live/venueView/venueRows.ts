@@ -6,15 +6,16 @@ import { musicAsk } from "@/lib/questions/music";
 import type { HostGame } from "../queries";
 import type {
   VenueFastTeam,
+  VenueRankings,
   VenueQuestion,
   VenueTeam,
 } from "./venueTypes";
 
 export const venueTeam = (team: HostGame["teams"][number]): VenueTeam => ({ name: team.name, avatar: team.avatar ?? 0, colour: team.colour ?? 0 });
 
-/** The open question is over: its time ran out, or the host showed the answer once every team had answered. */
+/** The host has revealed the open question's answer. Time running out only stops answers: the reveal waits for the host. */
 function isClosed(game: HostGame): boolean {
-  return game.secondsLeft === 0 || game.leaderboardShown;
+  return game.leaderboardShown;
 }
 
 export function currentQuestion(game: HostGame): VenueQuestion | null {
@@ -46,10 +47,35 @@ export function currentQuestion(game: HostGame): VenueQuestion | null {
 
 /** The podium place the host revealed. Final scores stay hidden until every flagged mark is settled. */
 export function revealedPlace(game: HostGame, openDisputes: number): PodiumPlace | null {
-  if (game.phase !== "final" || game.revealStep === null || openDisputes) return null;
+  // A night that ended on the winner's reveal keeps the winner up.
+  if ((game.phase !== "final" && game.phase !== "closed") || game.revealStep === null || openDisputes) return null;
   return podium(game.standings).find((place) => place.place === game.revealStep) ?? null;
 }
 
+/** Every place revealed so far, 2nd runner-up first, so the venue podium fills one step at a time. */
+export function revealedPlaces(game: HostGame, openDisputes: number): PodiumPlace[] {
+  const latest = revealedPlace(game, openDisputes);
+  if (!latest) return [];
+  return podium(game.standings)
+    .filter((place) => place.place >= latest.place)
+    .sort((a, b) => b.place - a.place);
+}
+
+/** Once the winner is out: every team in final order, with its score per marked round and the total. */
+export function finalRankings(game: HostGame, openDisputes: number): VenueRankings | null {
+  if (revealedPlace(game, openDisputes)?.place !== 1) return null;
+  const rounds = [...game.roundResults].sort((a, b) => a.roundNumber - b.roundNumber);
+  const scoreOf = new Map(rounds.flatMap((round) => round.rows.map((row) => [`${round.roundNumber}:${row.teamId}`, row.roundScore] as const)));
+  return {
+    rounds: rounds.map((round) => ({ number: round.roundNumber, topic: round.topic })),
+    rows: game.standings.map((entry) => ({
+      name: entry.name,
+      rank: entry.rank,
+      roundScores: rounds.map((round) => scoreOf.get(`${round.roundNumber}:${entry.teamId}`) ?? 0),
+      total: entry.score,
+    })),
+  };
+}
 
 /** How many of the quickest teams the venue screen names while a question is open. */
 export const FASTEST_COUNT = 4;

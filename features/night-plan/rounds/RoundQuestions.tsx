@@ -6,8 +6,6 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/layout/collapsible";
-import { SortableList } from "@/components/ui/layout/sortable-list";
-import { reorderQuestions } from "../actions";
 import type { PlannedQuestion, PlannedRound } from "../queries";
 import { RoundQuestionRow } from "./RoundQuestionRow";
 
@@ -19,7 +17,7 @@ type RoundQuestionsProps = {
   defaultOpen?: boolean;
 };
 
-/** A round's questions, collapsed by default and reorderable by drag or keyboard. */
+/** A round's questions, collapsed by default, in the order they'll be asked. */
 export function RoundQuestions({
   nightId,
   round,
@@ -43,23 +41,18 @@ export function RoundQuestions({
         <span className="hidden group-data-open:inline">Hide questions</span>
       </CollapsibleTrigger>
       <CollapsibleContent>
-        <SortableList
-          items={round.questions}
-          className="grid divide-y divide-ink-100 px-2 pb-2"
-          itemLabel={(item) => `question “${item.question.text}”`}
-          onReorder={async (ids) =>
-            (await reorderQuestions(nightId, round.id, ids)).error
-          }
-          renderItem={(item, handle, questionNumber) => (
-            <RoundQuestionRow
-              nightId={nightId}
-              item={item}
-              handle={handle}
-              questionNumber={questionNumber}
-              onEdit={() => onEdit(item)}
-            />
-          )}
-        />
+        <ol className="grid divide-y divide-ink-100 px-2 pb-2">
+          {round.questions.map((item, index) => (
+            <li key={item.id}>
+              <RoundQuestionRow
+                nightId={nightId}
+                item={item}
+                questionNumber={index + 1}
+                onEdit={() => onEdit(item)}
+              />
+            </li>
+          ))}
+        </ol>
       </CollapsibleContent>
     </Collapsible>
   );

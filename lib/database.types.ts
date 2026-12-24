@@ -265,6 +265,7 @@ export type Database = {
           extra_seconds: number
           question_results: Json
           final_bonus: boolean
+          checkins: Json | null
           leaderboard_shown: boolean
           question_seconds: number
           revealed_at: string | null
@@ -288,6 +289,7 @@ export type Database = {
           extra_seconds?: number
           question_results?: Json
           final_bonus?: boolean
+          checkins?: Json | null
           leaderboard_shown?: boolean
           question_seconds?: number
           revealed_at?: string | null
@@ -311,6 +313,7 @@ export type Database = {
           extra_seconds?: number
           question_results?: Json
           final_bonus?: boolean
+          checkins?: Json | null
           leaderboard_shown?: boolean
           question_seconds?: number
           revealed_at?: string | null
@@ -350,6 +353,7 @@ export type Database = {
       nights: {
         Row: {
           final_bonus: boolean
+          checkin_tone: string
           question_seconds: number
           created_at: string
           id: string
@@ -365,6 +369,7 @@ export type Database = {
         }
         Insert: {
           final_bonus?: boolean
+          checkin_tone?: string
           question_seconds?: number
           created_at?: string
           id?: string
@@ -380,6 +385,7 @@ export type Database = {
         }
         Update: {
           final_bonus?: boolean
+          checkin_tone?: string
           question_seconds?: number
           created_at?: string
           id?: string
@@ -524,7 +530,7 @@ export type Database = {
           body: string | null
           created_at: string
           id: string
-          night_id: string
+          night_id: string | null
           options: Json | null
           org_id: string
           owner_id: string | null
@@ -552,7 +558,7 @@ export type Database = {
           body?: string | null
           created_at?: string
           id?: string
-          night_id: string
+          night_id?: string | null
           options?: Json | null
           org_id: string
           owner_id?: string | null
@@ -580,7 +586,7 @@ export type Database = {
           body?: string | null
           created_at?: string
           id?: string
-          night_id?: string
+          night_id?: string | null
           options?: Json | null
           org_id?: string
           owner_id?: string | null
@@ -679,6 +685,7 @@ export type Database = {
       rounds: {
         Row: {
           ai_notes: string
+          checkin: Json | null
           created_at: string
           id: string
           night_id: string
@@ -689,6 +696,7 @@ export type Database = {
         }
         Insert: {
           ai_notes?: string
+          checkin?: Json | null
           created_at?: string
           id?: string
           night_id: string
@@ -699,6 +707,7 @@ export type Database = {
         }
         Update: {
           ai_notes?: string
+          checkin?: Json | null
           created_at?: string
           id?: string
           night_id?: string
@@ -880,6 +889,7 @@ export type Database = {
         Args: { marks: Json; target_game_id: string }
         Returns: number
       }
+      host_new_team_code: { Args: { target_team_id: string }; Returns: string }
       host_show_leaderboard_early: {
         Args: {
           target_game_id: string
@@ -889,6 +899,8 @@ export type Database = {
         }
         Returns: boolean
       }
+      host_team_code: { Args: { target_team_id: string }; Returns: string }
+      player_checkin: { Args: { team_token: string }; Returns: Json }
       player_game_data: { Args: { team_token: string }; Returns: Json }
       reorder_questions: {
         Args: { ordered_question_ids: string[]; target_round_id: string }

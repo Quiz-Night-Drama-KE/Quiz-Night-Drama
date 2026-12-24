@@ -1,19 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckIcon, FlagIcon, XIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { TextareaField } from "@/components/ui/fields/form-fields";
 import type { PlayerResult } from "@/lib/live/playerView";
+import { AnswerText } from "@/features/questions/OrderedAnswer";
 import { cn } from "@/lib/utils";
 import { flagMark } from "../actions";
+import { buzz, display, stageCard } from "../playStyles";
 
 /** A mark the team thinks is wrong goes to the host to settle. */
 function FlagMark({ questionId }: Readonly<{ questionId: string }>) {
   const [isOpen, setIsOpen] = useState(false);
   const [note, setNote] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | string>("idle");
-  if (status === "sent") return <p className="text-sm text-ink-600">Flag sent. The host will check it.</p>;
+  if (status === "sent") return <p className="text-sm text-ink-900">Flag sent. The host will check it.</p>;
   if (!isOpen) {
     return (
       <Button variant="ghost" size="sm" className="justify-self-start" onClick={() => setIsOpen(true)}>
@@ -40,24 +42,63 @@ function FlagMark({ questionId }: Readonly<{ questionId: string }>) {
   );
 }
 
-/** Once the host shows a question's answer: right or wrong, and the answer. Points and standings wait for the end of the round. */
-export function ResultCard({ result }: Readonly<{ result: PlayerResult }>) {
+const TONES = {
+  right: { card: "bg-mint-400", badge: "bg-white text-mint-700" },
+  partial: { card: "bg-butter-400", badge: "bg-white text-butter-700" },
+  wrong: { card: "bg-red-50", badge: "bg-red-700 text-white" },
+  none: { card: "bg-ink-100", badge: "bg-white text-ink-700" },
+} as const;
+
+/**
+ * Once the host shows a question's answer: right or wrong, flooded in its colour, with the team's answer
+ * beside the correct one. Only this question's points show; standings wait for the end of the round.
+ */
+export function ResultCard({ result, myAnswer }: Readonly<{ result: PlayerResult; myAnswer?: string | null }>) {
   const isRight = result.points >= result.maxPoints && result.points > 0;
   const isPartial = result.points > 0 && !isRight;
-  const heading = !result.answered ? "No answer this time" : isRight ? "Right!" : isPartial ? "Partly right" : "Not this time";
+  const tone = !result.answered ? "none" : isRight ? "right" : isPartial ? "partial" : "wrong";
+  const heading = { none: "No answer this time", right: "Right!", partial: "Partly right", wrong: "Not this time" }[tone];
+  useEffect(() => {
+    if (tone === "right") buzz([40, 60, 40]);
+  }, [tone]);
   return (
-    <section aria-label="Your result" className="grid gap-3 rounded-md border border-ink-200 bg-white px-4 py-4 text-center motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:fade-in-0">
+    <section
+      aria-label="Your result"
+      className={cn(stageCard, TONES[tone].card, "grid justify-items-center gap-3 px-4 py-5 text-center text-ink-900 motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:fade-in-0")}
+    >
       <span
         aria-hidden
-        className={cn("grid size-16 place-items-center justify-self-center rounded-full", result.points > 0 ? "bg-mint-400 text-indigo-800" : "bg-red-50 text-danger")}
+        className={cn(
+          "grid size-20 place-items-center rounded-full border-(length:--outline-width) border-ink-900 motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:spin-in-12 motion-safe:delay-150 motion-safe:duration-500 motion-safe:ease-(--ease-pop) motion-safe:fill-mode-both",
+          TONES[tone].badge,
+        )}
       >
-        {result.points > 0 ? <CheckIcon className="size-8" /> : <XIcon className="size-8" />}
+        {result.points > 0 ? <CheckIcon className="size-11" /> : <XIcon className="size-11" />}
       </span>
-      <h2 className="font-display text-2xl font-extrabold">{heading}</h2>
-      <p className="text-sm text-ink-600">
-        Answer: <b className="break-words text-ink-900">{result.answer}</b>
-      </p>
-      {result.answered && <FlagMark questionId={result.questionId} />}
+      <h2 className={cn(display, "text-4xl")}>{heading}</h2>
+      {result.points > 0 && (
+        <p className="rounded-pill border-2 border-ink-900 bg-white px-4 py-1 font-display text-xl font-extrabold tabular-nums">
+          +{result.points}
+          <span className="sr-only"> point{result.points === 1 ? "" : "s"}</span>
+        </p>
+      )}
+      <dl className="grid w-full gap-2 rounded-md bg-white px-3 py-3 text-left min-[380px]:grid-cols-2">
+        {myAnswer && (
+          <div className="min-w-0">
+            <dt className="text-sm text-ink-700">Your answer</dt>
+            <dd className="font-bold break-words"><AnswerText text={myAnswer} /></dd>
+          </div>
+        )}
+        <div className="min-w-0">
+          <dt className="text-sm text-ink-700">Correct answer</dt>
+          <dd className="font-bold break-words"><AnswerText text={result.answer} /></dd>
+        </div>
+      </dl>
+      {result.answered && (
+        <div className="w-full rounded-md bg-white/80 px-2 py-1 text-left">
+          <FlagMark questionId={result.questionId} />
+        </div>
+      )}
     </section>
   );
 }

@@ -12,6 +12,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { FormMessage } from "@/features/auth/form/FormMessage";
 import { deleteLibraryQuestion } from "../libraryData/deleteActions";
 import { keepLibraryQuestion, restoreLibraryQuestion } from "../libraryData/libraryActions";
+import { QuestionNightsNotice } from "./QuestionNightsNotice";
 import { OutOfDateChip, QuestionDetailsDialog, QuestionMeta } from "./LibraryQuestionParts";
 import type { LibraryItem } from "../types";
 
@@ -27,13 +28,6 @@ const MENU_LABEL_LENGTH = 40;
 /** The first few words of a question, for naming its menu. */
 function questionStart(text: string): string {
   return text.length > MENU_LABEL_LENGTH ? `${text.slice(0, MENU_LABEL_LENGTH).trimEnd()}…` : text;
-}
-
-/** What deleting takes with it: a played question's answers and results go too. */
-function deleteWarning(item: LibraryItem): string {
-  const from = `It’s removed from ${item.fromTitle ? `“${item.fromTitle}”` : "its quiz"}`;
-  if (item.timesPlayed) return `${from}, with the teams’ answers and points for it. You can’t undo this.`;
-  return `${from} for good. You can’t undo this.`;
 }
 
 /**
@@ -128,7 +122,8 @@ export function LibraryQuestionRow({ item, isSelected, onSelectedChange, onEdit 
         open={confirming === "delete"}
         onOpenChange={(open) => !open && setConfirming(null)}
         title="Delete this question?"
-        description={deleteWarning(item)}
+        description="It’s deleted for good, with every copy. You can’t undo this."
+        extra={confirming === "delete" ? <QuestionNightsNotice questionIds={[item.id]} /> : undefined}
         confirmLabel="Delete question"
         onConfirm={async () => {
           const result = await deleteLibraryQuestion(item.id);

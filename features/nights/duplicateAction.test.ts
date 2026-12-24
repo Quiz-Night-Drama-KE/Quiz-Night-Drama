@@ -65,12 +65,13 @@ const written = (queries: FakeQuery[], table: string, action: string) => queries
 beforeEach(() => vi.clearAllMocks());
 
 describe("duplicateNight", () => {
-  it("makes a new draft with the same rounds and questions, each pointing back to its original", async () => {
-    const source = { id: SOURCE, question_seconds: 25, rounds: [{ id: ROUND, position: 0, topic: "Kenya", planned_count: 10, ai_notes: "" }], questions: [question("q2", { position: 1 }), question("q1", { copied_from: "orig" })] };
+  it("makes a new draft with the same rounds, questions and check-ins, each question pointing back to its original", async () => {
+    const checkin = { question: "Coffee count?", answers: ["0", "1", "2", "Lost count"] };
+    const source = { id: SOURCE, question_seconds: 25, checkin_tone: "workplace", rounds: [{ id: ROUND, position: 0, topic: "Kenya", planned_count: 10, ai_notes: "", checkin }], questions: [question("q2", { position: 1 }), question("q1", { copied_from: "orig" })] };
     const { queries } = signIn(source);
     expect(await duplicateNight(SOURCE, {}, form())).toEqual({ savedCount: 1, nightId: COPY });
-    expect(written(queries, "nights", "insert")).toMatchObject({ venue: "Kilimani", night_date: "2027-01-08", title: "Friday quiz", question_seconds: 25, org_id: ORG });
-    expect(written(queries, "rounds", "insert")).toEqual([{ topic: "Kenya", planned_count: 10, ai_notes: "", position: 0, night_id: COPY, org_id: ORG }]);
+    expect(written(queries, "nights", "insert")).toMatchObject({ venue: "Kilimani", night_date: "2027-01-08", title: "Friday quiz", question_seconds: 25, checkin_tone: "workplace", org_id: ORG });
+    expect(written(queries, "rounds", "insert")).toEqual([{ topic: "Kenya", planned_count: 10, ai_notes: "", checkin, position: 0, night_id: COPY, org_id: ORG }]);
     const copies = written(queries, "questions", "insert");
     expect(copies.map((row) => [row.text, row.round_id, row.position, row.copied_from])).toEqual([
       ["Q q1", "r0", 0, "orig"],

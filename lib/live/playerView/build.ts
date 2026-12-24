@@ -2,6 +2,7 @@ import { z } from "zod";
 import { maxPointsOf } from "@/lib/questions/music";
 import { describeAnswer, fromQuestionColumns } from "@/lib/questions/storage";
 import { slideImageUrl } from "@/lib/storage/slideImages";
+import { checkinFor } from "@/lib/live/checkins";
 import { rawSchema, type PlayerView } from "./schema";
 
 const valueOf = (payload: unknown): string | string[] | null => {
@@ -88,6 +89,8 @@ export function buildPlayerView(raw: unknown): PlayerView | null {
     score: result?.score ?? marked.reduce((sum, round) => sum + round.score, 0),
     result: result ?? null,
     checkinChoice: checkinChoice ?? null,
+    // Filled in by the session from the game's own list; the built-in set until then.
+    checkin: game.phase === "marking" ? checkinFor(game.id, game.currentRound) : null,
     round:
       game.phase === "lobby"
         ? null

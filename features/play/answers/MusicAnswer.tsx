@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/inputs/input";
 import type { AnswerProps } from "./answerTypes";
+import { LockItIn } from "./LockItIn";
 
 /**
  * Music: the song, the artist, or both (1 point each), typed while the clip plays at the venue.
@@ -44,11 +44,11 @@ export function MusicAnswer({ question, onSave, disabled = false }: Readonly<Ans
         />
       )}
       {question.musicAsk === "both" && (
-        <p className="text-sm text-ink-600">
+        <p className="text-sm text-ink-900">
           1 point each. Answer one if you only know one.
         </p>
       )}
-      <Button type="submit" disabled={disabled}>Submit answer</Button>
+      <LockItIn type="submit" disabled={disabled} />
     </form>
   );
 }

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { type Checkin, type CheckinTone, isCheckinTone, readCheckin } from "@/lib/live/checkins";
 import { connection } from "next/server";
 import { type AiCheck, readAiCheck } from "@/lib/ai/aiCheck";
 import { readTimelessRewrite, type TimelessRewrite } from "@/lib/ai/freshness";
@@ -28,6 +29,8 @@ export type PlannedRound = {
   topic: string;
   plannedCount: number;
   aiNotes: string;
+  /** The host's own check-in after this round, or null for the built-in one. */
+  checkin: Checkin | null;
   questions: PlannedQuestion[];
 };
 
@@ -41,6 +44,8 @@ export type NightPlan = {
   questionSeconds: number;
   /** Double points on the last question. */
   finalBonus: boolean;
+  /** The built-in check-ins between rounds, or none. */
+  checkinTone: CheckinTone;
   status: string;
   rounds: PlannedRound[];
   pending: PlannedQuestion[];
@@ -56,7 +61,7 @@ export async function getNightPlan(nightId: string): Promise<NightPlan | null> {
   const { data: night, error } = await supabase
     .from("nights")
     .select(
-      "id, org_id, title, venue, night_date, status, question_seconds, final_bonus, rounds!rounds_night_id_fkey(id, position, topic, planned_count, ai_notes), questions!questions_night_id_fkey(id, round_id, position, created_at, type, text, body, options, answer, status, source, ai_check, is_time_sensitive, freshness_reason, timeless_rewrite)",
+      "id, org_id, title, venue, night_date, status, question_seconds, final_bonus, checkin_tone, rounds!rounds_night_id_fkey(id, position, topic, planned_count, ai_notes, checkin), questions!questions_night_id_fkey(id, round_id, position, created_at, type, text, body, options, answer, status, source, ai_check, is_time_sensitive, freshness_reason, timeless_rewrite)",
     )
     .eq("id", nightId)
     .order("position", { referencedTable: "rounds" })
@@ -93,6 +98,7 @@ export async function getNightPlan(nightId: string): Promise<NightPlan | null> {
     topic: round.topic,
     plannedCount: round.planned_count,
     aiNotes: round.ai_notes,
+    checkin: readCheckin(round.checkin),
     questions: questions.filter((question) => question.roundId === round.id),
   }));
   const pending = questions.filter((question) => question.status === "pending");
@@ -106,6 +112,7 @@ export async function getNightPlan(nightId: string): Promise<NightPlan | null> {
     nightDate: night.night_date,
     questionSeconds: night.question_seconds,
     finalBonus: night.final_bonus,
+    checkinTone: isCheckinTone(night.checkin_tone) ? night.checkin_tone : "playful",
     status: night.status,
     rounds,
     pending,

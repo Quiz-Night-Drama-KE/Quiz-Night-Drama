@@ -4,7 +4,7 @@ import { expectNoAxeViolations } from "./axe";
 /**
  * A whole quiz night: the host plans a night, starts it, two teams join on phones,
  * answer, the round is marked, a team flags a mark, the host awards it at the break and closes
- * the night, then deletes it again so the test leaves nothing behind.
+ * the night. Played nights can't be deleted, so each run leaves its night (and venue) in the test organization.
  */
 
 const email = process.env.E2E_HOST_EMAIL;
@@ -150,7 +150,7 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     // Players per team: left blank (no limit).
     await host.getByRole("dialog", { name: "Before you go live" }).getByRole("button", { name: "Start the night" }).click();
     await expect(host.getByText("Game PIN for tonight")).toBeVisible();
-    pin = /(\d{3}) (\d{3})/.exec((await host.getByText(/Game PIN \d{3} \d{3}/).textContent()) ?? "")!.slice(1).join("");
+    pin = /(\d{3}) (\d{3})/.exec((await host.getByText(/^PIN \d{3} \d{3}/).textContent()) ?? "")!.slice(1).join("");
     expect(pin).toMatch(/^\d{6}$/);
     await expectNoAxeViolations(host, "host controls before the first round");
   });
@@ -174,18 +174,18 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
 
     await brainiacs.getByLabel("Answer to question 1").fill("nairobi");
     await brainiacs.getByLabel("Answer to question 1").press("Enter");
-    await expect(brainiacs.getByRole("region", { name: "Question 1" }).getByText("Saved")).toBeVisible();
+    await expect(brainiacs.getByRole("region", { name: "Question 1" }).getByText("Locked in!")).toBeVisible();
     await cheetahs.getByLabel("Answer to question 1").fill("Mombasa");
     await cheetahs.getByLabel("Answer to question 1").press("Enter");
-    await expect(cheetahs.getByRole("region", { name: "Question 1" }).getByText("Saved")).toBeVisible();
-    await expect(host.getByText("2 of 2 teams have answered.")).toBeVisible();
+    await expect(cheetahs.getByRole("region", { name: "Question 1" }).getByText("Locked in!")).toBeVisible();
+    await expect(host.getByText("Every team has answered.")).toBeVisible();
     await expectNoAxeViolations(host, "host controls during a question");
     await expectNoAxeViolations(brainiacs, "phone answering a question");
 
-    // After each scored question the host shows its answer, then moves on.
-    await host.getByRole("button", { name: /^Show answer/ }).click();
+    // After each scored question the host reveals its answer when ready, then moves on.
+    await host.getByRole("button", { name: /^Reveal the answer/ }).click();
     // Marking the question takes several database round trips: allow for a slow connection.
-    await expect(host.getByText("The answer is on the venue screen.")).toBeVisible({ timeout: 30_000 });
+    await expect(host.getByText(/, with its answer$/)).toBeVisible({ timeout: 30_000 });
 
     // Each team sees its result once the answer is shown; the Cheetahs think their wrong mark is unfair.
     await cheetahs.getByRole("button", { name: "Flag this mark" }).click();
@@ -196,17 +196,19 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
 
     await host.getByRole("button", { name: "Next question" }).click();
     await brainiacs.getByRole("button", { name: /\. Tana$/ }).click();
-    await brainiacs.getByRole("button", { name: "Lock in answer" }).click();
-    await expect(brainiacs.getByRole("region", { name: "Question 2" }).getByText(/Locked in/)).toBeVisible();
+    await brainiacs.getByRole("button", { name: "Lock it in" }).click();
+    await expect(brainiacs.getByRole("region", { name: "Question 2" }).getByText("Locked in!")).toBeVisible();
     await cheetahs.getByRole("button", { name: /\. Athi$/ }).click();
-    await cheetahs.getByRole("button", { name: "Lock in answer" }).click();
-    await expect(cheetahs.getByRole("region", { name: "Question 2" }).getByText(/Locked in/)).toBeVisible();
+    await cheetahs.getByRole("button", { name: "Lock it in" }).click();
+    await expect(cheetahs.getByRole("region", { name: "Question 2" }).getByText("Locked in!")).toBeVisible();
 
-    await host.getByRole("button", { name: /^Show answer/ }).click();
+    await host.getByRole("button", { name: /^Reveal the answer/ }).click();
     // Marking the question takes several database round trips: allow for a slow connection.
-    await expect(host.getByText("The answer is on the venue screen.")).toBeVisible({ timeout: 30_000 });
+    await expect(host.getByText(/, with its answer$/)).toBeVisible({ timeout: 30_000 });
     await host.getByRole("button", { name: "End round and mark" }).click();
-    await expect(host.getByText("Round 1 marked")).toBeVisible();
+    // The venue shows the check-in first; the host reveals the round's results when ready.
+    await expect(host.getByText("The check-in poll, no scores yet")).toBeVisible();
+    await host.getByRole("button", { name: "Reveal the round results" }).click();
     await expectNoAxeViolations(host, "host controls after marking");
   });
 
@@ -220,15 +222,22 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     await expect(host.getByRole("button", { name: "Award the point" })).toHaveCount(0);
   });
 
-  await test.step("final scores, then end the quiz", async () => {
+  await test.step("final scores, then revealing the winner ends the quiz", async () => {
+    await host.getByRole("button", { name: "Final standings" }).click();
     const standings = host.getByRole("heading", { name: "Final standings" }).locator("..");
     await expect(standings.getByText("1. Brainiacs")).toBeVisible();
     await expect(standings.getByText("2. Cheetahs")).toBeVisible();
     await expectNoAxeViolations(host, "final scores");
 
-    await host.getByRole("button", { name: "End the quiz" }).click();
-    await host.getByRole("alertdialog").getByRole("button", { name: "End the quiz", exact: true }).click();
-    await expect(host.getByRole("heading", { name: "The break" })).toHaveCount(0);
+    await host.getByRole("button", { name: "Reveal 1st runner-up" }).click();
+    await host.getByRole("button", { name: "Reveal winner" }).click();
+    await expect(host.getByRole("heading", { name: "The quiz is over" })).toBeVisible();
+    // The venue keeps the winner up after the quiz ends.
+    const screen = await host.context().newPage();
+    await screen.goto("/screen");
+    await expect(screen.getByText("Brainiacs").first()).toBeVisible();
+    await expect(screen.getByText("The quiz starts soon")).toHaveCount(0);
+    await screen.close();
     await brainiacs.reload();
     await expect(brainiacs.getByRole("heading", { name: "This game has ended" })).toBeVisible();
     await expect(brainiacs.getByRole("heading", { name: "Final results" })).toBeVisible();
@@ -238,11 +247,10 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     await expectNoAxeViolations(brainiacs, "phone after the game");
   });
 
-  await test.step("the night is in Nights; delete it to clean up", async () => {
+  await test.step("the night is in Nights, kept for good", async () => {
     await openNight(host, venue, "Past");
     await expect(host.getByText("What is the capital of Kenya?")).toBeVisible();
-    await host.getByRole("button", { name: "Delete quiz" }).click();
-    await host.getByRole("alertdialog").getByRole("button", { name: "Delete quiz" }).click();
-    await expect(host).toHaveURL(/\/nights$/);
+    // Played nights are the record of what happened, so hosts can't delete them.
+    await expect(host.getByRole("button", { name: "Delete quiz" })).toHaveCount(0);
   });
 });

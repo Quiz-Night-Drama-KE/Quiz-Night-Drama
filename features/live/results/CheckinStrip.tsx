@@ -4,30 +4,9 @@ import type { CheckinTally } from "@/lib/live/checkins";
 /** One colour per answer on the venue screen, so the room can tell them apart at a glance. */
 const SCREEN_FILLS = ["bg-mint-400", "bg-butter-400", "bg-cyan-500", "bg-pink-500"];
 
-/** The break's "How's it going?" check-in with live counts. */
-export function CheckinStrip({ checkin, variant = "screen" }: Readonly<{ checkin: CheckinTally; variant?: "screen" | "host" }>) {
+/** The venue screen's after-round check-in with live counts. Just for fun, so only the room sees it. */
+export function CheckinStrip({ checkin }: Readonly<{ checkin: CheckinTally }>) {
   const total = checkin.answers.reduce((sum, answer) => sum + answer.count, 0);
-  if (variant === "host") {
-    return (
-      <section aria-label="Check-in" className="grid gap-2">
-        <h2 className="font-bold">
-          {checkin.question} <span className="font-semibold text-ink-600">(on your phones)</span>
-        </h2>
-        <ol className="grid gap-2">
-          {checkin.answers.map((answer) => (
-            <li key={answer.text} className="flex items-center justify-between gap-3 rounded-lg border border-ink-200 px-3 py-2 text-sm font-bold">
-              <span>{answer.text}</span>
-              <span className="font-display tabular-nums">
-                {answer.count}
-                <span className="sr-only"> of {total}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
-      </section>
-    );
-  }
-
   // On the TV: four big cards that fill up as teams vote, the favourite outlined.
   const most = Math.max(0, ...checkin.answers.map((answer) => answer.count));
   return (

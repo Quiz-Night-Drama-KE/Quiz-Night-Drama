@@ -1,12 +1,14 @@
 import { useState } from "react";
-import { LockIcon } from "@/components/icons";
+import { SparklesIcon } from "@/components/icons";
 import { Chip } from "@/components/ui/feedback/badge";
-import { CountdownRing } from "@/features/live/timing/CountdownRing";
+import { CountdownRing, countdownTone } from "@/features/live/timing/CountdownRing";
 import { useCountdown } from "@/features/live/timing/useCountdown";
 import type { CurrentQuestion } from "@/lib/live/playerView";
 import { cn } from "@/lib/utils";
 import { AnswerControl } from "../answers/AnswerControl";
 import { SaveStatus, type Status } from "../answers/SaveStatus";
+import { display, stageCard } from "../playStyles";
+import { LockedIn, TimeUp } from "./LockedIn";
 
 type Props = {
   question: CurrentQuestion;
@@ -27,9 +29,12 @@ function hasAnswer(answer: Answer): answer is string | string[] {
   return Array.isArray(answer) ? answer.some((part) => part.trim() !== "") : answer.trim() !== "";
 }
 
-function describe(answer: Answer): string {
-  if (!hasAnswer(answer)) return "No answer";
-  return Array.isArray(answer) ? answer.filter((part) => part.trim() !== "").join(", ") : answer;
+function DoublePoints() {
+  return (
+    <p className="flex items-center justify-center gap-2 rounded-md bg-butter-400 px-3 py-2 font-display text-xl font-extrabold text-ink-900 motion-safe:animate-in motion-safe:zoom-in-90 motion-safe:duration-300">
+      <SparklesIcon aria-hidden className="size-6" /> Double points!
+    </p>
+  );
 }
 
 /** One open question on the phone, with its answer control and save feedback. */
@@ -41,6 +46,8 @@ export function QuestionCard({ question, isNewest, isOpen, clock, status, onSave
   const isCheckin = question.type === "info";
   const answer = hasAnswer(question.myAnswer) ? question.myAnswer : status?.state === "saved" ? sent : null;
   const isLockedIn = !isCheckin && hasAnswer(answer);
+  const total = clock?.total ?? 30;
+  const isRunningLow = remaining !== null && countdownTone(remaining, total) === "hurry";
   const send = (value: string | string[]) => {
     setSent(value);
     onSave(value);
@@ -49,38 +56,35 @@ export function QuestionCard({ question, isNewest, isOpen, clock, status, onSave
     <section
       id={`question-${question.id}`}
       aria-label={question.number ? `Question ${question.number}` : question.text}
-      className={cn("grid gap-2.5 rounded-md border border-ink-200 bg-white px-3.5 py-3", isNewest && "border-indigo-700 shadow-[inset_0_0_0_1px_var(--indigo-700)]")}
+      className={cn(stageCard, "grid gap-3 px-4 py-4", isNewest && "motion-safe:animate-in motion-safe:slide-in-from-bottom-4 motion-safe:fade-in-0 motion-safe:duration-500")}
     >
       {(isNewest || (isOpen && remaining !== null)) && (
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          {isNewest && (
-            <Chip variant="button" className="animate-in fade-in-0 zoom-in-95">
-              New question
-            </Chip>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {isNewest && <Chip variant="button">New question</Chip>}
+          {isOpen && (
+            <CountdownRing
+              remaining={remaining}
+              total={total}
+              size="md"
+              className={cn("ms-auto", isRunningLow && "motion-safe:animate-pulse")}
+            />
           )}
-          {isOpen && <CountdownRing remaining={remaining} total={clock?.total ?? 30} size="sm" className="ms-auto" />}
         </div>
       )}
-      {question.isBonus && <Chip variant="warning" className="justify-self-start">Double points!</Chip>}
-      <p className="font-bold break-words">
+      {question.isBonus && <DoublePoints />}
+      <p className={cn(display, "text-[1.6rem] break-words text-ink-900")}>
         {question.number ? `${question.number}. ` : ""}
         {question.text}
       </p>
-      {isOpen && (remaining !== 0 || status?.state === "saving") && !isLockedIn ? (
+      {isLockedIn ? (
+        <LockedIn question={question} answer={answer} />
+      ) : isOpen && (remaining !== 0 || status?.state === "saving") ? (
         <>
           <AnswerControl question={question} onSave={send} disabled={status?.state === "saving"} />
           <SaveStatus status={status} />
         </>
       ) : (
-        <>
-          <p className="flex items-center gap-2 text-sm text-ink-600">
-            <LockIcon aria-hidden className="size-4 shrink-0" />
-            <span className="min-w-0 break-words">
-              {isLockedIn ? "Locked in. " : isOpen ? "Time’s up. " : "Locked. "}Your answer: <b className="text-ink-900">{describe(isLockedIn ? answer : question.myAnswer)}</b>
-            </span>
-          </p>
-          {isLockedIn && <SaveStatus status={status} />}
-        </>
+        <TimeUp question={question} answer={question.myAnswer} />
       )}
     </section>
   );

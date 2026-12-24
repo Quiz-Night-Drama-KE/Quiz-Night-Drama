@@ -7,7 +7,7 @@ const MAX_NAME_LENGTH = 80;
 
 /**
  * Saves a venue typed into a night's form, so it's offered from then on. A venue the organization
- * already has (even an archived one) is left as it is. Never fails the night's save.
+ * already has is left as it is. Never fails the night's save.
  */
 export async function ensureVenue(host: Pick<Host, "supabase" | "orgId">, name: string): Promise<void> {
   const trimmed = name.trim();

@@ -45,7 +45,7 @@ export function JoinForm() {
         </h1>
         <p className="text-ink-600">
           {isRejoin
-            ? "New phone? Enter the game PIN and your team code. It’s on your team’s old phone."
+            ? "New phone? Enter the game PIN and your team code. It’s on your team’s old phone, or ask the host."
             : "One phone per team. Enter the game PIN shown on the venue screen."}
         </p>
       </div>

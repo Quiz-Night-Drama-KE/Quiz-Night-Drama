@@ -28,16 +28,18 @@ export function NightHeader({ plan, venues }: Readonly<NightHeaderProps>) {
   const questionTotal = plan.rounds.reduce((sum, round) => sum + round.questions.length, 0);
 
   return (
-    <div className="mb-2 flex flex-wrap items-start justify-between gap-4 min-[860px]:items-end">
-      <div className="grid gap-1.5">
-        <Link
-          href="/nights"
-          className="-ml-2 inline-flex min-h-11 w-fit items-center gap-1 rounded-pill px-2 text-sm font-bold text-ink-900 hover:bg-ink-100"
-        >
-          <ChevronLeftIcon aria-hidden className="size-4" />
-          Nights
-        </Link>
-        <h1 className="font-display text-[1.65rem] leading-tight font-extrabold tracking-[-0.01em] min-[860px]:text-[2rem]">{plan.title}</h1>
+    // Phones: back link and ⋮ share the top row, then the title, then Go live across the width.
+    // Wider: title on the left, ⋮ and Go live together on the right, level with its last line.
+    <div className="mb-2 grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1.5 min-[641px]:grid-cols-[1fr_auto_auto] min-[641px]:items-end">
+      <Link
+        href="/nights"
+        className="-ml-2 inline-flex min-h-11 w-fit items-center gap-1 rounded-pill px-2 text-sm font-bold text-ink-900 hover:bg-ink-100 min-[641px]:col-span-3"
+      >
+        <ChevronLeftIcon aria-hidden className="size-4" />
+        Nights
+      </Link>
+      <div className="col-span-2 row-start-2 grid min-w-0 gap-1.5 min-[641px]:col-span-1">
+        <h1 className="font-display text-[1.65rem] leading-tight font-extrabold tracking-[-0.01em] break-words min-[860px]:text-[2rem]">{plan.title}</h1>
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-ink-600">
           <span className="flex items-center gap-1.5">
             <CalendarIcon aria-hidden className="size-4" />
@@ -51,8 +53,8 @@ export function NightHeader({ plan, venues }: Readonly<NightHeaderProps>) {
           {plan.rounds.length > 0 && <ReadinessChip readiness={readiness} />}
         </p>
       </div>
-      {/* One main action, Go live; editing, duplicating and deleting wait behind the ⋮ menu. On phones Go live fills the row. */}
-      <div className="flex w-full items-center gap-2 min-[641px]:w-auto">
+      {/* One main action, Go live; editing, duplicating and deleting wait behind the ⋮ menu. */}
+      <div className="col-start-2 row-start-1 justify-self-end min-[641px]:row-start-2">
         <DropdownMenu>
           <DropdownMenuTrigger render={<Button ref={menuRef} variant="ghost" size="icon" aria-label="More actions for this night" />}>
             <EllipsisIcon aria-hidden />
@@ -91,6 +93,8 @@ export function NightHeader({ plan, venues }: Readonly<NightHeaderProps>) {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+      </div>
+      <div className="col-span-2 row-start-3 mt-2 grid min-[641px]:col-span-1 min-[641px]:col-start-3 min-[641px]:row-start-2 min-[641px]:mt-0">
         <ConfirmDialog
           open={isDeleting}
           onOpenChange={setIsDeleting}
@@ -100,7 +104,7 @@ export function NightHeader({ plan, venues }: Readonly<NightHeaderProps>) {
           onConfirm={() => deleteNight(plan.id)}
         />
         {/* Hover (or focus) the disabled button to see what's still needed. */}
-        <StartNightButton nightId={plan.id} blocker={readiness.blocker} showReason="tooltip" size="default" questionSeconds={plan.questionSeconds} className="max-[640px]:flex-1" />
+        <StartNightButton nightId={plan.id} blocker={readiness.blocker} showReason="tooltip" size="default" questionSeconds={plan.questionSeconds} className="max-[640px]:w-full" />
       </div>
       <Dialog open={isEditing} onOpenChange={setIsEditing}>
         <DialogContent>

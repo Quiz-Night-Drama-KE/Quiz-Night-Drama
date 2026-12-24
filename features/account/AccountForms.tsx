@@ -53,20 +53,18 @@ export function AccountForms({ displayName, email, pendingEmail, emailChangeStep
   return (
     <div className="grid">
       {/* Who's signed in, and where: the summary people check first. */}
-      <div className="mb-6 flex flex-wrap items-center gap-4 rounded-lg border border-ink-200 bg-white p-4 min-[860px]:p-5">
-        <TeamAvatar {...avatarFor(userId)} className="size-16 shrink-0 ring-[2.5px] ring-ink-900" />
-        <div className="grid min-w-0 flex-1 gap-0.5">
-          <p className="truncate font-display text-xl font-extrabold">
-            {nameValue || "Add your name"}
-          </p>
-          <p className="truncate text-ink-600">{email}</p>
+      <div className="mb-6 grid gap-3 rounded-lg border border-ink-200 bg-white p-4 min-[860px]:flex min-[860px]:items-center min-[860px]:gap-4 min-[860px]:p-5">
+        <div className="flex min-w-0 flex-1 items-center gap-3 min-[860px]:gap-4">
+          <TeamAvatar {...avatarFor(userId)} className="size-14 shrink-0 ring-[2.5px] ring-ink-900 min-[860px]:size-16" />
+          <div className="grid min-w-0 flex-1 gap-0.5">
+            <p className="font-display text-xl font-extrabold break-words">{nameValue || "Add your name"}</p>
+            <p className="text-ink-600 [overflow-wrap:anywhere]">{email}</p>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-sm">
-          <OrganizationIcon aria-hidden className="size-4 text-ink-600" />
-          <span className="font-bold">{organizationName}</span>
-          <Chip variant={role === "host" ? "default" : "button"}>
-            {ROLE_LABELS[role]}
-          </Chip>
+        <div className="flex flex-wrap items-center gap-2 border-t border-ink-200 pt-3 text-sm min-[860px]:border-t-0 min-[860px]:pt-0">
+          <OrganizationIcon aria-hidden className="size-4 shrink-0 text-ink-600" />
+          <span className="min-w-0 font-bold break-words">{organizationName}</span>
+          <Chip variant={role === "host" ? "default" : "button"}>{ROLE_LABELS[role]}</Chip>
         </div>
       </div>
 

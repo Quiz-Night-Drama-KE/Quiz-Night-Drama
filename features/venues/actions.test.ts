@@ -8,7 +8,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/auth/host", () => ({ getHost: vi.fn() }));
 
-const { saveVenue, archiveVenue, archiveVenues, restoreVenue, restoreVenues, deleteVenue, deleteVenues } = await import("./actions");
+const { saveVenue, deleteVenue, deleteVenues } = await import("./actions");
 const { ensureVenue } = await import("@/lib/venues/ensureVenue");
 
 const ORG = "00000000-0000-4000-8000-000000000001";
@@ -64,7 +64,7 @@ describe("saveVenue", () => {
   it("explains a duplicate name", async () => {
     signIn((query) => (query.action === "insert" ? { error: { code: "23505", message: "duplicate" } } : undefined));
     const result = await saveVenue(null, input);
-    expect(result.errors?.name).toBe("You already have a venue called “The Pub”. If it’s archived, restore it from the Archived section.");
+    expect(result.errors?.name).toBe("You already have a venue called “The Pub”.");
   });
 
   it("renames through the database function, which renames the nights too", async () => {
@@ -90,66 +90,20 @@ describe("saveVenue", () => {
   });
 });
 
-describe("archiveVenue and restoreVenue", () => {
-  it("require a valid id and a signed-in host", async () => {
-    expect(await archiveVenue("nope")).toEqual({ error: "That venue couldn’t be found." });
-    expect(await archiveVenue(VENUE)).toEqual({ error: SIGNED_OUT });
-    expect(await restoreVenue(VENUE)).toEqual({ error: SIGNED_OUT });
-  });
-
-  it("archives by setting a timestamp, within the organization", async () => {
-    const { queries } = signIn((query) => (query.action === "update" ? { data: [{ id: VENUE }] } : undefined));
-    expect(await archiveVenue(VENUE)).toEqual({});
-    const update = writes(queries, "update")[0];
-    expect((update.payload as { archived_at: string }).archived_at).toMatch(/^\d{4}-/);
-    expect(update.filters).toContainEqual(["in", "id", [VENUE]]);
-    expect(hasEq(update, "org_id", ORG)).toBe(true);
-  });
-
-  it("restores by clearing the timestamp", async () => {
-    const { queries } = signIn((query) => (query.action === "update" ? { data: [{ id: VENUE }] } : undefined));
-    expect(await restoreVenue(VENUE)).toEqual({});
-    expect(writes(queries, "update")[0].payload).toEqual({ archived_at: null });
-  });
-
-  it("reports a venue that isn't theirs", async () => {
-    signIn();
-    expect(await archiveVenue(VENUE)).toEqual({ error: "That venue couldn’t be found." });
-  });
-});
-
-describe("archiveVenues and restoreVenues", () => {
-  const OTHER = "00000000-0000-4000-8000-0000000000aa";
-
-  it("reject an empty list or a bad id before checking the session", async () => {
-    expect(await archiveVenues([])).toEqual({ error: "That venue couldn’t be found." });
-    expect(await restoreVenues(["nope"])).toEqual({ error: "That venue couldn’t be found." });
-  });
-
-  it("change every venue in one query, within the organization", async () => {
-    const { queries } = signIn((query) => (query.action === "update" ? { data: [{ id: VENUE }, { id: OTHER }] } : undefined));
-    expect(await archiveVenues([VENUE, OTHER, VENUE])).toEqual({});
-    const update = writes(queries, "update")[0];
-    expect(update.filters).toContainEqual(["in", "id", [VENUE, OTHER]]);
-    expect(hasEq(update, "org_id", ORG)).toBe(true);
-    signIn((query) => (query.action === "update" ? { error: { message: "x" } } : undefined));
-    expect(await restoreVenues([VENUE])).toEqual({ error: "The venues couldn’t be restored. Try again." });
-  });
-});
-
-describe("archiving while a night is live", () => {
+describe("deleting once a night is live or played", () => {
   const OTHER = "00000000-0000-4000-8000-0000000000aa";
   const respond: Respond = (query) => {
     if (query.table === "venues" && query.action === "select") return { data: [{ id: VENUE, name: "The Junction" }, { id: OTHER, name: "Rooftop" }] };
     if (query.table === "nights") return { data: [{ venue_key: "the junction" }] };
-    if (query.action === "update") return { data: [{ id: OTHER }] };
     return undefined;
   };
 
-  it("refuses a venue with a live night, changing nothing", async () => {
-    const { queries } = signIn(respond);
-    expect(await archiveVenue(VENUE)).toEqual({ error: "A quiz night here is live right now. Archive it once the night ends." });
-    expect(writes(queries, "update")).toHaveLength(0);
+  it("refuses a venue with a live or played night, deleting nothing", async () => {
+    const { queries } = signIn((query) => (query.table === "venues" && query.action === "select" ? { data: [{ id: VENUE, name: "The Junction" }] } : respond(query)));
+    expect(await deleteVenue(VENUE)).toEqual({ error: "Quiz nights have been played here, so this venue stays with their results." });
+    expect(writes(queries, "delete")).toHaveLength(0);
+    const lookup = queries.find((query) => query.table === "nights")!;
+    expect(lookup.filters).toContainEqual(["in", "status", ["live", "played"]]);
   });
 
   it("refuses to rename a venue with a live night", async () => {
@@ -162,56 +116,59 @@ describe("archiving while a night is live", () => {
     expect(rpc).not.toHaveBeenCalled();
   });
 
-  it("archives the rest of a selection and says how many were skipped", async () => {
+  it("deletes the rest of a selection and says how many were skipped", async () => {
     const { queries } = signIn(respond);
-    expect(await archiveVenues([VENUE, OTHER])).toEqual({ skipped: 1 });
-    expect(writes(queries, "update")[0].filters).toContainEqual(["in", "id", [OTHER]]);
+    expect(await deleteVenues([VENUE, OTHER])).toEqual({ skipped: 1 });
+    expect(writes(queries, "delete")[0].filters).toContainEqual(["in", "id", [OTHER]]);
   });
 });
 
 describe("deleteVenues", () => {
   const OTHER = "00000000-0000-4000-8000-0000000000aa";
 
-  it("deletes the unused venues and skips the ones nights use", async () => {
+  it("rejects an empty list or a bad id before checking the session", async () => {
+    expect(await deleteVenues([])).toEqual({ error: "That venue couldn’t be found." });
+    expect(await deleteVenues(["nope"])).toEqual({ error: "That venue couldn’t be found." });
+  });
+
+  it("deletes every venue in one query within the organization, including ones nights used", async () => {
     const { queries } = signIn((query) => {
       if (query.table === "venues" && query.action === "select") return { data: [{ id: VENUE, name: "The Pub" }, { id: OTHER, name: "Busy Bar" }] };
-      if (query.table === "nights") return { data: [{ venue_key: "busy bar" }] };
+      if (query.table === "nights") return { data: [] };
       return undefined;
     });
-    expect(await deleteVenues([VENUE, OTHER])).toEqual({ skipped: 1 });
+    expect(await deleteVenues([VENUE, OTHER, VENUE])).toEqual({});
     const del = writes(queries, "delete")[0];
-    expect(del.filters).toContainEqual(["in", "id", [VENUE]]);
+    expect(del.filters).toContainEqual(["in", "id", [VENUE, OTHER]]);
     expect(hasEq(del, "org_id", ORG)).toBe(true);
   });
 
-  it("deletes nothing when every venue is in use", async () => {
-    const { queries } = signIn((query) => (query.table === "venues" ? { data: [{ id: VENUE, name: "The Pub" }] } : { data: [{ venue_key: "the pub" }] }));
-    expect((await deleteVenues([VENUE])).error).toMatch(/can’t be deleted/);
-    expect(writes(queries, "delete")).toHaveLength(0);
+  it("reports a failed delete", async () => {
+    signIn((query) => {
+      if (query.table === "venues" && query.action === "select") return { data: [{ id: VENUE, name: "The Pub" }] };
+      if (query.table === "nights") return { data: [] };
+      return query.action === "delete" ? { error: { message: "x" } } : undefined;
+    });
+    expect(await deleteVenues([VENUE])).toEqual({ error: "The venues couldn’t be deleted. Try again." });
   });
 });
 
 describe("deleteVenue", () => {
-  const venueRow = (query: FakeQuery) => (query.table === "venues" && query.action === "select" ? { data: { id: VENUE, name: "The Pub" } } : undefined);
-
-  it("deletes a venue no night has used", async () => {
-    const { queries } = signIn((query) => venueRow(query) ?? (query.table === "nights" ? { count: 0 } : undefined));
+  it("deletes a venue even when past nights were held there, leaving the nights alone", async () => {
+    const { queries } = signIn((query) => {
+      if (query.table === "venues" && query.action === "select") return { data: [{ id: VENUE, name: "The Pub" }] };
+      if (query.table === "nights") return { data: [] };
+      return undefined;
+    });
     expect(await deleteVenue(VENUE)).toEqual({});
     expect(writes(queries, "delete")).toHaveLength(1);
-    const nights = queries.find((query) => query.table === "nights")!;
-    expect(nights.filters).toContainEqual(["eq", "venue_key", "the pub"]);
-  });
-
-  it("refuses when nights were held there, and says to archive", async () => {
-    const { queries } = signIn((query) => venueRow(query) ?? (query.table === "nights" ? { count: 3 } : undefined));
-    expect((await deleteVenue(VENUE)).error).toMatch(/Archive it instead/);
-    expect(writes(queries, "delete")).toHaveLength(0);
+    expect(queries.filter((query) => query.table === "nights" && query.action !== "select")).toHaveLength(0);
   });
 
   it("requires a signed-in host and a venue of theirs", async () => {
     expect(await deleteVenue(VENUE)).toEqual({ error: SIGNED_OUT });
     signIn();
-    expect(await deleteVenue(VENUE)).toEqual({ error: "That venue couldn’t be found." });
+    expect(await deleteVenue("nope")).toEqual({ error: "That venue couldn’t be found." });
   });
 });
 

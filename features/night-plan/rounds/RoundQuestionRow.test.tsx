@@ -53,7 +53,6 @@ describe("RoundQuestionRow out-of-date questions", () => {
       <RoundQuestionRow
         nightId={NIGHT}
         item={flagged}
-        handle={null}
         questionNumber={3}
         onEdit={vi.fn()}
       />,
@@ -72,7 +71,6 @@ describe("RoundQuestionRow out-of-date questions", () => {
       <RoundQuestionRow
         nightId={NIGHT}
         item={flagged}
-        handle={null}
         questionNumber={3}
         onEdit={onEdit}
       />,
@@ -99,7 +97,6 @@ describe("RoundQuestionRow out-of-date questions", () => {
       <RoundQuestionRow
         nightId={NIGHT}
         item={{ ...flagged, status: "approved" }}
-        handle={null}
         questionNumber={3}
         onEdit={vi.fn()}
       />,
@@ -109,7 +106,6 @@ describe("RoundQuestionRow out-of-date questions", () => {
       <RoundQuestionRow
         nightId={NIGHT}
         item={{ ...flagged, aiCheck: null }}
-        handle={null}
         questionNumber={3}
         onEdit={vi.fn()}
       />,
@@ -128,7 +124,6 @@ describe("RoundQuestionRow out-of-date flag from the question's own columns", ()
       <RoundQuestionRow
         nightId={NIGHT}
         item={{ ...flagged, aiCheck: { verdict: "ok", note: "", suggest: "", by: "checker" } as PlannedQuestion["aiCheck"], outOfDate: { reason: "Miss Universe changes every year.", rewrite: null } }}
-        handle={null}
         questionNumber={3}
         onEdit={vi.fn()}
       />,
@@ -138,7 +133,7 @@ describe("RoundQuestionRow out-of-date flag from the question's own columns", ()
 });
 
 describe("RoundQuestionRow details", () => {
-  const rowFor = (question: PlannedQuestion["question"]) => <RoundQuestionRow nightId={NIGHT} item={{ ...flagged, aiCheck: null, question }} handle={null} questionNumber={1} onEdit={() => {}} />;
+  const rowFor = (question: PlannedQuestion["question"]) => <RoundQuestionRow nightId={NIGHT} item={{ ...flagged, aiCheck: null, question }} questionNumber={1} onEdit={() => {}} />;
 
   it("leads with the answer, as the question library does", () => {
     render(rowFor({ type: "button", text: "Capital?", options: ["Nairobi", "Mombasa", "Kisumu", "Nakuru"], answer: "Nairobi" }));

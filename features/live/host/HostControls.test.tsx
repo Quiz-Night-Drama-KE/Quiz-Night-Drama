@@ -14,6 +14,9 @@ const actions = {
   removeTeam: vi.fn(),
   revealPlace: vi.fn(),
   showLeaderboard: vi.fn(),
+  showRoundResults: vi.fn(),
+  getTeamCode: vi.fn(),
+  newTeamCode: vi.fn(),
 };
 vi.mock("../actions", () => ({
   advance: (...args: unknown[]) => actions.advance(...args),
@@ -25,6 +28,9 @@ vi.mock("../actions", () => ({
   removeTeam: (...args: unknown[]) => actions.removeTeam(...args),
   revealPlace: (...args: unknown[]) => actions.revealPlace(...args),
   showLeaderboard: (...args: unknown[]) => actions.showLeaderboard(...args),
+  showRoundResults: (...args: unknown[]) => actions.showRoundResults(...args),
+  getTeamCode: (...args: unknown[]) => actions.getTeamCode(...args),
+  newTeamCode: (...args: unknown[]) => actions.newTeamCode(...args),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("../useGameEvents", () => ({ useGameEvents: () => () => {} }));
@@ -93,12 +99,11 @@ describe("HostControls", () => {
       ],
     };
     render(<HostControls game={game} joinUrl="" />);
-    expect(screen.getByRole("heading", { name: "Question 1 of 2" })).toBeInTheDocument();
     expect(screen.getByText("Nairobi")).toBeInTheDocument();
     expect(screen.getByText("Every team has answered.")).toBeInTheDocument();
     expect(screen.queryByRole("list", { name: "Teams still to answer" })).not.toBeInTheDocument();
     expect(screen.getByText("Round 1 of 1: Geography, question 1 of 2")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Show answer" }));
+    await userEvent.click(screen.getByRole("button", { name: "Reveal the answer" }));
     await waitFor(() => expect(actions.showLeaderboard).toHaveBeenCalledWith("g"));
   });
 
@@ -112,7 +117,8 @@ describe("HostControls", () => {
 
   it("waits for the clock before the answer, and offers no End round mid-round", () => {
     render(<HostControls game={{ ...base, phase: "question", shown: 1, teams, secondsLeft: 12 }} joinUrl="" />);
-    expect(screen.getByRole("button", { name: "Next question in 12s" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Reveal the answer in 12s" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: /Next question/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /End round/ })).not.toBeInTheDocument();
   });
 
@@ -126,7 +132,7 @@ describe("HostControls", () => {
       isCloseMatch: false,
     }));
     render(<HostControls game={{ ...base, phase: "question", shown: 1, teams, answers, secondsLeft: 12 }} joinUrl="" />);
-    const button = screen.getByRole("button", { name: "Show answer now" });
+    const button = screen.getByRole("button", { name: "Reveal the answer now" });
     expect(button).toBeEnabled();
     await userEvent.click(button);
     await waitFor(() => expect(actions.showLeaderboard).toHaveBeenCalledWith("g"));
@@ -134,7 +140,7 @@ describe("HostControls", () => {
 
   it("moves to the next question once the answer is on screen", async () => {
     render(<HostControls game={{ ...base, phase: "question", shown: 1, teams, secondsLeft: 12, leaderboardShown: true }} joinUrl="" />);
-    expect(screen.getByText("The answer is on the venue screen.")).toBeInTheDocument();
+    expect(screen.getByText("Question 1, with its answer")).toBeInTheDocument();
     expect(screen.queryByRole("timer")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "+15s" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Next question" })).toBeEnabled();
@@ -146,7 +152,7 @@ describe("HostControls", () => {
     vi.useFakeTimers();
     try {
       const { rerender } = render(<HostControls game={{ ...base, phase: "question", shown: 2, teams, secondsLeft: 5 }} joinUrl="" />);
-      expect(screen.getByRole("button", { name: "End round and mark in 5s" })).toBeDisabled();
+      expect(screen.getByRole("button", { name: "Reveal the answer in 5s" })).toBeDisabled();
       rerender(<HostControls game={{ ...base, phase: "question", shown: 2, teams, secondsLeft: 0, leaderboardShown: true }} joinUrl="" />);
       expect(screen.getByRole("button", { name: "Revealing the answer…" })).toBeDisabled();
       act(() => vi.advanceTimersByTime(3000));
@@ -157,12 +163,13 @@ describe("HostControls", () => {
     }
   });
 
-  it("shows the answer by itself when the clock runs out", async () => {
+  it("never reveals the answer by itself when the clock runs out: the host chooses the moment", async () => {
     const { rerender } = render(<HostControls game={{ ...base, phase: "question", shown: 1, teams, secondsLeft: 3 }} joinUrl="" />);
-    expect(actions.showLeaderboard).not.toHaveBeenCalled();
     rerender(<HostControls game={{ ...base, phase: "question", shown: 1, teams, secondsLeft: 0 }} joinUrl="" />);
-    await waitFor(() => expect(actions.showLeaderboard).toHaveBeenCalledTimes(1));
-    expect(actions.showLeaderboard).toHaveBeenCalledWith("g");
+    expect(screen.getByText("Question 1: time’s up, answer hidden")).toBeInTheDocument();
+    expect(actions.showLeaderboard).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Reveal the answer" }));
+    await waitFor(() => expect(actions.showLeaderboard).toHaveBeenCalledWith("g"));
   });
 
   it("lets the host change a mark while marking", async () => {
@@ -178,6 +185,14 @@ describe("HostControls", () => {
     expect(screen.getAllByText("close match")).toHaveLength(1);
     await userEvent.click(screen.getByRole("button", { name: "Brainiacs: marked right. Change it." }));
     await waitFor(() => expect(actions.setMark).toHaveBeenCalledWith("g", "a", "q1", false));
+    // The venue shows the check-in until the host reveals the round's results; only then can the night move on.
+    expect(screen.queryByRole("button", { name: "Start the break" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Reveal the round results" }));
+    await waitFor(() => expect(actions.showRoundResults).toHaveBeenCalledWith("g"));
+  });
+
+  it("moves on once the round's results are on the venue screen", async () => {
+    render(<HostControls game={{ ...base, phase: "marking", shown: 2, markedRounds: 1, teams, leaderboardShown: true }} joinUrl="" />);
     await userEvent.click(screen.getByRole("button", { name: "Start the break" }));
     await waitFor(() => expect(actions.advance).toHaveBeenCalledWith("g", "finish"));
   });
@@ -192,11 +207,30 @@ describe("HostControls", () => {
       standings: [{ teamId: "a", name: "Brainiacs", score: 2, timeMs: 0, rank: 1 }],
     };
     render(<HostControls game={game} joinUrl="" />);
-    expect(screen.getByText("Settle 1 flagged mark to unlock the final scores.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "End the quiz" })).toBeDisabled();
+    expect(screen.getByText("Settle 1 flagged mark below to unlock the final scores.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reveal winner" })).toBeDisabled();
     await userEvent.type(screen.getByLabelText("Reply to Cheetahs (optional)"), "Fair point");
     await userEvent.click(screen.getByRole("button", { name: "Award the point" }));
     await waitFor(() => expect(actions.settleDispute).toHaveBeenCalledWith("d1", "awarded", "Fair point", false));
+  });
+
+  it("slides a settled flag out of view instead of offering it again", async () => {
+    actions.settleDispute.mockResolvedValue({});
+    const game: HostGame = {
+      ...base,
+      phase: "final",
+      markedRounds: 1,
+      teams,
+      disputes: [{ id: "d1", teamId: "b", questionId: "q2", note: "Tana is longest in Kenya", status: "open", reply: "" }],
+      standings: [{ teamId: "a", name: "Brainiacs", score: 2, timeMs: 0, rank: 1 }],
+    };
+    const { rerender } = render(<HostControls game={game} joinUrl="" />);
+    await userEvent.click(screen.getByRole("button", { name: "Keep the mark" }));
+    // Leaving: the card can't be settled twice.
+    await waitFor(() => expect(screen.getByRole("button", { name: "Award the point" })).toBeDisabled());
+    rerender(<HostControls game={{ ...game, disputes: [{ ...game.disputes[0], status: "kept" }] }} joinUrl="" />);
+    expect(screen.queryByText("Tana is longest in Kenya")).not.toBeInTheDocument();
+    expect(screen.queryByText("Flagged marks")).not.toBeInTheDocument();
   });
 
   it("folds flagged marks into one quiet line mid-game, to settle at the break", async () => {
@@ -260,7 +294,7 @@ describe("HostControls", () => {
     expect(actions.abandonGame).not.toHaveBeenCalled();
   });
 
-  it("shows the round's answers first, and its rankings on a tab of their own", async () => {
+  it("shows the round's rankings first, with its questions and marks folded away, and no check-in for the host", async () => {
     const game: HostGame = {
       ...base,
       phase: "marking",
@@ -278,12 +312,29 @@ describe("HostControls", () => {
       ],
     };
     render(<HostControls game={game} joinUrl="" />);
-    expect(screen.getByRole("tab", { name: "Answers" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.queryByRole("table")).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("tab", { name: "Rankings" }));
+    // Rankings lead; each question's marks fold away under Details.
+    expect(screen.getByRole("button", { name: "Questions and marks (2)" })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByText("The check-in poll, no scores yet")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Check-in" })).not.toBeInTheDocument();
     const table = screen.getByRole("table");
     expect(within(table).queryByRole("columnheader", { name: "Total" })).not.toBeInTheDocument();
     expect(within(table).getByRole("rowheader", { name: "Brainiacs" })).toBeInTheDocument();
+  });
+
+  it("shows a team's code only when the host asks, and makes a new one after confirming", async () => {
+    actions.getTeamCode.mockResolvedValue({ code: "K7Q2M" });
+    actions.newTeamCode.mockResolvedValue({ code: "ZX3PQ" });
+    render(<HostControls game={{ ...base, phase: "question", shown: 1, teams, secondsLeft: 12 }} joinUrl="" />);
+    expect(screen.queryByText("K7Q2M")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /Teams \(2\)/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Team code for Cheetahs" }));
+    expect(await screen.findByText("K7Q2M")).toBeInTheDocument();
+    expect(actions.getTeamCode).toHaveBeenCalledWith("b");
+    await userEvent.click(screen.getByRole("button", { name: "New code" }));
+    expect(actions.newTeamCode).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Make a new code" }));
+    expect(await screen.findByText("ZX3PQ")).toBeInTheDocument();
+    expect(actions.newTeamCode).toHaveBeenCalledWith("b");
   });
 
   it("copies the join link from the icon beside the PIN", async () => {
@@ -328,6 +379,7 @@ describe("HostControls", () => {
         expect(this.download).toBe("Friday trivia results.csv");
       });
       render(<HostControls game={final} joinUrl="" />);
+      await userEvent.click(screen.getByRole("button", { name: "Final standings" }));
       await userEvent.click(screen.getByRole("button", { name: "Download results (CSV)" }));
       expect(createObjectURL).toHaveBeenCalledOnce();
       expect(click).toHaveBeenCalledOnce();
@@ -344,39 +396,33 @@ describe("HostControls", () => {
       ]);
       // One button, for the next place only.
       expect(screen.queryByRole("button", { name: "Reveal 1st runner-up" })).not.toBeInTheDocument();
-      expect(screen.getByText("0 of 3 revealed")).toBeInTheDocument();
+      expect(screen.getByText("0 of 3 revealed, ending with the winner.")).toBeInTheDocument();
       await userEvent.click(screen.getByRole("button", { name: "Reveal 2nd runner-up" }));
       await waitFor(() => expect(actions.revealPlace).toHaveBeenCalledWith("g", 3));
-      expect(screen.getByRole("button", { name: "End the quiz" })).toBeEnabled();
+      // Revealing the winner ends the quiz, so there's no separate button for it.
+      expect(screen.queryByRole("button", { name: "End the quiz" })).not.toBeInTheDocument();
     });
 
-    it("asks before ending the quiz, naming the leader, and offers the results first", async () => {
-      render(<HostControls game={final} joinUrl="" />);
-      await userEvent.click(screen.getByRole("button", { name: "End the quiz" }));
-      const dialog = await screen.findByRole("alertdialog", { name: "End the quiz for everyone?" });
-      expect(actions.closeGame).not.toHaveBeenCalled();
-      expect(dialog).toHaveTextContent("Phones and the venue screen will show the quiz is over");
-      expect(dialog).toHaveTextContent("Kilimani Taproom");
-      expect(dialog).toHaveTextContent("Brainiacs leads with");
-      expect(within(dialog).getByRole("button", { name: "Download results first" })).toBeInTheDocument();
-      await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
-      expect(actions.closeGame).not.toHaveBeenCalled();
+    it("warns that revealing the winner ends the quiz", async () => {
+      render(<HostControls game={{ ...final, revealStep: 2 }} joinUrl="" />);
+      expect(screen.getByText("Revealing the winner ends the quiz and saves the results.")).toBeInTheDocument();
+      await userEvent.click(screen.getByRole("button", { name: "Reveal winner" }));
+      await waitFor(() => expect(actions.revealPlace).toHaveBeenCalledWith("g", 1));
     });
 
-    it("ends the quiz only after confirming", async () => {
-      actions.closeGame.mockResolvedValue({});
-      render(<HostControls game={final} joinUrl="" />);
-      await userEvent.click(screen.getByRole("button", { name: "End the quiz" }));
-      const dialog = await screen.findByRole("alertdialog");
-      await userEvent.click(within(dialog).getByRole("button", { name: "End the quiz" }));
-      await waitFor(() => expect(actions.closeGame).toHaveBeenCalledWith("g"));
+    it("keeps the podium up once the quiz is over, with the results a tap away", () => {
+      render(<HostControls game={{ ...final, phase: "closed", revealStep: 1 }} joinUrl="" />);
+      expect(screen.getByRole("heading", { name: "The quiz is over" })).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "See tonight’s results" })).toHaveAttribute("href", `/nights/${final.nightId}`);
+      expect(screen.queryByRole("button", { name: "End without saving" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /^Reveal/ })).not.toBeInTheDocument();
     });
 
     it("moves on to the next place once one is on screen", async () => {
       render(<HostControls game={{ ...final, revealStep: 3 }} joinUrl="" />);
       expect(screen.getByText("On the venue screen")).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: "Reveal 2nd runner-up" })).not.toBeInTheDocument();
-      expect(screen.getByText("1 of 3 revealed")).toBeInTheDocument();
+      expect(screen.getByText("1 of 3 revealed, ending with the winner.")).toBeInTheDocument();
       await userEvent.click(screen.getByRole("button", { name: "Reveal 1st runner-up" }));
       await waitFor(() => expect(actions.revealPlace).toHaveBeenCalledWith("g", 2));
     });

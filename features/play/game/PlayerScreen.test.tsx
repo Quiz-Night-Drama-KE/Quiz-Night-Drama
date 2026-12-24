@@ -27,6 +27,7 @@ const view: PlayerView = {
   result: null,
   leaderboardShown: false,
   checkinChoice: null,
+  checkin: null,
   score: 1,
   round: { number: 1, topic: "Geography", questionCount: 8 },
   current: [
@@ -120,10 +121,16 @@ describe("PlayerScreen", () => {
     render(<PlayerScreen />);
     await userEvent.click(await screen.findByRole("button", { name: "B. Nairobi" }));
     expect(submitAnswer).not.toHaveBeenCalled();
-    expect(screen.getByText("Selected: B. Nairobi")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Lock in answer" }));
+    expect(screen.getByRole("button", { name: "B. Nairobi" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("You can’t change it after.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Lock it in" }));
     await waitFor(() => expect(submitAnswer).toHaveBeenCalledWith("q3", "Nairobi"));
-    expect(await within(screen.getByRole("region", { name: "Question 1" })).findByText("Saved")).toBeInTheDocument();
+    const card = screen.getByRole("region", { name: "Question 1" });
+    expect(await within(card).findByText("Locked in!")).toBeInTheDocument();
+    // One confirmation only.
+    expect(within(card).queryByText("Saved")).not.toBeInTheDocument();
+    expect(within(card).getByRole("list", { name: "Your answer" })).toHaveTextContent("B. Nairobi");
+    expect(within(card).getByText("Waiting for the host…")).toBeInTheDocument();
   });
 
   it("shows the clock on the latest question and locks it when time's up", async () => {
@@ -132,7 +139,7 @@ describe("PlayerScreen", () => {
     const latest = await screen.findByRole("region", { name: "Question 2" });
     expect(within(latest).getByRole("timer", { name: "Time's up" })).toBeInTheDocument();
     expect(within(latest).queryByLabelText("Answer to question 2")).not.toBeInTheDocument();
-    expect(latest).toHaveTextContent("Time’s up. Your answer: No answer");
+    expect(latest).toHaveTextContent("Time’s up. No answer this time.");
   });
 
   it("shows the server's error when an answer comes in too late", async () => {
@@ -141,14 +148,16 @@ describe("PlayerScreen", () => {
     render(<PlayerScreen />);
     expect(await screen.findByRole("timer", { name: "12 seconds left" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "A. Mombasa" }));
-    await userEvent.click(screen.getByRole("button", { name: "Lock in answer" }));
+    await userEvent.click(screen.getByRole("button", { name: "Lock it in" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Time's up for this question.");
   });
 
   it("doesn't offer a closed question to a team without a published result", async () => {
     mockState({ ...view, leaderboardShown: true });
     render(<PlayerScreen />);
-    expect(await screen.findByText(/This question is closed\./)).toHaveAttribute("role", "status");
+    const closed = await screen.findByRole("region", { name: "Question closed" });
+    expect(within(closed).getByText("Leaderboard on the big screen")).toHaveAttribute("role", "status");
+    expect(closed).toHaveTextContent("No answer from your team this time.");
     expect(screen.queryByRole("region", { name: "Question 2" })).not.toBeInTheDocument();
   });
 
@@ -221,10 +230,10 @@ describe("PlayerScreen", () => {
     mockState({ ...view, current: [view.current[0]], secondsLeft: 20 });
     render(<PlayerScreen />);
     await userEvent.click(await screen.findByRole("button", { name: "B. Nairobi" }));
-    await userEvent.click(screen.getByRole("button", { name: "Lock in answer" }));
+    await userEvent.click(screen.getByRole("button", { name: "Lock it in" }));
     const card = screen.getByRole("region", { name: "Question 1" });
     expect(within(card).queryByRole("button", { name: "A. Mombasa" })).not.toBeInTheDocument();
-    expect(card).toHaveTextContent("Locked in. Your answer: Nairobi");
+    expect(card).toHaveTextContent(/Locked in!.*B\. Nairobi/);
     expect(submitAnswer).toHaveBeenCalledTimes(1);
   });
 
@@ -233,7 +242,7 @@ describe("PlayerScreen", () => {
     render(<PlayerScreen />);
     const card = await screen.findByRole("region", { name: "Question 2" });
     expect(within(card).queryByLabelText("Answer to question 2")).not.toBeInTheDocument();
-    expect(card).toHaveTextContent("Locked in. Your answer: Sauti Sol");
+    expect(card).toHaveTextContent(/Locked in!.*Sauti Sol/);
   });
 
   it("lets a team try again when locking in fails", async () => {
@@ -241,13 +250,13 @@ describe("PlayerScreen", () => {
     mockState({ ...view, current: [view.current[0]] });
     render(<PlayerScreen />);
     await userEvent.click(await screen.findByRole("button", { name: "B. Nairobi" }));
-    await userEvent.click(screen.getByRole("button", { name: "Lock in answer" }));
+    await userEvent.click(screen.getByRole("button", { name: "Lock it in" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Try again.");
-    expect(screen.getByText("Selected: B. Nairobi")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "B. Nairobi" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "A. Mombasa" })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Lock in answer" }));
+    await userEvent.click(screen.getByRole("button", { name: "Lock it in" }));
     await waitFor(() => expect(submitAnswer).toHaveBeenCalledTimes(2));
-    await waitFor(() => expect(screen.getByRole("region", { name: "Question 1" })).toHaveTextContent("Locked in. Your answer: Nairobi"));
+    await waitFor(() => expect(screen.getByRole("region", { name: "Question 1" })).toHaveTextContent(/Locked in!.*B\. Nairobi/));
   });
 
   it("keeps a pending answer visible and disabled if the timer expires before saving completes", async () => {
@@ -260,19 +269,19 @@ describe("PlayerScreen", () => {
     const { unmount } = render(<PlayerScreen />);
 
     await user.click(await screen.findByRole("button", { name: "B. Nairobi" }));
-    await user.click(screen.getByRole("button", { name: "Lock in answer" }));
+    await user.click(screen.getByRole("button", { name: "Lock it in" }));
     expect(await screen.findByText("Saving…")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Lock in answer" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Lock it in" })).toBeDisabled();
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1000);
     });
     expect(screen.getByRole("timer", { name: "Time's up" })).toBeInTheDocument();
-    expect(screen.getByText("Selected: B. Nairobi")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Lock in answer" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "B. Nairobi" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Lock it in" })).toBeDisabled();
 
     await act(async () => resolveSave({}));
-    await waitFor(() => expect(screen.getByRole("region", { name: "Question 1" })).toHaveTextContent("Locked in. Your answer: Nairobi"));
+    await waitFor(() => expect(screen.getByRole("region", { name: "Question 1" })).toHaveTextContent(/Locked in!.*B\. Nairobi/));
     unmount();
     vi.useRealTimers();
   });
@@ -285,7 +294,7 @@ describe("PlayerScreen", () => {
     await userEvent.click(screen.getByRole("button", { name: "B. Nairobi" }));
     expect(submitAnswer).not.toHaveBeenCalled();
     await userEvent.click(
-      screen.getByRole("button", { name: "Submit answer" }),
+      screen.getByRole("button", { name: "Lock it in" }),
     );
     await waitFor(() => expect(submitAnswer).toHaveBeenCalledWith("q3", ["Nairobi", "Nakuru"]));
   });
@@ -305,7 +314,8 @@ describe("PlayerScreen", () => {
     const result = await screen.findByRole("region", { name: "Your result" });
     expect(result).not.toHaveTextContent(/point/);
     expect(result).toHaveTextContent("Not this time");
-    expect(result).toHaveTextContent("Answer: Gidi Gidi Maji Maji");
+    expect(result).toHaveTextContent("Correct answerGidi Gidi Maji Maji");
+    expect(result).not.toHaveTextContent("Your answer");
     // Standings wait for the end of the round.
     expect(result).not.toHaveTextContent("3rd of 8");
     expect(screen.queryByLabelText("Answer to question 2")).not.toBeInTheDocument();
@@ -317,14 +327,29 @@ describe("PlayerScreen", () => {
   });
 
   it("asks how it's going between rounds", async () => {
-    mockState({ ...view, phase: "marking", current: [] });
+    mockState({ ...view, phase: "marking", current: [], checkin: { question: "Coffee count?", answers: ["0", "1", "2", "Lost count"] } });
     render(<PlayerScreen />);
     const checkin = await screen.findByRole("region", { name: "Check-in" });
+    expect(within(checkin).getByRole("heading", { name: "Coffee count?" })).toBeInTheDocument();
     const answers = within(checkin).getAllByRole("button");
     expect(answers).toHaveLength(4);
     await userEvent.click(answers[1]);
     await waitFor(() => expect(submitCheckin).toHaveBeenCalledWith(1));
     expect(answers[1]).toHaveAttribute("aria-pressed", "true");
+    // Locked in, like any answer: the other choices can't be picked now.
+    expect(await within(checkin).findByText("Locked in!")).toBeInTheDocument();
+    expect(within(checkin).getByText("Locked in: 1")).toBeInTheDocument();
+    answers.forEach((answer) => expect(answer).toBeDisabled());
+    await userEvent.click(answers[2]);
+    expect(submitCheckin).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks nothing between rounds when the night has no check-ins", async () => {
+    mockState({ ...view, phase: "marking", current: [], checkin: null });
+    render(<PlayerScreen />);
+    expect(await screen.findByRole("heading", { name: "Round 2 marked" })).toBeInTheDocument();
+    expect(screen.getByText("Scores coming up on the big screen")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Check-in" })).not.toBeInTheDocument();
   });
 
   it("shows the team's card with its code while waiting in the lobby", async () => {
@@ -377,5 +402,61 @@ describe("PlayerScreen", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Loving it" }));
     await waitFor(() => expect(submitAnswer).toHaveBeenCalledWith("s1", "Loving it"));
     expect(container.querySelector("img")).toHaveAttribute("src", "https://example.supabase.co/storage/v1/object/public/slide-images/a.jpg");
+  });
+
+  it("locks an info slide's check-in once the team has picked", async () => {
+    mockState({
+      ...view,
+      current: [
+        {
+          id: "s1",
+          type: "info",
+          text: "How's it going?",
+          body: null,
+          options: null,
+          items: null,
+          unit: null,
+          imageUrl: null,
+          checkinOptions: ["Loving it", "Too hard"],
+          number: null,
+          myAnswer: "Loving it",
+        },
+      ],
+    });
+    render(<PlayerScreen />);
+    expect(await screen.findByRole("button", { name: "Too hard" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Loving it" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("Locked in. Thanks!")).toBeInTheDocument();
+  });
+
+  it("builds the wait for the winners after the last round", async () => {
+    mockState({ ...view, phase: "final", current: [] });
+    render(<PlayerScreen />);
+    expect(await screen.findByRole("heading", { name: "That’s a wrap!" })).toBeInTheDocument();
+    expect(screen.getByText("Winners on the big screen")).toBeInTheDocument();
+  });
+
+  it("shows the team's answer with its letter once a question closes", async () => {
+    mockState({ ...view, leaderboardShown: true, current: [{ ...view.current[0], myAnswer: "Nairobi" }] });
+    render(<PlayerScreen />);
+    expect(await screen.findByRole("region", { name: "Question closed" })).toHaveTextContent("You said: B. Nairobi");
+  });
+
+  it("floods a right answer with its points and the team's answer beside the correct one", async () => {
+    const latest = { ...view.current[0], myAnswer: "Nairobi" };
+    mockState({ ...view, leaderboardShown: true, current: [latest], result: { questionId: latest.id, answered: true, points: 2, maxPoints: 2, answer: "Nairobi", rank: 1, score: 9, teamCount: 8 } });
+    render(<PlayerScreen />);
+    const result = await screen.findByRole("region", { name: "Your result" });
+    expect(result).toHaveTextContent("Right!");
+    expect(result).toHaveTextContent("+2 points");
+    expect(result).toHaveTextContent("Your answerB. Nairobi");
+    expect(result).not.toHaveTextContent("1st");
+  });
+
+  it("tiers the ended screen by place: the winners get the trophy line", async () => {
+    mockState({ ...view, phase: "closed", current: [], result: { questionId: "q2", answered: true, points: 1, maxPoints: 1, answer: "Nairobi", rank: 1, score: 9, teamCount: 8 } });
+    render(<PlayerScreen />);
+    expect(await screen.findByText("Winners! The night is yours.")).toBeInTheDocument();
+    expect(screen.getByText("1st")).toBeInTheDocument();
   });
 });

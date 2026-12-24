@@ -6,6 +6,7 @@ import {
 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { AiNote } from "@/features/ai/AiNote";
+import { AnswerText } from "@/features/questions/OrderedAnswer";
 import { describeAnswer } from "@/lib/questions/storage";
 import { RejectDialog } from "./RejectDialog";
 import type { PlannedQuestion } from "../queries";
@@ -71,7 +72,7 @@ export function ReviewCard({
       )}
       {question.type !== "info" && (
         <p className="text-[0.92rem]">
-          Answer: <b className="text-success">{describeAnswer(question)}</b>
+          Answer: <b className="text-success"><AnswerText text={describeAnswer(question)} /></b>
         </p>
       )}
       {aiCheck && (

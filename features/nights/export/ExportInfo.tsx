@@ -28,9 +28,12 @@ export function ExportInfo() {
         <PopoverDescription className="grid gap-2 text-ink-900">
           <span>Only past nights have results to export.</span>
           <span>
-            Excel puts each night on its own sheet. CSV saves one file per
-            night, so your browser may ask to allow several downloads.
+            Excel (all sheets) saves one workbook; each night gets Results (the MyQuiz layout), Standings and Questions sheets.
           </span>
+          <span>
+            The CSV choices save one file per night, either in the MyQuiz layout or as standings by round, so your browser may ask to allow several downloads.
+          </span>
+          <span>Files have team names only, no emails or device details.</span>
         </PopoverDescription>
       </PopoverContent>
     </Popover>

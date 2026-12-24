@@ -109,3 +109,27 @@ describe("NightGrid heading", () => {
     expect(screen.getByRole("heading", { name: "Past quizzes (2)" })).toHaveAttribute("id", "test-library-past-quizzes-heading");
   });
 });
+
+describe("NightRow on phones", () => {
+  const selection = { isSelected: () => false, toggle: vi.fn() };
+  const readiness = { plannedCount: 35, questionCount: 30, pendingCount: 0, shortRoundCount: 1, blocker: "Add 5 more.", label: "30 of 35 questions", labelTone: "warning" as const };
+
+  it("skips the short date when the title already has it, and shows it when it doesn't", async () => {
+    const { NightRow } = await import("./NightRow");
+    const dated = { id: "d1", title: "K1 Klubhouse, Fri 18 Dec 2026", venue: "K1 Klubhouse", night_date: "2026-12-18", status: "draft" as const, readiness };
+    const { rerender } = render(<NightRow night={dated} liveGameTitle={null} selection={selection} />);
+    expect(screen.queryByText(/, Fri 18 Dec$/)).not.toBeInTheDocument();
+    rerender(<NightRow night={{ ...dated, title: "Christmas special" }} liveGameTitle={null} selection={selection} />);
+    expect(screen.getByText(", Fri 18 Dec")).toHaveClass("min-[641px]:hidden");
+  });
+
+  it("hides a draft's plain count on phones, since its chip already says it, and keeps Go live and ⋮ in the row", async () => {
+    const { NightRow } = await import("./NightRow");
+    const draft = { id: "d2", title: "Friday quiz", venue: "Kilimani", night_date: "2026-12-04", status: "draft" as const, readiness };
+    render(<NightRow night={draft} liveGameTitle={null} selection={selection} />);
+    expect(screen.getByText("30 of 35 questions")).toBeInTheDocument();
+    expect(screen.getByText("30 questions")).toHaveClass("max-[640px]:hidden");
+    expect(screen.getByRole("button", { name: "Go live" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Actions for Friday quiz" })).toBeInTheDocument();
+  });
+});

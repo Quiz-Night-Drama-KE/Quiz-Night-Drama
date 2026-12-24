@@ -16,7 +16,7 @@ describe("ReorderAnswer", () => {
   it("submits the order on screen", async () => {
     const onSave = vi.fn();
     render(<ReorderAnswer question={question} onSave={onSave} />);
-    await userEvent.click(screen.getByRole("button", { name: "Submit this order" }));
+    await userEvent.click(screen.getByRole("button", { name: "Lock it in" }));
     expect(onSave).toHaveBeenCalledWith(["Nakuru", "Nairobi", "Mombasa"]);
   });
 
@@ -28,6 +28,6 @@ describe("ReorderAnswer", () => {
   it("shows the order without handles once answering is closed", () => {
     render(<ReorderAnswer question={question} onSave={vi.fn()} disabled />);
     expect(screen.queryByRole("button", { name: /^Move/ })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Submit this order" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Lock it in" })).toBeDisabled();
   });
 });

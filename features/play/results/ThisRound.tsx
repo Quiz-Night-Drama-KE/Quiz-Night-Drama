@@ -5,6 +5,9 @@ import { CheckinCard } from "./CheckinCard";
 import { QuestionCard } from "../game/QuestionCard";
 import { ResultCard } from "./ResultCard";
 import type { Status } from "../answers/SaveStatus";
+import { LETTERS } from "../answers/answerTypes";
+import { buzz } from "../playStyles";
+import { FinalWait, QuestionClosed, RoundMarked } from "./StageStates";
 
 type Props = { view: PlayerView; newestId: string | null; refresh: () => Promise<void> };
 
@@ -15,15 +18,18 @@ function OpenQuestions({ view, newestId, refresh }: Readonly<Props>) {
     const result = await submitAnswer(question.id, value);
     const status: Status = result.error ? { state: "error", message: result.error } : { state: "saved" };
     setStatuses((current) => ({ ...current, [question.id]: status }));
-    if (!result.error) await refresh();
+    if (!result.error) {
+      buzz(30);
+      await refresh();
+    }
   };
   const question = view.current.at(-1);
   const result = question && view.result?.questionId === question.id ? view.result : null;
   return (
     <div className="grid gap-3">
       <div className="grid gap-1.5">
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-sm text-ink-600">
-          <p className="min-w-0 break-words">Round {(view.round?.number ?? 0) + 1}: {view.round?.topic}</p>
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-sm text-ink-900">
+          <p className="min-w-0 break-words text-ink-900">Round {(view.round?.number ?? 0) + 1}: {view.round?.topic}</p>
           {question?.number && view.round && view.round.questionCount > 0 && (
             <p className="shrink-0 font-semibold whitespace-nowrap text-ink-900">
               Question {question.number} of {view.round.questionCount}
@@ -50,9 +56,9 @@ function OpenQuestions({ view, newestId, refresh }: Readonly<Props>) {
       {/* Once the answer is shown: how the team did. Otherwise only the question being asked, like the venue screen. */}
       {/* The drumroll is the venue screen's moment; phones go straight to right or wrong. */}
       {result ? (
-        <ResultCard result={result} />
+        <ResultCard result={result} myAnswer={question ? answerText(question) : null} />
       ) : question && view.leaderboardShown ? (
-        <p role="status">This question is closed. Watch the screen for the next one.</p>
+        <QuestionClosed team={view.team} myAnswer={answerText(question)} />
       ) : question && (
         <QuestionCard
           key={question.id}
@@ -68,21 +74,25 @@ function OpenQuestions({ view, newestId, refresh }: Readonly<Props>) {
   );
 }
 
-/** The phone's main view: a waiting message, the question being asked, or what happens next. */
+/** The team's locked answer as words, a choice with its option letter ("B. Nairobi"), or null. */
+export function answerText(question: CurrentQuestion): string | null {
+  const parts = (Array.isArray(question.myAnswer) ? question.myAnswer : [question.myAnswer ?? ""]).filter((part) => part.trim() !== "");
+  if (!parts.length) return null;
+  const options = question.type === "button" || question.type === "checkbox" ? (question.options ?? []) : [];
+  return parts.map((part) => (options.includes(part) ? `${LETTERS[options.indexOf(part)]}. ${part}` : part)).join(", ");
+}
+
+/** The phone's main view between the lobby and the end: the question being asked, or what happens next. */
 export function ThisRound(props: Readonly<Props>) {
-  switch (props.view.phase) {
-    case "lobby":
-      return <p>You’re in. Keep this page open: the host will start soon, and questions will appear here and on the screen.</p>;
-    case "question":
-      return <OpenQuestions {...props} />;
-    case "marking":
-      return (
-        <div className="grid gap-3">
-          <p>Round marked. Watch the screen for the scores.</p>
-          <CheckinCard gameId={props.view.gameId} roundNumber={props.view.round?.number ?? 0} choice={props.view.checkinChoice} refresh={props.refresh} />
-        </div>
-      );
-    default:
-      return <p>That’s the last round. Watch the screen for the winners.</p>;
+  const { view, refresh } = props;
+  if (view.phase === "question") return <OpenQuestions {...props} />;
+  if (view.phase === "marking") {
+    return (
+      <div className="grid gap-4">
+        <RoundMarked roundNumber={view.round?.number ?? null} />
+        {view.checkin && <CheckinCard key={view.round?.number} checkin={view.checkin} choice={view.checkinChoice} refresh={refresh} />}
+      </div>
+    );
   }
+  return <FinalWait team={view.team} />;
 }

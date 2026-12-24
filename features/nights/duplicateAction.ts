@@ -59,7 +59,7 @@ export async function duplicateNight(sourceId: string, previous: NewNightState, 
 
   const { data: source } = await host.supabase
     .from("nights")
-    .select(`id, question_seconds, rounds!rounds_night_id_fkey(id, position, topic, planned_count, ai_notes), questions!questions_night_id_fkey(${QUESTION_COLUMNS})`)
+    .select(`id, question_seconds, checkin_tone, rounds!rounds_night_id_fkey(id, position, topic, planned_count, ai_notes, checkin), questions!questions_night_id_fkey(${QUESTION_COLUMNS})`)
     .eq("id", sourceId)
     .eq("org_id", host.orgId)
     .maybeSingle();
@@ -68,7 +68,7 @@ export async function duplicateNight(sourceId: string, previous: NewNightState, 
   const { venue, night_date } = parsed.data;
   const { data: night, error: nightError } = await host.supabase
     .from("nights")
-    .insert({ ...parsed.data, question_seconds: source.question_seconds, org_id: host.orgId, owner_id: host.userId })
+    .insert({ ...parsed.data, question_seconds: source.question_seconds, checkin_tone: source.checkin_tone, org_id: host.orgId, owner_id: host.userId })
     .select("id")
     .single();
   if (!night) {
@@ -96,8 +96,8 @@ export async function duplicateNight(sourceId: string, previous: NewNightState, 
   const looseRounds = Array.from({ length: Math.ceil(loose.length / LOOSE_ROUND_SIZE) }, (_, index) => loose.slice(index * LOOSE_ROUND_SIZE, (index + 1) * LOOSE_ROUND_SIZE));
 
   const roundRows = [
-    ...rounds.map((round, index) => ({ topic: round.topic, planned_count: round.planned_count, ai_notes: round.ai_notes, position: index })),
-    ...looseRounds.map((group, index) => ({ topic: `Round ${rounds.length + index + 1}`, planned_count: group.length, ai_notes: "", position: rounds.length + index })),
+    ...rounds.map((round, index) => ({ topic: round.topic, planned_count: round.planned_count, ai_notes: round.ai_notes, checkin: round.checkin, position: index })),
+    ...looseRounds.map((group, index) => ({ topic: `Round ${rounds.length + index + 1}`, planned_count: group.length, ai_notes: "", checkin: null, position: rounds.length + index })),
   ];
   if (roundRows.length) {
     const { data: newRounds, error } = await host.supabase

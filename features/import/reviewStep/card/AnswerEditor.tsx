@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/inputs/checkbox";
 import { Input } from "@/components/ui/inputs/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select/select";
+import { OrderedAnswer } from "@/features/questions/OrderedAnswer";
 import { optionToReplace, withNewAnswer } from "@/lib/import/items";
 import { parseNumber } from "@/lib/questions/normalize";
 import type { QuestionDraft } from "@/lib/questions/types";
@@ -86,7 +87,7 @@ export function AnswerEditor({ draft, onChange, id, canTypeNewAnswer = false }: 
       );
     }
     case "reorder":
-      return <p id={id} className="text-[0.92rem]">{(draft.items ?? []).join(" → ")}</p>;
+      return <div id={id}><OrderedAnswer items={draft.items ?? []} /></div>;
     case "info":
       return null;
     default:

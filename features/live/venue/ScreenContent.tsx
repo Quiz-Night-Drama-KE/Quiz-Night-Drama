@@ -3,8 +3,8 @@ import { Centered } from "./Centered";
 import { NoGameScreen } from "./NoGameScreen";
 import { QuestionScreen } from "../venueQuestion/QuestionScreen";
 import type { VenueView } from "../venueView/venue";
+import { VenueMarking } from "./VenueMarking";
 import { VenueLobby } from "./VenueLobby";
-import { VenueRoundResults } from "./VenueRoundResults";
 import { roundLabel } from "./venueStyles";
 
 /** Picks what the venue screen shows for the game's phase. */
@@ -17,8 +17,8 @@ export function ScreenContent({
   if (view.phase === "lobby") return <VenueLobby view={view} />;
   if (view.phase === "question" && view.question)
     return <QuestionScreen view={view} question={view.question} />;
-  if (view.phase === "marking" && view.roundResults)
-    return <VenueRoundResults results={view.roundResults} checkin={view.checkin} />;
-  if (view.phase === "final") return <BreakScreen view={view} />;
+  // After a round: the check-in first, then the results once the host reveals them.
+  if (view.phase === "marking") return <VenueMarking view={view} />;
+  if (view.phase === "final" || (view.phase === "closed" && view.reveal)) return <BreakScreen view={view} />;
   return <Centered title={roundLabel(view.round)} />;
 }

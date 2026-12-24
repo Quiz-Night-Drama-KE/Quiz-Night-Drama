@@ -105,7 +105,7 @@ describe("RoundCard", () => {
   });
 
   it("once full, offers Add more questions, which opens Edit round on the number of questions", async () => {
-    const full = { ...round, plannedCount: 2, aiNotes: "", questions: [{ id: "a" }, { id: "b" }] } as unknown as PlannedRound;
+    const full = { ...round, plannedCount: 2, aiNotes: "", checkin: null, questions: [{ id: "a" }, { id: "b" }] } as unknown as PlannedRound;
     renderCard({ round: full });
     expect(screen.queryByRole("button", { name: "Add questions" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Add more questions" }));

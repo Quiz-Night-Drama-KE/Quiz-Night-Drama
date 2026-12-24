@@ -1,14 +1,15 @@
 "use client";
 
 import { CheckIcon, TrophyTileIcon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/dialogs/confirm-dialog";
+import Link from "next/link";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Notice } from "@/components/ui/feedback/notice";
 import { downloadResultsCsv } from "@/lib/live/resultsCsv";
 import { podium, type PodiumPlace } from "@/lib/live/scoring";
 import { cn } from "@/lib/utils";
-import { closeGame, revealPlace } from "../actions";
+import { revealPlace } from "../actions";
 import { plural, type RunAction } from "./hostHelpers";
+import { StepPanel } from "./StepPanel";
 import type { HostGame } from "../queries";
 
 const REVEAL_LABELS = { 3: "Reveal 2nd runner-up", 2: "Reveal 1st runner-up", 1: "Reveal winner" } as const;
@@ -36,7 +37,7 @@ function PodiumCard({ place, isOnScreen }: Readonly<{ place: PodiumPlace; isOnSc
   );
 }
 
-/** The break: final scores for the host only, an optional podium reveal, then closing the night. */
+/** The break: the podium for the host only, revealed one place at a time; revealing the winner ends the quiz. */
 export function FinalPhase({ game, isPending, run }: Readonly<{ game: HostGame; isPending: boolean; run: RunAction }>) {
   const openDisputes = game.disputes.filter((dispute) => dispute.status === "open");
   const places = podium(game.standings);
@@ -46,85 +47,77 @@ export function FinalPhase({ game, isPending, run }: Readonly<{ game: HostGame; 
   const isRevealedOnScreen = (place: PodiumPlace) => game.revealStep !== null && place.place >= game.revealStep;
   const revealedCount = places.filter(isRevealedOnScreen).length;
 
-  const leader = places.at(0);
-  const leaderLine = leader && game.standings.length ? ` ${leader.teams.join(" & ")} ${leader.teams.length > 1 ? "lead" : "leads"} with ${leader.score} point${plural(leader.score)}.` : "";
-  const endDescription = `Phones and the venue screen will show the quiz is over, and tonight’s questions are marked as used at ${game.venue}.${leaderLine} You can’t undo this.`;
+  const isOver = game.phase === "closed";
+
+  const onScreenPlace = places.find((place) => place.place === game.revealStep);
 
   return (
-    <section aria-labelledby="final-heading" className="grid gap-4 rounded-lg border border-ink-200 bg-white p-4">
-      <div className="grid gap-1">
-        <h2 id="final-heading" className="font-display text-xl font-extrabold">
-          The break
-        </h2>
-        <p className="text-sm text-ink-600">The venue screen says winners are announced after the break. Final scores are only shown here until you reveal them.</p>
-      </div>
+    <StepPanel
+      label={isOver ? "The quiz is over" : "The break"}
+      onScreen={
+        onScreenPlace
+          ? `${onScreenPlace.label}: ${onScreenPlace.teams.join(" & ")}${onScreenPlace.place === 1 ? ", then the final rankings with every round’s scores" : ", on the podium"}`
+          : "The break: winners after it"
+      }
+      status={
+        isOver
+          ? "The quiz is over and tonight’s results are saved."
+          : openDisputes.length
+            ? null
+            : nextPlace?.place === 1
+              ? "Revealing the winner ends the quiz and saves the results."
+              : `${revealedCount} of ${places.length} revealed, ending with the winner.`
+      }
+      action={
+        isOver ? (
+          <Link href={`/nights/${game.nightId}`} className={buttonVariants()}>
+            See tonight’s results
+          </Link>
+        ) : nextPlace ? (
+          <Button disabled={isPending || !!openDisputes.length} onClick={() => run(() => revealPlace(game.id, nextPlace.place))}>
+            {REVEAL_LABELS[nextPlace.place]}
+          </Button>
+        ) : null
+      }
+      details={
+        openDisputes.length
+          ? undefined
+          : {
+              label: "Final standings",
+              content: (
+                <div className="grid gap-2">
+                  <h3 className="sr-only">Final standings</h3>
+                  <ol className="grid gap-1">
+                    {game.standings.map((entry) => (
+                      <li key={entry.teamId} className="flex justify-between border-b border-ink-100 py-1.5 tabular-nums">
+                        <span>
+                          {entry.rank}. {entry.name}
+                        </span>
+                        <b>{entry.score}</b>
+                      </li>
+                    ))}
+                  </ol>
+                  <Button variant="outline" size="sm" className="justify-self-start" onClick={() => downloadResultsCsv(game.title, game.standings, game.roundResults)}>
+                    Download results (CSV)
+                  </Button>
+                </div>
+              ),
+            }
+      }
+    >
+      <h2 className="font-display text-xl font-extrabold">{isOver ? "The quiz is over" : "The break"}</h2>
       {openDisputes.length ? (
         <Notice tone="warning">
-          Settle {openDisputes.length} flagged mark{plural(openDisputes.length)} to unlock the final scores.
+          Settle {openDisputes.length} flagged mark{plural(openDisputes.length)} below to unlock the final scores.
         </Notice>
       ) : (
-        <>
-          <div className="grid gap-2">
-            <h3 className="font-bold">Reveal on the venue screen (optional)</h3>
-            <p className="text-sm text-ink-600">Each reveal shows one place after a short drum roll. Skip them and the screen shows nothing.</p>
-            {/* One button that walks the podium: 2nd runner-up, 1st runner-up, then the winner. */}
-            <div className="flex flex-wrap items-center gap-3">
-              {nextPlace ? (
-                <Button disabled={isPending} onClick={() => run(() => revealPlace(game.id, nextPlace.place))}>
-                  {REVEAL_LABELS[nextPlace.place]}
-                </Button>
-              ) : (
-                <p className="flex items-center gap-1 font-bold text-success">
-                  <CheckIcon aria-hidden className="size-4" /> Every place is on the venue screen
-                </p>
-              )}
-              <span className="text-sm text-ink-600 tabular-nums">
-                {revealedCount} of {places.length} revealed
-              </span>
-            </div>
-          </div>
-          <ol aria-label="Podium" className="grid gap-2 min-[620px]:grid-cols-3">
-            {podiumOrder.map((place) => (
-              <PodiumCard key={place.place} place={place} isOnScreen={isRevealedOnScreen(place)} />
-            ))}
-          </ol>
-          <div className="grid gap-1">
-            <h3 className="font-bold">Final standings</h3>
-            <ol className="grid gap-1">
-              {game.standings.map((entry) => (
-                <li key={entry.teamId} className="flex justify-between border-b border-ink-100 py-1.5 tabular-nums">
-                  <span>
-                    {entry.rank}. {entry.name}
-                  </span>
-                  <b>{entry.score}</b>
-                </li>
-              ))}
-            </ol>
-            <Button variant="outline" className="justify-self-start" onClick={() => downloadResultsCsv(game.title, game.standings, game.roundResults)}>
-              Download results (CSV)
-            </Button>
-          </div>
-        </>
+        // Only the host sees these until each place is revealed, from the bottom of the podium up.
+        <ol aria-label="Podium" className="grid gap-2 min-[620px]:grid-cols-3">
+          {podiumOrder.map((place) => (
+            <PodiumCard key={place.place} place={place} isOnScreen={isRevealedOnScreen(place)} />
+          ))}
+        </ol>
       )}
-      <ConfirmDialog
-        trigger={
-          <Button className="justify-self-start" disabled={!!openDisputes.length || isPending}>
-            End the quiz
-          </Button>
-        }
-        title="End the quiz for everyone?"
-        description={endDescription}
-        confirmLabel="End the quiz"
-        pendingLabel="Ending…"
-        extra={
-          <Button type="button" variant="outline" className="justify-self-start" onClick={() => downloadResultsCsv(game.title, game.standings, game.roundResults)}>
-            Download results first
-          </Button>
-        }
-        onConfirm={async () => {
-          run(() => closeGame(game.id));
-        }}
-      />
-    </section>
+    </StepPanel>
   );
 }

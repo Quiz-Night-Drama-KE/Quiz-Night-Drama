@@ -33,7 +33,7 @@ const viewOf = (filters: BankFilters): View => (filters.archived ? "archived" : 
 
 /**
  * The Questions page's controls: All, May be out of date and Archived as tabs with their counts, then search,
- * Sort and Filters, with each filter that's on shown as a chip that removes it. They live in the address (so a
+ * then one Filters button holding Sort, Topic and Difficulty, with each filter that's on shown as a chip that removes it. They live in the address (so a
  * filtered list can be bookmarked or shared and Back works), and the server returns the matching page.
  */
 export function LibraryFilters({ filters, topics, total, counts }: Readonly<Props>) {
@@ -63,11 +63,11 @@ export function LibraryFilters({ filters, topics, total, counts }: Readonly<Prop
           {(counts.archived > 0 || filters.archived) && <TabsTrigger value="archived">Archived ({counts.archived})</TabsTrigger>}
         </TabsList>
       </Tabs>
-      <div className="flex flex-wrap items-end gap-2">
+      <div className="flex items-end gap-2">
         <SearchField
               id="library-keyword"
               label="Search questions and answers"
-              className="min-w-[min(100%,16rem)] flex-1"
+              className="min-w-0 flex-1"
               placeholder="e.g. Sauti Sol"
               value={keyword}
               onChange={(event) => {
@@ -77,8 +77,8 @@ export function LibraryFilters({ filters, topics, total, counts }: Readonly<Prop
                 timer.current = setTimeout(() => go({ ...filters, keyword: typed || undefined }), 300);
               }}
             />
-        <ChoiceSelect id="library-sort" label="Sort" className="w-40" value={filters.sort ?? "newest"} options={SORTS} onChange={(next) => change({ sort: next === "newest" ? undefined : next })} />
         <FiltersPopover activeCount={chips.length}>
+            <ChoiceSelect id="library-sort" label="Sort" value={filters.sort ?? "newest"} options={SORTS} onChange={(next) => change({ sort: next === "newest" ? undefined : next })} />
             <ChoiceSelect allowAny id="library-topic" label="Topic" value={filters.topic} options={topicOptions} onChange={(topic) => change({ topic })} />
             <ChoiceSelect
               allowAny

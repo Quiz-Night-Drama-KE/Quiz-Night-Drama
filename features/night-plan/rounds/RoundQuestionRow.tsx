@@ -14,7 +14,6 @@ import type { PlannedQuestion } from "../queries";
 type RoundQuestionRowProps = {
   nightId: string;
   item: PlannedQuestion;
-  handle: React.ReactNode;
   questionNumber: number;
   onEdit: () => void;
 };
@@ -23,11 +22,10 @@ type RoundQuestionRowProps = {
 const REVEAL =
   "pointer-fine:opacity-0 pointer-fine:transition-opacity pointer-fine:group-hover/row:opacity-100 pointer-fine:group-focus-within/row:opacity-100";
 
-/** One question in a round's list. The question opens the editor; drag and delete appear on hover. */
+/** One question in a round's list. The question opens the editor; delete appears on hover. */
 export function RoundQuestionRow({
   nightId,
   item,
-  handle,
   questionNumber,
   onEdit,
 }: Readonly<RoundQuestionRowProps>) {
@@ -37,7 +35,6 @@ export function RoundQuestionRow({
   return (
     <div className="grid gap-1 py-2.5 pr-2 pl-1">
       <div className="group/row flex items-start gap-1 sm:gap-2">
-        <span className={REVEAL}>{handle}</span>
         <button
           type="button"
           onClick={onEdit}

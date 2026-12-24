@@ -16,12 +16,16 @@ import type { QuestionType } from "@/lib/questions/types";
 import { questionsUsedAtVenue } from "@/lib/nights/venueHistory";
 import type { BankItem } from "../types";
 
+/** Played or imported questions, and approved originals wherever they sit. */
+const isInLibrary = (row: Row): boolean =>
+  !row.nights || row.nights.status === "played" || row.nights.imported || row.copied_from === null;
+
 /** How many matching past questions are considered per search (newest first). */
 const SEARCH_LIMIT = 250;
 
 type Row = {
   id: string;
-  night_id: string;
+  night_id: string | null;
   type: string;
   text: string;
   body: string | null;
@@ -42,7 +46,10 @@ type Row = {
   } | null;
 };
 
-/** The organization's past questions (from played or imported quizzes) matching the filters. */
+/**
+ * The organization's library questions matching the filters: from played or imported quizzes, plus
+ * approved originals written in other nights or kept after leaving their round.
+ */
 async function matchingRows(
   host: Host,
   nightId: string,
@@ -54,7 +61,8 @@ async function matchingRows(
       "id, night_id, type, text, body, options, answer, topic, times_played, times_correct, copied_from, is_time_sensitive, freshness_reason, nights!questions_night_id_fkey(title, night_date, venue, status, imported)",
     )
     .eq("org_id", host.orgId)
-    .neq("night_id", nightId)
+    // A null night_id never equals anything, so questions kept outside any night are asked for by name.
+    .or(`night_id.is.null,night_id.neq.${nightId}`)
     .neq("type", "info")
     .eq("status", "approved")
     // Archived questions are never offered for new nights.
@@ -68,9 +76,8 @@ async function matchingRows(
     .limit(SEARCH_LIMIT);
   return ((data ?? []) as unknown as Row[]).filter(
     (row) =>
-      row.nights &&
-      (row.nights.status === "played" || row.nights.imported) &&
-      matchesNight(filters, row.nights),
+      isInLibrary(row) &&
+      matchesNight(filters, row.nights ?? { venue: null, night_date: null }),
   );
 }
 

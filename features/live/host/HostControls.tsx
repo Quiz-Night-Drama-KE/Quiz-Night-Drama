@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLinkIcon, MonitorIcon } from "@/components/icons";
+import { MonitorIcon } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -15,6 +15,7 @@ import { formatPin, nightProgress, plural, type AnswerOf } from "./hostHelpers";
 import { Progress } from "@/components/ui/feedback/progress";
 import { MarkingPhase } from "../marking/MarkingPhase";
 import { QuestionPhase } from "./QuestionPhase";
+import { TeamsFold } from "./TeamsFold";
 import type { HostGame } from "../queries";
 import { useGameEvents } from "../useGameEvents";
 
@@ -46,40 +47,49 @@ export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinU
   const answerOf: AnswerOf = (teamId, questionId) => game.answers.find((answer) => answer.teamId === teamId && answer.questionId === questionId);
 
   return (
-    <div className="grid gap-5">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="grid gap-1">
-          <h1 className="font-display text-[1.65rem] leading-tight font-extrabold min-[860px]:text-[2rem]">{game.title}</h1>
-          <p className="text-ink-600">
-            {game.venue}. Game PIN <b className="text-ink-900">{formatPin(game.pin)}</b>, {game.teams.length} team{plural(game.teams.length)}
-          </p>
-          {progress && (
-            <div className="mt-1 grid max-w-sm gap-1.5">
-              <p className="text-sm font-bold text-ink-900">{progress.label}</p>
-              <Progress aria-label="How far through the night" value={progress.value} max={progress.max} className="**:data-[slot=progress-track]:h-1.5" />
-            </div>
-          )}
+    <div className="grid gap-4">
+      {/* A slim strip: which night, how to join, how far through. The step below is where the work happens. */}
+      <header className="grid gap-3">
+        <div className="flex items-start justify-between gap-3">
+          <div className="grid min-w-0 gap-0.5">
+            <h1 className="font-display text-[1.4rem] leading-tight font-extrabold min-[860px]:text-[1.65rem]">{game.title}</h1>
+            <p className="text-sm text-ink-600">
+              PIN <b className="text-ink-900 tabular-nums">{formatPin(game.pin)}</b>, {game.teams.length} team{plural(game.teams.length)}
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
+            {/* The lobby has its own step 1 for this. */}
+            {game.phase !== "lobby" && (
+              <a href="/screen" target="_blank" rel="noopener" className={buttonVariants({ variant: "outline", size: "sm" })}>
+                <MonitorIcon aria-hidden className="size-4" />
+                Venue screen
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            )}
+            {/* A plain button, not a one-item menu; type-to-confirm guards it. */}
+            {game.phase !== "closed" && (
+              <Button variant="ghost" size="sm" className="text-danger hover:text-danger" onClick={() => setIsEndDialogOpen(true)}>
+                End without saving
+              </Button>
+            )}
+            <ConfirmDialog
+              open={isEndDialogOpen}
+              onOpenChange={setIsEndDialogOpen}
+              title="End this quiz without saving?"
+              description="Scores are deleted and questions won’t be marked as used. The quiz goes back to Quiz nights as a draft."
+              confirmLabel="End quiz"
+              typeToConfirm="end quiz"
+              onConfirm={() => withNotify(() => abandonGame(game.id))}
+            />
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {/* The lobby has its own step 1 for this; later phases keep it in the header. */}
-          {game.phase !== "lobby" && (
-            <a href="/screen" target="_blank" rel="noopener" className={buttonVariants({ variant: "outline", size: "sm" })}>
-              <MonitorIcon aria-hidden className="size-4" />
-              Open the venue screen
-              <ExternalLinkIcon aria-hidden className="size-3.5" />
-            </a>
-          )}
-          <ConfirmDialog
-            open={isEndDialogOpen}
-            onOpenChange={setIsEndDialogOpen}
-            title="End this quiz without saving?"
-            description="Scores are deleted and questions won’t be marked as used. The quiz goes back to Quiz nights as a draft."
-            confirmLabel="End quiz"
-            typeToConfirm="end quiz"
-            onConfirm={() => withNotify(() => abandonGame(game.id))}
-          />
-        </div>
-      </div>
+        {progress && (
+          <div className="grid gap-1.5">
+            <p className="text-sm font-bold text-ink-900">{progress.label}</p>
+            <Progress aria-label="How far through the night" value={progress.value} max={progress.max} className="**:data-[slot=progress-track]:h-1.5" />
+          </div>
+        )}
+      </header>
 
       <FormMessage>{error}</FormMessage>
 
@@ -89,17 +99,13 @@ export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinU
 
       {game.phase === "marking" && round && <MarkingPhase game={game} round={round} isPending={isPending} onStep={step} answerOf={answerOf} run={run} />}
 
+      {/* A team whose phone died needs its code: one quiet line until then. Rejoining closes at the break. */}
+      {(game.phase === "question" || game.phase === "marking") && <TeamsFold teams={game.teams} />}
+
       {/* Folded away under the game mid-play; first thing at the break, where they unlock the final scores. */}
       {game.phase !== "lobby" && game.disputes.length > 0 && <Disputes game={game} disputes={game.disputes} teamName={teamName} answerOf={answerOf} onSettle={run} />}
 
-      {game.phase === "final" && <FinalPhase game={game} isPending={isPending} run={run} />}
-
-      {/* Away from the game's own actions, at the foot of the page: a destructive button, guarded by type-to-confirm. */}
-      <div className="flex justify-end border-t border-ink-200 pt-4">
-        <Button variant="destructive" size="sm" onClick={() => setIsEndDialogOpen(true)}>
-          End without saving
-        </Button>
-      </div>
+      {(game.phase === "final" || game.phase === "closed") && <FinalPhase game={game} isPending={isPending} run={run} />}
     </div>
   );
 }

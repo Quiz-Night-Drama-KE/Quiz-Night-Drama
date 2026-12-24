@@ -19,7 +19,7 @@ export function PlayerLobby({ view, leaveGame }: Readonly<Props>) {
           </div>
         )}
       </TeamHero>
-      <p className="text-center text-ink-600">Keep this page open. Questions will appear here and on the venue screen.</p>
+      <p className="text-center text-ink-600">Questions will appear here and on the venue screen. If your phone locks or you switch apps, just come back to this page: you stay in.</p>
       <div className="justify-self-center">{leaveGame}</div>
     </div>
   );

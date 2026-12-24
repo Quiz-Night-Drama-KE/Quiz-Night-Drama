@@ -27,13 +27,13 @@ describe("deleteNights", () => {
     expect(await deleteNights([])).toEqual({ error: expect.stringContaining("couldn’t be found") });
   });
 
-  it("deletes the nights in the host's organization (questions go with them), never the live one", async () => {
+  it("deletes only draft nights in the host's organization, never played, imported or live ones", async () => {
     const fake = fakeSupabase(() => undefined);
     vi.mocked(getHost).mockResolvedValue({ supabase: fake.supabase, orgId: ORG, userId: "u" } as never);
     expect(await deleteNights([NIGHT])).toEqual({});
     const query = fake.queries.find((candidate) => candidate.table === "nights")!;
     expect(query.action).toBe("delete");
-    expect(query.filters).toEqual(expect.arrayContaining([["in", "id", [NIGHT]], ["eq", "org_id", ORG], ["neq", "status", "live"]]));
+    expect(query.filters).toEqual(expect.arrayContaining([["in", "id", [NIGHT]], ["eq", "org_id", ORG], ["eq", "status", "draft"]]));
   });
 
   it("says when the delete failed", async () => {

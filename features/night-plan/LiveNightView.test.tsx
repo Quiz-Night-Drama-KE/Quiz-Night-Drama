@@ -10,7 +10,7 @@ const plan = {
   venue: "Kilimani",
   nightDate: "2026-12-04",
   questionSeconds: 30,
-  finalBonus: false,
+  finalBonus: false, checkinTone: "playful",
   status: "live",
   rounds: [
     {
@@ -18,7 +18,7 @@ const plan = {
       number: 1,
       topic: "Geography",
       plannedCount: 10,
-      aiNotes: "",
+      aiNotes: "", checkin: null,
       questions: [{ id: "q1", roundId: "r1", status: "approved", source: "manual", aiCheck: null, question: { type: "typeanswer", text: "Capital of Kenya?", answer: "Nairobi", alts: [] } }],
     },
   ],

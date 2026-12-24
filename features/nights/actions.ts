@@ -49,15 +49,15 @@ export async function createNight(previous: NewNightState, formData: FormData): 
 const nightIds = z.array(z.uuid()).min(1).max(500);
 
 /**
- * Deletes quiz nights and, with them, their rounds and questions (on delete cascade). The live night
- * is never deleted: end the game first. Copies of its questions used in other nights stay there.
+ * Deletes draft quiz nights and their rounds; approved questions stay in the library (database trigger).
+ * Played and imported nights are the record of what happened and are never deleted, nor is the live one.
  */
 export async function deleteNights(ids: string[]): Promise<ActionResult> {
   const parsed = nightIds.safeParse(ids);
   if (!parsed.success) return { error: "Those nights couldn’t be found. Reload the page and try again." };
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };
-  const { error } = await host.supabase.from("nights").delete().in("id", parsed.data).eq("org_id", host.orgId).neq("status", "live");
+  const { error } = await host.supabase.from("nights").delete().in("id", parsed.data).eq("org_id", host.orgId).eq("status", "draft");
   revalidatePath("/nights");
   revalidatePath("/questions");
   if (error) return { error: "The nights couldn’t be deleted. Try again." };

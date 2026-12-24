@@ -79,8 +79,10 @@ describe("LibraryFilters", () => {
     expect(replace).toHaveBeenCalledWith("/questions?q=x&topic=Music");
   });
 
-  it("sorts through the address", async () => {
+  it("sorts through the address, from inside the Filters button", async () => {
     render(<LibraryFilters filters={{}} topics={topics} total={3} counts={counts} />);
+    expect(screen.queryByRole("combobox", { name: "Sort" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /^Filters/ }));
     await userEvent.click(screen.getByRole("combobox", { name: "Sort" }));
     await userEvent.click(await screen.findByRole("option", { name: "Hardest" }));
     expect(replace).toHaveBeenLastCalledWith("/questions?sort=hardest");

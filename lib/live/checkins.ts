@@ -1,83 +1,73 @@
+import { z } from "zod";
+import { PLAYFUL_CHECKINS, WORKPLACE_CHECKINS } from "./checkinSets";
+
 /**
- * "How's it going?" between rounds: one light, Kenyan-flavoured check-in per break, with 4 answers.
- * Unscored, just for the room. A fixed set, shuffled per game, so a night never repeats one.
+ * "How's it going?" between rounds: one light check-in per break, with 4 answers. Unscored, just for
+ * the room. Each night picks a tone for the built-in set, or none, and can write its own for any round.
  */
+export const checkinSchema = z.object({
+  question: z.string().trim().min(1, "Write a question.").max(200, "Keep the question under 200 characters."),
+  answers: z.tuple([0, 1, 2, 3].map(() => z.string().trim().min(1, "Fill in all 4 answers.").max(80, "Keep each answer under 80 characters.")) as [z.ZodString, z.ZodString, z.ZodString, z.ZodString]),
+});
 export type Checkin = { question: string; answers: [string, string, string, string] };
 
-export const CHECKINS: Checkin[] = [
-  {
-    question: "How’s the quiz treating you so far?",
-    answers: ["Tuko sawa, we’re cruising", "Pole pole, we’re getting there", "Our brains are on Safaricom 3G", "We came for the chips, honestly"],
-  },
-  {
-    question: "Be honest: how did that last round go?",
-    answers: ["We ate and left no crumbs", "Hapo tulichanganyikiwa kidogo", "We guessed like it was KCPE multiple choice", "Next round is ours, sema amen"],
-  },
-  {
-    question: "Your team’s mood right now?",
-    answers: ["Confident like a matatu driver on Thika Road", "Calm like Sunday morning", "Stressed like end month", "Hungry. Bring the nyama choma"],
-  },
-  {
-    question: "How sure were you on your answers?",
-    answers: ["100%, put it on the news", "Asilimia hamsini, fifty-fifty", "We consulted the ancestors", "We just liked how it sounded"],
-  },
-  {
-    question: "Who’s carrying your team tonight?",
-    answers: ["The one who reads every headline", "The quiet one in the corner", "Google, if we’re honest… (we’re not)", "Nobody. We’re a democracy of confusion"],
-  },
-  {
-    question: "Rate the questions so far:",
-    answers: ["Easy like ugali and sukuma", "Spicy like pilipili", "Tough like Nairobi rent", "Who wrote these, an examiner?"],
-  },
-  {
-    question: "What’s your strategy for the next round?",
-    answers: ["Focus mode: phones down", "Trust the first answer", "Let the loudest person decide", "Pray and press submit"],
-  },
-  {
-    question: "How’s the team chemistry?",
-    answers: ["Tight like a harambee committee", "Some disagreements, but we move", "We’re arguing like a WhatsApp family group", "We’ve stopped talking to Kevin"],
-  },
-  {
-    question: "How are you feeling about the leaderboard?",
-    answers: ["Top spot, tunakuja na mbio", "Middle of the pack, chilling", "We’re at the bottom, but it’s a vibe", "Leaderboard? We don’t look"],
-  },
-  {
-    question: "That last round was…",
-    answers: ["Sweet like chai ya saa nne", "Okay-okay, nothing much", "Long like the queue at Huduma Centre", "Pure confusion, like a roundabout at rush hour"],
-  },
-  {
-    question: "Energy check! Where are you at?",
-    answers: ["Full charge, like a new phone", "Half battery, still going", "Low battery mode activated", "Need a mandazi to continue"],
-  },
-  {
-    question: "If your team were a matatu, which one?",
-    answers: ["The loud one with graffiti and music", "The clean, on-time one (rare)", "The one stuck at the stage waiting to fill up", "The one that took a shortcut and got lost"],
-  },
-];
+export const CHECKIN_TONES = ["playful", "workplace", "none"] as const;
+export type CheckinTone = (typeof CHECKIN_TONES)[number];
+export const isCheckinTone = (value: unknown): value is CheckinTone => CHECKIN_TONES.includes(value as CheckinTone);
 
-/** A stable shuffle of the check-ins for a game, from its id: the same on every screen, different per game. */
-function orderFor(gameId: string): number[] {
-  let seed = 0;
-  for (const character of gameId) seed = (seed * 31 + character.charCodeAt(0)) >>> 0;
-  const order = CHECKINS.map((_, index) => index);
+const SETS: Record<Exclude<CheckinTone, "none">, Checkin[]> = { playful: PLAYFUL_CHECKINS, workplace: WORKPLACE_CHECKINS };
+
+/** A stored check-in, or null when there's none or it isn't valid. */
+export function readCheckin(value: unknown): Checkin | null {
+  const parsed = checkinSchema.safeParse(value);
+  return parsed.success ? (parsed.data as Checkin) : null;
+}
+
+/** A stable shuffle of a set, from a seed: the same on every screen, different per night. */
+function orderFor(seed: string, size: number): number[] {
+  let state = 0;
+  for (const character of seed) state = (state * 31 + character.charCodeAt(0)) >>> 0;
+  const order = Array.from({ length: size }, (_, index) => index);
   for (let index = order.length - 1; index > 0; index--) {
-    seed = (seed * 1103515245 + 12345) >>> 0;
-    const other = seed % (index + 1);
+    state = (state * 1103515245 + 12345) >>> 0;
+    const other = state % (index + 1);
     [order[index], order[other]] = [order[other], order[index]];
   }
   return order;
 }
 
-/** The check-in for the break after a round: different for each break in a game (up to the set's size). */
+/** The built-in check-in for a break: different for each break of a night (up to the set's size). */
+export function builtInCheckin(tone: Exclude<CheckinTone, "none">, seed: string, roundIndex: number): Checkin {
+  const set = SETS[tone];
+  return set[orderFor(seed, set.length)[roundIndex % set.length]];
+}
+
+/**
+ * The check-in after each of a night's rounds, in order: the round's own when it has one, otherwise
+ * the tone's built-in one. All null when check-ins are off. Seeded by the night, so the night page's
+ * preview is what Go live freezes onto the game.
+ */
+export function nightCheckins(nightId: string, tone: CheckinTone, customs: (Checkin | null)[]): (Checkin | null)[] {
+  return customs.map((custom, index) => (tone === "none" ? null : (custom ?? builtInCheckin(tone, nightId, index))));
+}
+
+/** The check-in for a break of a game from before per-night check-ins: the playful set, seeded by the game. */
 export function checkinFor(gameId: string, roundNumber: number): Checkin {
-  const order = orderFor(gameId);
-  return CHECKINS[order[roundNumber % order.length]];
+  return builtInCheckin("playful", gameId, roundNumber);
+}
+
+/**
+ * The check-in for a game's break: its frozen list when it has one (null entry: none this break),
+ * otherwise the playful set as before.
+ */
+export function gameCheckin(game: { id: string; checkins?: unknown }, roundNumber: number): Checkin | null {
+  if (!Array.isArray(game.checkins)) return checkinFor(game.id, roundNumber);
+  return readCheckin(game.checkins[roundNumber]);
 }
 
 export type CheckinTally = { question: string; answers: { text: string; count: number }[] };
 
-/** The break's check-in with teams per answer (counts in answer order). */
-export function checkinTally(gameId: string, roundNumber: number, counts: number[]): CheckinTally {
-  const checkin = checkinFor(gameId, roundNumber);
+/** A break's check-in with teams per answer (counts in answer order). */
+export function checkinTally(checkin: Checkin, counts: number[]): CheckinTally {
   return { question: checkin.question, answers: checkin.answers.map((text, index) => ({ text, count: counts[index] ?? 0 })) };
 }

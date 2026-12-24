@@ -1,23 +1,18 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
-import { ArchiveIcon, ChevronDownIcon, MapPinIcon, PlusIcon, Trash2Icon, XIcon } from "@/components/icons";
+import { useMemo, useState } from "react";
+import { MapPinIcon, PlusIcon, Trash2Icon, XIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { ListPanel, ListPanelHeader, SelectAll } from "@/components/ui/layout/list-panel";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/layout/collapsible";
 import { ConfirmDialog } from "@/components/ui/dialogs/confirm-dialog";
-import { FormMessage } from "@/features/auth/form/FormMessage";
 import { EmptyState } from "@/components/ui/feedback/empty-state";
 import { PaginationFor, usePagination } from "@/components/ui/navigation/pagination";
 import { filterVenues, NO_VENUE_FILTERS, VenueFilters } from "./VenueFilters";
-import { archiveVenues, deleteVenues, restoreVenues } from "./actions";
-import { deleteBlocker } from "./VenueDeleteButton";
+import { deleteVenues } from "./actions";
 import type { VenueRow } from "./queries";
 import { VenueDialog } from "./VenueDialog";
 import { VenueItem } from "./VenueItems";
-
-export { deleteBlocker } from "./VenueDeleteButton";
 
 /** "Add venue", shown in the page header like every other page's main action. */
 export function AddVenueButton() {
@@ -43,49 +38,16 @@ const SELECT_ALL_FROM = 6;
 
 const venueCount = (count: number) => `${count} venue${count === 1 ? "" : "s"}`;
 
-/** Archive (or Restore, for archived ones) and Delete (after one confirmation) for the selected venues, then Clear. */
-function BulkActions({ venues, isArchived, onClear }: Readonly<{ venues: VenueRow[]; isArchived: boolean; onClear: () => void }>) {
+/** Delete (after one confirmation) for the selected venues, then Clear. */
+function BulkActions({ venues, onClear }: Readonly<{ venues: VenueRow[]; onClear: () => void }>) {
   const router = useRouter();
   const [isConfirming, setIsConfirming] = useState(false);
-  const [problem, setProblem] = useState("");
-  const [isRestoring, startRestore] = useTransition();
-  const archivable = venues.filter((venue) => venue.nightCount > 0 && !venue.isLive);
   const ids = venues.map((venue) => venue.id);
-  const inUse = venues.filter((venue) => deleteBlocker(venue)).length;
+  const kept = venues.filter((venue) => venue.isLive || venue.playedCount > 0).length;
   const count = venueCount(ids.length);
-  const done = (result: { error?: string }) => {
-    if (!result.error) {
-      onClear();
-      router.refresh();
-    }
-    return result;
-  };
-  const restore = () =>
-    startRestore(async () => {
-      const result = await restoreVenues(ids);
-      setProblem(result.error ?? "");
-      done(result);
-    });
-  const archive = () =>
-    startRestore(async () => {
-      const result = await archiveVenues(archivable.map((venue) => venue.id));
-      setProblem(result.error ?? "");
-      done(result);
-    });
   return (
     <>
       <div className="flex items-center gap-2">
-        {isArchived && (
-          <Button size="sm" variant="outline" disabled={isRestoring} onClick={restore}>
-            Restore
-          </Button>
-        )}
-        {!isArchived && archivable.length > 0 && (
-          <Button size="sm" variant="outline" disabled={isRestoring} onClick={archive}>
-            <ArchiveIcon aria-hidden />
-            Archive
-          </Button>
-        )}
         <Button size="sm" variant="destructive" onClick={() => setIsConfirming(true)}>
           <Trash2Icon aria-hidden />
           Delete
@@ -95,25 +57,27 @@ function BulkActions({ venues, isArchived, onClear }: Readonly<{ venues: VenueRo
           Clear
         </Button>
       </div>
-      {problem && <FormMessage>{problem}</FormMessage>}
       <ConfirmDialog
         open={isConfirming}
         onOpenChange={setIsConfirming}
         title={`Delete ${count}?`}
-        description={
-          inUse
-            ? `${venueCount(inUse)} ${inUse === 1 ? "is" : "are"} used by quiz nights, so ${inUse === 1 ? "it stays" : "they stay"}. The rest are deleted. You can’t undo this.`
-            : "No quiz night has used them, so nothing else changes. You can’t undo this."
-        }
+        description={`Nights planned here keep the venue name. ${kept ? `${venueCount(kept)} with live or played nights ${kept === 1 ? "stays" : "stay"}. ` : ""}You can’t undo this.`}
         confirmLabel={`Delete ${count}`}
-        onConfirm={async () => done(await deleteVenues(ids))}
+        onConfirm={async () => {
+          const result = await deleteVenues(ids);
+          if (!result.error) {
+            onClear();
+            router.refresh();
+          }
+          return result;
+        }}
       />
     </>
   );
 }
 
 /** Venues in one bordered list, like the Questions list: a header to select them all and act on them, then a row each. */
-function VenueTable({ venues, label, isArchived = false }: Readonly<{ venues: VenueRow[]; label: string; isArchived?: boolean }>) {
+function VenueTable({ venues, label }: Readonly<{ venues: VenueRow[]; label: string }>) {
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
   // Only venues still listed count, so a refresh never leaves hidden selections.
   const selected = venues.filter((venue) => selectedIds.has(venue.id));
@@ -128,13 +92,13 @@ function VenueTable({ venues, label, isArchived = false }: Readonly<{ venues: Ve
   const header = (
       <ListPanelHeader>
         <SelectAll
-          ariaLabel={`Select all ${isArchived ? "archived venues" : "venues"}`}
+          ariaLabel={"Select all venues"}
           text={selected.length ? `${selected.length} selected` : `Select all (${venues.length})`}
           checked={areAllSelected}
           indeterminate={!!selected.length && !areAllSelected}
           onCheckedChange={(checked) => setSelectedIds(new Set(checked ? venues.map((venue) => venue.id) : []))}
         />
-        {!!selected.length && <BulkActions venues={selected} isArchived={isArchived} onClear={() => setSelectedIds(new Set())} />}
+        {!!selected.length && <BulkActions venues={selected} onClear={() => setSelectedIds(new Set())} />}
       </ListPanelHeader>
   );
   const pager = usePagination(venues);
@@ -152,49 +116,28 @@ function VenueTable({ venues, label, isArchived = false }: Readonly<{ venues: Ve
   );
 }
 
-/** The organization's saved venues: add, edit, archive and delete (and restore archived ones). Archived ones wait in a collapsed section. */
+/** The organization's saved venues: add, edit and delete. */
 export function VenueList({ venues }: Readonly<{ venues: VenueRow[] }>) {
   const [filters, setFilters] = useState(NO_VENUE_FILTERS);
-  const active = useMemo(() => venues.filter((venue) => !venue.archivedAt), [venues]);
-  const archived = useMemo(() => venues.filter((venue) => venue.archivedAt), [venues]);
   // A new array only when the venues or filters change, so the pager keeps its page between renders.
-  const shown = useMemo(() => filterVenues(active, filters), [active, filters]);
+  const shown = useMemo(() => filterVenues(venues, filters), [venues, filters]);
+  if (!venues.length) {
+    // With nothing saved yet, the page header leaves Add venue out, so this is the only one.
+    return (
+      <EmptyState title="No venues yet" icon={MapPinIcon} teammates={[{ avatar: 0, colour: 2 }, { avatar: 6, colour: 5 }]} action={<AddVenueButton />} note="Setup step 1 of 4">
+        Save the places you host once, so questions don’t repeat there.
+      </EmptyState>
+    );
+  }
   return (
-    <div className="grid gap-6">
-      {active.length ? (
-        <div className="grid gap-3">
-          {active.length >= SELECT_ALL_FROM && <VenueFilters filters={filters} onChange={setFilters} />}
-          {shown.length ? (
-            <VenueTable venues={shown} label="Venues" />
-          ) : (
-            <p className="rounded-md border border-dashed border-ink-200 bg-ink-50 px-4 py-6 text-center text-ink-600">
-              No venues match. Try another name, or set Show to All venues.
-            </p>
-          )}
-        </div>
+    <div className="grid gap-3">
+      {venues.length >= SELECT_ALL_FROM && <VenueFilters filters={filters} onChange={setFilters} />}
+      {shown.length ? (
+        <VenueTable venues={shown} label="Venues" />
       ) : (
-        // With nothing saved yet, the page header leaves Add venue out, so this is the only one.
-        archived.length ? (
-          <EmptyState title="No active venues" icon={MapPinIcon}>
-            Restore one from Archived below, or add a new one.
-          </EmptyState>
-        ) : (
-          <EmptyState title="No venues yet" icon={MapPinIcon} teammates={[{ avatar: 0, colour: 2 }, { avatar: 6, colour: 5 }]} action={<AddVenueButton />} note="Setup step 1 of 4">
-            Save the places you host once, so questions don’t repeat there.
-          </EmptyState>
-        )
-      )}
-      {archived.length > 0 && (
-        <Collapsible className="grid gap-3">
-          <CollapsibleTrigger className="group flex w-fit cursor-pointer items-center gap-1.5 rounded-md py-1 font-display text-lg font-extrabold outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring)">
-            Archived ({archived.length})
-            <ChevronDownIcon aria-hidden className="size-4 transition-transform group-data-panel-open:rotate-180" />
-          </CollapsibleTrigger>
-          <CollapsibleContent className="grid gap-2">
-            <p className="text-sm text-ink-600">Hidden when you plan a night. Their past nights stay. Restore one to use it again.</p>
-            <VenueTable venues={archived} label="Archived venues" isArchived />
-          </CollapsibleContent>
-        </Collapsible>
+        <p className="rounded-md border border-dashed border-ink-200 bg-ink-50 px-4 py-6 text-center text-ink-600">
+          No venues match. Try another name, or open Filters and set Show to All venues.
+        </p>
       )}
     </div>
   );

@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { fromQuestionColumns, toQuestionColumns } from "@/lib/questions/storage";
 import { questionSchema } from "@/lib/questions/schema";
 import type { Question } from "@/lib/questions/types";
@@ -42,15 +41,4 @@ export async function updateAnswer(nightId: string, questionId: string, edited: 
   if (error) return { error: "The answer couldn’t be saved. Try again." };
   revalidatePath(`/nights/${nightId}`);
   return {};
-}
-
-export async function deletePastQuiz(nightId: string): Promise<{ error?: string }> {
-  const host = await getHost();
-  if (!host) return { error: SIGNED_OUT };
-  const { supabase } = host;
-  // Its questions go with it (on delete cascade).
-  const { error } = await supabase.from("nights").delete().eq("id", id.parse(nightId)).eq("status", "played");
-  if (error) return { error: "The quiz couldn’t be deleted. Try again." };
-  revalidatePath("/nights");
-  redirect("/nights");
 }

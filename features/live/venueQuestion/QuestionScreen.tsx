@@ -53,7 +53,18 @@ export function QuestionScreen({
           <QuestionClock secondsLeft={view.secondsLeft} questionId={`${question.number}:${question.text}`} total={view.questionSeconds} size="lg" className="ms-auto" />
         )}
       </div>
-      <h1 className={cn(big, "max-w-[40ch] text-[clamp(1.5rem,min(3.4vw,5.2vh),3.4rem)] text-pretty")}>
+      {/* Long questions step down a size, so the question and its choices fit a laptop as well as a venue TV. */}
+      <h1
+        className={cn(
+          big,
+          "max-w-[44ch] text-pretty",
+          question.text.length > 160
+            ? "text-[clamp(1.3rem,min(2.5vw,4vh),2.6rem)]"
+            : question.text.length > 90
+              ? "text-[clamp(1.4rem,min(2.9vw,4.6vh),3rem)]"
+              : "text-[clamp(1.5rem,min(3.4vw,5.2vh),3.4rem)]",
+        )}
+      >
         {question.text}
       </h1>
       {optionCounts && <AnswerBars counts={optionCounts} isPoll={question.type === "info"} />}
@@ -125,6 +136,8 @@ export function QuestionScreen({
         />
       )}
       {question.hasCheckin && <Hint>Answer the check-in on your phone</Hint>}
+      {/* Time's up stops the answers; the answer itself waits for the host. */}
+      {stage === "open" && view.secondsLeft === 0 && question.type !== "info" && <Hint>Time’s up! The answer is coming…</Hint>}
       {stage === "revealing" && <AnswerDrumroll />}
       {question.answer && isRevealed && (
         <div

@@ -13,19 +13,36 @@ import { type GameAnswer, type GameDispute, type GameTeam, type HostGame, type R
 
 export * from "./hostGameTypes";
 
-/** The organization's running game, with everything the host and venue screen show. */
-export async function getRunningGame(): Promise<HostGame | null> {
+/** How long the venue screen keeps showing the winner of a night that has just ended. */
+const WINNER_ON_SCREEN_HOURS = 3;
+
+/**
+ * The organization's running game, with everything the host and venue screen show. With
+ * `recentWinner`, a night that ended on its winner's reveal in the last few hours counts too,
+ * so the venue screen keeps the winner up after the quiz closes.
+ */
+export async function getRunningGame({ recentWinner = false }: { recentWinner?: boolean } = {}): Promise<HostGame | null> {
   await connection();
   const host = await getHost();
   if (!host) return null;
   const { supabase } = host;
 
-  const { data: game } = await supabase
-    .from("games")
-    .select("id, night_id, pin, phase, current_round, shown, marked_rounds, reveal_step, max_teams, players_per_team, question_seconds, extra_seconds, revealed_at, leaderboard_shown, nights!games_night_id_org_id_fkey(title, venue)")
-    .eq("org_id", host.orgId)
-    .neq("phase", "closed")
-    .maybeSingle();
+  const columns = "id, night_id, pin, phase, current_round, shown, marked_rounds, reveal_step, max_teams, players_per_team, question_seconds, extra_seconds, revealed_at, leaderboard_shown, checkins, nights!games_night_id_org_id_fkey(title, venue)";
+  const { data: running } = await supabase.from("games").select(columns).eq("org_id", host.orgId).neq("phase", "closed").maybeSingle();
+  const { data: ended } =
+    running || !recentWinner
+      ? { data: null }
+      : await supabase
+          .from("games")
+          .select(columns)
+          .eq("org_id", host.orgId)
+          .eq("phase", "closed")
+          .eq("reveal_step", 1)
+          .gte("closed_at", new Date(Date.now() - WINNER_ON_SCREEN_HOURS * 3_600_000).toISOString())
+          .order("closed_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+  const game = running ?? ended;
   if (!game) return null;
 
   const [{ data: slots }, { data: teams }, answers, { data: disputes }, { data: votes }] = await Promise.all([
@@ -101,6 +118,7 @@ export async function getRunningGame(): Promise<HostGame | null> {
     teams: gameTeams,
     answers: gameAnswers,
     leaderboardShown: game.leaderboard_shown,
+    checkins: game.checkins,
     checkinCounts: [0, 1, 2, 3].map((choice) => (votes ?? []).filter((vote) => vote.choice === choice).length),
     leaderboard: leaderboard(standingsNow, standings(gameTeams, marks, scoredBefore)),
     disputes: (disputes ?? []).map((dispute) => ({

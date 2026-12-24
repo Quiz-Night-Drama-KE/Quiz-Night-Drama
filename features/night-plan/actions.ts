@@ -45,8 +45,8 @@ export async function updateNight(nightId: string, previous: NewNightState, form
 export async function deleteNight(nightId: string): Promise<ActionResult> {
   const host = await signedInHost();
   if (!host) return { error: SIGNED_OUT };
-  // Rounds and questions go with it (on delete cascade).
-  const { error } = await host.supabase.from("nights").delete().eq("id", id.parse(nightId));
+  // Rounds and unapproved questions go with it; a draft night's approved questions stay in the library (database trigger).
+  const { error } = await host.supabase.from("nights").delete().eq("id", id.parse(nightId)).eq("status", "draft");
   if (error) return { error: "The quiz night couldn’t be deleted. Try again." };
   revalidatePath("/nights");
   redirect("/nights");
@@ -112,7 +112,7 @@ export async function updateRound(nightId: string, roundId: string, previous: Ro
 export async function removeRound(nightId: string, roundId: string): Promise<ActionResult> {
   const host = await signedInHost();
   if (!host) return { error: SIGNED_OUT };
-  // Its questions go with it (on delete cascade).
+  // Unapproved questions go with it; approved ones stay in the library (database trigger).
   const { error } = await host.supabase.from("rounds").delete().eq("id", id.parse(roundId)).eq("night_id", id.parse(nightId));
   if (error) return { error: "The round couldn’t be removed. Try again." };
   refresh(nightId);
@@ -126,18 +126,6 @@ export async function reorderRounds(nightId: string, roundIds: string[]): Promis
   const host = await signedInHost();
   if (!host) return { error: SIGNED_OUT };
   const { error } = await host.supabase.rpc("reorder_rounds", { target_night_id: parsed.data.nightId, ordered_round_ids: parsed.data.roundIds });
-  if (error) return { error: "The new order couldn’t be saved. Reload the page and try again." };
-  refresh(parsed.data.nightId);
-  return {};
-}
-
-/** Saves a round's question order after the host drags questions around. */
-export async function reorderQuestions(nightId: string, roundId: string, questionIds: string[]): Promise<ActionResult> {
-  const parsed = z.object({ nightId: id, roundId: id, questionIds: z.array(id).min(1).max(50) }).safeParse({ nightId, roundId, questionIds });
-  if (!parsed.success) return { error: "That order isn’t valid." };
-  const host = await signedInHost();
-  if (!host) return { error: SIGNED_OUT };
-  const { error } = await host.supabase.rpc("reorder_questions", { target_round_id: parsed.data.roundId, ordered_question_ids: parsed.data.questionIds });
   if (error) return { error: "The new order couldn’t be saved. Reload the page and try again." };
   refresh(parsed.data.nightId);
   return {};

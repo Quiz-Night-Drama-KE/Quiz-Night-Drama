@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import {
   ChevronDownIcon,
   DownloadIcon,
@@ -15,13 +14,12 @@ import { ConfirmDialog } from "@/components/ui/dialogs/confirm-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/popovers/dropdown-menu";
 import { deleteNights } from "../actions";
 import { ExportInfo } from "./ExportInfo";
-import { exportNightResults } from "./exportActions";
-import { type ExportFormat, saveResults } from "./exportFiles";
+import { ExportChoices } from "./ExportChoices";
+import { useResultsExport } from "./useResultsExport";
 
 /** The most nights one export takes; the server action checks the same limit. */
 export const MAX_EXPORT_NIGHTS = 50;
@@ -38,7 +36,7 @@ type NightExportBarProps = {
 
 /**
  * The header of the nights list, like the Questions list's: "Select all" ticks every past night that matches
- * (on every page), then, once one is ticked, how many are chosen with Export (Excel or CSV) and Clear.
+ * (on every page), then, once one is ticked, how many are chosen with Export and Clear.
  */
 export function NightExportBar({
   selectableIds,
@@ -47,10 +45,12 @@ export function NightExportBar({
   onSelectAll,
   onClear,
 }: Readonly<NightExportBarProps>) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
   const router = useRouter();
+  const { busy, error, exportAs } = useResultsExport(exportableIds);
   const count = selectedIds.length;
+  // Only drafts can be deleted: played and imported nights are the record of what happened.
+  const deletableIds = selectedIds.filter((nightId) => !exportableIds.includes(nightId));
+  const deleteCount = deletableIds.length;
   const exportCount = exportableIds.length;
   const shownSelected = selectableIds.filter((nightId) =>
     selectedIds.includes(nightId),
@@ -58,23 +58,6 @@ export function NightExportBar({
   const allShown =
     selectableIds.length > 0 && shownSelected === selectableIds.length;
   const tooMany = exportCount > MAX_EXPORT_NIGHTS;
-
-  async function exportAs(format: ExportFormat) {
-    setBusy(true);
-    setError("");
-    try {
-      const result = await exportNightResults(exportableIds);
-      if (result.error || !result.sheets)
-        setError(
-          result.error ?? "The results couldn’t be exported. Try again.",
-        );
-      else await saveResults(result.sheets, format);
-    } catch {
-      setError("The results couldn’t be exported. Try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
 
   const problem = tooMany
     ? `Export up to ${MAX_EXPORT_NIGHTS} nights at a time. Untick ${exportCount - MAX_EXPORT_NIGHTS} to continue.`
@@ -106,40 +89,31 @@ export function NightExportBar({
                 {busy ? "Exporting" : "Export"}
                 <ChevronDownIcon aria-hidden />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-60">
-                <DropdownMenuItem
-                  onClick={() => exportAs("xlsx")}
-                  className="min-h-10 pointer-coarse:min-h-11"
-                >
-                  Export as Excel
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => exportAs("csv")}
-                  className="min-h-10 pointer-coarse:min-h-11"
-                >
-                  Export as CSV
-                </DropdownMenuItem>
+              <DropdownMenuContent align="end" className="w-64">
+                <ExportChoices onChoose={exportAs} />
               </DropdownMenuContent>
             </DropdownMenu>
-            <ConfirmDialog
-              trigger={
-                <Button size="sm" variant="outline" className="text-danger" disabled={busy}>
-                  <Trash2Icon aria-hidden />
-                  Delete
-                </Button>
-              }
-              title={`Delete ${count} night${count === 1 ? "" : "s"}?`}
-              description="This removes the nights with their rounds, questions and results. You can’t undo this."
-              confirmLabel={`Delete ${count} night${count === 1 ? "" : "s"}`}
-              onConfirm={async () => {
-                const result = await deleteNights(selectedIds);
-                if (!result.error) {
-                  onClear();
-                  router.refresh();
+            {deleteCount > 0 && (
+              <ConfirmDialog
+                trigger={
+                  <Button size="sm" variant="outline" className="text-danger" disabled={busy}>
+                    <Trash2Icon aria-hidden />
+                    Delete
+                  </Button>
                 }
-                return result;
-              }}
-            />
+                title={`Delete ${deleteCount} draft night${deleteCount === 1 ? "" : "s"}?`}
+                description={`This removes the drafts and their rounds. Approved questions stay in your library${deleteCount < count ? ", and played nights stay as they are" : ""}. You can’t undo this.`}
+                confirmLabel={`Delete ${deleteCount} draft${deleteCount === 1 ? "" : "s"}`}
+                onConfirm={async () => {
+                  const result = await deleteNights(deletableIds);
+                  if (!result.error) {
+                    onClear();
+                    router.refresh();
+                  }
+                  return result;
+                }}
+              />
+            )}
             <Button size="sm" variant="ghost" onClick={onClear} disabled={busy}>
               <XIcon aria-hidden />
               Clear

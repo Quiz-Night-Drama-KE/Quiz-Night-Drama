@@ -141,6 +141,7 @@ export async function submitCheckin(choice: number): Promise<PlayResult> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("submit_checkin", { team_token: token, picked: choice });
   if (error?.code === "TNP10") return { error: "Slow down a moment, then try again." };
+  if (error?.code === "TNP11") return { error: "Your team has already answered." };
   if (error) return { error: error.code === "TNP06" ? "The check-in has closed." : "Your answer couldn’t be sent. Try again." };
   return {};
 }

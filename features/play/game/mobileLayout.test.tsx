@@ -6,12 +6,13 @@ import { TextAnswer } from "../answers/TextAnswer";
 
 /** Phone layout guarantees for the answer controls: nothing overflows a 320px screen. */
 describe("answer controls on small phones", () => {
-  it("stacks the typed answer and Submit under 400px, so the box keeps its width", () => {
+  it("stacks the typed answer above a full-width Lock it in, so the box keeps its width", () => {
     const question = { number: 1, type: "typeanswer", text: "Capital?" } as unknown as CurrentQuestion;
     render(<TextAnswer question={question} onSave={vi.fn()} />);
-    const submit = screen.getByRole("button", { name: "Submit answer" });
-    expect(submit.closest("form")).toHaveClass("grid", "min-[400px]:flex");
-    expect(submit).toHaveClass("w-full", "min-[400px]:w-auto");
+    const submit = screen.getByRole("button", { name: "Lock it in" });
+    expect(submit.closest("form")).toHaveClass("grid");
+    expect(submit.closest("form")).not.toHaveClass("min-[400px]:flex");
+    expect(submit).toHaveClass("w-full");
   });
 
   it("wraps long reorder items instead of pushing the drag handle off screen", () => {

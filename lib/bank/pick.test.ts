@@ -3,7 +3,7 @@ import { type BankQuestion, pickQuestions } from "./pick";
 
 const question = (
   id: string,
-  nightId: string,
+  nightId: string | null,
   text: string,
   lastUsedOn: string | null = null,
 ): BankQuestion => ({ id, nightId, text, lastUsedOn });
@@ -31,6 +31,19 @@ const bank = [
 ];
 
 describe("pickQuestions", () => {
+  it("spreads questions kept outside any night as if they came from one night", () => {
+    const kept = [
+      question("k1", null, "Which ocean borders Kenya?"),
+      question("k2", null, "What is Kenya's currency?"),
+      question("k3", null, "Which city is Kenya's main port?"),
+      question("k4", null, "What colour is the middle stripe of Kenya's flag?"),
+      question("d1", "night-d", "Which animal is on Kenya's coat of arms?"),
+    ];
+    const picked = pickQuestions(kept, 4, { maxPerNight: 3, random: seeded(3) });
+    expect(picked).toHaveLength(4);
+    expect(picked.map((entry) => entry.id)).toContain("d1");
+  });
+
   it("picks the number asked for when the bank allows", () => {
     expect(pickQuestions(bank, 5, { random: seeded(1) })).toHaveLength(5);
   });

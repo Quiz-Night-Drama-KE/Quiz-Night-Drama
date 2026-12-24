@@ -15,7 +15,7 @@ export type SoundSnapshot = {
   teamCount: number;
   /** Which question is on screen, or null. */
   questionKey: string | null;
-  /** The open question's answer is on screen (time is up, or the host closed it early). */
+  /** The host has revealed the open question's answer, or a marked round's results: both get the drumroll. */
   isAnswerShown: boolean;
   /** The podium place revealed (1 to 3), or null. */
   revealPlace: number | null;
@@ -27,7 +27,7 @@ export function soundSnapshot(view: VenueView | null | undefined): SoundSnapshot
     gameId: view.gameId,
     teamCount: view.teams.length,
     questionKey: view.question ? `${view.question.number}:${view.question.text}` : null,
-    isAnswerShown: !!(view.question?.answer || view.question?.answerOrder),
+    isAnswerShown: !!(view.question?.answer || view.question?.answerOrder) || view.resultsShown,
     revealPlace: view.reveal?.place ?? null,
   };
 }
@@ -42,7 +42,7 @@ export function cuesForChange(previous: SoundSnapshot | null, next: SoundSnapsho
   if (next.teamCount > previous.teamCount) cues.push("pop");
   if (next.questionKey !== null && next.questionKey !== previous.questionKey) cues.push("newQuestion");
   if (next.isAnswerShown && !previous.isAnswerShown) cues.push("answer");
-  if (next.revealPlace !== null && next.revealPlace !== previous.revealPlace) cues.push("reveal");
+  if (next.revealPlace !== null && next.revealPlace !== previous.revealPlace) cues.push(`reveal${next.revealPlace as 1 | 2 | 3}`);
   return cues;
 }
 
