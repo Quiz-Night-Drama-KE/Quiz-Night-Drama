@@ -59,7 +59,7 @@ export function RoundActions({
   const [isRemoving, setIsRemoving] = useState(false);
   const menuRef = useRef<HTMLButtonElement>(null);
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2 max-[640px]:w-full">
       {/* One way in: Add questions, then how. While AI writes, the button shows its progress. */}
       {left > 0 && (
         <BankDialog
@@ -124,6 +124,7 @@ export function RoundActions({
               variant="ghost"
               size="icon-sm"
               aria-label={`More actions for round ${roundNumber}`}
+              className="max-[640px]:ms-auto"
             />
           }
         >

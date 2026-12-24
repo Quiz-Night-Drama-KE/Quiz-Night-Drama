@@ -47,7 +47,8 @@ export function RoundCard({
   const toReview = round.questions.filter((item) => item.status === "pending").length;
   return (
     <div className="rounded-md border border-ink-200 bg-white">
-      <div className="flex flex-wrap items-center gap-3 py-3 pr-4 pl-2">
+      {/* On phones the buttons drop to their own row, so the topic and count keep the full width. */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 pr-4 pl-2">
         {roundHandle}
         <span
           aria-hidden
@@ -56,11 +57,11 @@ export function RoundCard({
           {roundNumber}
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="font-bold">
+          <h3 className="font-bold break-words">
             <span className="sr-only">Round {roundNumber}: </span>
             {round.topic}
           </h3>
-          <p className="text-sm text-ink-600">
+          <p className="text-sm whitespace-nowrap text-ink-600 tabular-nums">
             {have} of {round.plannedCount} question
             {round.plannedCount === 1 ? "" : "s"}
           </p>
@@ -73,6 +74,7 @@ export function RoundCard({
             />
           )}
         </div>
+        <div className="max-[640px]:basis-full max-[640px]:ps-2">
         <RoundActions
           nightId={nightId}
           round={round}
@@ -84,6 +86,7 @@ export function RoundCard({
           onAddQuestion={onAddQuestion}
           otherTopics={otherTopics}
         />
+        </div>
       </div>
       {toReview > 0 && (
         // Only this round's waiting questions: each round shows its own count.

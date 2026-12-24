@@ -33,8 +33,8 @@ type Props = {
 };
 
 /**
- * Search and filters for Nights, laid out like Questions: search stays in view, venue and dates sit
- * behind one Filters button that shows how many are on, then the Cards / List switch.
+ * Search and filters for Nights, laid out like Questions: search stays in view; venue, dates and the
+ * List / Cards switch sit behind one Filters button that shows how many filters are on.
  */
 export function NightFilters({ nights, filters, onChange, shownCount }: Readonly<Props>) {
   const [view, setView] = useViewMode("plan");
@@ -53,15 +53,16 @@ export function NightFilters({ nights, filters, onChange, shownCount }: Readonly
               <span className="text-sm font-bold">Date</span>
               <DateRangePicker label="Date" value={filters.dates} years={years} onValueChange={(dates) => onChange({ ...filters, dates })} />
             </div>
+            <div className="grid justify-items-start gap-1">
+              <span className="text-sm font-bold">Show as</span>
+              <ViewToggle value={view} onChange={setView} label="Show nights as" />
+            </div>
             {isFiltered && (
               <Button variant="outline" size="sm" onClick={() => onChange(NO_NIGHT_FILTERS)}>
                 Clear filters
               </Button>
             )}
         </FiltersPopover>
-        <div className="mb-(--lift) shrink-0">
-          <ViewToggle value={view} onChange={setView} label="Show nights as" />
-        </div>
       </div>
       <p role="status" className="text-sm text-ink-600">
         {shownCount} night{shownCount === 1 ? "" : "s"}
