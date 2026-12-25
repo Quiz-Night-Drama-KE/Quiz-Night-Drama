@@ -31,6 +31,12 @@ describe("approveQuestions", () => {
     expect((await approveQuestions(NIGHT, [QUESTION])).error).toContain("signed out");
   });
 
+  it("returns an error for a malformed night id instead of throwing", async () => {
+    const fake = signIn();
+    expect((await approveQuestions("not-a-uuid", [QUESTION])).error).toContain("couldn’t be found");
+    expect(fake.queries).toHaveLength(0);
+  });
+
   it("approves only pending questions of that night", async () => {
     const fake = signIn();
     expect(await approveQuestions(NIGHT, [QUESTION])).toEqual({});

@@ -19,17 +19,19 @@ export async function approveQuestions(
 ): Promise<ActionResult> {
   const ids = z.array(id).min(1).safeParse(questionIds);
   if (!ids.success) return { error: "Choose a question to approve." };
+  const night = id.safeParse(nightId);
+  if (!night.success) return { error: "This quiz night couldn’t be found." };
   const host = await signedInHost();
   if (!host) return { error: SIGNED_OUT };
   const { error } = await host.supabase
     .from("questions")
     .update({ status: "approved" })
     .in("id", ids.data)
-    .eq("night_id", id.parse(nightId))
+    .eq("night_id", night.data)
     .eq("status", "pending");
   if (error)
     return { error: "Those questions couldn’t be approved. Try again." };
-  refresh(nightId);
+  refresh(night.data);
   return {};
 }
 
