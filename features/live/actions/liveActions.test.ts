@@ -602,11 +602,11 @@ describe("closeGame", () => {
 
   it("explains each refusal from the database", async () => {
     const { rpc } = signIn();
-    rpc.mockResolvedValueOnce({ data: null, error: { code: "TNC02" } });
+    rpc.mockResolvedValueOnce({ data: null, error: { code: "TNC02", message: "refused" } });
     expect(await closeGame(GAME)).toEqual({ error: "Finish the quiz before closing the night." });
-    rpc.mockResolvedValueOnce({ data: null, error: { code: "TNC03" } });
+    rpc.mockResolvedValueOnce({ data: null, error: { code: "TNC03", message: "refused" } });
     expect(await closeGame(GAME)).toEqual({ error: "Settle every flagged mark before closing the night." });
-    rpc.mockResolvedValueOnce({ data: null, error: { code: "TNC01" } });
+    rpc.mockResolvedValueOnce({ data: null, error: { code: "TNC01", message: "refused" } });
     expect(await closeGame(GAME)).toEqual({ error: "That game isn’t running." });
   });
 
