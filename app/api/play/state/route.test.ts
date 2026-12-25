@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 const loadPlayerState = vi.fn();
-vi.mock("@/features/play/join/session", () => ({ loadPlayerState: () => loadPlayerState() }));
+class PlayerThrottledError extends Error {}
+vi.mock("@/features/play/join/session", () => ({ loadPlayerState: () => loadPlayerState(), PlayerThrottledError }));
 
 async function get() {
   const { GET } = await import("./route");
@@ -23,5 +24,15 @@ describe("GET /api/play/state", () => {
     });
     const response = await get();
     expect(response.status).toBe(503);
+  });
+
+  it("answers 429 with a friendly message when the phone asked too often", async () => {
+    loadPlayerState.mockImplementation(async () => {
+      throw new PlayerThrottledError("Slow down a moment, then try again.");
+    });
+    const response = await get();
+    expect(response.status).toBe(429);
+    expect(response.headers.get("Retry-After")).toBe("10");
+    expect(await response.json()).toEqual({ error: "slow_down", message: "Slow down a moment, then try again." });
   });
 });

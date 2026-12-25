@@ -8,7 +8,7 @@ vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ rpc }) })
 const buildPlayerView = vi.fn();
 vi.mock("@/lib/live/playerView", () => ({ buildPlayerView: (raw: unknown) => buildPlayerView(raw) }));
 
-const { loadPlayerState, loadPlayerView } = await import("./session");
+const { loadPlayerState, loadPlayerView, PlayerThrottledError } = await import("./session");
 
 describe("loadPlayerState", () => {
   beforeEach(() => {
@@ -52,5 +52,29 @@ describe("loadPlayerState", () => {
     expect(await loadPlayerView()).toBeNull();
     expect(consoleError).toHaveBeenCalledWith("Couldn't load player view", "500", "down");
     consoleError.mockClear();
+  });
+
+  it("reports a throttled read as such, without logging the team's token or treating the game as ended", async () => {
+    cookieValue.mockReturnValue("token");
+    rpc.mockResolvedValue({ data: null, error: { code: "TNP12", message: "Slow down a moment, then try again." } });
+    await expect(loadPlayerState()).rejects.toBeInstanceOf(PlayerThrottledError);
+    expect(buildPlayerView).not.toHaveBeenCalled();
+  });
+
+  it("doesn't fall back to the built-in check-in when reading the frozen one fails", async () => {
+    cookieValue.mockReturnValue("token");
+    buildPlayerView.mockReturnValue({ gameId: "g", phase: "marking", checkin: { builtIn: true } });
+    rpc.mockImplementation(async (name: string) =>
+      name === "player_checkin" ? { data: null, error: { code: "TNP12", message: "x" } } : { data: { raw: true }, error: null });
+    await expect(loadPlayerState()).rejects.toBeInstanceOf(PlayerThrottledError);
+  });
+
+  it("asks for the check-in once per refresh during a check-in break", async () => {
+    cookieValue.mockReturnValue("token");
+    buildPlayerView.mockReturnValue({ gameId: "g", phase: "marking", checkin: null });
+    rpc.mockImplementation(async (name: string) =>
+      name === "player_checkin" ? { data: { isFrozen: false, checkin: null }, error: null } : { data: { raw: true }, error: null });
+    await loadPlayerState();
+    expect(rpc.mock.calls.filter(([name]) => name === "player_checkin")).toHaveLength(1);
   });
 });

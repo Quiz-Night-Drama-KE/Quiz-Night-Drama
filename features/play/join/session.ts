@@ -31,9 +31,18 @@ export type PlayerState =
   | { status: "ended"; view?: PlayerView }
   | { status: "playing"; view: PlayerView };
 
+/** The database refused a read because this phone asked too often (error TNP12). It passes on by itself. */
+export class PlayerThrottledError extends Error {
+  constructor() {
+    super("Slow down a moment, then try again.");
+  }
+}
+
 /** This break's check-in from the game's frozen list; an older game keeps the built-in one. */
 async function nightCheckin(supabase: Awaited<ReturnType<typeof createClient>>, token: string, builtIn: Checkin | null): Promise<Checkin | null> {
-  const { data } = await supabase.rpc("player_checkin", { team_token: token });
+  const { data, error } = await supabase.rpc("player_checkin", { team_token: token });
+  // Don't fall back to the built-in check-in on an error: it could differ from what the host froze.
+  if (error) throw error.code === "TNP12" ? new PlayerThrottledError() : new Error("Couldn't load the check-in");
   const parsed = z.object({ isFrozen: z.boolean(), checkin: z.unknown() }).safeParse(data);
   if (!parsed.success || !parsed.data.isFrozen) return builtIn;
   return readCheckin(parsed.data.checkin);
@@ -45,6 +54,7 @@ export async function loadPlayerState(): Promise<PlayerState> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("player_game_data", { team_token: token });
   if (error) {
+    if (error.code === "TNP12") throw new PlayerThrottledError();
     console.error("Couldn't load player view", error.code, error.message);
     throw new Error("Couldn't load player view");
   }
