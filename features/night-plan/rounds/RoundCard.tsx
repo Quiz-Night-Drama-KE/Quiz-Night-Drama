@@ -57,7 +57,7 @@ export function RoundCard({
           {roundNumber}
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="font-bold break-words">
+          <h3 className="font-bold wrap-break-word">
             <span className="sr-only">Round {roundNumber}: </span>
             {round.topic}
           </h3>

@@ -34,7 +34,7 @@ export function VenueItem({ venue, isSelected, onSelectedChange }: Readonly<Prop
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const canDelete = !venue.isLive && venue.playedCount === 0;
-    
+
   /** Focus returns to the menu button first, so closing the dialog doesn't land on an item that has gone. */
   const askDelete = () => {
     triggerRef.current?.focus();
@@ -49,7 +49,7 @@ export function VenueItem({ venue, isSelected, onSelectedChange }: Readonly<Prop
           <div className="flex items-center gap-3">
             <Checkbox checked={isSelected} onCheckedChange={onSelectedChange} aria-label={`Select ${venue.name}`} />
             <div className="grid min-w-0 flex-1 gap-0.5">
-              <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold break-words">
+              <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold wrap-break-word">
                 {venue.isLive ? (
                   venue.name
                 ) : (

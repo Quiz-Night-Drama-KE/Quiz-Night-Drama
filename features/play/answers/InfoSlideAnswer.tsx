@@ -16,7 +16,7 @@ export function InfoSlideAnswer({ question, onSave, disabled = false }: Readonly
         <div className="grid gap-2">
           {question.checkinOptions.map((option) => (
             <Toggle key={option} variant="option" size="lg" disabled={disabled || !!saved} pressed={saved === option} onPressedChange={() => onSave(option)} className="data-pressed:bg-type-info-bg data-pressed:text-type-info-fg data-pressed:disabled:opacity-100">
-              <span className="min-w-0 break-words">{option}</span>
+              <span className="min-w-0 wrap-break-word">{option}</span>
             </Toggle>
           ))}
           {saved && <p className="text-sm text-ink-600">Locked in. Thanks!</p>}

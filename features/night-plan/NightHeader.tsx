@@ -39,7 +39,7 @@ export function NightHeader({ plan, venues }: Readonly<NightHeaderProps>) {
         Nights
       </Link>
       <div className="col-span-2 row-start-2 grid min-w-0 gap-1.5 min-[641px]:col-span-1">
-        <h1 className="font-display text-[1.65rem] leading-tight font-extrabold tracking-[-0.01em] break-words min-[860px]:text-[2rem]">{plan.title}</h1>
+        <h1 className="font-display text-[1.65rem] leading-tight font-extrabold tracking-[-0.01em] wrap-break-word min-[860px]:text-[2rem]">{plan.title}</h1>
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-ink-600">
           <span className="flex items-center gap-1.5">
             <CalendarIcon aria-hidden className="size-4" />

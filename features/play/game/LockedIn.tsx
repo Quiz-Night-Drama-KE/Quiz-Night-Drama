@@ -23,7 +23,7 @@ function AnswerChips({ question, answer }: Readonly<Props>) {
             ) : (
               <span aria-hidden className="ms-2" />
             )}
-            <span className="min-w-0 break-words">
+            <span className="min-w-0 wrap-break-word">
               {index >= 0 && <span className="sr-only">{LETTERS[index]}. </span>}
               {part}
             </span>

@@ -19,7 +19,7 @@ describe("answer controls on small phones", () => {
     const question = { number: 2, type: "reorder", text: "Oldest first", items: ["The Treaty of Westphalia signed in Münster", "B"] } as unknown as CurrentQuestion;
     render(<ReorderAnswer question={question} onSave={vi.fn()} />);
     const item = screen.getByText("The Treaty of Westphalia signed in Münster");
-    expect(item).toHaveClass("min-w-0", "break-words");
+    expect(item).toHaveClass("min-w-0", "wrap-break-word");
     expect(item.parentElement).toHaveClass("min-w-0");
   });
 });

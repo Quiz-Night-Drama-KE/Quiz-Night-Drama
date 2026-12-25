@@ -74,13 +74,13 @@ export function QuestionDetailsDialog({ item, open, onOpenChange }: Readonly<Det
       <DialogContent>
         <div className="grid gap-1">
           <DialogTitle>Question details</DialogTitle>
-          <DialogDescription className="line-clamp-2 break-words">{item.text}</DialogDescription>
+          <DialogDescription className="line-clamp-2 wrap-break-word">{item.text}</DialogDescription>
         </div>
         <dl className="grid gap-3">
           {facts.map(([label, value]) => (
             <div key={label} className="grid min-w-0 gap-0.5">
               <dt className="text-sm font-bold text-ink-600">{label}</dt>
-              <dd className="min-w-0 break-words">{value}</dd>
+              <dd className="min-w-0 wrap-break-word">{value}</dd>
             </div>
           ))}
         </dl>

@@ -72,7 +72,7 @@ export function QuestionCard({ question, isNewest, isOpen, clock, status, onSave
         </div>
       )}
       {question.isBonus && <DoublePoints />}
-      <p className={cn(display, "text-[1.6rem] break-words text-ink-900")}>
+      <p className={cn(display, "text-[1.6rem] wrap-break-word text-ink-900")}>
         {question.number ? `${question.number}. ` : ""}
         {question.text}
       </p>

@@ -21,7 +21,7 @@ function Option({ index, option, isChosen, disabled, onToggle }: Readonly<Option
       className={cn("gap-3 ps-2", optionTone(index).row, isChosen && "motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-200")}
     >
       <OptionTile index={index} />
-      <span className="min-w-0 flex-1 break-words">{option}</span>
+      <span className="min-w-0 flex-1 wrap-break-word">{option}</span>
       {isChosen && <CheckIcon aria-hidden className="size-6" />}
     </Toggle>
   );

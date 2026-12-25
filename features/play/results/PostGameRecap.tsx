@@ -25,7 +25,7 @@ export function PostGameRecap({ view }: Readonly<{ view: PlayerView }>) {
           <li key={round.number}>
             <details className="rounded-md border border-ink-200 bg-white">
               <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 p-3 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring)">
-                <span className="min-w-0 break-words">
+                <span className="min-w-0 wrap-break-word">
                   Round {round.number + 1}
                   {round.topic && `: ${round.topic}`}
                 </span>
@@ -42,11 +42,11 @@ export function PostGameRecap({ view }: Readonly<{ view: PlayerView }>) {
                     <dl className="grid gap-2 text-sm min-[380px]:grid-cols-2">
                       <div className="min-w-0">
                         <dt className="text-ink-600">Your answer</dt>
-                        <dd className="break-words font-semibold"><AnswerText text={question.myAnswer} /></dd>
+                        <dd className="wrap-break-word font-semibold"><AnswerText text={question.myAnswer} /></dd>
                       </div>
                       <div className="min-w-0">
                         <dt className="text-ink-600">Correct answer</dt>
-                        <dd className="break-words font-semibold">
+                        <dd className="wrap-break-word font-semibold">
                           {question.correctAnswer ? <AnswerText text={question.correctAnswer} /> : "Not available"}
                         </dd>
                       </div>

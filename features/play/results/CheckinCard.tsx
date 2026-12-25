@@ -62,7 +62,7 @@ export function CheckinCard({ checkin, choice, refresh }: Readonly<Props>) {
               )}
             >
               <OptionTile index={index} />
-              <span className="min-w-0 flex-1 break-words">{answer}</span>
+              <span className="min-w-0 flex-1 wrap-break-word">{answer}</span>
               {isPicked && (isSaving ? <LoaderCircleIcon aria-hidden className="size-6 motion-safe:animate-spin" /> : <CheckIcon aria-hidden className="size-6" />)}
             </Toggle>
           );

@@ -21,7 +21,7 @@ export function OrderedAnswer({ items, className }: Readonly<{ items: string[]; 
           <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-ink-900 text-xs font-bold text-white tabular-nums">
             {index + 1}
           </span>
-          <span className="min-w-0 break-words rounded-md border border-ink-200 bg-white px-2.5 py-1 text-[0.95rem] font-semibold text-ink-900">{item}</span>
+          <span className="min-w-0 wrap-break-word rounded-md border border-ink-200 bg-white px-2.5 py-1 text-[0.95rem] font-semibold text-ink-900">{item}</span>
         </span>
       ))}
     </span>

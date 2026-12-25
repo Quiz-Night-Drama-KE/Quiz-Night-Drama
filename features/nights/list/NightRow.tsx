@@ -34,7 +34,7 @@ export function NightRow({ night, liveGameTitle, selection }: Readonly<NightCard
         {date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
       </time>
       <div className="grid min-w-0 flex-1 basis-48 gap-0.5">
-        <span className="font-bold break-words">
+        <span className="font-bold wrap-break-word">
           {href ? (
             <Link href={href} aria-label={label} className="outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-(--color-focus-ring)">
               {night.title}

@@ -48,7 +48,7 @@ describe("PlayerHeader", () => {
   it("lets a long team name wrap to two lines instead of cutting it to a few letters on small phones", () => {
     render(<PlayerHeader view={{ ...view, team: { ...view.team, name: "The Extremely Long Team Name Of Champions" } } as unknown as PlayerView} />);
     const name = screen.getByRole("heading", { name: "The Extremely Long Team Name Of Champions" });
-    expect(name).toHaveClass("line-clamp-2", "break-words");
+    expect(name).toHaveClass("line-clamp-2", "wrap-break-word");
     expect(name).not.toHaveClass("truncate");
   });
 

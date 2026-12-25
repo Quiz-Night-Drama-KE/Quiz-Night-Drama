@@ -86,12 +86,12 @@ export function ResultCard({ result, myAnswer }: Readonly<{ result: PlayerResult
         {myAnswer && (
           <div className="min-w-0">
             <dt className="text-sm text-ink-700">Your answer</dt>
-            <dd className="font-bold break-words"><AnswerText text={myAnswer} /></dd>
+            <dd className="font-bold wrap-break-word"><AnswerText text={myAnswer} /></dd>
           </div>
         )}
         <div className="min-w-0">
           <dt className="text-sm text-ink-700">Correct answer</dt>
-          <dd className="font-bold break-words"><AnswerText text={result.answer} /></dd>
+          <dd className="font-bold wrap-break-word"><AnswerText text={result.answer} /></dd>
         </div>
       </dl>
       {result.answered && (

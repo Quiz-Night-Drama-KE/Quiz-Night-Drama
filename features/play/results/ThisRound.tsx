@@ -29,7 +29,7 @@ function OpenQuestions({ view, newestId, refresh }: Readonly<Props>) {
     <div className="grid gap-3">
       <div className="grid gap-1.5">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-sm text-ink-900">
-          <p className="min-w-0 break-words text-ink-900">Round {(view.round?.number ?? 0) + 1}: {view.round?.topic}</p>
+          <p className="min-w-0 wrap-break-word text-ink-900">Round {(view.round?.number ?? 0) + 1}: {view.round?.topic}</p>
           {question?.number && view.round && view.round.questionCount > 0 && (
             <p className="shrink-0 font-semibold whitespace-nowrap text-ink-900">
               Question {question.number} of {view.round.questionCount}

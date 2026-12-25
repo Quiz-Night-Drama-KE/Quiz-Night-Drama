@@ -64,7 +64,7 @@ export function QuestionClosed({ team, myAnswer }: Readonly<{ team: Team; myAnsw
         <span aria-hidden className="size-2.5 rounded-full bg-magenta-700 motion-safe:animate-pulse" />
         This question is closed. The next one is coming.
       </p>
-      <p className="rounded-pill bg-indigo-50 px-4 py-1.5 break-words text-indigo-800">
+      <p className="rounded-pill bg-indigo-50 px-4 py-1.5 wrap-break-word text-indigo-800">
         {myAnswer ? (
           <>
             You said: <b>{myAnswer}</b>

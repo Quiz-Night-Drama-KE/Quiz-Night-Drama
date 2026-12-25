@@ -22,7 +22,7 @@ export function ReorderAnswer({ question, onSave, disabled = false }: Readonly<A
           {order.map((item, index) => (
             <li key={item} className={row}>
               <Position number={index + 1} />
-              <span className="min-w-0 flex-1 break-words text-ink-900">{item}</span>
+              <span className="min-w-0 flex-1 wrap-break-word text-ink-900">{item}</span>
             </li>
           ))}
         </ol>
@@ -41,7 +41,7 @@ export function ReorderAnswer({ question, onSave, disabled = false }: Readonly<A
               <div className={cn(row, "touch-manipulation")}>
                 {handle}
                 <Position number={position} />
-                <span className="min-w-0 flex-1 break-words text-ink-900">{item.id}</span>
+                <span className="min-w-0 flex-1 wrap-break-word text-ink-900">{item.id}</span>
               </div>
             )}
           />

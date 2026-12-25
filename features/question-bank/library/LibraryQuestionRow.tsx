@@ -64,7 +64,7 @@ export function LibraryQuestionRow({ item, isSelected, onSelectedChange, onEdit 
           <button
             type="button"
             onClick={isArchived ? ask("details") : onEdit}
-            className="line-clamp-2 cursor-pointer rounded-sm text-start font-semibold break-words underline-offset-3 hover:underline focus-visible:outline-2 focus-visible:outline-(--color-focus-ring)"
+            className="line-clamp-2 cursor-pointer rounded-sm text-start font-semibold wrap-break-word underline-offset-3 hover:underline focus-visible:outline-2 focus-visible:outline-(--color-focus-ring)"
           >
             {item.text}
           </button>
