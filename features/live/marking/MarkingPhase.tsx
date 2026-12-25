@@ -15,6 +15,7 @@ import { StepPanel } from "../host/StepPanel";
 import { needsALook } from "./needsALook";
 import { showRoundResults } from "../actions";
 import type { HostGame } from "../queries";
+import { plural } from "@/lib/format/plural";
 
 type MarkingPhaseProps = {
   game: HostGame;
@@ -89,7 +90,7 @@ export function MarkingPhase({ game, round, isPending, onStep, answerOf, run }: 
             ? "Shown without totals, so the winner stays a surprise."
             : "The results are up."
           : toLookAt
-            ? `${toLookAt} question${toLookAt === 1 ? "" : "s"} may need a second look. Check the marks, then reveal.`
+            ? `${plural(toLookAt, "question")} may need a second look. Check the marks, then reveal.`
             : "Check the marks, then reveal."
       }
       action={

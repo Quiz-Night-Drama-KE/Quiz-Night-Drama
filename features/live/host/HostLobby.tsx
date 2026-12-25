@@ -5,13 +5,14 @@ import { useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialogs/confirm-dialog";
 import { newPin, removeTeam } from "../actions";
-import { formatPin } from "./hostHelpers";
+import { formatPin } from "@/lib/format/pin";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popovers/popover";
 import { Tooltip } from "@/components/ui/popovers/tooltip";
 import { StepPanel } from "./StepPanel";
 import { TeamCodeButton } from "./TeamCodeButton";
 import { TeamLabel } from "./TeamLabel";
 import type { HostGame } from "../queries";
+import { plural } from "@/lib/format/plural";
 
 type HostLobbyProps = {
   game: HostGame;
@@ -39,7 +40,7 @@ export function HostLobby({ game, joinUrl, isPending, onError, onStart, withNoti
     <StepPanel
       label="Lobby"
       onScreen="The join screen, with the PIN and QR code"
-      status={game.teams.length ? `${game.teams.length} team${game.teams.length === 1 ? "" : "s"} in. Late teams can still join.` : "Waiting for the first team to join."}
+      status={game.teams.length ? `${plural(game.teams.length, "team")} in. Late teams can still join.` : "Waiting for the first team to join."}
       action={
         <Button disabled={!game.teams.length || isPending} onClick={onStart}>
           Start round 1

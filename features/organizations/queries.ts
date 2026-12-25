@@ -1,13 +1,12 @@
 import "server-only";
 
-import { type Role, ROLE_LABELS } from "@/lib/account/identity";
+import { isRole } from "@/lib/account/identity";
 import type { Host } from "@/lib/auth/host";
 import type { OrganizationChoice, PendingInvitation } from "./types";
 
 export type { OrganizationChoice, PendingInvitation } from "./types";
 
 
-const isRole = (role: string): role is Role => role in ROLE_LABELS;
 
 /** Every organization the host belongs to, for the switcher. */
 export async function listMyOrganizations(host: Host): Promise<OrganizationChoice[]> {

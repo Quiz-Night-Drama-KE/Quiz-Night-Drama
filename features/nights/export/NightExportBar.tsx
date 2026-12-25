@@ -20,6 +20,7 @@ import { deleteNights } from "../actions";
 import { ExportInfo } from "./ExportInfo";
 import { ExportChoices } from "./ExportChoices";
 import { useResultsExport } from "./useResultsExport";
+import { plural } from "@/lib/format/plural";
 
 /** The most nights one export takes; the server action checks the same limit. */
 export const MAX_EXPORT_NIGHTS = 50;
@@ -101,9 +102,9 @@ export function NightExportBar({
                     Delete
                   </Button>
                 }
-                title={`Delete ${deleteCount} draft night${deleteCount === 1 ? "" : "s"}?`}
+                title={`Delete ${plural(deleteCount, "draft night")}?`}
                 description={`This removes the drafts and their rounds. Approved questions stay in your library${deleteCount < count ? ", and played nights stay as they are" : ""}. You can’t undo this.`}
-                confirmLabel={`Delete ${deleteCount} draft${deleteCount === 1 ? "" : "s"}`}
+                confirmLabel={`Delete ${plural(deleteCount, "draft")}`}
                 onConfirm={async () => {
                   const result = await deleteNights(deletableIds);
                   if (!result.error) {

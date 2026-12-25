@@ -3,7 +3,8 @@ import { cn } from "@/lib/utils";
 import { PinTiles } from "./PinTiles";
 import { VenueTeamChips } from "./VenueTeamChips";
 import type { VenueView } from "../venueView/venue";
-import { big, plural } from "./venueStyles";
+import { big } from "./venueStyles";
+import { pluralSuffix } from "@/lib/format/plural";
 
 /** Team names that fit the lobby without scrolling; past this the newest show, with a count of the rest. */
 export const LOBBY_TEAM_LIMIT = 24;
@@ -69,7 +70,7 @@ export function VenueLobby({ view }: Readonly<{ view: VenueView }>) {
             {teamCount
               ? view.maxTeams
                 ? `${teamCount} of ${view.maxTeams} teams in`
-                : `${teamCount} team${plural(teamCount)} in`
+                : `${teamCount} team${pluralSuffix(teamCount)} in`
               : "Waiting for teams"}
             {!teamCount && (
               <span

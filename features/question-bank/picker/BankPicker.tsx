@@ -15,15 +15,16 @@ import { Tooltip } from "@/components/ui/popovers/tooltip";
 import { BankFilters, bankFilterChips, withoutChip } from "./BankFilters";
 import { BankResults } from "./BankResults";
 import { useBankSearch } from "./useBankSearch";
+import { plural } from "@/lib/format/plural";
 
 function resultsLabel(count: number): string {
-  return `${count} past question${count === 1 ? "" : "s"} not yet asked at this venue`;
+  return `${plural(count, "past question")} not yet asked at this venue`;
 }
 
 function addLabel(count: number, isAdding: boolean): string {
   if (isAdding) return "Adding…";
   if (!count) return "Add questions";
-  return `Add ${count} question${count === 1 ? "" : "s"}`;
+  return `Add ${plural(count, "question")}`;
 }
 
 export type BankPickerProps = {

@@ -19,20 +19,3 @@ export function defaultNightTitle(venue: string, dateIso: string): string {
   return `${trimmedVenue || "Quiz night"}, ${formatShortDate(dateIso)}`;
 }
 
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
-
-/**
- * The line under a night's title, without repeating what the title already says:
- * "Kilimani Taproom, Wed 21 Oct 2026" gets just "1 round, 10 questions".
- */
-export function nightSummary(night: { title: string; venue: string; nightDate: string | null; roundCount: number; questionCount: number }): string {
-  const title = night.title.toLowerCase();
-  const date = night.nightDate ? formatShortDate(night.nightDate) : "";
-  const parts = [
-    night.venue && !title.includes(night.venue.trim().toLowerCase()) ? night.venue.trim() : "",
-    date && !title.includes(date.toLowerCase()) ? date : "",
-    plural(night.roundCount, "round"),
-    plural(night.questionCount, "question"),
-  ];
-  return parts.filter(Boolean).join(", ");
-}

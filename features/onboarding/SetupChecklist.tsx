@@ -11,7 +11,7 @@ import type { VenueOption } from "@/lib/venues/options";
 import { cn } from "@/lib/utils";
 import { dismissSetupChecklist } from "./actions";
 import { SetupStep } from "./SetupStep";
-import { doneCount, SETUP_STEP_COUNT, type SetupState } from "./setup";
+import { doneCount, isSetupComplete, SETUP_STEP_COUNT, type SetupState } from "./setup";
 
 export type SetupChecklistProps = {
   state: SetupState;
@@ -48,7 +48,7 @@ export function SetupChecklist({ state, venues, canInvite, footer }: Readonly<Se
     { title: "Add your first night", isDone: state.hasNight, action: <NewNightDialog venues={venues} renderTrigger={triggerButton("Plan", next === 3)} /> },
   ];
   const done = doneCount(state);
-  const isAllSet = done === SETUP_STEP_COUNT;
+  const isAllSet = isSetupComplete(state);
   const [isPending, startTransition] = useTransition();
   const hasRemembered = useRef(false);
 

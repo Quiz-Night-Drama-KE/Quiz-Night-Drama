@@ -10,7 +10,7 @@ import { restoreSetupChecklist } from "./actions";
 import { quietLinkClass } from "./quietLink";
 import { dismiss, useIsDismissed } from "./dismissals";
 import { SetupChecklist, type SetupChecklistProps } from "./SetupChecklist";
-import { doneCount, SETUP_STEP_COUNT } from "./setup";
+import { doneCount, isSetupComplete, SETUP_STEP_COUNT } from "./setup";
 import { replayTour, tourDismissedKey } from "./WelcomeTour";
 
 /** Closed this visit: the panel stays folded into its button until the next visit (this browser tab's session). */
@@ -51,7 +51,7 @@ export function HelpButton({ userId, setup, className }: Readonly<HelpButtonProp
   const [choice, setChoice] = useState<boolean | null>(null);
   // Finishing the last step hides the checklist on the server; keep "You're all set" up until it's closed.
   const [finished, setFinished] = useState<SetupChecklistProps | null>(null);
-  if (setup && doneCount(setup.state) === SETUP_STEP_COUNT && finished !== setup) setFinished(setup);
+  if (setup && isSetupComplete(setup.state) && finished !== setup) setFinished(setup);
   const shownSetup = setup ?? finished;
   const isOpen = !isTourOpen && (choice ?? (!!shownSetup && !wasClosed));
   const done = shownSetup ? doneCount(shownSetup.state) : 0;

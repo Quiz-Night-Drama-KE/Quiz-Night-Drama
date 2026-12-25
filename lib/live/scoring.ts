@@ -31,11 +31,6 @@ export function standings(
   return sorted.map((entry) => ({ ...entry, rank: sorted.findIndex((other) => order(other, entry) === 0) + 1 }));
 }
 
-/** "3.1s": how far apart two teams on the same points are, for the leaderboard and podium. */
-export function formatSeconds(ms: number): string {
-  return `${(ms / 1000).toFixed(1)}s`;
-}
-
 /** A leaderboard line: the team's place now, how many places it moved since the last question, and the time gap when tied on points. */
 export type LeaderboardRow = Standing & {
   /** Places moved since the last question: positive is up, negative down, 0 none. */

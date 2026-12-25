@@ -13,6 +13,7 @@ import { deleteVenues } from "./actions";
 import type { VenueRow } from "./queries";
 import { VenueDialog } from "./VenueDialog";
 import { VenueItem } from "./VenueItems";
+import { plural } from "@/lib/format/plural";
 
 /** "Add venue", shown in the page header like every other page's main action. */
 export function AddVenueButton() {
@@ -36,7 +37,6 @@ export function VenueHeaderActions() {
 /** From this many venues, the list shows search, filters and Select all; below it, ticking a row brings the bar up. */
 const SELECT_ALL_FROM = 6;
 
-const venueCount = (count: number) => `${count} venue${count === 1 ? "" : "s"}`;
 
 /** Delete (after one confirmation) for the selected venues, then Clear. */
 function BulkActions({ venues, onClear }: Readonly<{ venues: VenueRow[]; onClear: () => void }>) {
@@ -44,7 +44,7 @@ function BulkActions({ venues, onClear }: Readonly<{ venues: VenueRow[]; onClear
   const [isConfirming, setIsConfirming] = useState(false);
   const ids = venues.map((venue) => venue.id);
   const kept = venues.filter((venue) => venue.isLive || venue.playedCount > 0).length;
-  const count = venueCount(ids.length);
+  const count = plural(ids.length, "venue");
   return (
     <>
       <div className="flex items-center gap-2">
@@ -61,7 +61,7 @@ function BulkActions({ venues, onClear }: Readonly<{ venues: VenueRow[]; onClear
         open={isConfirming}
         onOpenChange={setIsConfirming}
         title={`Delete ${count}?`}
-        description={`Nights planned here keep the venue name. ${kept ? `${venueCount(kept)} with live or played nights ${kept === 1 ? "stays" : "stay"}. ` : ""}You can’t undo this.`}
+        description={`Nights planned here keep the venue name. ${kept ? `${plural(kept, "venue")} with live or played nights ${kept === 1 ? "stays" : "stay"}. ` : ""}You can’t undo this.`}
         confirmLabel={`Delete ${count}`}
         onConfirm={async () => {
           const result = await deleteVenues(ids);

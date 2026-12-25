@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import type { ChecklistStep } from "@/components/ui/feedback/step-checklist";
 import { fillRoundWithAi, prepareRoundFill } from "@/features/ai/actions";
+import { plural } from "@/lib/format/plural";
 
 /** An AI fill under way: what the review window shows until the new questions are ready to review. */
 export type FillProgress = { id: number; heading: string; steps: ChecklistStep[]; writingSince: number | null };
@@ -43,7 +44,7 @@ export async function fillRoundWithProgress(nightId: string, roundId: string, pa
     publish(null);
     return { error: plan.error ?? "This round already has all its questions." };
   }
-  const needed = `${plan.needed} question${plan.needed === 1 ? "" : "s"}`;
+  const needed = plural(plan.needed, "question");
   publish({
     id,
     heading: heading(plan.topic ?? ""),

@@ -3,8 +3,9 @@
 import { Chip } from "@/components/ui/feedback/badge";
 import { ChevronDownIcon, FlagIcon } from "@/components/icons";
 import { DisputeCard } from "./DisputeCard";
-import { answerText, plural, type AnswerOf, type RunAction } from "../host/hostHelpers";
+import { answerText, type AnswerOf, type RunAction } from "../host/hostHelpers";
 import type { GameDispute, HostGame } from "../queries";
+import { pluralSuffix } from "@/lib/format/plural";
 
 type DisputesProps = {
   game: HostGame;
@@ -66,7 +67,7 @@ export function Disputes({ game, disputes, teamName, answerOf, onSettle }: Reado
         <FlagIcon aria-hidden className="size-4 shrink-0" />
         <span className="min-w-0 flex-1">
           <b className="text-ink-900">
-            {open} flagged mark{plural(open)}
+            {open} flagged mark{pluralSuffix(open)}
           </b>{" "}
           to review at the break
         </span>

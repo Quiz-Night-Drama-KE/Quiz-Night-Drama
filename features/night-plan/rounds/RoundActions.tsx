@@ -25,6 +25,7 @@ import { BankDialog } from "@/features/question-bank/picker/BankDialog";
 import { removeRound } from "../actions";
 import type { AllowanceNote } from "@/lib/ai/allowance";
 import type { PlannedRound } from "../queries";
+import { plural } from "@/lib/format/plural";
 
 type RoundActionsProps = {
   nightId: string;
@@ -157,7 +158,7 @@ export function RoundActions({
         open={isRemoving}
         onOpenChange={setIsRemoving}
         title={`Remove round ${roundNumber}: ${round.topic}?`}
-        description={`This deletes the round and its ${have} question${have === 1 ? "" : "s"}. You can’t undo this.`}
+        description={`This deletes the round and its ${plural(have, "question")}. You can’t undo this.`}
         confirmLabel="Remove round"
         onConfirm={() => removeRound(nightId, round.id)}
       />

@@ -8,6 +8,7 @@ import { venueClashErrors } from "@/lib/nights/venueClash";
 import { findDuplicate } from "@/lib/import/similarity";
 import { questionsUsedAtVenue, type UsedQuestion } from "@/lib/nights/venueHistory";
 import { type NewNightField, type NewNightState, newNightSchema } from "./schema";
+import { formatDay } from "@/lib/nights/dates";
 
 /** Questions with no round (common in imports) go into new rounds of this many, so the copy can go live. */
 const LOOSE_ROUND_SIZE = 20;
@@ -41,7 +42,7 @@ const FAILED = "The night couldn’t be copied. Try again.";
 
 /** The review note on a copy the new night's venue has already heard, so the host can swap it out. */
 function venueRepeatCheck(used: UsedQuestion) {
-  const day = new Date(`${used.usedOn.slice(0, 10)}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const day = formatDay(used.usedOn.slice(0, 10));
   return { verdict: "unsure" as const, note: `Asked at this venue on ${day}. The regulars may remember it: keep it, or leave it out and add another.`, suggest: "", by: "checker" as const, promptVersion: "venue-repeat-1" };
 }
 

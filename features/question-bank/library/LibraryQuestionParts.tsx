@@ -8,12 +8,13 @@ import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigg
 import { formatShortDate } from "@/lib/nights/title";
 import { DIFFICULTIES } from "../picker/BankFilters";
 import type { LibraryItem } from "../types";
+import { plural } from "@/lib/format/plural";
 
 /** "4 answers, 62% correct" or "Not played yet". */
 export function playedLine(item: Pick<LibraryItem, "timesPlayed" | "percentCorrect">): string {
   if (!item.timesPlayed) return "Not played yet";
   const percent = item.percentCorrect === null ? "" : `, ${item.percentCorrect}% correct`;
-  return `${item.timesPlayed} answer${item.timesPlayed === 1 ? "" : "s"}${percent}`;
+  return `${plural(item.timesPlayed, "answer")}${percent}`;
 }
 
 /** "Wed 21 Oct 2026, The Arc", or "Not recorded" when there's no date. */

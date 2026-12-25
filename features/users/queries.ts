@@ -1,11 +1,10 @@
 import "server-only";
 
 import type { Host } from "@/lib/auth/host";
-import { ROLE_LABELS, type Role } from "@/lib/account/identity";
+import { isRole } from "@/lib/account/identity";
 import type { Member } from "@/lib/account/members";
 import type { Invitation } from "./PendingInvitations";
 
-const isRole = (role: string): role is Role => role in ROLE_LABELS;
 
 /** Everyone in the host's organization, owner first, then newest to join first. */
 export async function listMembers(host: Host): Promise<Member[] | null> {

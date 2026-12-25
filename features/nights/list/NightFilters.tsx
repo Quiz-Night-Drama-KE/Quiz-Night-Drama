@@ -7,6 +7,7 @@ import { ChoiceSelect } from "@/components/ui/select/choice-select";
 import { FiltersPopover } from "@/components/ui/popovers/filters-popover";
 import { SearchField } from "@/components/ui/fields/search-field";
 import type { Night } from "../queries";
+import { plural } from "@/lib/format/plural";
 
 export type NightFilterState = { query: string; venue?: string; dates: DateRange };
 
@@ -65,7 +66,7 @@ export function NightFilters({ nights, filters, onChange, shownCount }: Readonly
         </FiltersPopover>
       </div>
       <p role="status" className="text-sm text-ink-600">
-        {shownCount} night{shownCount === 1 ? "" : "s"}
+        {plural(shownCount, "night")}
         {isFiltered ? " match" : ""}
       </p>
     </div>

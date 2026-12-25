@@ -15,6 +15,7 @@ import type { VenueOption } from "@/lib/venues/options";
 import { deleteNight, updateNight } from "./actions";
 import type { NightPlan } from "./queries";
 import { StartNightButton } from "@/features/live/host/StartNightButton";
+import { plural } from "@/lib/format/plural";
 
 type NightHeaderProps = { plan: NightPlan; venues: VenueOption[] };
 
@@ -99,7 +100,7 @@ export function NightHeader({ plan, venues }: Readonly<NightHeaderProps>) {
           open={isDeleting}
           onOpenChange={setIsDeleting}
           title={`Delete “${plan.title}”?`}
-          description={`This removes the quiz night and its ${questionTotal} question${questionTotal === 1 ? "" : "s"}. You can’t undo this.`}
+          description={`This removes the quiz night and its ${plural(questionTotal, "question")}. You can’t undo this.`}
           confirmLabel="Delete quiz night"
           onConfirm={() => deleteNight(plan.id)}
         />

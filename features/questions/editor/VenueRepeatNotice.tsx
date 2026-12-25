@@ -1,12 +1,13 @@
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/feedback/notice";
 import type { VenueRepeat } from "@/features/questions/editor/saveQuestion";
+import { formatDay } from "@/lib/nights/dates";
 
 type VenueRepeatNoticeProps = { venueRepeat: VenueRepeat; isPending: boolean; onSaveAnyway: () => void };
 
 /** Warns that the venue's regulars have heard this question before. */
 export function VenueRepeatNotice({ venueRepeat, isPending, onSaveAnyway }: Readonly<VenueRepeatNoticeProps>) {
-  const usedOn = new Date(`${venueRepeat.usedOn}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const usedOn = formatDay(venueRepeat.usedOn);
   return (
     <Notice
       tone="warning"

@@ -9,6 +9,7 @@ import { approveQuestions } from "../questionActions";
 import { ReviewCard } from "./ReviewCard";
 import { ReviewEmpty } from "./ReviewProgress";
 import type { PlannedQuestion, PlannedRound } from "../queries";
+import { plural } from "@/lib/format/plural";
 
 type ReviewStepsProps = {
   nightId: string;
@@ -17,7 +18,6 @@ type ReviewStepsProps = {
   onDone: () => void;
 };
 
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
 /**
  * The window's contents: one question at a time for the host to read (AI wrote them, so the review is

@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PlannedQuestion } from "../queries";
 import { ReviewSection } from "./ReviewSection";
 
-const checkAnswersWithAi = vi.fn<(nightId: string, ids: string[]) => Promise<{ error?: string; checked?: number }>>();
 const applyAiSuggestion = vi.fn<(nightId: string, questionId: string) => Promise<{ error?: string }>>();
 const approveQuestions = vi.fn<(nightId: string, ids: string[]) => Promise<{ error?: string }>>();
 let finishFill: (result: { added?: number; error?: string }) => void = () => {};
@@ -13,7 +12,6 @@ vi.mock("@/features/ai/actions", () => ({
   fillRoundWithAi: vi.fn(() => new Promise((resolve) => (finishFill = resolve))),
 }));
 vi.mock("@/features/ai/checkActions", () => ({
-  checkAnswersWithAi: (nightId: string, ids: string[]) => checkAnswersWithAi(nightId, ids),
   applyAiSuggestion: (nightId: string, questionId: string) => applyAiSuggestion(nightId, questionId),
 }));
 const rejectQuestion = vi.fn<(nightId: string, questionId: string, reasons: string[], note: string) => Promise<{ error?: string }>>();

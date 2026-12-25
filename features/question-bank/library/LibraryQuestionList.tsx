@@ -15,6 +15,7 @@ import { LibraryQuestionEditor } from "./LibraryQuestionEditor";
 import { QuestionNightsNotice } from "./QuestionNightsNotice";
 import { LibraryQuestionRow } from "./LibraryQuestionRow";
 import type { LibraryItem } from "../types";
+import { plural } from "@/lib/format/plural";
 
 type Props = {
   items: LibraryItem[];
@@ -24,7 +25,6 @@ type Props = {
   filters?: BankFilters;
 };
 
-const questionCount = (count: number) => `${count} question${count === 1 ? "" : "s"}`;
 
 type BulkBarProps = { ids: string[]; isArchivedView: boolean; onClear: () => void; onNotice: (notice: string) => void };
 
@@ -38,7 +38,7 @@ function BulkActions({ ids, isArchivedView, onClear, onNotice }: Readonly<BulkBa
   const [problem, setProblem] = useState("");
   const [working, setWorking] = useState<"keep" | "check" | "restore" | null>(null);
   const [, startWork] = useTransition();
-  const count = questionCount(ids.length);
+  const count = plural(ids.length, "question");
   const done = (result: { error?: string }) => {
     if (!result.error) {
       onClear();
@@ -106,7 +106,7 @@ function BulkActions({ ids, isArchivedView, onClear, onNotice }: Readonly<BulkBa
 export function checkedSummary(result: { checked: number; flagged: number; leftOver: number }): string {
   const found = result.flagged ? `${result.flagged} may be out of date` : "all look up to date";
   const more = result.leftOver ? ` Select the other ${result.leftOver} and check again.` : "";
-  return `Checked ${questionCount(result.checked)}: ${found}.${more}`;
+  return `Checked ${plural(result.checked, "question")}: ${found}.${more}`;
 }
 
 /** This page of past questions, each editable in a dialog and selectable, page by page or all at once, for bulk actions. */
@@ -154,14 +154,14 @@ export function LibraryQuestionList({ items, topics, total = items.length, filte
           <ListPanelHeader>
             <SelectAll
               ariaLabel="Select all on this page"
-              text={allIds ? `All ${questionCount(allIds.length)} selected` : selected.length ? `${selected.length} selected` : "Select all on this page"}
+              text={allIds ? `All ${plural(allIds.length, "question")} selected` : selected.length ? `${selected.length} selected` : "Select all on this page"}
               checked={areAllSelected}
               indeterminate={!!selected.length && !areAllSelected}
               onCheckedChange={selectAll}
               extra={
                 canSelectMore && (
                   <Button variant="link" size="sm" disabled={isSelectingAll} onClick={selectEveryMatch}>
-                    {isSelectingAll ? "Selecting…" : `Select all ${questionCount(total)}`}
+                    {isSelectingAll ? "Selecting…" : `Select all ${plural(total, "question")}`}
                   </Button>
                 )
               }

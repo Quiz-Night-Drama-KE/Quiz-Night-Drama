@@ -11,13 +11,15 @@ import { abandonGame, advance } from "../actions";
 import { Disputes } from "../marking/Disputes";
 import { FinalPhase } from "./FinalPhase";
 import { HostLobby } from "./HostLobby";
-import { formatPin, nightProgress, plural, type AnswerOf } from "./hostHelpers";
+import { nightProgress, type AnswerOf } from "./hostHelpers";
 import { Progress } from "@/components/ui/feedback/progress";
 import { MarkingPhase } from "../marking/MarkingPhase";
 import { QuestionPhase } from "./QuestionPhase";
 import { TeamsFold } from "./TeamsFold";
 import type { HostGame } from "../queries";
 import { useGameEvents } from "../useGameEvents";
+import { formatPin } from "@/lib/format/pin";
+import { pluralSuffix } from "@/lib/format/plural";
 
 /** The host's controls for the running game. Every change also tells the venue screen and phones to refresh. */
 export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinUrl: string }>) {
@@ -54,7 +56,7 @@ export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinU
           <div className="grid min-w-0 gap-0.5">
             <h1 className="font-display text-[1.4rem] leading-tight font-extrabold min-[860px]:text-[1.65rem]">{game.title}</h1>
             <p className="text-sm text-ink-600">
-              PIN <b className="text-ink-900 tabular-nums">{formatPin(game.pin)}</b>, {game.teams.length} team{plural(game.teams.length)}
+              PIN <b className="text-ink-900 tabular-nums">{formatPin(game.pin)}</b>, {game.teams.length} team{pluralSuffix(game.teams.length)}
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">

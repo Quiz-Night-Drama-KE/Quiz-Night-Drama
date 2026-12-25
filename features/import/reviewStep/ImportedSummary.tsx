@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { DialogFooter, DialogTitle } from "@/components/ui/dialogs/dialog";
 import type { ImportItem } from "@/lib/import/items";
 import { LeftOutList } from "./ImportSummary";
-import { plural } from "../review";
+import { plural } from "@/lib/format/plural";
 
 /** After a successful import: what came over and where, with what didn't one click away. */
 export function ImportedSummary({ title, importedCount, leftOut, onClose }: Readonly<{ title: string; importedCount: number; leftOut: ImportItem[]; onClose: () => void }>) {

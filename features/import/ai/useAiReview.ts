@@ -8,7 +8,7 @@ import type { QuestionDraft } from "@/lib/questions/types";
 import { reviewImportWithAi } from "./aiReviewAction";
 import { fillMissingAnswers } from "../checks/fillMissingAnswers";
 import { checkFreshnessGroup } from "../checks/freshnessRequest";
-import { effectiveItems, isOutOfDate, questionsToCheckFreshness, type Review, type SetReview } from "../review";
+import { effectiveItems, isOutOfDate, questionsToCheckFreshness, type Review, type SetReview, hasNoAnswer } from "../review";
 import { suggestCurrentAnswer } from "../checks/suggestions";
 
 /** Requests in flight at once: quick, but well under the per-minute AI cap. */
@@ -32,7 +32,6 @@ const freshSteps = (): AiStep[] => (Object.keys(STEP_LABELS) as AiStepKey[]).map
 
 const IDLE: AiReviewProgress = { isRunning: false, hasRun: false, steps: freshSteps(), failed: 0, error: "" };
 
-const hasNoAnswer = (draft: QuestionDraft) => !draft.answer && !draft.answers?.length && draft.value == null && draft.min == null && !draft.items?.length;
 
 async function inParallel<T>(items: T[], work: (item: T) => Promise<void>) {
   const queue = [...items];

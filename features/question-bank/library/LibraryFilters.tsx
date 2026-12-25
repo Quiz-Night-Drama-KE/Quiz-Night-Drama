@@ -10,6 +10,7 @@ import type { BankFilters, LibrarySort } from "@/lib/bank/filters";
 import { DIFFICULTIES } from "../picker/BankFilters";
 import { libraryHref } from "../libraryData/libraryParams";
 import type { BankOverview } from "../types";
+import { plural } from "@/lib/format/plural";
 
 type ViewCounts = { all: number; outOfDate: number; archived: number };
 type Props = { filters: BankFilters; topics: BankOverview["topics"]; total: number; counts: ViewCounts };
@@ -25,7 +26,7 @@ const SORTS: [LibrarySort | "newest", string][] = [
 
 /** "1 question" / "24 questions", with "match" when filtered. */
 export function totalLabel(total: number, isFiltered: boolean): string {
-  const what = `${total} question${total === 1 ? "" : "s"}`;
+  const what = plural(total, "question");
   return isFiltered ? `${what} match` : what;
 }
 

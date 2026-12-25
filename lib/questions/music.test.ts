@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { validAnswer } from "@/lib/live/answers";
 import { draftFromQuestion, emptyDraft, questionFromDraft } from "./draft";
 import { gradeAnswer } from "./grade";
-import { formatClipTime, guessSongAndArtist, musicAsk, musicPoints, parseClipTime, startFromLink, youTubeIdFrom } from "./music";
+import { formatClipTime, guessSongAndArtist, musicAsk, parseClipTime, startFromLink, youTubeIdFrom } from "./music";
 import { fromQuestionColumns, toQuestionColumns } from "./storage";
 import type { MusicQuestion } from "./types";
 
@@ -42,10 +42,8 @@ describe("YouTube links", () => {
 });
 
 describe("music questions", () => {
-  it("is worth 1 point per part asked", () => {
+  it("says which parts are asked", () => {
     expect(musicAsk(both)).toBe("both");
-    expect(musicPoints(both)).toBe(2);
-    expect(musicPoints({ song: both.song })).toBe(1);
   });
 
   it("marks song and artist separately and strictly, accepting the listed other spellings", () => {

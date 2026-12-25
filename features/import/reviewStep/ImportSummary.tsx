@@ -3,7 +3,7 @@
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/layout/collapsible";
 import { Button } from "@/components/ui/button";
 import type { ImportItem } from "@/lib/import/items";
-import { plural } from "../review";
+import { plural } from "@/lib/format/plural";
 
 type ImportSummaryProps = {
   readyCount: number;

@@ -13,6 +13,7 @@ import { WarningIcon } from "@/components/icons";
 import { ReviewSteps } from "./ReviewSteps";
 import type { PlannedQuestion, PlannedRound } from "../queries";
 import { useReviewRequest } from "./reviewRequest";
+import { plural } from "@/lib/format/plural";
 
 type ReviewSectionProps = {
   nightId: string;
@@ -60,7 +61,7 @@ export function ReviewSection({
         <div className="mt-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <p className="flex flex-wrap items-center gap-x-1.5 text-sm">
             <WarningIcon aria-hidden className="size-4 shrink-0 text-warning" />
-            <b>{`${outsideRounds.length} question${outsideRounds.length === 1 ? "" : "s"} to review`}</b>
+            <b>{`${plural(outsideRounds.length, "question")} to review`}</b>
             <span className="text-ink-600">These aren’t in a round yet. Approve them before the night can go live.</span>
           </p>
           <Button

@@ -16,6 +16,3 @@ export const SETUP_STEP_COUNT = 4;
 export const doneCount = (state: SetupState): number => Object.values(state).filter(Boolean).length;
 
 export const isSetupComplete = (state: SetupState): boolean => doneCount(state) === SETUP_STEP_COUNT;
-
-/** The checklist shows until every step is done or the host hides it. */
-export const shouldShowChecklist = ({ state, isDismissed }: SetupProgress): boolean => !isDismissed && !isSetupComplete(state);

@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/layout/collapsible";
 import type { PlannedQuestion, PlannedRound } from "../queries";
 import { RoundQuestionRow } from "./RoundQuestionRow";
+import { plural } from "@/lib/format/plural";
 
 type RoundQuestionsProps = {
   nightId: string;
@@ -36,7 +37,7 @@ export function RoundQuestions({
           className="size-4 transition-transform group-data-open:rotate-180"
         />
         <span className="group-data-open:hidden">
-          Show {have} question{have === 1 ? "" : "s"}
+          Show {plural(have, "question")}
         </span>
         <span className="hidden group-data-open:inline">Hide questions</span>
       </CollapsibleTrigger>

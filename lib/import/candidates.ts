@@ -2,7 +2,8 @@ import type { QuizComExport } from "@/lib/import/quizCom";
 import { normalizeAnswer, parseNumber } from "@/lib/questions/normalize";
 import type { QuestionDraft, QuestionType } from "@/lib/questions/types";
 import { type ColumnMap, splitList } from "./table";
-import { cellToIsoDate, cleanText, formatDay } from "./text";
+import { formatDay } from "@/lib/nights/dates";
+import { cellToIsoDate, cleanText } from "./text";
 
 export type Candidate = { draft: QuestionDraft; stats?: QuizComStats; note?: string; hasNoAnswer?: boolean; dateUsed?: string };
 type QuizComStats = { played: number; correct: number };

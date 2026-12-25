@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { gradeAnswer } from "./grade";
-import { editDistance, normalizeAnswer, normalizeText, parseNumber } from "./normalize";
+import { normalizeAnswer, normalizeText, parseNumber } from "./normalize";
 import { findQuestionProblem } from "./validate";
 
 describe("normalizeText", () => {
@@ -59,11 +59,3 @@ describe("parseNumber", () => {
   });
 });
 
-describe("editDistance", () => {
-  it("counts single-character edits, including from empty", () => {
-    expect(editDistance("", "abc")).toBe(3);
-    expect(editDistance("abc", "")).toBe(3);
-    expect(editDistance("kitten", "sitting")).toBe(3);
-    expect(editDistance("same", "same")).toBe(0);
-  });
-});

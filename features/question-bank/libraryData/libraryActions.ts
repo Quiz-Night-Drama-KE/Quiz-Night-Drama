@@ -109,22 +109,9 @@ export async function selectAllLibraryQuestions(filters: BankFilters): Promise<{
   }
 }
 
-/**
- * Archives a past question: it is no longer offered when picking questions for new nights, but the
- * past quiz it was asked in and its history are kept. It can be restored.
- */
-export async function archiveLibraryQuestion(questionId: string): Promise<ActionResult> {
-  return setArchived([questionId], new Date().toISOString(), false);
-}
-
-/** Restores an archived question so it is offered for new nights again. */
+/** Restores an archived question, so it is offered when picking questions for new nights again. */
 export async function restoreLibraryQuestion(questionId: string): Promise<ActionResult> {
   return setArchived([questionId], null, false);
-}
-
-/** Archives several past questions at once, each as {@link archiveLibraryQuestion} would. */
-export async function archiveLibraryQuestions(questionIds: string[]): Promise<ActionResult> {
-  return setArchived(questionIds, new Date().toISOString(), true);
 }
 
 /** Restores several archived questions at once. */

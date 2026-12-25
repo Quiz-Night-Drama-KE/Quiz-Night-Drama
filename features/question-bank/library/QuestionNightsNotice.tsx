@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/feedback/badge";
 import { Notice } from "@/components/ui/feedback/notice";
 import { formatShortDate } from "@/lib/nights/title";
 import { type QuestionNight, questionNights } from "../libraryData/questionNights";
+import { plural } from "@/lib/format/plural";
 
 /** Nights listed by name before the rest are counted. */
 const SHOWN = 6;
@@ -17,7 +18,6 @@ const STATUS: Record<string, { label: string; variant: "success" | "warning" | "
   draft: { label: "Planned", variant: "outline" },
 };
 
-const nightCount = (count: number) => `${count} night${count === 1 ? "" : "s"}`;
 
 function statusOf(night: QuestionNight) {
   return STATUS[night.imported ? "imported" : night.status];
@@ -29,7 +29,7 @@ export function nightsWarning(nights: QuestionNight[], isBulk: boolean): { title
   const live = nights.some((night) => night.status === "live");
   if (live) return { title: "In the night that’s live", body: `Delete ${isBulk ? "them" : "it"} once that night ends.` };
   const past = nights.filter((night) => night.status === "played").length;
-  const title = `Used in ${nightCount(nights.length)}`;
+  const title = `Used in ${plural(nights.length, "night")}`;
   const removed = `Deleting removes ${isBulk ? "them" : "it"} from ${nights.length === 1 ? "that night" : `all ${nights.length}`}.`;
   if (!past) return { title, body: removed };
   return {
@@ -80,7 +80,7 @@ export function QuestionNightsNotice({ questionIds }: Readonly<{ questionIds: st
           );
         })}
       </ul>
-      {nights.length > SHOWN && <p className="text-sm text-ink-600">and {nightCount(nights.length - SHOWN)} more</p>}
+      {nights.length > SHOWN && <p className="text-sm text-ink-600">and {plural(nights.length - SHOWN, "night")} more</p>}
     </Notice>
   );
 }

@@ -8,7 +8,7 @@ import { ScreenContent } from "./ScreenContent";
 import { useGameEvents } from "../useGameEvents";
 import { useVenueSound } from "../sound/useVenueSound";
 import type { VenueView } from "../venueView/venue";
-import { formatPin } from "./venueStyles";
+import { formatPin } from "@/lib/format/pin";
 
 const LIGHTS_DOWN_KEY = "tn-lights-down";
 

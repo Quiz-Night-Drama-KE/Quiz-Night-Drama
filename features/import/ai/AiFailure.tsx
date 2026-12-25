@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/feedback/notice";
-import { plural } from "../review";
+import { plural } from "@/lib/format/plural";
 import type { AiReviewProgress } from "./useAiReview";
 
 /** After "Review all with AI": what it couldn't do, with Try again (which only redoes the unfinished parts). */

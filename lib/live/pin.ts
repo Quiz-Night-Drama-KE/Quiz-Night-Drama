@@ -8,5 +8,3 @@ export function generatePin(avoid?: string): string {
   } while (pin === avoid);
   return pin;
 }
-
-export const formatPin = (pin: string) => `${pin.slice(0, 3)} ${pin.slice(3)}`;

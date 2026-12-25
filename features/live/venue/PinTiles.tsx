@@ -1,4 +1,4 @@
-import { formatPin } from "./venueStyles";
+import { formatPin } from "@/lib/format/pin";
 
 /** The PIN as two groups of chunky digit tiles, readable across a room. */
 export function PinTiles({ pin }: Readonly<{ pin: string }>) {

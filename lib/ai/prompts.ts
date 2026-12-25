@@ -1,4 +1,3 @@
-import type { Question } from "@/lib/questions/types";
 import type { AiQuestionType } from "./questionSpec";
 
 /** Bump when a prompt changes meaningfully, so stored AI output can be traced to the prompt that wrote it. */
@@ -86,40 +85,6 @@ Return the whole question as type "${request.type}", with the draft's existing p
 
 Don't repeat or closely rephrase these existing questions:
 ${listOrNone(request.existing)}`;
-}
-
-/** What the model sees for each question when checking answers. */
-function describeForCheck(question: Question, number: number): Record<string, unknown> {
-  const base = { n: number, type: question.type, question: question.text };
-  switch (question.type) {
-    case "button":
-      return { ...base, options: question.options, answer: question.answer };
-    case "checkbox":
-      return { ...base, options: question.options, correct_answers: question.answers };
-    case "reorder":
-      return { ...base, items_in_claimed_correct_order: question.items };
-    case "range":
-      return { ...base, correct_number: question.value, accepted_from: question.min, accepted_to: question.max, unit: question.unit ?? "" };
-    case "typeanswer":
-      return { ...base, answer: question.answer, also_accepted: question.alts };
-    case "music":
-      return { ...base, song: question.song?.answer ?? "", artist: question.artist?.answer ?? "" };
-    case "info":
-      return base;
-  }
-}
-
-export function checkPrompt(questions: Question[], today: Date): string {
-  return `Today is ${formatToday(today)}. Check whether each question's answer is correct as of today, and whether the question is fair to ask.
-- "ok": you're confident the answer is correct and the question has one clear answer.
-- "unsure": you can't confirm it, it depends on recent events you may not know about, or it's ambiguous.
-- "wrong": you're confident the given answer is wrong.
-Prefer "unsure" to guessing.
-Write "note": one short sentence for the host. For "ok", a fact they could read out after the answer; otherwise, what's uncertain or wrong.
-For "wrong", give "suggested_answer": for button, exactly one of the options (empty if none is right); for typeanswer, the answer; for range, the correct number. For checkbox and reorder, leave it empty and explain in the note.
-
-Questions:
-${JSON.stringify(questions.map((question, index) => describeForCheck(question, index + 1)))}`;
 }
 
 /** Asks for the correct answer to imported questions whose answer is missing. */

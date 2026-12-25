@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { StartNightButton } from "@/features/live/host/StartNightButton";
 import type { NightReadiness } from "@/lib/nights/readiness";
 import type { Night } from "../queries";
+import { plural } from "@/lib/format/plural";
 
 export function DateTile({ dateIso }: Readonly<{ dateIso: string }>) {
   const date = new Date(`${dateIso}T12:00:00`);
@@ -56,7 +57,7 @@ export function nightQuestionCount(night: Night): number {
 }
 
 export function questionCountLabel(count: number): string {
-  return `${count} question${count === 1 ? "" : "s"}`;
+  return plural(count, "question");
 }
 
 /** Which nights are ticked (to export or delete), and how to tick one. */

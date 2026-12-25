@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { plural } from "../review";
+import { plural } from "@/lib/format/plural";
 
 type DiscardReviewDialogProps = {
   /** What's about to change, e.g. "Change the Answer column?"; null keeps the dialog closed. */

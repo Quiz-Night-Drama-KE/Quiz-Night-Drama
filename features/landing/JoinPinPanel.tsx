@@ -2,15 +2,11 @@
 
 import { type FormEvent, useRef, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
+import { formatPin } from "@/lib/format/pin";
 
 const PIN_LENGTH = 6;
 
 const subscribeToNothing = () => () => {};
-
-/** "482913" as "482 913", the way the venue screen shows it. */
-function formatPin(digits: string): string {
-  return digits.length > 3 ? `${digits.slice(0, 3)} ${digits.slice(3)}` : digits;
-}
 
 /**
  * The landing page's join box: type the PIN from the venue screen and go to /join with it filled in,

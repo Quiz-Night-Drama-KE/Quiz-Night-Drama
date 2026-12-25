@@ -10,6 +10,7 @@ import { requestReview } from "../review/reviewRequest";
 import { RoundQuestions } from "./RoundQuestions";
 
 import type { AllowanceNote } from "@/lib/ai/allowance";
+import { plural } from "@/lib/format/plural";
 
 export type AiFillMessage = { roundId: string; text: string; isError: boolean };
 
@@ -94,7 +95,7 @@ export function RoundCard({
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <p className="flex flex-wrap items-center gap-x-1.5 text-sm">
               <WarningIcon aria-hidden className="size-4 shrink-0 text-warning" />
-              <b>{`${toReview} question${toReview === 1 ? "" : "s"} to review`}</b>
+              <b>{`${plural(toReview, "question")} to review`}</b>
               <span className="text-ink-600">Approve them before the night can go live.</span>
             </p>
             <Button size="sm" variant="outline" onClick={() => requestReview(round.id)}>

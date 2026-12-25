@@ -13,6 +13,7 @@ import type { AllowanceNote } from "@/lib/ai/allowance";
 import type { PlannedRound } from "../queries";
 import { type AiFillMessage, RoundCard } from "./RoundCard";
 import { SortableList } from "@/components/ui/layout/sortable-list";
+import { plural } from "@/lib/format/plural";
 
 type RoundsSectionProps = {
   nightId: string;
@@ -46,7 +47,7 @@ export function RoundsSection({
     } else {
       setAiMessage({
         roundId: round.id,
-        text: `AI added ${result.added} question${result.added === 1 ? "" : "s"} to this round. Check them in the review window: each needs your approval before the night can go live.`,
+        text: `AI added ${plural(result.added ?? 0, "question")} to this round. Check them in the review window: each needs your approval before the night can go live.`,
         isError: false,
       });
     }

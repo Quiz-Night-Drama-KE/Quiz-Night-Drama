@@ -35,6 +35,10 @@ export function formatLongDate(dateIso: string | null | undefined): string {
   return `${weekday} ${date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}`;
 }
 
+/** "4 Mar 2025". */
+export const formatDay = (dateIso: string): string =>
+  new Date(`${dateIso}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
 /** The date to suggest for a copy of a night: the next quiz date, or the one after when that's the original's own. */
 export function dateForCopy(originalDate: string | null, today: Date = new Date()): string {
   const next = nextQuizDate(today);

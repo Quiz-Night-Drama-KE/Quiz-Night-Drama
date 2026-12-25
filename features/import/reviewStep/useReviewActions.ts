@@ -10,7 +10,7 @@ import { withAiFix } from "@/lib/import/aiReview";
 import { fillMissingAnswers } from "../checks/fillMissingAnswers";
 import { cleanUndecided, nextNeedingLook, undecidedItems } from "../issues";
 import { withEditedDraft } from "../reviewEdits";
-import { type AiChange, type Decision, decisionFor, isOutOfDate, type Review, type SetReview } from "../review";
+import { type AiChange, type Decision, decisionFor, isOutOfDate, type Review, type SetReview, hasNoAnswer } from "../review";
 
 type ReviewActionsInput = { review: Review; setReview: SetReview; attention: ImportItem[]; approved: ImportItem[]; onImported: () => void };
 
@@ -143,9 +143,4 @@ async function updatedDraft(target: ImportItem, playedOn: string): Promise<Updat
 
 function currentAnswer(draft: QuestionDraft): string {
   return draft.answer || draft.answers?.join(", ") || (draft.value != null ? String(draft.value) : "");
-}
-
-/** No correct answer chosen yet: the one problem AI can fix (it can't fix, say, a wrong number of options). */
-function hasNoAnswer(draft: QuestionDraft): boolean {
-  return !draft.answer && !draft.answers?.length && draft.value == null && draft.min == null && !draft.items?.length;
 }

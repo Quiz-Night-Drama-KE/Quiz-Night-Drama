@@ -5,10 +5,9 @@ import { CalendarIcon } from "@/components/icons"
 import { Calendar } from "@/components/ui/dates/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popovers/popover"
 import { cn } from "@/lib/utils"
+import { toIsoDate } from "@/lib/nights/dates"
+import { fromIso } from "./iso"
 
-const toIso = (date: Date) =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
-const fromIso = (iso: string) => (iso ? new Date(`${iso}T12:00:00`) : undefined)
 const formatDay = (iso: string) =>
   fromIso(iso)?.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) ?? ""
 
@@ -49,7 +48,7 @@ function DatePicker({ id, name, value, onValueChange, placeholder = "Pick a date
             weekStartsOn={1}
             onSelect={(date) => {
               if (!date) return
-              onValueChange(toIso(date))
+              onValueChange(toIsoDate(date))
               setIsOpen(false)
             }}
           />

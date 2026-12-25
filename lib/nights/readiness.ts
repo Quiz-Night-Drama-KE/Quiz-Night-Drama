@@ -1,3 +1,5 @@
+import { plural } from "@/lib/format/plural";
+
 export type RoundProgress = { plannedCount: number; questionCount: number };
 
 export type NightReadiness = {
@@ -18,7 +20,6 @@ export function nightReadiness(rounds: RoundProgress[], pendingCount: number): N
   const plannedCount = rounds.reduce((sum, round) => sum + round.plannedCount, 0);
   const questionCount = rounds.reduce((sum, round) => sum + round.questionCount, 0);
   const shortRoundCount = rounds.filter((round) => round.questionCount < round.plannedCount).length;
-  const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
   const findBlocker = (): string => {
     if (!rounds.length) return "Add a round to get started.";

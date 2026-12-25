@@ -3,7 +3,7 @@ import type { Question, QuestionDraft } from "@/lib/questions/types";
 import { findQuestionProblem } from "@/lib/questions/validate";
 import { findDuplicate } from "./similarity";
 import { type Candidate } from "./candidates";
-import { formatDay } from "./text";
+import { formatDay } from "@/lib/nights/dates";
 
 export { candidatesFromQuizCom, candidatesFromTable, mostCommonDate } from "./candidates";
 

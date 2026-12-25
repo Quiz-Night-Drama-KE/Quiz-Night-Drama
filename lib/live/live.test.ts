@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { markAnswer, type OpenQuestion, validAnswer } from "./answers";
 import type { Question } from "@/lib/questions/types";
-import { formatPin, generatePin } from "./pin";
+import { formatPin } from "@/lib/format/pin";
+import { generatePin } from "./pin";
 import { isMarkedCorrect, standings } from "./scoring";
 import { advanceGame, type GameState } from "./state";
 

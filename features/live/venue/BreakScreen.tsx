@@ -5,8 +5,9 @@ import { cn } from "@/lib/utils";
 import type { VenueView } from "../venueView/venue";
 import { Finale } from "./Finale";
 import { Podium } from "./Podium";
-import { big, plural } from "./venueStyles";
+import { big } from "./venueStyles";
 import { VenueTeamChips } from "./VenueTeamChips";
+import { pluralSuffix } from "@/lib/format/plural";
 
 /** Teams shown at the break before a count of the rest, so the screen never scrolls. */
 const BREAK_TEAM_LIMIT = 24;
@@ -34,7 +35,7 @@ export function BreakScreen({ view }: Readonly<{ view: VenueView }>) {
         <div className="grid w-fit max-w-5xl justify-items-center gap-2.5 rounded-lg bg-(--color-screen-surface) px-5 py-4">
           <p className="flex items-center gap-2 font-bold">
             <UsersIcon aria-hidden className="size-5" />
-            {teamCount} team{plural(teamCount)} played tonight
+            {teamCount} team{pluralSuffix(teamCount)} played tonight
           </p>
           <VenueTeamChips teams={view.teams} limit={BREAK_TEAM_LIMIT} className="justify-center" />
         </div>

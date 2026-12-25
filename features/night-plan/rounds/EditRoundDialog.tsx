@@ -3,6 +3,7 @@
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialogs/dialog";
 import type { PlannedRound } from "../queries";
 import { AddRoundForm } from "./AddRoundForm";
+import { plural } from "@/lib/format/plural";
 
 type EditRoundDialogProps = {
   nightId: string;
@@ -24,7 +25,7 @@ export function EditRoundDialog({ nightId, round, roundNumber, usedTopics, openO
         <DialogDescription className="-mt-2 text-ink-600">
           {openOn === "count"
             ? `It has all ${have} of its questions. Raise the number to add more.`
-            : `It has ${have} question${have === 1 ? "" : "s"} so far.`}
+            : `It has ${plural(have, "question")} so far.`}
         </DialogDescription>
         {openOn && (
           <AddRoundForm

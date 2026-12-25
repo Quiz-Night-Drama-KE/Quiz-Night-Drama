@@ -5,7 +5,8 @@ import { cn } from "@/lib/utils";
 import { Confetti } from "./Confetti";
 import { Drum } from "./Drum";
 import styles from "./finale.module.css";
-import { big, plural } from "./venueStyles";
+import { big } from "./venueStyles";
+import { pluralSuffix } from "@/lib/format/plural";
 
 /** How long each place's drum roll lasts: it builds, shortest for the 2nd runner-up, longest for the winner. */
 export const DRUM_ROLL_MS: Record<PodiumPlace["place"], number> = { 3: 3000, 2: 4000, 1: 6000 };
@@ -60,7 +61,7 @@ function Revealed({ place }: Readonly<{ place: PodiumPlace }>) {
       <p className="rounded-pill bg-pink-500 px-5 py-1 font-display text-[clamp(1rem,min(1.6vw,2.56vh),1.4rem)] font-extrabold text-indigo-700">{place.label}</p>
       <h1 className={cn(big, isWinner ? "text-[clamp(2.6rem,min(7vw,11vh),6.5rem)]" : "text-[clamp(2.2rem,min(5.5vw,8.8vh),5rem)]")}>{place.teams.join(" & ")}</h1>
       <p className="text-[clamp(1.1rem,min(2vw,3.2vh),1.8rem)] text-(--color-screen-muted) tabular-nums">
-        {place.score} point{plural(place.score)}
+        {place.score} point{pluralSuffix(place.score)}
         {place.teams.length > 1 && ", tied"}
         {place.isAheadOnTime && ", won on time"}
       </p>

@@ -35,8 +35,3 @@ export function libraryHref(filters: BankFilters, page = 1): string {
   const text = query.toString();
   return text ? `/questions?${text}` : "/questions";
 }
-
-/** Whether any filter narrows the list (the order doesn't). */
-export function hasLibraryFilters(filters: BankFilters): boolean {
-  return !!(filters.keyword || filters.topic || filters.type || filters.difficulty || filters.outOfDate || filters.archived);
-}

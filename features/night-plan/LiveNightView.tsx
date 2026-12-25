@@ -6,6 +6,7 @@ import { QuestionTypeChip } from "@/features/questions/questionTypes";
 import { kindOfQuestion } from "@/lib/questions/kinds";
 import { formatLongDate } from "@/lib/nights/dates";
 import type { NightPlan } from "./queries";
+import { plural } from "@/lib/format/plural";
 
 /**
  * A night that's live: its plan, read-only. The running game reads these questions, so nothing can
@@ -48,7 +49,7 @@ export function LiveNightView({ plan }: Readonly<{ plan: NightPlan }>) {
                 Round {round.number}: {round.topic}
               </h2>
               <Chip>
-                {round.questions.length} question{round.questions.length === 1 ? "" : "s"}
+                {plural(round.questions.length, "question")}
               </Chip>
             </header>
             <ol className="divide-y divide-ink-100">

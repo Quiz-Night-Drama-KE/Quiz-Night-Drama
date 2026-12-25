@@ -31,5 +31,3 @@ export const teamLimitsSchema = z.object({
   playersPerTeam: optionalWholeNumber(MAX_PLAYERS_PER_TEAM, `Enter players per team from 1 to ${MAX_PLAYERS_PER_TEAM}, or leave it blank.`),
   questionSeconds,
 });
-
-export type TeamLimits = { maxTeams: number | null; playersPerTeam: number | null };

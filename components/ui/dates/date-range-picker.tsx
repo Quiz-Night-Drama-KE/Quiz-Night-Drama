@@ -7,13 +7,12 @@ import { Calendar } from "@/components/ui/dates/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popovers/popover"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/inputs/toggle-group"
 import { cn } from "@/lib/utils"
+import { toIsoDate } from "@/lib/nights/dates"
+import { fromIso } from "./iso"
 
 /** Dates as "YYYY-MM-DD"; either end may be open. */
 export type DateRange = { from?: string; to?: string }
 
-const toIso = (date: Date) =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
-const fromIso = (iso?: string) => (iso ? new Date(`${iso}T12:00:00`) : undefined)
 const short = (iso: string) => fromIso(iso)!.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
 
 export function describeRange({ from, to }: DateRange): string {
@@ -99,7 +98,7 @@ function DateRangePicker({ value, onValueChange, years = [], className, label = 
             weekStartsOn={1}
             defaultMonth={fromIso(value.from) ?? new Date(today.getFullYear(), today.getMonth() - (isWide ? 1 : 0), 1)}
             selected={{ from: fromIso(value.from), to: fromIso(value.to) }}
-            onSelect={(range) => onValueChange({ from: range?.from ? toIso(range.from) : undefined, to: range?.to ? toIso(range.to) : undefined })}
+            onSelect={(range) => onValueChange({ from: range?.from ? toIsoDate(range.from) : undefined, to: range?.to ? toIsoDate(range.to) : undefined })}
           />
         </div>
         <div className="flex items-center justify-between gap-2 border-t border-ink-200 px-3 py-2">

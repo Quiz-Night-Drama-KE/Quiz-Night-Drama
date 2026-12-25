@@ -16,9 +16,6 @@ export function musicAsk(question: Pick<MusicQuestion, "song" | "artist">): Musi
   return question.artist ? "artist" : "song";
 }
 
-/** How many points a music question is worth: 1 per part asked. */
-export const musicPoints = (question: Pick<MusicQuestion, "song" | "artist">): number => (question.song ? 1 : 0) + (question.artist ? 1 : 0);
-
 /**
  * The video id from anything a host might paste: a watch, share, Shorts, embed or music.youtube.com
  * link, or a bare id. Null when it isn't a YouTube video.

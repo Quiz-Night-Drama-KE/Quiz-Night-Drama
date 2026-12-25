@@ -8,7 +8,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/auth/host", () => ({ getHost: vi.fn() }));
 
-const { archiveLibraryQuestion, archiveLibraryQuestions, selectAllLibraryQuestions, restoreLibraryQuestions, restoreLibraryQuestion, keepLibraryQuestion, keepLibraryQuestions, updateLibraryQuestion } = await import("./libraryActions");
+const { selectAllLibraryQuestions, restoreLibraryQuestions, restoreLibraryQuestion, keepLibraryQuestion, keepLibraryQuestions, updateLibraryQuestion } = await import("./libraryActions");
 const { revalidatePath } = await import("next/cache");
 
 const ORG = "00000000-0000-4000-8000-000000000001";
@@ -133,7 +133,6 @@ describe("keepLibraryQuestion", () => {
 });
 
 describe.each([
-  ["archiveLibraryQuestion", archiveLibraryQuestion, "archived"],
   ["restoreLibraryQuestion", restoreLibraryQuestion, "restored"],
 ])("%s", (_name, action, word) => {
   it("validates the id and the session", async () => {
@@ -161,11 +160,8 @@ describe.each([
   });
 });
 
-describe("archive and restore values", () => {
-  it("archiving stamps archived_at and restoring clears it", async () => {
-    const archive = signIn();
-    await archiveLibraryQuestion(QUESTION);
-    expect((archive.queries[0].payload as { archived_at: string }).archived_at).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+describe("restore values", () => {
+  it("restoring clears archived_at", async () => {
     const restore = signIn();
     await restoreLibraryQuestion(QUESTION);
     expect(restore.queries[0].payload).toEqual({ archived_at: null });
@@ -173,7 +169,6 @@ describe("archive and restore values", () => {
 });
 
 describe.each([
-  ["archiveLibraryQuestions", archiveLibraryQuestions, "archived"],
   ["restoreLibraryQuestions", restoreLibraryQuestions, "restored"],
 ])("%s", (_name, action, word) => {
   const OTHER = "00000000-0000-4000-8000-000000000004";

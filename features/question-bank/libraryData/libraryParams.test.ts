@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasLibraryFilters, libraryHref, parseLibraryParams } from "./libraryParams";
+import { libraryHref, parseLibraryParams } from "./libraryParams";
 
 describe("parseLibraryParams", () => {
   it("reads filters and the page from the address", () => {
@@ -20,11 +20,10 @@ describe("parseLibraryParams", () => {
 });
 
 describe("archived filter", () => {
-  it("round-trips through the address and counts as a filter", () => {
+  it("round-trips through the address", () => {
     expect(libraryHref({ archived: true })).toBe("/questions?archived=1");
     expect(parseLibraryParams({ archived: "1" }).filters).toEqual({ archived: true });
     expect(parseLibraryParams({ archived: "0" }).filters).toEqual({});
-    expect(hasLibraryFilters({ archived: true })).toBe(true);
   });
 });
 
@@ -45,20 +44,11 @@ describe("libraryHref", () => {
   });
 });
 
-describe("hasLibraryFilters", () => {
-  it("is true only when something narrows the list", () => {
-    expect(hasLibraryFilters({})).toBe(false);
-    expect(hasLibraryFilters({ outOfDate: true })).toBe(true);
-    expect(hasLibraryFilters({ keyword: "a" })).toBe(true);
-  });
-});
-
 describe("sort", () => {
-  it("round-trips through the address without counting as a filter", () => {
+  it("round-trips through the address", () => {
     const href = libraryHref({ sort: "hardest" });
     expect(href).toBe("/questions?sort=hardest");
     expect(parseLibraryParams({ sort: "hardest" }).filters).toEqual({ sort: "hardest" });
-    expect(hasLibraryFilters({ sort: "az" })).toBe(false);
   });
 
   it("ignores an unknown order", () => {

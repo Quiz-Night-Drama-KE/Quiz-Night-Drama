@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/fields/form-fields";
 import { FormMessage } from "@/features/auth/form/FormMessage";
 import { joinGame, rejoinTeam, type JoinState } from "../actions";
+import { formatPin } from "@/lib/format/pin";
 
 /** A few of the team characters, tilted like stickers, so the first screen feels like a game night. */
 const CAST = [
@@ -15,8 +16,6 @@ const CAST = [
   { avatar: 11, colour: 3, tilt: "-rotate-3" },
   { avatar: 1, colour: 1, tilt: "rotate-6 -translate-y-0.5" },
 ];
-
-const formatPin = (digits: string) => (digits.length > 3 ? `${digits.slice(0, 3)} ${digits.slice(3, 6)}` : digits);
 
 /** Join with the PIN on the venue screen (or from the QR code's link), then a team name. */
 export function JoinForm() {

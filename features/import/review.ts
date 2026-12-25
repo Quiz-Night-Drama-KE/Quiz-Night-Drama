@@ -130,15 +130,6 @@ export function isLeftOutByDefault(item: ImportItem, decisions: Review["decision
   return decisions[item.index] === undefined && DEFAULT_DECISION[item.status] === "reject";
 }
 
-/** "1 question", "2 questions". */
-export const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`;
-
-/** The quiz date for display, e.g. "4 Mar 2025". */
-export const formatPlayedDate = (dateIso: string) => {
-  const noon = `${dateIso}T12:00:00`;
-  return new Date(noon).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-};
-
 /** The parts of a review the host can change: compared with the fresh review to tell whether there's work to lose. */
 export function reviewChoices(review: Review) {
   const { sheetIndex, map, title, date, decisions, edits } = review;
@@ -149,3 +140,6 @@ export function reviewChoices(review: Review) {
 export function reviewWorkCount(review: Pick<Review, "decisions" | "edits">): number {
   return new Set([...Object.keys(review.decisions), ...Object.keys(review.edits)]).size;
 }
+
+/** Whether no kind of answer has been filled in yet. */
+export const hasNoAnswer = (draft: QuestionDraft): boolean => !draft.answer && !draft.answers?.length && draft.value == null && draft.min == null && !draft.items?.length;

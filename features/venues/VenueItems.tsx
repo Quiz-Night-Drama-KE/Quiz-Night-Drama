@@ -12,8 +12,8 @@ import { formatLongDate } from "@/lib/nights/dates";
 import { deleteVenue } from "./actions";
 import type { VenueRow } from "./queries";
 import { VenueDialog } from "./VenueDialog";
+import { plural } from "@/lib/format/plural";
 
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
 /** What the played count beside it doesn't say: when the last night was, and any being planned. Empty when there's neither. */
 export function venueSummary(venue: VenueRow): string {

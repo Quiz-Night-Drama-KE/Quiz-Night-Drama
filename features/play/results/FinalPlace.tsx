@@ -2,6 +2,7 @@ import { SparklesIcon, TrophyTileIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { display } from "../playStyles";
 import { Confetti } from "./Confetti";
+import { plural } from "@/lib/format/plural";
 
 /** "1st", "2nd", "3rd", "11th", "22nd"… */
 export function ordinal(rank: number): string {
@@ -22,7 +23,7 @@ const LINES: Record<number, string> = {
 export function FinalPlace({ rank, teamCount, score }: Readonly<Props>) {
   const scoreLine = (
     <p className="font-display text-xl font-extrabold tabular-nums">
-      {score} point{score === 1 ? "" : "s"}
+      {plural(score, "point")}
     </p>
   );
   if (rank === null) {

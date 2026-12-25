@@ -8,9 +8,10 @@ import { downloadResultsCsv } from "@/lib/live/resultsCsv";
 import { podium, type PodiumPlace } from "@/lib/live/scoring";
 import { cn } from "@/lib/utils";
 import { revealPlace } from "../actions";
-import { plural, type RunAction } from "./hostHelpers";
+import { type RunAction } from "./hostHelpers";
 import { StepPanel } from "./StepPanel";
 import type { HostGame } from "../queries";
+import { pluralSuffix } from "@/lib/format/plural";
 
 const REVEAL_LABELS = { 3: "Reveal 2nd runner-up", 2: "Reveal 1st runner-up", 1: "Reveal winner" } as const;
 
@@ -24,7 +25,7 @@ function PodiumCard({ place, isOnScreen }: Readonly<{ place: PodiumPlace; isOnSc
       </p>
       <p className="font-display text-lg leading-tight font-extrabold">{place.teams.join(" & ")}</p>
       <p className="text-sm text-ink-600 tabular-nums">
-        {place.score} point{plural(place.score)}
+        {place.score} point{pluralSuffix(place.score)}
         {place.teams.length > 1 && ", tied"}
         {place.isAheadOnTime && ", ahead on time"}
       </p>
@@ -108,7 +109,7 @@ export function FinalPhase({ game, isPending, run }: Readonly<{ game: HostGame; 
       <h2 className="font-display text-xl font-extrabold">{isOver ? "The quiz is over" : "The break"}</h2>
       {openDisputes.length ? (
         <Notice tone="warning">
-          Settle {openDisputes.length} flagged mark{plural(openDisputes.length)} below to unlock the final scores.
+          Settle {openDisputes.length} flagged mark{pluralSuffix(openDisputes.length)} below to unlock the final scores.
         </Notice>
       ) : (
         // Only the host sees these until each place is revealed, from the bottom of the podium up.

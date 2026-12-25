@@ -8,7 +8,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { defaultQuizTitle } from "@/lib/import/items";
 import { ColumnMapping } from "./ColumnMapping";
 import { DiscardReviewDialog } from "../reviewStep/DiscardReviewDialog";
-import { formatPlayedDate, plural, readSheet, type Review, reviewWorkCount, type SetReview, startReview } from "../review";
+import { readSheet, type Review, reviewWorkCount, type SetReview, startReview } from "../review";
+import { plural } from "@/lib/format/plural";
+import { formatDay } from "@/lib/nights/dates";
 
 type QuizDetailsProps = { review: Review; setReview: SetReview; questionCount: number };
 
@@ -16,7 +18,7 @@ type QuizDetailsProps = { review: Review; setReview: SetReview; questionCount: n
 export function QuizDetails({ review, setReview, questionCount }: Readonly<QuizDetailsProps>) {
   const ids = useId();
   const sheet = readSheet(review.sheets[review.sheetIndex]);
-  const playedOn = review.date ? ` played on ${formatPlayedDate(review.date)}` : "";
+  const playedOn = review.date ? ` played on ${formatDay(review.date)}` : "";
 
   const [pendingSheet, setPendingSheet] = useState<number | null>(null);
   const workCount = reviewWorkCount(review);

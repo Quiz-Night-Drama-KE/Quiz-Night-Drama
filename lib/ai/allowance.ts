@@ -1,4 +1,5 @@
 import { AI_FEATURE_WEIGHTS } from "./limits";
+import { plural } from "@/lib/format/plural";
 
 export type AllowanceSummary = {
   remaining: number;
@@ -23,7 +24,7 @@ export function allowanceNote(used: number, limit: number): AllowanceNote | null
   if (tone === "danger") return { text: "AI has reached today’s limit. It frees up over the next 24 hours; you can still write questions yourself.", isUsedUp: true };
   if (tone === "warning") {
     if (!roundFills) return { text: "AI is nearly at today’s limit: not enough left to fill a round.", isUsedUp: false };
-    return { text: `AI is nearly at today’s limit: enough for about ${roundFills} more round${roundFills === 1 ? "" : "s"}.`, isUsedUp: false };
+    return { text: `AI is nearly at today’s limit: enough for about ${plural(roundFills, "more round")}.`, isUsedUp: false };
   }
   return null;
 }

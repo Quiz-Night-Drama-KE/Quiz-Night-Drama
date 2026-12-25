@@ -12,13 +12,14 @@ import { ImportedSummary } from "./ImportedSummary";
 import { QuestionProgress } from "../ai/QuestionProgress";
 import { QuizDetails } from "../upload/QuizDetails";
 import { AiFailure } from "../ai/AiFailure";
-import { decisionFor, effectiveItems, isLeftOutByDefault, plural, type Review, type SetReview } from "../review";
+import { decisionFor, effectiveItems, isLeftOutByDefault, type Review, type SetReview } from "../review";
 import { quizBlocker, withEditedDraft } from "../reviewEdits";
 import { StageHeading } from "../upload/Steps";
 import { useReviewActions } from "./useReviewActions";
 import { useAiReview } from "../ai/useAiReview";
 import { cleanUndecided, itemIssues, undecidedItems } from "../issues";
 import { StepChecklist } from "@/components/ui/feedback/step-checklist";
+import { plural } from "@/lib/format/plural";
 
 type ReviewStepProps = { review: Review; setReview: SetReview; onRestart: () => void; onImported: () => void; onClose: () => void };
 
