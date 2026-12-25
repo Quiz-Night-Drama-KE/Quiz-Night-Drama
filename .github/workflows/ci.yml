@@ -9,6 +9,9 @@
 #                 so it runs on main and on demand only (see "Continuous integration" in README.md)
 #   6. migrate    on main, after checks and database pass: applies new migrations to production
 #                 (skipped until the "production" environment has its Supabase secrets)
+#   7. deploy     on main, after migrate and full-game pass: triggers the production deploy on
+#                 Vercel through a deploy hook. Vercel's own git deploy is off for main
+#                 (vercel.json), so new code never reaches production before its schema.
 # Actions are pinned to exact commits (tag in the comment); Dependabot keeps them up to date.
 name: CI
 
@@ -163,3 +166,25 @@ jobs:
         if: env.SUPABASE_DB_URL != ''
         # Newer CLIs ask before applying to a hosted database; CI can't answer, so confirm here.
         run: pnpm exec supabase db push --remote="$SUPABASE_DB_URL" --yes
+
+  deploy:
+    name: Deploy production (after migrations and full quiz night)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [migrate, full-game]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment: production
+    # One deploy at a time, in push order; never cancel one that has started.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+    steps:
+      - name: Trigger the Vercel production deploy
+        if: env.VERCEL_DEPLOY_HOOK_URL != ''
+        # The hook builds the latest commit of main. The URL is a secret: never echo it.
+        run: curl --fail --silent --show-error --max-time 30 -X POST "$VERCEL_DEPLOY_HOOK_URL" > /dev/null
+      - name: Hook not configured
+        if: env.VERCEL_DEPLOY_HOOK_URL == ''
+        run: echo "::warning::VERCEL_DEPLOY_HOOK_URL is not set; production was NOT deployed."
