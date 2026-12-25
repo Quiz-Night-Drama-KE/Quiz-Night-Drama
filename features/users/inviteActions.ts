@@ -18,6 +18,9 @@ const INVITE_ERRORS: Record<string, string> = {
   TNI02: "An invitation was just sent to that address. Wait 10 minutes before sending another.",
 };
 
+/** Failures that are about the address typed, so they show on the email field. */
+const EMAIL_ERROR_CODES = new Set(["22023", "23505", "TNI02"]);
+
 /**
  * Invites someone to the organization as an admin. New people get a branded email with a link to set up
  * their account; people who already have an account see the invitation when they next log in.
@@ -26,13 +29,16 @@ export async function inviteMember(previous: InviteState, formData: FormData): P
   const email = emailSchema.safeParse(formData.get("email") ?? "");
   // Everyone the owner invites joins as an admin.
   const role = { data: "admin" as const };
-  if (!email.success) return { error: email.error.issues[0].message };
+  if (!email.success) return { errors: { email: email.error.issues[0].message } };
   const host = await getHost();
   if (!host) return { error: "You’ve been signed out. Log in again." };
 
   const { data, error } = await host.supabase.rpc("create_invitation", { target_org_id: host.orgId, invite_email: email.data, invite_role: role.data });
   const invitation = data?.[0];
-  if (error || !invitation) return { error: INVITE_ERRORS[error?.code ?? ""] ?? "The invitation couldn’t be created. Try again." };
+  if (error || !invitation) {
+    const message = INVITE_ERRORS[error?.code ?? ""] ?? "The invitation couldn’t be created. Try again.";
+    return EMAIL_ERROR_CODES.has(error?.code ?? "") ? { errors: { email: message } } : { error: message };
+  }
   const sent = (previous.sentCount ?? 0) + 1;
   revalidatePath("/users");
   revalidatePath("/nights");

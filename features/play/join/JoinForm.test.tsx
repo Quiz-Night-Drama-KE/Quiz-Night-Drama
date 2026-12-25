@@ -71,4 +71,14 @@ describe("JoinForm", () => {
     expect([sent.get("pin"), sent.get("code")]).toEqual(["482 913", "K7Q2M"]);
     expect(joinGame).not.toHaveBeenCalled();
   });
+
+  it("clears a field's error as soon as that field is edited", async () => {
+    joinGame.mockResolvedValue({ error: "No game is running with that PIN. Check the venue screen.", field: "pin", pin: "111111", name: "Brainiacs" });
+    render(<JoinForm />);
+    await userEvent.click(screen.getByRole("button", { name: "Join the game" }));
+    expect(await screen.findByText("No game is running with that PIN. Check the venue screen.")).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText("Game PIN"), "2");
+    expect(screen.queryByText("No game is running with that PIN. Check the venue screen.")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Game PIN")).not.toHaveAttribute("aria-invalid", "true");
+  });
 });

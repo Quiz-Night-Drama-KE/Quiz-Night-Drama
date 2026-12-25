@@ -17,6 +17,9 @@ import { inviteMember, type InviteState } from "./inviteActions";
 function InviteFields({ onSent }: Readonly<{ onSent: (message: string) => void }>) {
   const [state, formAction, isPending] = useActionState<InviteState, FormData>(inviteMember, {});
   const formRef = useRef<HTMLFormElement>(null);
+  // The email error belongs to one result: editing the field clears it, a new result brings the next.
+  const [editedFor, setEditedFor] = useState<InviteState>();
+  const emailError = editedFor === state ? undefined : state.errors?.email;
   useUnsavedChanges(useFormDirty(formRef, { resetKey: state.sentCount ?? 0 }));
   useEffect(() => {
     if (state.message && !state.error) onSent(state.message);
@@ -24,7 +27,7 @@ function InviteFields({ onSent }: Readonly<{ onSent: (message: string) => void }
   return (
     // A new key after each send clears the field, ready for the next person.
     <form ref={formRef} key={state.sentCount ?? 0} action={formAction} noValidate className="grid gap-4">
-      <TextField id="invite-email" name="email" label="Email address" type="email" inputMode="email" autoComplete="off" placeholder="name@example.com" autoFocus />
+      <TextField id="invite-email" name="email" label="Email address" type="email" inputMode="email" autoComplete="off" placeholder="name@example.com" autoFocus required error={emailError} onChange={() => setEditedFor(state)} />
       <FormMessage>{state.error}</FormMessage>
       <DialogFooter>
         <Button type="submit" disabled={isPending}>

@@ -53,7 +53,7 @@ describe("MemberList", () => {
     await userEvent.click(screen.getByRole("button", { name: "Actions for Hana Host" }));
     await userEvent.click(await screen.findByRole("menuitem", { name: "Edit name" }));
     const dialog = await screen.findByRole("dialog", { name: "Edit name" });
-    const field = within(dialog).getByLabelText("Name");
+    const field = within(dialog).getByLabelText(/^Name/);
     await userEvent.clear(field);
     await userEvent.type(field, "Hana Wanjiru");
     await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
@@ -64,7 +64,7 @@ describe("MemberList", () => {
     render(<MemberList members={members} viewer={{ userId: "u-owner", role: "owner" }} organizationName="Quiz Night Drama" />);
     await userEvent.click(screen.getByRole("button", { name: "Actions for Hana Host" }));
     await userEvent.click(await screen.findByRole("menuitem", { name: "Edit name" }));
-    const field = within(await screen.findByRole("dialog", { name: "Edit name" })).getByLabelText("Name");
+    const field = within(await screen.findByRole("dialog", { name: "Edit name" })).getByLabelText(/^Name/);
     await userEvent.type(field, "!");
     await userEvent.keyboard("{Escape}");
     await userEvent.click(await screen.findByRole("button", { name: "Keep editing" }));
@@ -83,7 +83,7 @@ describe("MemberList", () => {
   it("asks before closing the invite dialog with an email typed", async () => {
     render(<InviteForm />);
     await userEvent.click(screen.getByRole("button", { name: "Invite someone" }));
-    await userEvent.type(await screen.findByLabelText("Email address"), "new@example.com");
+    await userEvent.type(await screen.findByLabelText(/^Email address/), "new@example.com");
     await userEvent.click(screen.getByRole("button", { name: /close/i }));
     expect(await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" })).toBeInTheDocument();
   });
@@ -93,7 +93,7 @@ describe("MemberList", () => {
     vi.mocked(inviteMember).mockResolvedValueOnce({ sentCount: 1, message: "Invitation sent to new@example.com." });
     render(<InviteForm />);
     await userEvent.click(screen.getByRole("button", { name: "Invite someone" }));
-    await userEvent.type(await screen.findByLabelText("Email address"), "new@example.com");
+    await userEvent.type(await screen.findByLabelText(/^Email address/), "new@example.com");
     await userEvent.click(screen.getByRole("button", { name: "Send invite" }));
     expect(await screen.findByText("Invitation sent to new@example.com.")).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
@@ -102,8 +102,25 @@ describe("MemberList", () => {
   it("has no Done button: Send invite and the close button are the only ways out", async () => {
     render(<InviteForm />);
     await userEvent.click(screen.getByRole("button", { name: "Invite someone" }));
-    await screen.findByLabelText("Email address");
+    await screen.findByLabelText(/^Email address/);
     expect(screen.queryByRole("button", { name: "Done" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Send invite" })).toBeInTheDocument();
+  });
+});
+
+describe("Edit name field", () => {
+  it("shows a failed save on the Name field and clears it when edited", async () => {
+    updateMemberName.mockResolvedValue({ error: "Enter a name under 80 characters." });
+    render(<MemberList members={members} viewer={{ userId: "u-owner", role: "owner" }} organizationName="Quiz Night Drama" />);
+    await userEvent.click(screen.getByRole("button", { name: "Actions for admin@example.com" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: /Edit name/ }));
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.type(within(dialog).getByLabelText(/Name/), "Sam");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    const field = within(dialog).getByLabelText(/Name/);
+    expect(await within(dialog).findByText("Enter a name under 80 characters.")).toBeInTheDocument();
+    expect(field).toHaveAttribute("aria-invalid", "true");
+    await userEvent.type(field, "m");
+    expect(within(dialog).queryByText("Enter a name under 80 characters.")).not.toBeInTheDocument();
   });
 });

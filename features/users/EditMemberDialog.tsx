@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialogs/dialog";
 import { TextField } from "@/components/ui/fields/form-fields";
 import { UnsavedChanges } from "@/components/ui/unsaved-changes";
-import { FormMessage } from "@/features/auth/form/FormMessage";
 import { updateMemberName } from "./actions";
 
 type EditMemberDialogProps = { userId: string; email: string; name: string; open: boolean; onOpenChange: (open: boolean) => void };
@@ -46,8 +45,10 @@ export function EditMemberDialog({ userId, email, name, open: isOpen, onOpenChan
             save();
           }}
         >
-          <TextField id={`member-name-${userId}`} label="Name" maxLength={80} autoComplete="off" value={value} onChange={(event) => setValue(event.target.value)} />
-          <FormMessage>{error}</FormMessage>
+          <TextField id={`member-name-${userId}`} label="Name" maxLength={80} autoComplete="off" value={value} required error={error} onChange={(event) => {
+              setValue(event.target.value);
+              setError("");
+            }} />
           <DialogFooter>
             <DialogClose render={<Button variant="outline" type="button" />}>Cancel</DialogClose>
             <Button type="submit" disabled={isPending || !value.trim() || value.trim() === name}>

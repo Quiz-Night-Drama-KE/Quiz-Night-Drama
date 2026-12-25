@@ -28,9 +28,13 @@ export function JoinForm() {
   const state = isRejoin ? rejoinState : joinState;
   const isPending = isRejoin ? isRejoining : isJoining;
   const [pin, setPin] = useState(pinFromLink);
-  const pinError = state.field === "pin" ? state.error : undefined;
-  const nameError = state.field === "name" ? state.error : undefined;
-  const codeError = state.field === "code" ? state.error : undefined;
+  // An error clears once that field is edited; the next result brings its own.
+  const [editedFor, setEditedFor] = useState<{ state: JoinState; field?: string }>({ state });
+  const errorFor = (field: string) => (state.field === field && !(editedFor.state === state && editedFor.field === field) ? state.error : undefined);
+  const edited = (field: string) => setEditedFor({ state, field });
+  const pinError = errorFor("pin");
+  const nameError = errorFor("name");
+  const codeError = errorFor("code");
 
   return (
     <form action={isRejoin ? rejoinAction : joinAction} noValidate className="grid gap-4">
@@ -58,7 +62,10 @@ export function JoinForm() {
         placeholder="000 000"
         value={formatPin(pin)}
         onChange={(event) =>
-          setPin(event.target.value.replace(/\D/g, "").slice(0, 6))
+          {
+            setPin(event.target.value.replace(/\D/g, "").slice(0, 6));
+            edited("pin");
+          }
         }
         error={pinError}
         className="h-17 rounded-pill border-3 px-2 min-[360px]:px-3.5 border-ink-900 text-center font-display text-[2rem] font-extrabold tracking-[0.12em] tabular-nums shadow-[inset_0_5px_0_var(--ink-100)]"
@@ -75,6 +82,7 @@ export function JoinForm() {
           placeholder="e.g. K7Q2M"
           defaultValue={state.code}
           error={codeError}
+          onChange={() => edited("code")}
           className="font-mono"
         />
       ) : (
@@ -88,6 +96,7 @@ export function JoinForm() {
           placeholder="e.g. The Titans"
           defaultValue={state.name}
           error={nameError}
+          onChange={() => edited("name")}
         />
       )}
       <FormMessage>{state.field ? undefined : state.error}</FormMessage>
