@@ -154,3 +154,19 @@ begin
     and not exists (select 1 from public.answers a where a.team_id = t.id);
 end;
 $$;
+
+-- Answers, flags and check-in answers find their team through this lookup: a malformed token now finds
+-- nothing before any table is read, and fails the same way an unknown one does ("This game has ended.").
+create or replace function private.team_for_token(team_token text)
+returns table (team_id uuid, game_id uuid, org_id uuid)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select t.id, t.game_id, t.org_id
+  from public.teams t
+  join public.games g on g.id = t.game_id
+  where private.is_team_token(team_token)
+    and t.token_hash = private.hash_token(team_token) and g.phase <> 'closed';
+$$;

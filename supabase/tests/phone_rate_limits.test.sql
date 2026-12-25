@@ -4,7 +4,7 @@
 -- "Success. No rows returned" = every check passed.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(14);
+select plan(17);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values ('00000000-0000-4000-8000-00000000d6a1', 'phone-limits@example.com', '{"organization_name":"Phone Limits"}');
@@ -39,6 +39,9 @@ select ok(not private.is_team_token('short') and not private.is_team_token(repea
   'Too short, too long, odd characters and null are not tokens');
 select is(public.player_game_data('x'), null, 'A malformed token reads nothing');
 select is((select count(*) from private.phone_rate_limits), 0::bigint, 'Malformed tokens write no counter rows');
+select throws_ok($$ select public.submit_answer('x', gen_random_uuid(), '{}'::jsonb) $$, 'TNP05', 'This game has ended.', 'A malformed token can''t answer');
+select throws_ok($$ select public.flag_mark('has space in it', gen_random_uuid(), 'note') $$, 'TNP05', 'This game has ended.', 'A malformed token can''t flag a mark');
+select throws_ok($$ select public.submit_checkin(repeat('a', 129), 1::smallint) $$, 'TNP05', 'This game has ended.', 'A malformed token can''t answer a check-in');
 
 -- ---------- limits ----------
 select is((public.player_game_data('limits-token-one') ->> 'game') is not null, true, 'A real token reads its game');
