@@ -15,7 +15,7 @@ export function PastQuizView({ quiz }: Readonly<{ quiz: PastQuiz }>) {
       </Link>
       <PastQuizHeader quiz={quiz} />
       {quiz.questions.length ? (
-        <QuizQuestionList nightId={quiz.id} questions={quiz.questions} />
+        <QuizQuestionList questions={quiz.questions} />
       ) : (
         <EmptyState title="No questions" icon={EmptyQuestionsIcon}>
           This quiz has no questions saved.
