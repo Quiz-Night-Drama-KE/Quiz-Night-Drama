@@ -34,7 +34,8 @@ export function VenueScreen() {
   }, [load]);
   const { isSoundOn, toggleSound } = useVenueSound(view);
   // Team activity reloads too: answers and the fastest teams show as they come in.
-  useGameEvents(view?.gameId ?? null, load, { pollMs: 3000, onActivity: true });
+  // Polling is only the fallback: every 30s while realtime is connected, every 3s when it drops.
+  useGameEvents(view?.gameId ?? null, load, { pollMs: 3000, connectedPollMs: 30_000, onActivity: true });
   // Time running out changes nothing in the database, so fetch again just after it does: that brings the answer.
   const secondsLeft = view?.secondsLeft ?? null;
   const hasAnswer = !!view?.question?.answer;

@@ -50,6 +50,31 @@ describe("useGameEvents", () => {
     expect(onChange).toHaveBeenCalledTimes(1);
   });
 
+  it("goes back to fast polling when realtime errors or closes", () => {
+    const onChange = vi.fn();
+    renderHook(() => useGameEvents("game-1", onChange, { pollMs: 3000, connectedPollMs: 30_000 }));
+    act(() => reportStatus("SUBSCRIBED"));
+    act(() => vi.advanceTimersByTime(27_000));
+    expect(onChange).not.toHaveBeenCalled();
+    act(() => reportStatus("CHANNEL_ERROR"));
+    act(() => vi.advanceTimersByTime(3_000));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    act(() => reportStatus("SUBSCRIBED"));
+    act(() => reportStatus("CLOSED"));
+    act(() => vi.advanceTimersByTime(6_000));
+    expect(onChange).toHaveBeenCalledTimes(3);
+  });
+
+  it("polls every 30 seconds while connected with the venue screen's settings", () => {
+    const onChange = vi.fn();
+    renderHook(() => useGameEvents("game-1", onChange, { pollMs: 3000, connectedPollMs: 30_000 }));
+    act(() => reportStatus("SUBSCRIBED"));
+    act(() => vi.advanceTimersByTime(27_000));
+    expect(onChange).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(3_000));
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
   it("doesn't poll while the screen is hidden", () => {
     const onChange = vi.fn();
     renderHook(() => useGameEvents("game-1", onChange));
