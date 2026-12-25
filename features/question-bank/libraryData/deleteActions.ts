@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { type ActionResult, id, SIGNED_OUT } from "@/lib/actions/common";
 import { getHost } from "@/lib/auth/host";
-import { bulkIds, chunks, IN_LIVE_NIGHT, NOT_FOUND } from "./bulkIds";
+import { chunks } from "@/lib/supabase/chunks";
+import { bulkIds, IN_LIVE_NIGHT, NOT_FOUND } from "./bulkIds";
 
 /**
  * Permanently deletes questions and every copy of them, in any night: planned, played or imported, with

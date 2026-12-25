@@ -5,6 +5,7 @@ import { getHost } from "@/lib/auth/host";
 import type { Database } from "@/lib/database.types";
 import type { VenueOption } from "@/lib/venues/options";
 import { type NightReadiness, nightReadiness } from "@/lib/nights/readiness";
+import { selectAllPages } from "@/lib/supabase/selectAllPages";
 
 export type Night = Pick<Database["public"]["Tables"]["nights"]["Row"], "id" | "title" | "venue" | "night_date" | "status"> & {
   imported?: boolean;
@@ -78,8 +79,8 @@ export async function listTopics(): Promise<string[]> {
   await connection();
   const host = await getHost();
   if (!host) return [];
-  const { data } = await host.supabase.from("rounds").select("topic").eq("org_id", host.orgId);
-  return [...new Set((data ?? []).map((round) => round.topic))];
+  const rounds = await selectAllPages((from, to) => host.supabase.from("rounds").select("topic").eq("org_id", host.orgId).order("id").range(from, to));
+  return [...new Set((rounds ?? []).map((round) => round.topic))];
 }
 
 /** Whether the organization has any night at all (draft, played or imported); none means it's just starting out. */

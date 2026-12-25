@@ -3,7 +3,8 @@
 import { getHost } from "@/lib/auth/host";
 import { isMarkedCorrect } from "@/lib/live/scoring";
 import { todayInNairobi } from "@/lib/nights/dates";
-import { id, loadGame, refresh, selectAllPages, SIGNED_OUT, type ActionResult } from "./liveActionHelpers";
+import { id, loadGame, refresh, SIGNED_OUT, type ActionResult } from "./liveActionHelpers";
+import { selectAllPages } from "@/lib/supabase/selectAllPages";
 
 /**
  * Closes a finished night: records where each question was used (so it isn't

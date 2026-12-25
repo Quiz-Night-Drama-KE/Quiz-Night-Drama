@@ -16,12 +16,3 @@ export const CLEARED_FLAG = {
 
 /** A bulk action takes everything "Select all" can pick. */
 export const bulkIds = z.array(id).min(1).max(MAX_SELECT_ALL);
-
-/** Ids per database request, so each request's address stays short. */
-const CHUNK = 200;
-
-export function chunks(ids: string[]): string[][] {
-  const out: string[][] = [];
-  for (let start = 0; start < ids.length; start += CHUNK) out.push(ids.slice(start, start + CHUNK));
-  return out;
-}

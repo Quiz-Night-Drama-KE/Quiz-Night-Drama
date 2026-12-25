@@ -6,6 +6,7 @@ import { getHost } from "@/lib/auth/host";
 import { markAnswer } from "@/lib/live/answers";
 import { fromQuestionColumns, toQuestionColumns } from "@/lib/questions/storage";
 import { maxPointsOf } from "@/lib/questions/music";
+import { selectAllPages } from "@/lib/supabase/selectAllPages";
 
 export { id, SIGNED_OUT, UNIQUE_VIOLATION } from "@/lib/actions/common";
 export type { ActionResult } from "@/lib/actions/common";
@@ -66,23 +67,6 @@ export async function markQuestions(host: Host, gameId: string, slots: { questio
   // One call saves every mark, and clears any host change.
   const { error } = await supabase.rpc("host_mark_answers", { target_game_id: gameId, marks });
   return error ? "Some answers couldn’t be marked. Try again." : null;
-}
-
-/** The most rows Supabase returns from one request. */
-export const PAGE_SIZE = 1000;
-
-/**
- * Reads every row of a query, a page at a time, since Supabase silently stops at 1000 rows.
- * The query must have a stable order. Returns null if any page fails.
- */
-export async function selectAllPages<Row>(page: (from: number, to: number) => PromiseLike<{ data: Row[] | null; error: unknown }>): Promise<Row[] | null> {
-  const rows: Row[] = [];
-  for (let from = 0; ; from += PAGE_SIZE) {
-    const { data, error } = await page(from, from + PAGE_SIZE - 1);
-    if (error) return null;
-    rows.push(...(data ?? []));
-    if (!data || data.length < PAGE_SIZE) return rows;
-  }
 }
 
 /** Adds a team's typed answer to the question's accepted answers. */

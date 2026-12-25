@@ -12,7 +12,8 @@ import type { Question } from "@/lib/questions/types";
 import { findQuestionProblem } from "@/lib/questions/validate";
 import { listLibraryQuestionIds } from "../queries";
 
-import { bulkIds, chunks, CLEARED_FLAG, NOT_FOUND } from "./bulkIds";
+import { chunks } from "@/lib/supabase/chunks";
+import { bulkIds, CLEARED_FLAG, NOT_FOUND } from "./bulkIds";
 
 const updateInput = z.object({
   questionId: id,

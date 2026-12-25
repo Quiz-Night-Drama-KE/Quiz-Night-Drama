@@ -3,6 +3,7 @@
 import { after } from "next/server";
 import { SIGNED_OUT } from "@/lib/actions/common";
 import { getHost } from "@/lib/auth/host";
+import { selectAllPages } from "@/lib/supabase/selectAllPages";
 import { catchUpQuestions, countUnchecked } from "./topicTagging";
 import type { BankOverview } from "../types";
 
@@ -12,16 +13,19 @@ export async function getBankOverview(): Promise<
 > {
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };
-  const [{ data: tagged }, { count: untagged }, { data: nights }, unchecked] =
+  const [tagged, { count: untagged }, nights, unchecked] =
     await Promise.all([
-      host.supabase
-        .from("questions")
-        .select("topic")
-        .eq("org_id", host.orgId)
-        .neq("type", "info")
-        .is("archived_at", null)
-        .not("topic", "is", null)
-        .limit(10000),
+      selectAllPages((from, to) =>
+        host.supabase
+          .from("questions")
+          .select("topic")
+          .eq("org_id", host.orgId)
+          .neq("type", "info")
+          .is("archived_at", null)
+          .not("topic", "is", null)
+          .order("id")
+          .range(from, to),
+      ),
       host.supabase
         .from("questions")
         .select("id", { count: "exact", head: true })
@@ -29,12 +33,15 @@ export async function getBankOverview(): Promise<
         .neq("type", "info")
         .is("archived_at", null)
         .is("topic", null),
-      host.supabase
-        .from("nights")
-        .select("venue, night_date")
-        .eq("org_id", host.orgId)
-        .or("status.eq.played,imported.eq.true")
-        .limit(5000),
+      selectAllPages((from, to) =>
+        host.supabase
+          .from("nights")
+          .select("venue, night_date")
+          .eq("org_id", host.orgId)
+          .or("status.eq.played,imported.eq.true")
+          .order("id")
+          .range(from, to),
+      ),
       countUnchecked(host),
     ]);
   const venues = new Map<string, string>();

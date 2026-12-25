@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/features/nights/queries", () => ({ listDraftNights: vi.fn(), listPlayedNights: vi.fn(), listVenues: vi.fn() }));
-vi.mock("@/features/live/queries", () => ({ getRunningGame: vi.fn(async () => null) }));
+vi.mock("@/features/live/queries", () => ({ runningGameTitle: vi.fn(async () => null) }));
 vi.mock("@/features/nights/create/NewNightDialog", () => ({ NewNightDialog: () => <button type="button">New quiz night</button> }));
 vi.mock("@/features/venues/VenueList", () => ({ AddVenueButton: () => <button type="button">Add venue</button> }));
 vi.mock("@/features/nights/list/QuizNightBrowser", () => ({ QuizNightBrowser: () => <p>Nights list</p> }));

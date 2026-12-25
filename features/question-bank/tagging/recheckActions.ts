@@ -6,7 +6,8 @@ import { FRESHNESS_BATCH, freshnessByIndex, freshnessPrompt, freshnessSchema } f
 import { withAiAllowance } from "@/lib/ai/usage";
 import { SIGNED_OUT } from "@/lib/actions/common";
 import { getHost } from "@/lib/auth/host";
-import { bulkIds, chunks, NOT_FOUND } from "../libraryData/bulkIds";
+import { chunks } from "@/lib/supabase/chunks";
+import { bulkIds, NOT_FOUND } from "../libraryData/bulkIds";
 import { COLUMNS, forAi, saveFreshness, type Row } from "./taggingShared";
 
 /** Most questions one "Check with AI" looks at (two AI requests), so a big selection can't run for minutes. */

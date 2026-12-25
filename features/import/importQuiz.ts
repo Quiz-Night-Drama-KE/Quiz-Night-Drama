@@ -10,18 +10,16 @@ import { questionSchema } from "@/lib/questions/schema";
 import { toQuestionColumns } from "@/lib/questions/storage";
 import { findQuestionProblem } from "@/lib/questions/validate";
 import { getHost } from "@/lib/auth/host";
+import { selectAllPages } from "@/lib/supabase/selectAllPages";
 import type { ImportInput } from "./importTypes";
 
 /** Question texts already in the host's library, for spotting duplicates. RLS limits them to the host's own. */
 export async function listLibraryQuestionTexts(): Promise<string[]> {
   const host = await getHost();
   if (!host) return [];
-  const { data } = await host.supabase
-    .from("questions")
-    .select("text")
-    .eq("org_id", host.orgId)
-    .neq("type", "info")
-    .limit(5000);
+  const data = await selectAllPages((from, to) =>
+    host.supabase.from("questions").select("text").eq("org_id", host.orgId).neq("type", "info").order("id").range(from, to),
+  );
   return (data ?? []).map((row) => row.text);
 }
 

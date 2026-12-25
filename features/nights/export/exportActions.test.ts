@@ -77,4 +77,14 @@ describe("exportNightResults", () => {
       expect(query.filters).toContainEqual(["eq", "org_id", ORG]);
     }
   });
+
+  it("fails the export rather than saving a sheet with rows missing", async () => {
+    signIn((query) => {
+      if (query.table === "nights") return { data: [{ id: PLAYED, title: "Last Friday", night_date: "2026-11-20" }] };
+      if (query.table === "games") return { data: [{ id: "g1", night_id: PLAYED, created_at: "2026-11-20" }] };
+      if (query.table === "teams") return { data: null, error: { message: "timeout" } };
+      return undefined;
+    });
+    expect(await exportNightResults([PLAYED])).toEqual({ error: expect.stringContaining("couldn’t be loaded") });
+  });
 });

@@ -2,7 +2,9 @@
 
 import { z } from "zod";
 import { id, SIGNED_OUT } from "@/lib/actions/common";
-import { getHost } from "@/lib/auth/host";
+import { getHost, type Host } from "@/lib/auth/host";
+import { chunks } from "@/lib/supabase/chunks";
+import { selectAllPages } from "@/lib/supabase/selectAllPages";
 import { buildQuestionsSheet, buildResultsSheet } from "@/lib/nights/resultsReports";
 import { type ResultsAnswer, type ResultsDispute, type ResultsQuestion, type SheetCell } from "@/lib/nights/resultsSheet";
 import { maxPointsOf } from "@/lib/questions/music";
@@ -10,7 +12,6 @@ import { fromQuestionColumns } from "@/lib/questions/storage";
 
 /** The most nights one export takes. */
 const MAX_NIGHTS = 50;
-const PAGE = 1000;
 
 const nightIdsSchema = z.array(id).min(1).max(MAX_NIGHTS);
 
@@ -58,25 +59,38 @@ export async function exportNightResults(nightIds: string[]): Promise<{ error?: 
   const gameIds = [...gameOf.values()];
   const importedIds = nights.filter((night) => !gameOf.has(night.id)).map((night) => night.id);
 
-  const [{ data: slots }, { data: teams }, answers, { data: importedQuestions }, { data: rounds }, { data: disputes }] = await Promise.all([
+  // Fifty nights hold more rows than one request returns, so every list here is read a page at a time.
+  const [slots, teams, answerPages, importedQuestions, rounds, disputes] = await Promise.all([
     gameIds.length
-      ? supabase.from("game_questions").select("game_id, question_id, round_number, round_topic, position, points_multiplier").eq("org_id", orgId).in("game_id", gameIds).order("round_number").order("position")
-      : Promise.resolve({ data: [] }),
-    gameIds.length ? supabase.from("teams").select("id, game_id, name").eq("org_id", orgId).in("game_id", gameIds).order("joined_at") : Promise.resolve({ data: [] }),
-    Promise.all(gameIds.map((gameId) => loadAnswers(host.supabase, orgId, gameId))).then((pages) => pages.flat()),
+      ? selectAllPages((from, to) => supabase.from("game_questions").select("game_id, question_id, round_number, round_topic, position, points_multiplier").eq("org_id", orgId).in("game_id", gameIds).order("round_number").order("position").order("game_id").range(from, to))
+      : [],
+    gameIds.length
+      ? selectAllPages((from, to) => supabase.from("teams").select("id, game_id, name").eq("org_id", orgId).in("game_id", gameIds).order("joined_at").order("id").range(from, to))
+      : [],
+    Promise.all(gameIds.map((gameId) => loadAnswers(supabase, orgId, gameId))),
     importedIds.length
-      ? supabase.from("questions").select("id, night_id, round_id, position, type, text, body, options, answer").eq("org_id", orgId).in("night_id", importedIds).order("position")
-      : Promise.resolve({ data: [] }),
-    importedIds.length ? supabase.from("rounds").select("id, position, topic").eq("org_id", orgId).in("night_id", importedIds) : Promise.resolve({ data: [] }),
-    gameIds.length ? supabase.from("disputes").select("game_id, team_id, question_id, status").eq("org_id", orgId).in("game_id", gameIds) : Promise.resolve({ data: [] }),
+      ? selectAllPages((from, to) => supabase.from("questions").select("id, night_id, round_id, position, type, text, body, options, answer").eq("org_id", orgId).in("night_id", importedIds).order("position").order("id").range(from, to))
+      : [],
+    importedIds.length
+      ? selectAllPages((from, to) => supabase.from("rounds").select("id, position, topic").eq("org_id", orgId).in("night_id", importedIds).order("id").range(from, to))
+      : [],
+    gameIds.length
+      ? selectAllPages((from, to) => supabase.from("disputes").select("game_id, team_id, question_id, status").eq("org_id", orgId).in("game_id", gameIds).order("id").range(from, to))
+      : [],
   ]);
 
+  // In chunks: thousands of ids don't fit in one request's URL.
   const slotIds = [...new Set((slots ?? []).map((slot) => slot.question_id))];
-  const { data: slotQuestions } = slotIds.length
-    ? await supabase.from("questions").select("id, type, text, body, options, answer").eq("org_id", orgId).in("id", slotIds)
-    : { data: [] };
+  const slotPages = await Promise.all(
+    chunks(slotIds).map((chunk) => supabase.from("questions").select("id, type, text, body, options, answer").eq("org_id", orgId).in("id", chunk)),
+  );
+  // A sheet with rows missing would look complete, so any failed read stops the export.
+  if (!slots || !teams || !importedQuestions || !rounds || !disputes || answerPages.includes(null) || slotPages.some((page) => page.error))
+    return { error: "The results couldn’t be loaded. Try again." };
+  const answers = answerPages.flatMap((page) => page ?? []);
+  const slotQuestions = slotPages.flatMap((page) => page.data ?? []);
   const questionOf = new Map(
-    [...(slotQuestions ?? []), ...(importedQuestions ?? [])].map((row) => [row.id, fromQuestionColumns(row)]),
+    [...slotQuestions, ...importedQuestions].map((row) => [row.id, fromQuestionColumns(row)]),
   );
   const roundPosition = new Map((rounds ?? []).map((round) => [round.id, round.position]));
   const roundTopic = new Map((rounds ?? []).map((round) => [round.id, round.topic]));
@@ -133,31 +147,16 @@ export async function exportNightResults(nightIds: string[]): Promise<{ error?: 
   return { sheets };
 }
 
-type AnswerRow = {
-  game_id: string;
-  team_id: string;
-  question_id: string;
-  payload: unknown;
-  auto_correct: boolean | null;
-  auto_points: number | null;
-  override: boolean | null;
-  override_points: number | null;
-  answer_ms: number | null;
-};
-
-/** Every answer of one game, a page at a time (the API returns at most 1000 rows per request). */
-async function loadAnswers(supabase: NonNullable<Awaited<ReturnType<typeof getHost>>>["supabase"], orgId: string, gameId: string): Promise<AnswerRow[]> {
-  const rows: AnswerRow[] = [];
-  for (let from = 0; ; from += PAGE) {
-    const { data } = await supabase
+/** Every answer of one game. */
+function loadAnswers(supabase: Host["supabase"], orgId: string, gameId: string) {
+  return selectAllPages((from, to) =>
+    supabase
       .from("answers")
       .select("game_id, team_id, question_id, payload, auto_correct, auto_points, override, override_points, answer_ms")
       .eq("org_id", orgId)
       .eq("game_id", gameId)
       .order("team_id")
       .order("question_id")
-      .range(from, from + PAGE - 1);
-    rows.push(...(data ?? []));
-    if (!data || data.length < PAGE) return rows;
-  }
+      .range(from, to),
+  );
 }

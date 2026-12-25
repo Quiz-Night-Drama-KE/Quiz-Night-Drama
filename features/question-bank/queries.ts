@@ -3,6 +3,7 @@ import "server-only";
 import { connection } from "next/server";
 import { getHost, type Host } from "@/lib/auth/host";
 import { type BankFilters, matchesDifficulty } from "@/lib/bank/filters";
+import { selectAllPages } from "@/lib/supabase/selectAllPages";
 import { type Row, lastUses, toItem } from "./libraryData/libraryItems";
 import { applyFilters, inOrder, LIGHT_COLUMNS, NIGHT_COLUMNS, ROW_COLUMNS } from "./libraryData/libraryQuery";
 import type { LibraryPage } from "./types";
@@ -22,9 +23,12 @@ const needsScan = (filters: BankFilters) => !!filters.difficulty || filters.sort
 
 /** Every matching id in order, when difficulty or "Hardest" is on; the rest of the filters are applied by the database. */
 async function scannedIds(host: Host, filters: BankFilters): Promise<string[]> {
-  const { data, error } = await inOrder(applyFilters(host.supabase.from("questions").select(LIGHT_COLUMNS), host, filters), undefined).limit(DIFFICULTY_SCAN_LIMIT);
-  if (error) throw new Error(`Couldn't load your questions: ${error.message}`);
-  const rows = ((data ?? []) as unknown as { id: string; times_played: number; times_correct: number }[]).filter((row) =>
+  const data = await selectAllPages(
+    (from, to) => inOrder(applyFilters(host.supabase.from("questions").select(LIGHT_COLUMNS), host, filters), undefined).range(from, to),
+    DIFFICULTY_SCAN_LIMIT,
+  );
+  if (!data) throw new Error("Couldn't load your questions.");
+  const rows = (data as unknown as { id: string; times_played: number; times_correct: number }[]).filter((row) =>
     matchesDifficulty(filters.difficulty, row.times_played, row.times_correct),
   );
   if (filters.sort === "hardest") rows.sort((a, b) => shareRight(a) - shareRight(b));
@@ -76,21 +80,15 @@ export async function listLibraryQuestions(filters: BankFilters, requestedPage: 
 /** The most questions "Select all" picks at once; bulk actions take the same number. */
 export const MAX_SELECT_ALL = 5000;
 
-/** PostgREST returns at most 1,000 rows a request, so the ids are read a page at a time. */
-const ID_PAGE = 1000;
-
 /** Every question matching the filters (up to {@link MAX_SELECT_ALL}), newest first, for "Select all". */
 export async function listLibraryQuestionIds(host: Host, filters: BankFilters): Promise<string[]> {
   if (needsScan(filters)) return (await scannedIds(host, filters)).slice(0, MAX_SELECT_ALL);
-  const ids: string[] = [];
-  for (let from = 0; from < MAX_SELECT_ALL; from += ID_PAGE) {
-    const { data, error } = await inOrder(applyFilters(host.supabase.from("questions").select(`id, ${NIGHT_COLUMNS}`), host, filters), filters.sort).range(from, from + ID_PAGE - 1);
-    if (error) throw new Error(`Couldn't load your questions: ${error.message}`);
-    const rows = (data ?? []) as unknown as { id: string }[];
-    ids.push(...rows.map((row) => row.id));
-    if (rows.length < ID_PAGE) break;
-  }
-  return ids;
+  const rows = await selectAllPages(
+    (from, to) => inOrder(applyFilters(host.supabase.from("questions").select(`id, ${NIGHT_COLUMNS}`), host, filters), filters.sort).range(from, to),
+    MAX_SELECT_ALL,
+  );
+  if (!rows) throw new Error("Couldn't load your questions.");
+  return (rows as unknown as { id: string }[]).map((row) => row.id);
 }
 
 /** How many questions each view of the Questions page holds, for its tabs: all live ones, those that may be out of date, and archived ones. */

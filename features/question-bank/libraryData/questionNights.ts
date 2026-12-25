@@ -1,7 +1,8 @@
 "use server";
 
 import { getHost } from "@/lib/auth/host";
-import { bulkIds, chunks } from "./bulkIds";
+import { chunks } from "@/lib/supabase/chunks";
+import { bulkIds } from "./bulkIds";
 
 export type QuestionNight = {
   id: string;

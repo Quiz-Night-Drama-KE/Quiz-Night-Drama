@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { EmptyLibraryIcon } from "@/components/icons";
 import { Suspense } from "react";
 import { QuizNightBrowser } from "@/features/nights/list/QuizNightBrowser";
-import { getRunningGame } from "@/features/live/queries";
+import { runningGameTitle } from "@/features/live/queries";
 import { listDraftNights, listPlayedNights, listVenues } from "@/features/nights/queries";
 import { NewNightDialog } from "@/features/nights/create/NewNightDialog";
 import { AddVenueButton } from "@/features/venues/VenueList";
@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: "Nights – Quiz Night Drama" };
 
 /** Every quiz night in one list: upcoming (drafts), live and past, whether run in the app or imported. */
 async function Nights() {
-  const [drafts, played, game, venues] = await Promise.all([listDraftNights(), listPlayedNights(), getRunningGame(), listVenues()]);
+  const [drafts, played, running, venues] = await Promise.all([listDraftNights(), listPlayedNights(), runningGameTitle(), listVenues()]);
   const nights = [...drafts, ...played];
   // A night needs a venue, so with none saved the first step is adding one, not a form that can't be finished.
   const hasVenue = venues.length > 0;
@@ -41,7 +41,7 @@ async function Nights() {
   return (
     <>
       <NightsHeader actions={hasVenue ? <NewNightDialog venues={venues} /> : <AddVenueButton />} />
-      <QuizNightBrowser nights={nights} liveGameTitle={game?.title ?? null} venues={venues} />
+      <QuizNightBrowser nights={nights} liveGameTitle={running?.title ?? null} venues={venues} />
     </>
   );
 }

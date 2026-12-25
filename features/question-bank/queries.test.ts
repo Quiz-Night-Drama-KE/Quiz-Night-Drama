@@ -32,12 +32,12 @@ const row = (id: string, over: Record<string, unknown> = {}) => ({
 const has = (query: FakeQuery, method: string, ...args: unknown[]) =>
   query.filters.some(([name, ...rest]) => name === method && args.every((arg, index) => JSON.stringify(rest[index]) === JSON.stringify(arg)));
 
-/** Count queries have no ordering, range or id list; the difficulty scan has a limit; everything else loads rows. */
+/** Count queries have no ordering, range or id list; the difficulty scan reads a range of light rows; everything else loads rows. */
 function signIn(options: { count?: number; rows?: unknown[]; light?: unknown[]; uses?: unknown[] }) {
   const fake = fakeSupabase((query) => {
     if (query.table === "question_uses") return { data: options.uses ?? [] };
-    if (has(query, "range") || has(query, "in")) return { data: options.rows ?? [] };
-    if (has(query, "limit")) return { data: options.light ?? [] };
+    if (has(query, "in")) return { data: options.rows ?? [] };
+    if (has(query, "range")) return { data: options.light ?? options.rows ?? [] };
     return { count: options.count ?? 0 };
   });
   vi.mocked(getHost).mockResolvedValue({ supabase: fake.supabase, orgId: ORG, userId: "u" } as never);
