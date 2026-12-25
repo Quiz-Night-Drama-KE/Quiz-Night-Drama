@@ -125,7 +125,7 @@ describe("QuizNightBrowser drafts and venues", () => {
   });
 
   it("filters by venue, including nights with none", async () => {
-    render(<QuizNightBrowser nights={[{ ...nights[1], id: "b1", title: "At Ballpoint", venue: "Ballpoint" }, ...nights]} venues={[{ id: "v1", name: "Ballpoint" }]} liveGameTitle={null} />);
+    render(<QuizNightBrowser nights={[{ ...nights[1], id: "b1", title: "At Ballpoint", venue: "Ballpoint" }, ...nights]} venues={[{ name: "Ballpoint" }]} liveGameTitle={null} />);
     await userEvent.click(screen.getByRole("button", { name: /^Filters/ }));
     await userEvent.click(await screen.findByRole("combobox", { name: "Venue" }));
     await userEvent.click(await screen.findByRole("option", { name: "Ballpoint" }));
