@@ -1,11 +1,12 @@
--- Retention: private.purge_expired_data() deletes teams (with their answers and flagged
--- marks) 90 days after a game closes, and keeps everything else.
+-- Retention: private.purge_expired_data() keeps results for good (teams, answers, flagged marks)
+-- and clears only short-lived data: old PIN attempts, rejection feedback, AI usage rows and
+-- invitations long past expiry.
 -- Runs in a transaction that is rolled back, so it never changes real data.
 -- Run with `supabase test db` (needs Docker; CI), or paste into the Supabase SQL Editor:
 -- "Success. No rows returned" = every check passed; any failure raises an error naming it.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(8);
+select plan(9);
 
 -- An owner (the sign-up trigger creates their organization) and a night with one question.
 insert into auth.users (id, email, raw_user_meta_data)
@@ -58,13 +59,22 @@ from ids, (values ('Old rejection', now() - interval '2 years 1 day'), ('Recent 
 insert into private.pin_attempts (client_key, created_at)
 values ('retention-old', now() - interval '25 hours'), ('retention-new', now() - interval '1 hour');
 
+insert into public.ai_usage (org_id, user_id, feature, created_at)
+select org_id, '00000000-0000-4000-8000-0000000000a1', 'editor_help', c.created_at
+from ids, (values (now() - interval '91 days'), (now() - interval '1 hour')) as c(created_at);
+insert into public.invitations (org_id, email, role, expires_at)
+select org_id, i.email, 'admin', i.expires_at
+from ids, (values ('old-invite@example.com', now() - interval '31 days'), ('recent-invite@example.com', now() - interval '29 days')) as i(email, expires_at);
+
 select private.purge_expired_data();
 
-select ok(not exists (select 1 from public.teams where id = '00000000-0000-4000-8000-0000000000f1'), 'a team is deleted 90+ days after its game closed');
-select ok(not exists (select 1 from public.answers where team_id = '00000000-0000-4000-8000-0000000000f1'), 'its answers go with it');
-select ok(not exists (select 1 from public.disputes where team_id = '00000000-0000-4000-8000-0000000000f1'), 'its flagged marks go with it');
-select is((select count(*)::int from public.teams where id in ('00000000-0000-4000-8000-0000000000f2', '00000000-0000-4000-8000-0000000000f3')), 2,
-  'teams from recent and running games are kept');
+select is((select count(*)::int from public.teams where id in ('00000000-0000-4000-8000-0000000000f1', '00000000-0000-4000-8000-0000000000f2', '00000000-0000-4000-8000-0000000000f3')), 3,
+  'teams are kept however long ago their game closed');
+select ok(exists (select 1 from public.answers where team_id = '00000000-0000-4000-8000-0000000000f1'), 'their answers are kept');
+select ok(exists (select 1 from public.disputes where team_id = '00000000-0000-4000-8000-0000000000f1'), 'their flagged marks are kept');
+select is((select count(*)::int from public.ai_usage a join ids on ids.org_id = a.org_id), 1, 'AI usage rows older than 90 days are deleted');
+select is((select array_agg(email) from public.invitations i join ids on ids.org_id = i.org_id), array['recent-invite@example.com'],
+  'invitations 30 days past expiry are deleted');
 select is((select count(*)::int from public.games where night_id = '00000000-0000-4000-8000-0000000000b1'), 3, 'games themselves are kept');
 select ok(exists (select 1 from public.questions where id = '00000000-0000-4000-8000-0000000000d1'), 'questions are kept');
 select is((select array_agg(question_text order by question_text) from public.rejections where owner_id = '00000000-0000-4000-8000-0000000000a1'),
