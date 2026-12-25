@@ -159,7 +159,7 @@ Kinds: **definer** runs with owner rights and checks access inside; **invoker** 
 | `flag_mark` | `team_token`, `flagged_question_id uuid`, `flag_note text` | void | definer | TNP05, TNP06, TNP10 | 30 writes/min per team |
 | `submit_checkin` | `team_token`, `picked smallint` | void | definer | TNP05, TNP06, TNP10, TNP11 | 30 writes/min per team |
 
-Reads and `leave_game` reject anything that isn't shaped like a token (`private.is_team_token`: 8–128 chars of letters, digits, `_`, `-`) before touching a table. Counters live in `private.phone_rate_limits` (keyed by a hash of the token, never the token) and `private.team_throttle`. **Unverified:** the token format check on the three write functions (`submit_answer`, `flag_mark`, `submit_checkin`) is being added in a separate change; their limit today is the per-team throttle.
+Every phone function rejects anything that isn't shaped like a token (`private.is_team_token`: 8–128 chars of letters, digits, `_`, `-`) before touching a table. Counters live in `private.phone_rate_limits` (keyed by a hash of the token, never the token) and `private.team_throttle`. The three write functions (`submit_answer`, `flag_mark`, `submit_checkin`) check it in `private.team_for_token` and fail like an unknown token (TNP05); they are also limited by the per-team throttle.
 
 ### Server only (`service_role`)
 

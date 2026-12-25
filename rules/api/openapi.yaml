@@ -278,7 +278,7 @@ paths:
       description: |
         Definer. The first answer is final. Limit: 30 writes per minute per team (TNP10).
         Errors: TNP05 game ended, TNP06 closed, TNP07 time's up, TNP08 already locked in, TNP10 too fast.
-        *Unverified:* the token-format check on writes is added in a separate change.
+        A malformed token fails like an unknown one (TNP05) before any table is read.
       security: [{ apikey: [] }]
       requestBody:
         required: true
