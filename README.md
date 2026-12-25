@@ -42,7 +42,7 @@ tests/e2e/           Playwright flows with axe checks
 
 ## Data protection
 
-Team names and answers are deleted 90 days after a night closes (a daily database job). Owners and admins can delete their organization from Account settings. See `/privacy` and `/terms`; both are drafts pending legal review.
+Results (team names, answers and scores) are kept for good. A daily database job clears only short-lived data: AI usage rows after 90 days and invitations 30 days after they expire. Owners and admins can delete their organization from Account settings. See `/privacy` and `/terms`; both are drafts pending legal review.
 
 ## Hosting
 
@@ -51,7 +51,7 @@ The app is hosted in two places:
 | Where | What runs there |
 | --- | --- |
 | **Vercel** | The Next.js app: pages, server actions, `app/api/*` route handlers and `proxy.ts`. All server code in this repo runs as Vercel functions. |
-| **Supabase (cloud project)** | Postgres with the RLS policies, Auth, Storage, Realtime, and the `pg_cron` jobs (such as the 90-day data deletion). Migrations are applied by CI. |
+| **Supabase (cloud project)** | Postgres with the RLS policies, Auth, Storage, Realtime, and the `pg_cron` jobs (such as the daily clean-up). Migrations are applied by CI. |
 | **Google Gemini** | An external API, called only from server code on Vercel. |
 
 ### Before going to production
