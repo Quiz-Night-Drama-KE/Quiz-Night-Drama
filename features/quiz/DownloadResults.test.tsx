@@ -25,14 +25,13 @@ describe("DownloadResults", () => {
     expect(screen.queryByRole("button", { name: /Download results/ })).not.toBeInTheDocument();
   });
 
-  it("offers Excel and both CSVs and saves the chosen format", async () => {
+  it("offers Excel and CSV and saves the chosen format", async () => {
     const user = userEvent.setup();
     render(<DownloadResults nightId={NIGHT} hasTeamResults />);
     await user.click(screen.getByRole("button", { name: /Download results/ }));
-    expect(await screen.findByRole("menuitem", { name: "Excel (all sheets)" })).toBeInTheDocument();
-    expect(await screen.findByRole("menuitem", { name: "CSV (MyQuiz layout)" })).toBeInTheDocument();
-    await user.click(await screen.findByRole("menuitem", { name: "CSV (standings by round)" }));
-    await waitFor(() => expect(saveResults).toHaveBeenCalledWith([{ id: NIGHT }], "csvStandings"));
+    expect((await screen.findAllByRole("menuitem")).map((item) => item.textContent)).toEqual(["Excel", "CSV"]);
+    await user.click(await screen.findByRole("menuitem", { name: "CSV" }));
+    await waitFor(() => expect(saveResults).toHaveBeenCalledWith([{ id: NIGHT }], "csv"));
     expect(exportNightResults).toHaveBeenCalledWith([NIGHT]);
   });
 
@@ -41,7 +40,7 @@ describe("DownloadResults", () => {
     const user = userEvent.setup();
     render(<DownloadResults nightId={NIGHT} hasTeamResults />);
     await user.click(screen.getByRole("button", { name: /Download results/ }));
-    await user.click(await screen.findByRole("menuitem", { name: "Excel (all sheets)" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Excel" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("no results");
     expect(saveResults).not.toHaveBeenCalled();
   });

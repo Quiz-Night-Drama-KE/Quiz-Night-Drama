@@ -3,8 +3,8 @@
 import { z } from "zod";
 import { id, SIGNED_OUT } from "@/lib/actions/common";
 import { getHost } from "@/lib/auth/host";
-import { buildQuestionsSheet, buildStandingsSheet } from "@/lib/nights/resultsReports";
-import { buildResultsSheet, type ResultsAnswer, type ResultsDispute, type ResultsQuestion, type SheetCell } from "@/lib/nights/resultsSheet";
+import { buildQuestionsSheet, buildResultsSheet } from "@/lib/nights/resultsReports";
+import { type ResultsAnswer, type ResultsDispute, type ResultsQuestion, type SheetCell } from "@/lib/nights/resultsSheet";
 import { maxPointsOf } from "@/lib/questions/music";
 import { fromQuestionColumns } from "@/lib/questions/storage";
 
@@ -15,14 +15,14 @@ const PAGE = 1000;
 const nightIdsSchema = z.array(id).min(1).max(MAX_NIGHTS);
 
 /**
- * One night's reports, ready for the browser to save: rows is the MyQuiz-layout report, standingsRows the
- * standings by round and questionRows the per-question stats (the last two are extra sheets in a workbook).
+ * One night's reports, ready for the browser to save: rows is the results (the CSV, and the Results sheet in
+ * a workbook) and questionRows the per-question stats (the Questions sheet).
  */
-export type NightSheet = { id: string; title: string; nightDate: string; rows: SheetCell[][]; standingsRows: SheetCell[][]; questionRows: SheetCell[][] };
+export type NightSheet = { id: string; title: string; nightDate: string; rows: SheetCell[][]; questionRows: SheetCell[][] };
 
 /**
  * The results reports of each chosen past night (played in the app or imported): the Quiz.com
- * layout, standings and question stats. Team names only: no emails, IPs or device details. Only the host's own organization's nights; drafts and live nights are left out.
+ * results and question stats. Team names only: no emails, IPs or device details. Only the host's own organization's nights; drafts and live nights are left out.
  */
 export async function exportNightResults(nightIds: string[]): Promise<{ error?: string; sheets?: NightSheet[] }> {
   const parsed = nightIdsSchema.safeParse(nightIds);
@@ -127,7 +127,6 @@ export async function exportNightResults(nightIds: string[]): Promise<{ error?: 
       title: night.title,
       nightDate: night.night_date,
       rows: buildResultsSheet(report),
-      standingsRows: buildStandingsSheet(report),
       questionRows: buildQuestionsSheet(report),
     };
   });

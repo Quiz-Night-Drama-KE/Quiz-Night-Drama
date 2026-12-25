@@ -62,17 +62,16 @@ describe("exportNightResults", () => {
     const result = await exportNightResults([PLAYED, IMPORTED]);
     expect(result.error).toBeUndefined();
     const [played, imported] = result.sheets!;
-    expect(played.rows[1][11]).toBe("Played question");
+    expect(played.rows[3].slice(0, 3)).toEqual(["Place", "Team", "Round 1: Kenya"]);
+    expect(played.rows[1]).toContain("Played question");
     // The final bonus counts double: right on a question worth 2.
-    expect(played.rows[4].slice(0, 1)).toEqual(["Quizzly Bears"]);
-    expect(played.rows[4].slice(11)).toEqual([1, "", "", "", 2]);
-    expect(played.standingsRows[0].slice(0, 3)).toEqual(["Place", "Team", "Round 1: Kenya"]);
-    expect(played.standingsRows[1]).toEqual([1, "Quizzly Bears", 2, 2, 2, 1, 1, 1, 1]);
+    expect(played.rows[4].slice(0, 5)).toEqual([1, "Quizzly Bears", 2, 2, 1]);
+    expect(played.rows[4].at(-1)).toBe(2);
     expect(played.questionRows[1].slice(0, 3)).toEqual(["Round 1: Kenya", 1, "Played question"]);
     expect(played.questionRows[1][5]).toBe(2);
     expect(imported.questionRows[1].slice(0, 3)).toEqual(["Round 1: Old times", 1, "Imported question"]);
     expect(imported.rows).toHaveLength(4);
-    expect(imported.rows[1][11]).toBe("Imported question");
+    expect(imported.rows[1]).toContain("Imported question");
     // Every table is read within the organization.
     for (const query of queries.filter((entry) => entry.table !== "nights")) {
       expect(query.filters).toContainEqual(["eq", "org_id", ORG]);

@@ -1,6 +1,7 @@
 import { isMarkedCorrect, pointsFor, standings } from "@/lib/live/scoring";
 import { maxPointsOf } from "@/lib/questions/music";
 import { describeAnswer } from "@/lib/questions/storage";
+import type { Question } from "@/lib/questions/types";
 import type { NightResults, ResultsAnswer, ResultsQuestion, SheetCell } from "./resultsSheet";
 
 const TYPE_LABELS: Record<string, string> = {
@@ -21,29 +22,64 @@ function scoredQuestions(night: NightResults): (ResultsQuestion & { roundLabel: 
     .map((item) => ({ ...item, roundLabel: item.round ? `Round ${item.round.number}: ${item.round.topic}` : "Round 1" }));
 }
 
+/** What a team gave, as text: the option, the ticked options, their order, or what they typed. */
+export function answerText(question: Question, payload: unknown): string {
+  const value = payload && typeof payload === "object" && "value" in payload ? (payload as { value: unknown }).value : undefined;
+  const plain = (entry: unknown) => (typeof entry === "string" || typeof entry === "number" ? String(entry).trim() : "");
+  switch (question.type) {
+    case "checkbox":
+      return Array.isArray(value) ? value.map(plain).filter(Boolean).join("; ") : "";
+    case "reorder":
+      return Array.isArray(value) ? value.map((item, index) => `${index + 1}. ${plain(item)}`).join("; ") : "";
+    case "music": {
+      const typed = Array.isArray(value) ? value : [value];
+      return [question.song && typed[0] != null && `Song: ${plain(typed[0])}`, question.artist && typed[1] != null && `Artist: ${plain(typed[1])}`].filter(Boolean).join("; ");
+    }
+    default:
+      return plain(value);
+  }
+}
+
 /**
- * Standings by round, for the host (team names only): Place, Team, one column per round with that
- * round's points, Total, Time on correct answers (s), Correct answers, Answers given, Flags raised,
- * Flags upheld. A night without teams gets the header row only. Ranking and time follow the live game's rule.
+ * One night's results, building on the MyQuiz report: three header rows across the question columns
+ * (round and number, the question, the correct answer and its points), then one row per team by place.
+ * Each team row starts with Place, Team, one column per round, Total, Correct answers, Answers given,
+ * Time on correct answers (s), Flags raised and Flags upheld, then each question's Answer and Points
+ * ("-" when the team didn't answer). A last row says how many teams got each question right.
+ * Team names only: no emails, cities or consent columns. A night without teams gets the header rows.
  */
-export function buildStandingsSheet(night: NightResults): SheetCell[][] {
+export function buildResultsSheet(night: NightResults): SheetCell[][] {
   const questions = scoredQuestions(night);
   const rounds = [...new Set(questions.map((item) => item.roundLabel))];
-  const headers: SheetCell[] = [
+  const lead: SheetCell[] = [
     "Place",
     "Team",
     ...rounds,
     "Total",
-    "Time on correct answers (s)",
     "Correct answers",
     "Answers given",
+    "Time on correct answers (s)",
     "Flags raised",
     "Flags upheld",
   ];
-  const rows: SheetCell[][] = [headers];
+  const blank = (count: number) => Array<SheetCell>(count).fill("");
+  const roundNumber = new Map<string, number>();
+  const rows: SheetCell[][] = [
+    [`Quiz Night Drama results: ${night.title} (${night.nightDate})`, ...blank(lead.length - 1), ...questions.flatMap((item) => {
+      const number = (roundNumber.get(item.roundLabel) ?? 0) + 1;
+      roundNumber.set(item.roundLabel, number);
+      return [`${item.roundLabel}, question ${number}`, ""];
+    })],
+    ["Team names only. Handle this file under the Kenya Data Protection Act, 2019.", ...blank(lead.length - 1), ...questions.flatMap((item) => [item.question.text, ""])],
+    [...blank(lead.length), ...questions.flatMap((item) => [`Correct: ${describeAnswer(item.question)}`, `Worth ${maxPointsOf(item.question) * item.multiplier}`])],
+    [...lead, ...questions.flatMap(() => ["Answer", "Points"])],
+  ];
+  if (!night.teams.length) return rows;
+
   const roundOf = new Map(questions.map((item) => [item.id, item.roundLabel]));
   const scored = new Set(roundOf.keys());
   const given = night.answers.filter((answer) => scored.has(answer.questionId));
+  const answerOf = new Map(given.map((answer) => [`${answer.teamId}:${answer.questionId}`, answer]));
   const marks = given.map((answer) => ({ teamId: answer.teamId, questionId: answer.questionId, mark: answer.mark, answerMs: answer.answerMs }));
   const disputes = (night.disputes ?? []).filter((dispute) => scored.has(dispute.questionId));
 
@@ -56,13 +92,25 @@ export function buildStandingsSheet(night: NightResults): SheetCell[][] {
       entry.name,
       ...perRound,
       entry.score,
-      seconds(entry.timeMs),
       mine.filter((answer) => isMarkedCorrect(answer.mark)).length,
       mine.length,
+      seconds(entry.timeMs),
       flags.length,
       flags.filter((dispute) => dispute.status === "awarded").length,
+      ...questions.flatMap((item) => {
+        const answer = answerOf.get(`${entry.teamId}:${item.id}`);
+        return answer ? [answerText(item.question, answer.payload), pointsFor(answer.mark)] : ["", "-"];
+      }),
     ]);
   }
+  rows.push([
+    ...blank(lead.length - 1),
+    "Teams right",
+    ...questions.flatMap((item) => {
+      const answers = given.filter((answer) => answer.questionId === item.id);
+      return [`${answers.filter((answer) => isMarkedCorrect(answer.mark)).length} of ${answers.length}`, ""];
+    }),
+  ]);
   return rows;
 }
 

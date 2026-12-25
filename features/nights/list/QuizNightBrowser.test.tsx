@@ -189,11 +189,11 @@ describe("QuizNightBrowser selection and export", () => {
     await userEvent.click(box("Last Friday")!);
     await userEvent.click(box("Old pub quiz")!);
     await userEvent.click(screen.getByRole("button", { name: "Export" }));
-    await userEvent.click(await screen.findByRole("menuitem", { name: "CSV (MyQuiz layout)" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "CSV" }));
     expect(exportNightResults).toHaveBeenCalledWith(["p1", "i1"]);
     expect(saveResults).toHaveBeenCalledWith(expect.arrayContaining([expect.objectContaining({ id: "p1" })]), "csv");
     await userEvent.click(screen.getByRole("button", { name: "Export" }));
-    await userEvent.click(await screen.findByRole("menuitem", { name: "Excel (all sheets)" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Excel" }));
     expect(saveResults).toHaveBeenLastCalledWith(expect.any(Array), "xlsx");
   });
 
@@ -256,7 +256,7 @@ describe("QuizNightBrowser selection and export", () => {
     await openPast();
     await userEvent.click(box("Last Friday")!);
     await userEvent.click(screen.getByRole("button", { name: "Export" }));
-    await userEvent.click(await screen.findByRole("menuitem", { name: "CSV (MyQuiz layout)" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "CSV" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("The results couldn’t be loaded");
   });
 });
