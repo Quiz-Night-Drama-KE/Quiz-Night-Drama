@@ -1,32 +1,32 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useCallback, useEffect, useRef, useState } from "react";
 import { PlusIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialogs/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialogs/dialog";
 import { TextField } from "@/components/ui/fields/form-fields";
 import { Notice } from "@/components/ui/feedback/notice";
 import { useFormDirty, useUnsavedChanges } from "@/components/ui/unsaved-changes";
 import { FormMessage } from "@/features/auth/form/FormMessage";
 import { inviteMember, type InviteState } from "./inviteActions";
 
-/** The email field and send button inside the invite dialog. A fresh form each time it opens. */
-function InviteFields() {
+/**
+ * The email field and send button inside the invite dialog. A fresh form each time it opens. Once an invitation
+ * goes out, onSent closes the dialog with its message; errors (an unsent email included) keep it open.
+ */
+function InviteFields({ onSent }: Readonly<{ onSent: (message: string) => void }>) {
   const [state, formAction, isPending] = useActionState<InviteState, FormData>(inviteMember, {});
   const formRef = useRef<HTMLFormElement>(null);
   useUnsavedChanges(useFormDirty(formRef, { resetKey: state.sentCount ?? 0 }));
+  useEffect(() => {
+    if (state.message && !state.error) onSent(state.message);
+  }, [state, onSent]);
   return (
     // A new key after each send clears the field, ready for the next person.
     <form ref={formRef} key={state.sentCount ?? 0} action={formAction} noValidate className="grid gap-4">
       <TextField id="invite-email" name="email" label="Email address" type="email" inputMode="email" autoComplete="off" placeholder="name@example.com" autoFocus />
       <FormMessage>{state.error}</FormMessage>
-      {state.message && (
-        <Notice tone="success" role="status">
-          {state.message}
-        </Notice>
-      )}
       <DialogFooter>
-        <DialogClose render={<Button variant="outline" type="button" />}>Done</DialogClose>
         <Button type="submit" disabled={isPending}>
           {isPending ? "Sending…" : "Send invite"}
         </Button>
@@ -44,6 +44,16 @@ type InviteFormProps = {
 export function InviteForm({ renderTrigger }: Readonly<InviteFormProps> = {}) {
   const [isOpen, setIsOpen] = useState(false);
   const [formKey, setFormKey] = useState(0);
+  const [sentMessage, setSentMessage] = useState("");
+  useEffect(() => {
+    if (!sentMessage) return;
+    const timer = setTimeout(() => setSentMessage(""), 6000);
+    return () => clearTimeout(timer);
+  }, [sentMessage]);
+  const sent = useCallback((message: string) => {
+    setIsOpen(false);
+    setSentMessage(message);
+  }, []);
   const open = () => {
     setFormKey((key) => key + 1);
     setIsOpen(true);
@@ -64,9 +74,17 @@ export function InviteForm({ renderTrigger }: Readonly<InviteFormProps> = {}) {
           <DialogDescription className="-mt-2 text-ink-600">
             They’ll get an email to join as an admin: they can plan and run quiz nights. Invitations expire after 7 days.
           </DialogDescription>
-          <InviteFields key={formKey} />
+          <InviteFields key={formKey} onSent={sent} />
         </DialogContent>
       </Dialog>
+      {/* The dialog closes once an invitation goes out, so the confirmation shows here for a few seconds. */}
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-3 bottom-4 z-50 flex justify-center">
+        {sentMessage && (
+          <Notice tone="success" className="pointer-events-auto max-w-md bg-white shadow-lg motion-safe:animate-in motion-safe:slide-in-from-bottom-2">
+            {sentMessage}
+          </Notice>
+        )}
+      </div>
     </>
   );
 }

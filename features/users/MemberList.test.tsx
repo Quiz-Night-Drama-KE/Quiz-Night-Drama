@@ -84,7 +84,26 @@ describe("MemberList", () => {
     render(<InviteForm />);
     await userEvent.click(screen.getByRole("button", { name: "Invite someone" }));
     await userEvent.type(await screen.findByLabelText("Email address"), "new@example.com");
-    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+    await userEvent.click(screen.getByRole("button", { name: /close/i }));
     expect(await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" })).toBeInTheDocument();
+  });
+
+  it("closes once the invitation is sent and confirms it below", async () => {
+    const { inviteMember } = await import("./inviteActions");
+    vi.mocked(inviteMember).mockResolvedValueOnce({ sentCount: 1, message: "Invitation sent to new@example.com." });
+    render(<InviteForm />);
+    await userEvent.click(screen.getByRole("button", { name: "Invite someone" }));
+    await userEvent.type(await screen.findByLabelText("Email address"), "new@example.com");
+    await userEvent.click(screen.getByRole("button", { name: "Send invite" }));
+    expect(await screen.findByText("Invitation sent to new@example.com.")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("has no Done button: Send invite and the close button are the only ways out", async () => {
+    render(<InviteForm />);
+    await userEvent.click(screen.getByRole("button", { name: "Invite someone" }));
+    await screen.findByLabelText("Email address");
+    expect(screen.queryByRole("button", { name: "Done" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Send invite" })).toBeInTheDocument();
   });
 });
