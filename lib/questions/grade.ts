@@ -63,8 +63,11 @@ function gradeTypedAnswer(submitted: SubmittedAnswer, accepted: string[]): Grade
   if (!answer) {
     return { ok: false };
   }
-  const targets = accepted.map(normalizeAnswer).filter(Boolean);
-  if (targets.includes(answer)) {
+  // Normalizing drops punctuation, which would turn "-42" into "42", so a leading minus is compared separately.
+  const isNegative = (text: unknown) => /^\s*[-\u2212]\s*\d/.test(String(text ?? ""));
+  const submittedNegative = isNegative(submitted);
+  const matches = accepted.some((target) => normalizeAnswer(target) === answer && isNegative(target) === submittedNegative);
+  if (matches) {
     return { ok: true };
   }
   // A number answer ("3", "47") also accepts the number with words around it: "3 counties", "three".

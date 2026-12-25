@@ -70,6 +70,15 @@ describe("gradeAnswer", () => {
     expect(gradeAnswer("Mo", tiny).ok).toBe(false);
   });
 
+  it("treats a typed minus sign as part of the number", () => {
+    const positive: Question = { type: "typeanswer", text: "?", answer: "42", alts: [] };
+    const negative: Question = { type: "typeanswer", text: "?", answer: "-42", alts: [] };
+    expect(gradeAnswer("-42", positive).ok).toBe(false);
+    expect(gradeAnswer("42", negative).ok).toBe(false);
+    expect(gradeAnswer("-42", negative).ok).toBe(true);
+    expect(gradeAnswer("42", positive).ok).toBe(true);
+  });
+
   it("accepts a number answer with words around it, but not a different number", () => {
     const howMany: Question = { type: "typeanswer", text: "How many counties border Nairobi?", answer: "3", alts: [] };
     expect(gradeAnswer("3", howMany).ok).toBe(true);
