@@ -17,7 +17,9 @@ describe("AddRoundForm", () => {
       </Dialog>,
     );
     // The limit is in the label itself.
-    expect(screen.getByRole("spinbutton", { name: "Number of questions (21 max)" })).toHaveAttribute("max", "21");
+    const count = screen.getByRole("spinbutton", { name: "Number of questions" });
+    expect(count).toHaveAttribute("max", "21");
+    expect(count).toHaveAccessibleDescription(/Up to 21 questions per round/);
   });
 
   it("asks before the dialog closes with notes typed in", async () => {

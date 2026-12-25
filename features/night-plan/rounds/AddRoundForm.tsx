@@ -98,7 +98,8 @@ export function AddRoundForm({
       <TextField
         id="round-count"
         name="planned_count"
-        label="Number of questions (21 max)"
+        label="Number of questions"
+        hint="Up to 21 questions per round."
         type="number"
         inputMode="numeric"
         min={1}
