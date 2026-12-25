@@ -972,6 +972,62 @@ export type Database = {
         }
         Returns: undefined
       }
+      past_night_summaries: {
+        Args: {
+          from_date?: string | null
+          page_limit?: number
+          page_offset?: number
+          search_text?: string | null
+          summary_org_id: string
+          to_date?: string | null
+          venue_name?: string | null
+          without_venue?: boolean
+        }
+        Returns: {
+          id: string
+          night_date: string
+          question_count: number
+          status: string
+          times_correct: number
+          times_played: number
+          title: string
+          total_count: number
+          venue: string | null
+        }[]
+      }
+      venue_night_stats: {
+        Args: { stats_org_id: string }
+        Returns: {
+          is_live: boolean
+          last_played_on: string | null
+          night_count: number
+          planned_count: number
+          played_count: number
+          venue_key: string
+        }[]
+      }
+      round_topics: {
+        Args: { topics_org_id: string }
+        Returns: { topic: string }[]
+      }
+      question_topic_counts: {
+        Args: { topics_org_id: string }
+        Returns: { name: string; question_count: number }[]
+      }
+      game_standings: {
+        Args: {
+          scored_before_question_ids: string[]
+          scored_question_ids: string[]
+          standings_game_id: string
+        }
+        Returns: {
+          score: number
+          score_before: number
+          team_id: string
+          time_ms: number
+          time_ms_before: number
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

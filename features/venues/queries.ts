@@ -20,32 +20,36 @@ export type VenueRow = {
 
 const venueKey = (name: string) => name.trim().toLowerCase();
 
-/** Every venue of the organization, newest first, with how many nights were held at each. Null when it can't be loaded. */
+/**
+ * Every venue of the organization, newest first, with how many nights were held at each. The
+ * counts come from the database (`venue_night_stats`), so they stay right past 1,000 nights.
+ * Null when it can't be loaded.
+ */
 export async function listVenueRows(): Promise<VenueRow[] | null> {
   await connection();
   const host = await getHost();
   if (!host) return [];
-  const [{ data: venues, error }, { data: nights, error: nightsError }] = await Promise.all([
+  const [{ data: venues, error }, { data: stats, error: statsError }] = await Promise.all([
     host.supabase
       .from("venues")
       .select("id, name")
       .eq("org_id", host.orgId)
       .order("created_at", { ascending: false })
       .order("name"),
-    host.supabase.from("nights").select("venue_key, night_date, status").eq("org_id", host.orgId).not("venue_key", "is", null),
+    host.supabase.rpc("venue_night_stats", { stats_org_id: host.orgId }),
   ]);
-  if (error || nightsError) return null;
+  if (error || statsError) return null;
+  const statsByVenue = new Map((stats ?? []).map((row) => [row.venue_key, row]));
   return (venues ?? []).map((venue) => {
-    const here = (nights ?? []).filter((night) => night.venue_key === venueKey(venue.name));
-    const played = here.filter((night) => night.status === "played");
+    const here = statsByVenue.get(venueKey(venue.name));
     return {
       id: venue.id,
       name: venue.name,
-      nightCount: here.length,
-      playedCount: played.length,
-      lastPlayedOn: played.map((night) => night.night_date).sort().at(-1) ?? null,
-      plannedCount: here.filter((night) => night.status === "draft").length,
-      isLive: here.some((night) => night.status === "live"),
+      nightCount: here?.night_count ?? 0,
+      playedCount: here?.played_count ?? 0,
+      lastPlayedOn: here?.last_played_on ?? null,
+      plannedCount: here?.planned_count ?? 0,
+      isLive: here?.is_live ?? false,
     };
   });
 }
