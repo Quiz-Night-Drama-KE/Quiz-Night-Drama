@@ -506,7 +506,9 @@ describe("abandonGame", () => {
     const { queries } = signIn((query) => (isGameLoad(query) ? { data: runningGame() } : undefined));
     expect(await abandonGame(GAME)).toEqual({});
     expect(writes(queries, "games", "update")[0].payload).toMatchObject({ phase: "closed" });
-    expect(writes(queries, "nights", "update")[0].payload).toEqual({ status: "draft" });
+    const nightUpdate = writes(queries, "nights", "update")[0];
+    expect(nightUpdate.payload).toEqual({ status: "draft" });
+    expect(hasEq(nightUpdate, "status", "live")).toBe(true);
   });
 });
 
@@ -590,31 +592,28 @@ describe("closeGame", () => {
     expect(await closeGame(GAME)).toEqual({ error: SIGNED_OUT });
   });
 
-  it("won't close before the final phase or with open flags", async () => {
-    signIn((query) => (isGameLoad(query) ? { data: runningGame() } : undefined));
-    expect(await closeGame(GAME)).toEqual({ error: "Finish the quiz before closing the night." });
-    signIn((query) => {
-      if (isGameLoad(query)) return { data: runningGame({ phase: "final" }) };
-      if (query.table === "disputes") return { count: 1 };
-    });
-    expect(await closeGame(GAME)).toEqual({ error: "Settle every flagged mark before closing the night." });
+  it("saves the results in one database call", async () => {
+    const { rpc } = signIn();
+    rpc.mockResolvedValueOnce({ data: null, error: null });
+    expect(await closeGame(GAME)).toEqual({});
+    expect(rpc).toHaveBeenCalledWith("close_game", { target_game_id: GAME });
+    expect(revalidatePath).toHaveBeenCalled();
   });
 
-  it("records question use and difficulty, then closes the night", async () => {
-    const { queries } = signIn((query) => {
-      if (isGameLoad(query)) return { data: runningGame({ phase: "final" }) };
-      if (query.table === "disputes") return { count: 0 };
-      if (query.table === "game_questions") return { data: [{ question_id: QUESTION, org_id: ORG }] };
-      if (query.table === "teams") return { data: [{ id: TEAM }, { id: "other-team" }] };
-      if (query.table === "answers") return { data: [{ question_id: QUESTION, auto_correct: true, override: null }] };
-      if (query.table === "nights" && query.action === "select") return { data: { id: NIGHT, venue: " The Alchemist ", night_date: "2026-11-20" } };
-      if (query.table === "questions" && query.action === "select") return { data: [{ id: QUESTION, type: "typeanswer", times_played: 4, times_correct: 1 }] };
-    });
-    expect(await closeGame(GAME)).toEqual({});
-    expect(writes(queries, "question_uses", "upsert")[0].payload).toEqual([expect.objectContaining({ question_id: QUESTION, night_id: NIGHT, venue_key: "the alchemist" })]);
-    expect(writes(queries, "questions", "update")[0].payload).toEqual({ times_played: 6, times_correct: 2 });
-    expect(writes(queries, "nights", "update")[0].payload).toEqual({ status: "played" });
-    expect(writes(queries, "games", "update")[0].payload).toMatchObject({ phase: "closed" });
+  it("explains each refusal from the database", async () => {
+    const { rpc } = signIn();
+    rpc.mockResolvedValueOnce({ data: null, error: { code: "TNC02" } });
+    expect(await closeGame(GAME)).toEqual({ error: "Finish the quiz before closing the night." });
+    rpc.mockResolvedValueOnce({ data: null, error: { code: "TNC03" } });
+    expect(await closeGame(GAME)).toEqual({ error: "Settle every flagged mark before closing the night." });
+    rpc.mockResolvedValueOnce({ data: null, error: { code: "TNC01" } });
+    expect(await closeGame(GAME)).toEqual({ error: "That game isn’t running." });
+  });
+
+  it("asks the host to try again when saving fails", async () => {
+    const { rpc } = signIn();
+    rpc.mockResolvedValueOnce({ data: null, error: { code: "08006", message: "connection lost" } });
+    expect(await closeGame(GAME)).toEqual({ error: "The results couldn’t be saved. Try again." });
   });
 });
 

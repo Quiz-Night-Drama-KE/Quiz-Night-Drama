@@ -119,7 +119,8 @@ export async function abandonGame(gameId: string): Promise<ActionResult> {
   if (!game) return { error: "That game isn’t running." };
   const { error } = await host.supabase.from("games").update({ phase: "closed", closed_at: new Date().toISOString() }).eq("id", gameId);
   if (error) return { error: "The game couldn’t be ended. Try again." };
-  await host.supabase.from("nights").update({ status: "draft" }).eq("id", game.night_id);
+  // Only a live night goes back: a played night stays played (the database refuses it too).
+  await host.supabase.from("nights").update({ status: "draft" }).eq("id", game.night_id).eq("status", "live");
   refresh();
   return {};
 }

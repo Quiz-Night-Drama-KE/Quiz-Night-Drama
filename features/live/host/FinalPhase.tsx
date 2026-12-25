@@ -7,7 +7,7 @@ import { Notice } from "@/components/ui/feedback/notice";
 import { downloadResultsCsv } from "@/lib/live/resultsCsv";
 import { podium, type PodiumPlace } from "@/lib/live/scoring";
 import { cn } from "@/lib/utils";
-import { revealPlace } from "../actions";
+import { closeGame, revealPlace } from "../actions";
 import { type RunAction } from "./hostHelpers";
 import { StepPanel } from "./StepPanel";
 import type { HostGame } from "../queries";
@@ -49,6 +49,8 @@ export function FinalPhase({ game, isPending, run }: Readonly<{ game: HostGame; 
   const revealedCount = places.filter(isRevealedOnScreen).length;
 
   const isOver = game.phase === "closed";
+  // The winner is on screen but saving the results failed: the host can try saving again.
+  const isUnsaved = !isOver && game.revealStep === 1;
 
   const onScreenPlace = places.find((place) => place.place === game.revealStep);
 
@@ -63,7 +65,9 @@ export function FinalPhase({ game, isPending, run }: Readonly<{ game: HostGame; 
       status={
         isOver
           ? "The quiz is over and tonight’s results are saved."
-          : openDisputes.length
+          : isUnsaved
+            ? "The winner is on screen. Save the results to end the quiz."
+            : openDisputes.length
             ? null
             : nextPlace?.place === 1
               ? "Revealing the winner ends the quiz and saves the results."
@@ -74,6 +78,10 @@ export function FinalPhase({ game, isPending, run }: Readonly<{ game: HostGame; 
           <Link href={`/nights/${game.nightId}`} className={buttonVariants()}>
             See tonight’s results
           </Link>
+        ) : isUnsaved ? (
+          <Button disabled={isPending} onClick={() => run(() => closeGame(game.id))}>
+            {isPending ? "Saving…" : "Save the results"}
+          </Button>
         ) : nextPlace ? (
           <Button disabled={isPending || !!openDisputes.length} onClick={() => run(() => revealPlace(game.id, nextPlace.place))}>
             {REVEAL_LABELS[nextPlace.place]}
@@ -107,6 +115,11 @@ export function FinalPhase({ game, isPending, run }: Readonly<{ game: HostGame; 
       }
     >
       <h2 className="font-display text-xl font-extrabold">{isOver ? "The quiz is over" : "The break"}</h2>
+      {isUnsaved && (
+        <Notice tone="warning" title="Tonight’s results aren’t saved yet">
+          The winner is on the venue screen, but saving the results didn’t finish. Nothing is lost: save them again to end the quiz.
+        </Notice>
+      )}
       {openDisputes.length ? (
         <Notice tone="warning">
           Settle {openDisputes.length} flagged mark{pluralSuffix(openDisputes.length)} below to unlock the final scores.

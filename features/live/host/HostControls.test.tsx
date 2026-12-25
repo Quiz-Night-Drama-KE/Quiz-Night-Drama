@@ -418,6 +418,17 @@ describe("HostControls", () => {
       expect(screen.queryByRole("button", { name: /^Reveal/ })).not.toBeInTheDocument();
     });
 
+    it("offers to save the results again when the winner is out but saving failed", async () => {
+      actions.closeGame.mockResolvedValueOnce({ error: "The results couldn’t be saved. Try again." }).mockResolvedValueOnce({});
+      render(<HostControls game={{ ...final, revealStep: 1 }} joinUrl="" />);
+      expect(screen.getByText("Tonight’s results aren’t saved yet")).toBeInTheDocument();
+      await userEvent.click(screen.getByRole("button", { name: "Save the results" }));
+      await waitFor(() => expect(actions.closeGame).toHaveBeenCalledWith("g"));
+      expect(await screen.findByText("The results couldn’t be saved. Try again.")).toBeInTheDocument();
+      await userEvent.click(screen.getByRole("button", { name: "Save the results" }));
+      await waitFor(() => expect(actions.closeGame).toHaveBeenCalledTimes(2));
+    });
+
     it("moves on to the next place once one is on screen", async () => {
       render(<HostControls game={{ ...final, revealStep: 3 }} joinUrl="" />);
       expect(screen.getByText("On the venue screen")).toBeInTheDocument();

@@ -282,6 +282,7 @@ export type Database = {
           pin: string
           players_per_team: number | null
           reveal_step: number | null
+          results_recorded_at: string | null
           shown: number
           updated_at: string
         }
@@ -306,6 +307,7 @@ export type Database = {
           pin: string
           players_per_team?: number | null
           reveal_step?: number | null
+          results_recorded_at?: string | null
           shown?: number
           updated_at?: string
         }
@@ -330,6 +332,7 @@ export type Database = {
           pin?: string
           players_per_team?: number | null
           reveal_step?: number | null
+          results_recorded_at?: string | null
           shown?: number
           updated_at?: string
         }
@@ -830,6 +833,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      close_game: {
+        Args: { target_game_id: string }
+        Returns: undefined
+      }
       dismiss_setup_checklist: {
         Args: { target_org_id: string }
         Returns: undefined
