@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { leaderboard, podium, standings } from "./scoring";
+import { leaderboard, podium, standings, standingsFromTotals } from "./scoring";
 
 const teams = [
   { id: "a", name: "Zebras" },
@@ -40,5 +40,23 @@ describe("standings edge cases", () => {
   it("gives no movement to a team that wasn't in the earlier standings", () => {
     const now = standings(teams, [mark("d", "q1", true, 1)], scored);
     expect(leaderboard(now, []).every((row) => row.move === 0)).toBe(true);
+  });
+});
+
+describe("standingsFromTotals", () => {
+  it("ranks the totals the database summed the same way standings ranks marks", () => {
+    const marks = [mark("a", "q1", true, 4000), mark("b", "q1", true, 2000), mark("b", "q2", true, 1000), mark("d", "q1", true, 2000), mark("d", "q2", true, 1000)];
+    const fromMarks = standings(teams, marks, scored);
+    const totals = [
+      { teamId: "a", score: 1, timeMs: 4000 },
+      { teamId: "b", score: 2, timeMs: 3000 },
+      { teamId: "d", score: 2, timeMs: 3000 },
+    ];
+    expect(standingsFromTotals(teams, totals)).toEqual(fromMarks);
+  });
+
+  it("gives a team with no totals zero points and a place by name", () => {
+    const rows = standingsFromTotals(teams, [{ teamId: "a", score: 3, timeMs: 10 }]);
+    expect(rows.map((row) => [row.name, row.score, row.rank])).toEqual([["Zebras", 3, 1], ["Aardvarks", 0, 2], ["Dingoes", 0, 2], ["مرحبا 🎉", 0, 2]]);
   });
 });

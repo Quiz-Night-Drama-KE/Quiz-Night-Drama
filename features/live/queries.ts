@@ -3,7 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { connection } from "next/server";
 import { getHost } from "@/lib/auth/host";
-import { leaderboard, roundResults, standings } from "@/lib/live/scoring";
+import { leaderboard, roundResults, standingsFromTotals } from "@/lib/live/scoring";
 import type { GamePhase, RevealStep } from "@/lib/live/state";
 import { fromQuestionColumns } from "@/lib/questions/storage";
 import { maxPointsOf } from "@/lib/questions/music";
@@ -94,8 +94,15 @@ export async function getRunningGame({ recentWinner = false }: { recentWinner?: 
     answerMs: answer.answer_ms,
   }));
   const gameTeams: GameTeam[] = (teams ?? []).map((team) => ({ id: team.id, name: team.name, avatar: team.avatar ?? 0, colour: team.colour ?? 0 }));
-  const marks = gameAnswers.map((answer) => ({ teamId: answer.teamId, questionId: answer.questionId, mark: answer, answerMs: answer.answerMs }));
-  const standingsNow = standings(gameTeams, marks, scored);
+  // The database sums the running scores; here they're only ranked and named.
+  const { data: totals, error: standingsError } = await supabase.rpc("game_standings", {
+    standings_game_id: game.id,
+    scored_question_ids: [...scored],
+    scored_before_question_ids: [...scoredBefore],
+  });
+  if (standingsError) throw new Error(`Couldn't load the scores: ${standingsError.message}`);
+  const standingsNow = standingsFromTotals(gameTeams, (totals ?? []).map((row) => ({ teamId: row.team_id, score: row.score, timeMs: row.time_ms })));
+  const standingsBefore = standingsFromTotals(gameTeams, (totals ?? []).map((row) => ({ teamId: row.team_id, score: row.score_before, timeMs: row.time_ms_before })));
   const night = Array.isArray(game.nights) ? game.nights[0] : game.nights;
 
   return {
@@ -120,7 +127,7 @@ export async function getRunningGame({ recentWinner = false }: { recentWinner?: 
     leaderboardShown: game.leaderboard_shown,
     checkins: game.checkins,
     checkinCounts: [0, 1, 2, 3].map((choice) => (votes ?? []).filter((vote) => vote.choice === choice).length),
-    leaderboard: leaderboard(standingsNow, standings(gameTeams, marks, scoredBefore)),
+    leaderboard: leaderboard(standingsNow, standingsBefore),
     disputes: (disputes ?? []).map((dispute) => ({
       id: dispute.id,
       teamId: dispute.team_id,

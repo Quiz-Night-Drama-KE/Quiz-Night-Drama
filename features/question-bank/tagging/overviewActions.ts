@@ -13,19 +13,10 @@ export async function getBankOverview(): Promise<
 > {
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };
-  const [tagged, { count: untagged }, nights, unchecked] =
+  const [{ data: topicCounts, error: topicsError }, { count: untagged }, nights, unchecked] =
     await Promise.all([
-      selectAllPages((from, to) =>
-        host.supabase
-          .from("questions")
-          .select("topic")
-          .eq("org_id", host.orgId)
-          .neq("type", "info")
-          .is("archived_at", null)
-          .not("topic", "is", null)
-          .order("id")
-          .range(from, to),
-      ),
+      // Grouped in the database: no need to read every question to find the topics.
+      host.supabase.rpc("question_topic_counts", { topics_org_id: host.orgId }),
       host.supabase
         .from("questions")
         .select("id", { count: "exact", head: true })
@@ -56,18 +47,11 @@ export async function getBankOverview(): Promise<
       ),
     ),
   ].sort((a, b) => b.localeCompare(a));
-  const counts = new Map<string, { name: string; count: number }>();
-  for (const { topic } of tagged ?? []) {
-    if (!topic) continue;
-    const key = topic.trim().toLowerCase();
-    const entry = counts.get(key) ?? { name: topic.trim(), count: 0 };
-    entry.count++;
-    counts.set(key, entry);
-  }
+  if (topicsError) return { error: "Couldn't load your topics. Try again." };
   // Leftovers (questions from before sorting worked, or past a batch limit) are sorted in the background.
   if ((untagged ?? 0) > 0 || unchecked > 0) after(() => catchUpQuestions(host));
   return {
-    topics: [...counts.values()].sort((a, b) => a.name.localeCompare(b.name)),
+    topics: (topicCounts ?? []).map((row) => ({ name: row.name, count: row.question_count })).sort((a, b) => a.name.localeCompare(b.name)),
     untagged: untagged ?? 0,
     unchecked,
     venues: [...venues.values()].sort((a, b) => a.localeCompare(b)),
