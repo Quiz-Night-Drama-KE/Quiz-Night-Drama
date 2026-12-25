@@ -96,7 +96,6 @@ export async function updateOrganizationName(previous: FormState, formData: Form
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };
-  if (host.role === "host") return { error: "Only an owner or admin can rename the organization." };
   // RLS also allows this only for owners and admins.
   const { data, error } = await host.supabase.from("organizations").update({ name: parsed.data }).eq("id", host.orgId).select("id");
   if (error || !data?.length) return { error: "The name couldn’t be saved. Try again." };

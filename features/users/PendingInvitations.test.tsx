@@ -15,7 +15,7 @@ const invitations = [
 
 describe("PendingInvitations", () => {
   it("marks an expired invitation and sends it again from its menu, with the message on its row", async () => {
-    render(<PendingInvitations invitations={invitations} manageable={["admin", "host"]} />);
+    render(<PendingInvitations invitations={invitations} manageable={["admin"]} />);
     const expired = screen.getByText("old@example.com").closest("li") as HTMLElement;
     expect(expired).toHaveTextContent("Expired");
     expect(screen.getByText("new@example.com").closest("li")).not.toHaveTextContent("Expired");

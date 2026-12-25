@@ -28,7 +28,7 @@ export function OrganizationSwitcher({ organizations, activeId }: Readonly<{ org
           {organizations.map((organization) => (
             <DropdownMenuRadioItem key={organization.id} value={organization.id} disabled={isPending} closeOnClick>
               <span className="min-w-0 flex-1 truncate">{organization.name}</span>
-              <Chip variant={organization.role === "host" ? "default" : "button"}>{ROLE_LABELS[organization.role]}</Chip>
+              <Chip variant="button">{ROLE_LABELS[organization.role]}</Chip>
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>

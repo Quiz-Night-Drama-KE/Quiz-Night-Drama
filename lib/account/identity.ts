@@ -1,4 +1,5 @@
-export const ROLE_LABELS = { owner: "Owner", admin: "Admin", host: "Host" } as const;
+/** Everyone hosts quiz nights; the roles say who owns the organization. */
+export const ROLE_LABELS = { owner: "Owner", admin: "Admin" } as const;
 export type Role = keyof typeof ROLE_LABELS;
 
 /** Two letters for an avatar: from "Imali Kenyani", "rachel.kenyani@…" or "host@…". */

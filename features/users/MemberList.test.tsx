@@ -16,12 +16,12 @@ vi.mock("./actions", () => ({
 const members: Member[] = [
   { userId: "u-owner", email: "owner@example.com", displayName: "Ola Owner", role: "owner", joinedAt: "2026-10-01T10:00:00Z" },
   { userId: "u-admin", email: "admin@example.com", displayName: "", role: "admin", joinedAt: "2026-10-02T10:00:00Z" },
-  { userId: "u-host", email: "host@example.com", displayName: "Hana Host", role: "host", joinedAt: "2026-10-03T10:00:00Z" },
+  { userId: "u-host", email: "host@example.com", displayName: "Hana Host", role: "admin", joinedAt: "2026-10-03T10:00:00Z" },
 ];
 
 describe("MemberList", () => {
-  it("shows everyone, but no Remove buttons for hosts", () => {
-    render(<MemberList members={members} viewer={{ userId: "u-host", role: "host" }} organizationName="Quiz Night Drama" />);
+  it("shows everyone, but no Remove buttons for admins", () => {
+    render(<MemberList members={members} viewer={{ userId: "u-host", role: "admin" }} organizationName="Quiz Night Drama" />);
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
     expect(screen.getByText("(you)")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Remove/ })).not.toBeInTheDocument();
@@ -74,7 +74,7 @@ describe("MemberList", () => {
   });
 
   it("shows each person's role on their row, with a team avatar", () => {
-    render(<MemberList members={members} viewer={{ userId: "u-host", role: "host" }} organizationName="Quiz Night Drama" />);
+    render(<MemberList members={members} viewer={{ userId: "u-host", role: "admin" }} organizationName="Quiz Night Drama" />);
     const owner = screen.getByText("Ola Owner").closest("li") as HTMLElement;
     expect(owner).toHaveTextContent("Owner");
     expect(owner.querySelector("svg")).not.toBeNull();

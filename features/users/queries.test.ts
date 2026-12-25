@@ -4,7 +4,7 @@ import { listMembers } from "./queries";
 
 vi.mock("server-only", () => ({}));
 
-const row = (email: string, joinedAt: string, role = "host") => ({ user_id: email, email, display_name: null, role, joined_at: joinedAt });
+const row = (email: string, joinedAt: string, role = "admin") => ({ user_id: email, email, display_name: null, role, joined_at: joinedAt });
 
 describe("listMembers", () => {
   it("lists the owner first, then the newest to join", async () => {

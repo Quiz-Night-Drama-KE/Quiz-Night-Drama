@@ -98,7 +98,7 @@ export function AccountMenu({ email, name, organizationName, role, organizations
                   <span className="sr-only">Organization: </span>
                   <b className="text-ink-900">{organizationName}</b>
                 </span>
-                {role && <Chip variant={role === "host" ? "default" : "button"}>{ROLE_LABELS[role]}</Chip>}
+                {role && <Chip variant="button">{ROLE_LABELS[role]}</Chip>}
               </DropdownMenuLabel>
             )}
           </DropdownMenuGroup>

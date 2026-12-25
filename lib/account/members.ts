@@ -4,7 +4,7 @@ export type Member = { userId: string; email: string; displayName: string; role:
 
 /** Each organization has one owner; everyone they invite is an admin. Only the owner invites and removes people. */
 export function manageableRoles(viewerRole: Role): Role[] {
-  return viewerRole === "owner" ? ["admin", "host"] : [];
+  return viewerRole === "owner" ? ["admin"] : [];
 }
 
 /** Whether the viewer may remove this member (never themselves). The database checks again. */

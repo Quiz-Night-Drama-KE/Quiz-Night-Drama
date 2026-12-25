@@ -3,22 +3,19 @@ import { canRemoveMember, deletionWarning, manageableRoles } from "./members";
 
 describe("manageableRoles", () => {
   it("lets only the owner manage people", () => {
-    expect(manageableRoles("owner")).toEqual(["admin", "host"]);
+    expect(manageableRoles("owner")).toEqual(["admin"]);
     expect(manageableRoles("admin")).toEqual([]);
-    expect(manageableRoles("host")).toEqual([]);
   });
 });
 
 describe("canRemoveMember", () => {
   it("lets the owner remove admins", () => {
     expect(canRemoveMember({ userId: "a", role: "owner" }, { userId: "b", role: "admin" })).toBe(true);
-    expect(canRemoveMember({ userId: "a", role: "admin" }, { userId: "b", role: "host" })).toBe(false);
   });
 
-  it("stops admins removing admins, anyone removing the owner, hosts removing anyone, and removing yourself", () => {
+  it("stops admins removing admins, anyone removing the owner, and removing yourself", () => {
     expect(canRemoveMember({ userId: "a", role: "admin" }, { userId: "b", role: "admin" })).toBe(false);
     expect(canRemoveMember({ userId: "a", role: "admin" }, { userId: "b", role: "owner" })).toBe(false);
-    expect(canRemoveMember({ userId: "a", role: "host" }, { userId: "b", role: "host" })).toBe(false);
     expect(canRemoveMember({ userId: "a", role: "owner" }, { userId: "a", role: "owner" })).toBe(false);
   });
 });

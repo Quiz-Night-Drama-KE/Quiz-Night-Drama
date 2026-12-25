@@ -74,7 +74,7 @@ describe("AccountMenu with a name", () => {
     switchOrganization.mockResolvedValue({});
     const organizations = [
       { id: "org-a", name: "Pop's Diner", role: "owner" as const },
-      { id: "org-b", name: "Nairobi Quiz Co.", role: "host" as const },
+      { id: "org-b", name: "Nairobi Quiz Co.", role: "admin" as const },
     ];
     render(<AccountMenu email="host@example.com" organizationName="Pop's Diner" role="owner" organizations={organizations} activeOrgId="org-a" />);
     await userEvent.click(screen.getByRole("button", { name: "Account: host@example.com, Pop's Diner" }));

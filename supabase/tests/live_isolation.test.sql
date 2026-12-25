@@ -82,7 +82,7 @@ select is((select count(*) from changed), 0::bigint, 'A cannot settle B''s dispu
 -- Counted rather than expecting an error: Supabase's default grants may let the update run,
 -- and row-level security then leaves B's invitation untouched (invitations have no update policy).
 with changed as (
-  update public.invitations set role = 'host' where id = '00000000-0000-4000-8000-00000000b1a3' returning 1
+  update public.invitations set email = 'taken@example.com' where id = '00000000-0000-4000-8000-00000000b1a3' returning 1
 )
 select is((select count(*) from changed), 0::bigint, 'A cannot change B''s invitations');
 

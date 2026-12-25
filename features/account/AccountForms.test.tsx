@@ -131,13 +131,9 @@ describe("AccountForms", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Your current password isn’t right.");
   });
 
-  it("lets only owners and admins rename the organization", async () => {
-    const { rerender } = render(<AccountForms {...props} role="host" />);
-    // Hosts see the name as text, with who can change it, and no form.
-    expect(screen.queryByLabelText("Organization name")).not.toBeInTheDocument();
-    expect(within(section("Organization")).queryByRole("button", { name: "Save" })).not.toBeInTheDocument();
-    expect(screen.getByText("Only an owner or admin can rename it.")).toBeInTheDocument();
-
+  it("lets owners and admins rename the organization", async () => {
+    const { rerender } = render(<AccountForms {...props} role="admin" />);
+    expect(screen.getByLabelText("Organization name")).toBeInTheDocument();
     rerender(<AccountForms {...props} />);
     await userEvent.type(screen.getByLabelText("Organization name"), " Ltd");
     await userEvent.click(within(section("Organization")).getByRole("button", { name: "Save" }));
@@ -171,14 +167,14 @@ describe("AccountForms", () => {
     expect(screen.getByRole("tab", { name: "Authentication" })).toHaveAttribute("aria-selected", "true");
   });
 
-  it("gives hosts no Danger zone tab, even from a link", () => {
-    render(<AccountForms {...props} role="host" initialTab="danger" />);
+  it("gives admins no Danger zone tab, even from a link", () => {
+    render(<AccountForms {...props} role="admin" initialTab="danger" />);
     expect(screen.queryByRole("tab", { name: "Danger zone" })).not.toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Profile" })).toHaveAttribute("aria-selected", "true");
   });
 
-  it("hides deleting the organization from hosts", () => {
-    render(<AccountForms {...props} role="host" />);
+  it("hides deleting the organization from admins", () => {
+    render(<AccountForms {...props} role="admin" />);
     expect(screen.queryByRole("button", { name: "Delete organization" })).not.toBeInTheDocument();
   });
 

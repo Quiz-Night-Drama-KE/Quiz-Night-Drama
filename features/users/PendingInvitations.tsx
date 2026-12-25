@@ -37,7 +37,7 @@ function InvitationRow({ invitation, canManage, now }: Readonly<{ invitation: In
     <li className="grid gap-1 px-4 py-3">
       <div className="flex items-center gap-3">
         <div className="grid min-w-0 flex-1 gap-0.5">
-          <p className="font-bold [overflow-wrap:anywhere]">{invitation.email}</p>
+          <p className="font-bold wrap-anywhere">{invitation.email}</p>
           <p className="text-sm text-ink-600">{isExpired ? "This invitation has expired. Send it again to give them a new link." : `Link works until ${formatLongDate(invitation.expiresAt.slice(0, 10))}`}</p>
         </div>
         {isExpired ? <Chip variant="warning">Expired</Chip> : <Chip variant={invitation.role === "admin" ? "button" : "default"}>{ROLE_LABELS[invitation.role]}</Chip>}

@@ -57,14 +57,14 @@ export function AccountForms({ displayName, email, pendingEmail, emailChangeStep
         <div className="flex min-w-0 flex-1 items-center gap-3 min-[860px]:gap-4">
           <TeamAvatar {...avatarFor(userId)} className="size-14 shrink-0 ring-[2.5px] ring-ink-900 min-[860px]:size-16" />
           <div className="grid min-w-0 flex-1 gap-0.5">
-            <p className="font-display text-xl font-extrabold break-words">{nameValue || "Add your name"}</p>
-            <p className="text-ink-600 [overflow-wrap:anywhere]">{email}</p>
+            <p className="font-display text-xl font-extrabold wrap-break-word">{nameValue || "Add your name"}</p>
+            <p className="text-ink-600 wrap-anywhere">{email}</p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 border-t border-ink-200 pt-3 text-sm min-[860px]:border-t-0 min-[860px]:pt-0">
           <OrganizationIcon aria-hidden className="size-4 shrink-0 text-ink-600" />
-          <span className="min-w-0 font-bold break-words">{organizationName}</span>
-          <Chip variant={role === "host" ? "default" : "button"}>{ROLE_LABELS[role]}</Chip>
+          <span className="min-w-0 font-bold wrap-break-word">{organizationName}</span>
+          <Chip variant="button">{ROLE_LABELS[role]}</Chip>
         </div>
       </div>
 
@@ -106,7 +106,7 @@ export function AccountForms({ displayName, email, pendingEmail, emailChangeStep
               />
             </CardForm>
           </SettingsSection>
-          <OrganizationSettings organizationName={organizationName} role={role} />
+          <OrganizationSettings organizationName={organizationName} />
         </TabsContent>
 
         <TabsContent value="sign-in" keepMounted>

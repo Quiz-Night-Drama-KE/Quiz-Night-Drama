@@ -12,7 +12,7 @@ export type Host = {
   email: string | undefined;
   /** The organization the host is working in. RLS limits every table to the host's organizations. */
   orgId: string;
-  role: "owner" | "admin" | "host";
+  role: "owner" | "admin";
   /** Every organization the host belongs to, for the switcher. */
   orgIds: string[];
 };

@@ -5,7 +5,7 @@ import { InvitationsDialog } from "./InvitationsDialog";
 
 vi.mock("./actions", () => ({ respondToInvitation: vi.fn(async () => ({})) }));
 
-const invitation = { id: "i1", orgId: "o1", organizationName: "Pub Co", role: "host" as const, invitedBy: "Sam" };
+const invitation = { id: "i1", orgId: "o1", organizationName: "Pub Co", role: "admin" as const, invitedBy: "Sam" };
 
 describe("InvitationsDialog", () => {
   it("shows an invitation as a pop-up, not a banner, with Join and Decline", () => {
