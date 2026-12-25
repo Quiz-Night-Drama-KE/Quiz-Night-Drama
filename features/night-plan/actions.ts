@@ -7,6 +7,7 @@ import { z } from "zod";
 import { newNightSchema, type NewNightField, type NewNightState } from "@/features/nights/schema";
 import { getHost as signedInHost, orgIdOfNight } from "@/lib/auth/host";
 import { ensureVenue } from "@/lib/venues/ensureVenue";
+import { venueClashErrors } from "@/lib/nights/venueClash";
 import { type ActionResult, fieldErrors, id, SIGNED_OUT, UNIQUE_VIOLATION } from "@/lib/actions/common";
 import { refresh } from "@/lib/actions/revalidate";
 import { type RoundFormState, roundSchema } from "./rounds/roundSchema";
@@ -16,11 +17,6 @@ export type { ActionResult };
 
 // ---------- the night ----------
 
-function nightSaveError(code: string | undefined, venue: string, nightDate: string): string {
-  if (code !== UNIQUE_VIOLATION) return "The details couldn’t be saved. Try again.";
-  const day = new Date(`${nightDate}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-  return `There’s already a quiz at ${venue} on ${day}. Pick another date or venue.`;
-}
 
 export async function updateNight(nightId: string, previous: NewNightState, formData: FormData): Promise<NewNightState> {
   const parsed = newNightSchema.safeParse({
@@ -34,7 +30,8 @@ export async function updateNight(nightId: string, previous: NewNightState, form
 
   const { error } = await host.supabase.from("nights").update(parsed.data).eq("id", nightId);
   if (error) {
-    return { errors: { form: nightSaveError(error.code, parsed.data.venue, parsed.data.night_date) }, savedCount: previous.savedCount };
+    const errors = error.code === UNIQUE_VIOLATION ? await venueClashErrors(host, parsed.data.venue, parsed.data.night_date, nightId) : { form: "The details couldn’t be saved. Try again." };
+    return { errors, savedCount: previous.savedCount };
   }
   await ensureVenue(host, parsed.data.venue);
   refresh(nightId);

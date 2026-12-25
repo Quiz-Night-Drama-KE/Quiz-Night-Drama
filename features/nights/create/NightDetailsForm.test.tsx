@@ -62,3 +62,25 @@ describe("NightDetailsForm fields", () => {
     expect(screen.queryByRole("checkbox", { name: /Double points/ })).not.toBeInTheDocument();
   });
 });
+
+describe("NightDetailsForm taken venue and date", () => {
+  const takenSlot = { venue: "Kilimani Taproom", night_date: "2027-01-08", message: "“Last Friday” is already at Kilimani Taproom on this date. Pick another date." };
+
+  it("flags both fields at once on the original's venue and date, and won't save", async () => {
+    action.mockClear();
+    renderForm({ takenSlot, initialValues: { venue: "kilimani taproom ", night_date: "2027-01-08", title: "Copy of Last Friday" } });
+    expect(screen.getByText(takenSlot.message)).toBeInTheDocument();
+    expect(screen.getByText("Or pick another venue for this date.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(action).not.toHaveBeenCalled();
+  });
+
+  it("clears both once the venue changes", async () => {
+    renderForm({ takenSlot, initialValues: { venue: "Kilimani Taproom", night_date: "2027-01-08", title: "Copy of Last Friday" } });
+    const venue = screen.getByRole("combobox", { name: /Venue/ });
+    await userEvent.clear(venue);
+    await userEvent.type(venue, "Westlands Pub");
+    expect(screen.queryByText(takenSlot.message)).not.toBeInTheDocument();
+    expect(screen.queryByText("Or pick another venue for this date.")).not.toBeInTheDocument();
+  });
+});

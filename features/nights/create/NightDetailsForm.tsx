@@ -30,10 +30,17 @@ type NightDetailsFormProps = {
   pendingLabel: string;
   /** Called once saved, with the result (Duplicate uses its new night's id). */
   onSaved: (result: NewNightState) => void;
+  /**
+   * A venue and date this night can't take, checked as the host types (Duplicate: the original's own). The server
+   * still checks every other night when saving, and its answer lands on the same two fields.
+   */
+  takenSlot?: { venue: string; night_date: string; message: string };
 };
 
+const sameVenue = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
 /** Venue, date and title. Used to create a night and to edit its details. */
-export function NightDetailsForm({ action, venues, initialValues, submitLabel, pendingLabel, onSaved }: Readonly<NightDetailsFormProps>) {
+export function NightDetailsForm({ action, venues, initialValues, submitLabel, pendingLabel, onSaved, takenSlot }: Readonly<NightDetailsFormProps>) {
   const [state, formAction, isPending] = useActionState<NewNightState, FormData>(action, {});
   const [values, setValues] = useState<NightDetails>(() => initialValues ?? blankValues());
   // The title follows the venue and date until the host types their own.
@@ -47,7 +54,12 @@ export function NightDetailsForm({ action, venues, initialValues, submitLabel, p
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.savedCount, onSaved]);
 
-  const errorFor = (field: NewNightField) => (fixed.result === state && fixed.fields.has(field) ? undefined : state.errors?.[field]);
+  const isTaken = !!takenSlot && !!values.venue.trim() && sameVenue(values.venue, takenSlot.venue) && values.night_date === takenSlot.night_date;
+  const errorFor = (field: NewNightField) => {
+    if (isTaken && field === "night_date") return takenSlot.message;
+    if (isTaken && field === "venue") return "Or pick another venue for this date.";
+    return fixed.result === state && fixed.fields.has(field) ? undefined : state.errors?.[field];
+  };
 
   const update = (field: NewNightField, value: string) => {
     setValues((previous) => {
@@ -56,14 +68,23 @@ export function NightDetailsForm({ action, venues, initialValues, submitLabel, p
       return next;
     });
     if (field === "title") setIsTitleTouched(value.trim() !== "" && value !== defaultNightTitle(values.venue, values.night_date));
-    const alsoFixed: NewNightField[] = field === "title" || isTitleTouched ? [field] : [field, "title"];
+    // Venue and date clash together, so changing either one clears both.
+    const pair: NewNightField[] = field === "venue" || field === "night_date" ? ["venue", "night_date"] : [field];
+    const alsoFixed: NewNightField[] = field === "title" || isTitleTouched ? pair : [...pair, "title"];
     const fields = new Set(fixed.result === state ? fixed.fields : []);
     alsoFixed.forEach((name) => fields.add(name));
     setFixed({ result: state, fields });
   };
 
   return (
-    <form action={formAction} noValidate className="grid gap-4">
+    <form
+      action={formAction}
+      noValidate
+      className="grid gap-4"
+      onSubmit={(event) => {
+        if (isTaken) event.preventDefault();
+      }}
+    >
       <div className="grid gap-4 min-[600px]:grid-cols-2">
         <FormField id="night-venue" label="Venue" error={errorFor("venue")} required>
           {(control) => (

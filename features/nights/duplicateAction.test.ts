@@ -112,7 +112,11 @@ describe("duplicateNight", () => {
 
   it("says when there's already a night at that venue on that date", async () => {
     signIn({ id: SOURCE, question_seconds: 30, rounds: [], questions: [] }, { nightError: { code: "23505", message: "duplicate" } });
-    expect((await duplicateNight(SOURCE, {}, form())).errors?.form).toMatch(/already a quiz at Kilimani/);
+    const { errors } = await duplicateNight(SOURCE, {}, form());
+    // On the fields themselves, not a general form error.
+    expect(errors?.night_date).toMatch(/already a quiz at Kilimani/);
+    expect(errors?.venue).toBe("Or pick another venue for this date.");
+    expect(errors?.form).toBeUndefined();
   });
 
   it("removes the new night again when its questions can't be copied", async () => {

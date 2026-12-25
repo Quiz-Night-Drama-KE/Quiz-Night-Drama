@@ -247,6 +247,8 @@ describe("QuizNightBrowser selection and export", () => {
     await userEvent.click(await screen.findByRole("menuitem", { name: "Duplicate" }));
     const dialog = await screen.findByRole("dialog", { name: "Duplicate “Last Friday”" });
     expect(within(dialog).getByRole("combobox", { name: /Venue/ })).toHaveValue("Kilimani");
+    // A copy never shares the original's name.
+    expect(within(dialog).getByLabelText(/Title/)).toHaveValue("Copy of Last Friday");
     expect(within(dialog).getByRole("button", { name: "Duplicate night" })).toBeInTheDocument();
   });
 

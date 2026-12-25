@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { fieldErrors, id, UNIQUE_VIOLATION } from "@/lib/actions/common";
 import { getHost } from "@/lib/auth/host";
 import { ensureVenue } from "@/lib/venues/ensureVenue";
+import { venueClashErrors } from "@/lib/nights/venueClash";
 import { findDuplicate } from "@/lib/import/similarity";
 import { questionsUsedAtVenue, type UsedQuestion } from "@/lib/nights/venueHistory";
 import { type NewNightField, type NewNightState, newNightSchema } from "./schema";
@@ -72,9 +73,8 @@ export async function duplicateNight(sourceId: string, previous: NewNightState, 
     .select("id")
     .single();
   if (!night) {
-    const day = new Date(`${night_date}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-    const message = nightError?.code === UNIQUE_VIOLATION ? `There’s already a quiz at ${venue} on ${day}. Pick another date or venue.` : FAILED;
-    return { errors: { form: message }, ...keep };
+    const errors = nightError?.code === UNIQUE_VIOLATION ? await venueClashErrors(host, venue, night_date) : { form: FAILED };
+    return { errors, ...keep };
   }
 
   // Anything that fails after the night exists removes it again, so there's never a half copy.
