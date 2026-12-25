@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialogs/dialog";
 import { TextField } from "@/components/ui/fields/form-fields";
+import { FormMessage } from "@/features/auth/form/FormMessage";
 import { UnsavedChanges } from "@/components/ui/unsaved-changes";
 import { updateMemberName } from "./actions";
 
@@ -12,12 +13,15 @@ type EditMemberDialogProps = { userId: string; email: string; name: string; open
 /** The owner edits a member's name. Their email is shown but only they can change it. */
 export function EditMemberDialog({ userId, email, name, open: isOpen, onOpenChange: setIsOpen }: Readonly<EditMemberDialogProps>) {
   const [value, setValue] = useState(name);
-  const [error, setError] = useState("");
+  const [fieldError, setFieldError] = useState("");
+  const [formError, setFormError] = useState("");
   const [isPending, startTransition] = useTransition();
   const save = () =>
     startTransition(async () => {
       const result = await updateMemberName(userId, value);
-      if (result.error) return setError(result.error);
+      setFieldError(result.errors?.name ?? "");
+      setFormError(result.error ?? "");
+      if (result.error || result.errors) return;
       setIsOpen(false);
     });
   return (
@@ -27,7 +31,8 @@ export function EditMemberDialog({ userId, email, name, open: isOpen, onOpenChan
         setIsOpen(open);
         if (open) {
           setValue(name);
-          setError("");
+          setFieldError("");
+          setFormError("");
         }
       }}
     >
@@ -45,10 +50,11 @@ export function EditMemberDialog({ userId, email, name, open: isOpen, onOpenChan
             save();
           }}
         >
-          <TextField id={`member-name-${userId}`} label="Name" maxLength={80} autoComplete="off" value={value} required error={error} onChange={(event) => {
+          <TextField id={`member-name-${userId}`} label="Name" maxLength={80} autoComplete="off" value={value} required error={fieldError} onChange={(event) => {
               setValue(event.target.value);
-              setError("");
+              setFieldError("");
             }} />
+          <FormMessage>{formError}</FormMessage>
           <DialogFooter>
             <DialogClose render={<Button variant="outline" type="button" />}>Cancel</DialogClose>
             <Button type="submit" disabled={isPending || !value.trim() || value.trim() === name}>

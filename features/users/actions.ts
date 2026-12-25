@@ -27,10 +27,10 @@ export async function removeMember(userId: string): Promise<{ error?: string }> 
  * The owner renames a member (their display name). Email stays theirs to change: an owner who
  * could change someone's sign-in email could take over their account, including other organizations.
  */
-export async function updateMemberName(userId: string, name: string): Promise<{ error?: string }> {
+export async function updateMemberName(userId: string, name: string): Promise<{ error?: string; errors?: { name?: string } }> {
   const parsedName = displayName.safeParse(name);
   if (!z.uuid().safeParse(userId).success) return { error: "That person couldn’t be found." };
-  if (!parsedName.success) return { error: parsedName.error.issues[0].message };
+  if (!parsedName.success) return { errors: { name: parsedName.error.issues[0].message } };
   const host = await getHost();
   if (!host) return { error: "You’ve been signed out. Log in again." };
   if (host.role !== "owner") return { error: "Only the organization’s owner can edit other people’s details." };

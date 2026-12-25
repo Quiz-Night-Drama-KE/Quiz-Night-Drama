@@ -55,7 +55,7 @@ describe("updateMemberName", () => {
     expect((await updateMemberName(USER, "New Name")).error).toBe("That person isn’t in this organization.");
     expect(hasEq(fake.queries[0], "org_id", ORG)).toBe(true);
     signIn("owner");
-    expect((await updateMemberName(USER, "   ")).error).toBeTruthy();
+    expect((await updateMemberName(USER, "   ")).errors?.name).toBeTruthy();
     expect(admin.updateUserById).not.toHaveBeenCalled();
   });
 

@@ -6,7 +6,7 @@ import { InviteForm } from "./InviteForm";
 import { MemberList } from "./MemberList";
 
 const removeMember = vi.fn<(userId: string) => Promise<{ error?: string }>>();
-const updateMemberName = vi.fn<(userId: string, name: string) => Promise<{ error?: string }>>();
+const updateMemberName = vi.fn<(userId: string, name: string) => Promise<{ error?: string; errors?: { name?: string } }>>();
 vi.mock("./inviteActions", () => ({ inviteMember: vi.fn(async () => ({})) }));
 vi.mock("./actions", () => ({
   removeMember: (userId: string) => removeMember(userId),
@@ -60,6 +60,25 @@ describe("MemberList", () => {
     expect(updateMemberName).toHaveBeenCalledWith("u-host", "Hana Wanjiru");
   });
 
+  it("shows a name problem on the Name field and a signed-out message for the whole form", async () => {
+    updateMemberName.mockResolvedValueOnce({ errors: { name: "Enter a name." } }).mockResolvedValueOnce({ error: "You’ve been signed out. Log in again." });
+    render(<MemberList members={members} viewer={{ userId: "u-owner", role: "owner" }} organizationName="Quiz Night Drama" />);
+    await userEvent.click(screen.getByRole("button", { name: "Actions for Hana Host" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Edit name" }));
+    const dialog = await screen.findByRole("dialog", { name: "Edit name" });
+    const field = within(dialog).getByLabelText(/^Name/);
+    await userEvent.type(field, "!");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(field).toHaveAttribute("aria-invalid", "true"));
+    expect(field).toHaveAccessibleDescription("Enter a name.");
+    await userEvent.type(field, "?");
+    expect(field).not.toHaveAttribute("aria-invalid", "true");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    expect(await within(dialog).findByText("You’ve been signed out. Log in again.")).toBeInTheDocument();
+    expect(field).not.toHaveAttribute("aria-invalid", "true");
+    expect(field).not.toHaveAccessibleDescription(/signed out/);
+  });
+
   it("asks before closing the edit dialog with a changed name", async () => {
     render(<MemberList members={members} viewer={{ userId: "u-owner", role: "owner" }} organizationName="Quiz Night Drama" />);
     await userEvent.click(screen.getByRole("button", { name: "Actions for Hana Host" }));
@@ -109,8 +128,8 @@ describe("MemberList", () => {
 });
 
 describe("Edit name field", () => {
-  it("shows a failed save on the Name field and clears it when edited", async () => {
-    updateMemberName.mockResolvedValue({ error: "Enter a name under 80 characters." });
+  it("shows a name validation error on the Name field and clears it when edited", async () => {
+    updateMemberName.mockResolvedValue({ errors: { name: "Enter a name under 80 characters." } });
     render(<MemberList members={members} viewer={{ userId: "u-owner", role: "owner" }} organizationName="Quiz Night Drama" />);
     await userEvent.click(screen.getByRole("button", { name: "Actions for admin@example.com" }));
     await userEvent.click(await screen.findByRole("menuitem", { name: /Edit name/ }));
