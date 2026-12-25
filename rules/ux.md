@@ -15,7 +15,7 @@ Standing rules for new and changed UI.
 
 - Use `TextField`, `EmailField`, `PasswordField` or `FormField`; never a bare input with a placeholder as its name. Why: label, hint and error are wired for screen readers.
 - Give icon-only buttons an `aria-label` that names the target ("Actions for Sam"). Why: many identical buttons are indistinguishable.
-- Keep touch targets at least 44px on coarse pointers. Why: phones are the main device.
+- Keep touch targets at least 44px on coarse pointers, and small buttons at least 40px with a mouse. Why: phones are the main device; 40px keeps dense rows usable.
 - Announce results that appear without navigation (`role="status"`, `role="alert"`, `aria-live`). Why: screen reader users don't see them arrive.
 - Put motion behind `motion-safe:` or rely on the global reduced-motion rule. Why: WCAG and comfort.
 
@@ -35,5 +35,4 @@ Standing rules for new and changed UI.
 - Account settings (name, organization name) show server errors in the card's message, not on the field. `features/account/SettingsLayout.tsx`
 - Sign-up, sign-in, welcome, reset-password and join forms don't mark required fields; adding it changes many label queries, including end-to-end tests.
 - `EditMemberDialog` shows any failed save on the Name field, including "signed out".
-- Small buttons are 36px with a mouse (44px on touch); passes WCAG 2.2 AA (24px) but is under the guideline's 44px.
 - No screen reader, contrast or 390px browser pass was done in this audit (code reading and component tests only).

@@ -29,4 +29,15 @@ describe("Button", () => {
     expect(screen.getByRole("button", { name: "Go live" })).toBeDisabled();
     expect(onClick).not.toHaveBeenCalled();
   });
+
+  it("keeps small buttons at least 40px tall with a mouse and 44px on touch screens", () => {
+    render(
+      <>
+        <Button size="sm">Edit</Button>
+        <Button size="icon-sm" aria-label="Actions" />
+      </>,
+    );
+    expect(screen.getByRole("button", { name: "Edit" })).toHaveClass("min-h-10", "pointer-coarse:min-h-11");
+    expect(screen.getByRole("button", { name: "Actions" })).toHaveClass("size-10", "pointer-coarse:size-11");
+  });
 });

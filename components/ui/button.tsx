@@ -36,10 +36,10 @@ const buttonVariants = cva(
       },
       size: {
         default: "min-h-11 px-4 py-2 text-base",
-        sm: "min-h-9 pointer-coarse:min-h-11 gap-1 border-[2.5px] px-3 py-1 text-sm [--lift:var(--lift-sm)] [&_svg:not([class*='size-'])]:size-4",
+        sm: "min-h-10 pointer-coarse:min-h-11 gap-1 border-[2.5px] px-3 py-1 text-sm [--lift:var(--lift-sm)] [&_svg:not([class*='size-'])]:size-4",
         lg: "h-(--control-height) w-full px-5 text-[1.05rem]",
         icon: "size-11",
-        "icon-sm": "size-9 pointer-coarse:size-11 [--lift:var(--lift-sm)] [&_svg:not([class*='size-'])]:size-4",
+        "icon-sm": "size-10 pointer-coarse:size-11 [--lift:var(--lift-sm)] [&_svg:not([class*='size-'])]:size-4",
       },
     },
     compoundVariants: [
