@@ -422,7 +422,7 @@ describe("selecting several", () => {
     expect(screen.getByText("Select all on this page")).toBeInTheDocument();
   });
 
-  it("lists the nights the questions are used in before deleting, warning when some were played", async () => {
+  it("blocks deleting questions asked on a played night, listing those nights", async () => {
     questionNights.mockResolvedValueOnce([
       { id: "n1", title: "Last Friday", nightDate: "2026-11-20", status: "played", imported: false },
       { id: "n2", title: "Next Friday", nightDate: "2026-12-04", status: "draft", imported: false },
@@ -431,12 +431,23 @@ describe("selecting several", () => {
     await userEvent.click(screen.getByRole("checkbox", { name: "Select all on this page" }));
     await userEvent.click(screen.getByRole("button", { name: "Delete" }));
     const dialog = await screen.findByRole("alertdialog", { name: "Delete 2 questions?" });
-    expect(await within(dialog).findByText("Used in 2 nights")).toBeInTheDocument();
-    expect(dialog).toHaveTextContent("scores and rankings change");
+    expect(await within(dialog).findByText("Asked on a played night")).toBeInTheDocument();
+    expect(dialog).toHaveTextContent("These questions stay, because that night’s results need them.");
+    expect(within(dialog).getByRole("button", { name: "Delete 2 questions" })).toBeDisabled();
     expect(within(dialog).getByRole("link", { name: "Last Friday" })).toHaveAttribute("href", "/nights/n1");
     expect(within(dialog).getByText("Played")).toBeInTheDocument();
     expect(within(dialog).getByText("Planned")).toBeInTheDocument();
     expect(questionNights).toHaveBeenCalledWith(["q1", "q3"]);
+  });
+
+  it("lets questions only on planned nights be deleted after confirming", async () => {
+    questionNights.mockResolvedValueOnce([{ id: "n2", title: "Next Friday", nightDate: "2026-12-04", status: "draft", imported: false }]);
+    render(<LibraryQuestionList items={[item()]} topics={topics} />);
+    await chooseAction("What is the capital of Kenya?", "Delete");
+    const dialog = await screen.findByRole("alertdialog", { name: "Delete this question?" });
+    expect(await within(dialog).findByText("Used in 1 night")).toBeInTheDocument();
+    expect(dialog).toHaveTextContent("Deleting removes it from that planned night.");
+    expect(within(dialog).getByRole("button", { name: "Delete question" })).toBeEnabled();
   });
 
   it("says a question in the live night can’t be deleted yet", async () => {
@@ -581,13 +592,14 @@ describe("deleting", () => {
     await waitFor(() => expect(refresh).toHaveBeenCalled());
   });
 
-  it("warns that a played question's answers and points go with it", async () => {
+  it("won't delete a single question asked on a played night", async () => {
     questionNights.mockResolvedValueOnce([{ id: "n1", title: "Last Friday", nightDate: "2026-11-20", status: "played", imported: false }]);
     render(<LibraryQuestionList items={[item({ timesPlayed: 3 })]} topics={topics} />);
     await chooseAction("What is the capital of Kenya?", "Delete");
     const dialog = await screen.findByRole("alertdialog");
-    expect(await within(dialog).findByText("Used in 1 night")).toBeInTheDocument();
-    expect(dialog).toHaveTextContent("answers and points for it go too");
+    expect(await within(dialog).findByText("Asked on a played night")).toBeInTheDocument();
+    expect(dialog).toHaveTextContent("This question stays, because that night’s results need it.");
+    expect(within(dialog).getByRole("button", { name: "Delete question" })).toBeDisabled();
   });
 
   it("keeps the dialog open with the error when deleting fails", async () => {

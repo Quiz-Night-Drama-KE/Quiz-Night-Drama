@@ -25,6 +25,8 @@ type ConfirmDialogProps = {
   onConfirm: () => Promise<{ error?: string } | void>
   /** For the most destructive actions: the confirm button stays disabled until this exact text is typed. */
   typeToConfirm?: string
+  /** Keeps the confirm button disabled, e.g. while `extra` explains why this can't be done. */
+  confirmDisabled?: boolean
 }
 
 /** Copies the confirmation text, so it can be pasted instead of selected by hand. */
@@ -48,7 +50,7 @@ function CopyButton({ text }: Readonly<{ text: string }>) {
 }
 
 /** Every delete asks first (design.md, section 5). Cancel has focus when it opens. */
-function ConfirmDialog({ trigger, open, onOpenChange, extra, pendingLabel = "Deleting…", title, description, confirmLabel, onConfirm, typeToConfirm }: Readonly<ConfirmDialogProps>) {
+function ConfirmDialog({ trigger, open, onOpenChange, extra, pendingLabel = "Deleting…", title, description, confirmLabel, onConfirm, typeToConfirm, confirmDisabled = false }: Readonly<ConfirmDialogProps>) {
   const [internalOpen, setInternalOpen] = React.useState(false)
   const isOpen = open ?? internalOpen
   const setIsOpen = (next: boolean) => {
@@ -116,7 +118,7 @@ function ConfirmDialog({ trigger, open, onOpenChange, extra, pendingLabel = "Del
           )}
           <div className="flex flex-col-reverse gap-2 border-t border-ink-200 pt-3 min-[460px]:flex-row min-[460px]:justify-end [&>*]:w-full min-[460px]:[&>*]:w-auto">
             <AlertDialog.Close render={<Button ref={cancelRef} variant="outline" />}>Cancel</AlertDialog.Close>
-            <Button variant="destructive-solid" onClick={confirm} disabled={isPending || !isConfirmed}>
+            <Button variant="destructive-solid" onClick={confirm} disabled={isPending || !isConfirmed || confirmDisabled}>
               {isPending ? pendingLabel : confirmLabel}
             </Button>
           </div>

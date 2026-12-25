@@ -58,6 +58,12 @@ describe("deleteLibraryQuestions", () => {
     expect(queries.some((query) => query.table === "nights" && query.action === "delete")).toBe(false);
   });
 
+  it("refuses when the question or a copy was asked on a played night, deleting nothing", async () => {
+    const { queries } = signIn((query) => (query.filters.some(([method, column, value]) => method === "eq" && column === "nights.status" && value === "played") ? { count: 1 } : { data: [{ id: QUESTION }] }));
+    expect((await deleteLibraryQuestion(QUESTION)).error).toMatch(/played night/);
+    expect(queries.filter((query) => query.action === "delete")).toHaveLength(0);
+  });
+
   it("refuses while the question or a copy is in the night that's live, deleting nothing", async () => {
     const { queries } = signIn((query) => (query.filters.some(([method, column, value]) => method === "eq" && column === "nights.status" && value === "live") ? { count: 1 } : { data: [{ id: QUESTION }] }));
     expect((await deleteLibraryQuestion(QUESTION)).error).toMatch(/live/);

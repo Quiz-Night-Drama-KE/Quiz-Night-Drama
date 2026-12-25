@@ -12,7 +12,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { FormMessage } from "@/features/auth/form/FormMessage";
 import { deleteLibraryQuestion } from "../libraryData/deleteActions";
 import { keepLibraryQuestion, restoreLibraryQuestion } from "../libraryData/libraryActions";
-import { QuestionNightsNotice } from "./QuestionNightsNotice";
+import { isDeleteBlocked, QuestionNightsNotice, useQuestionNights } from "./QuestionNightsNotice";
 import { OutOfDateChip, QuestionDetailsDialog, QuestionMeta } from "./LibraryQuestionParts";
 import type { LibraryItem } from "../types";
 
@@ -38,6 +38,7 @@ export function LibraryQuestionRow({ item, isSelected, onSelectedChange, onEdit 
   const router = useRouter();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [confirming, setConfirming] = useState<"delete" | "details" | null>(null);
+  const usingNights = useQuestionNights([item.id], confirming === "delete");
   const [problem, setProblem] = useState("");
   const [isWorking, startWork] = useTransition();
   const isArchived = !!item.archivedAt;
@@ -122,8 +123,9 @@ export function LibraryQuestionRow({ item, isSelected, onSelectedChange, onEdit 
         open={confirming === "delete"}
         onOpenChange={(open) => !open && setConfirming(null)}
         title="Delete this question?"
-        description="It’s deleted for good, with every copy. You can’t undo this."
-        extra={confirming === "delete" ? <QuestionNightsNotice questionIds={[item.id]} /> : undefined}
+        description="It’s deleted for good, with every copy on a planned night. You can’t undo this."
+        extra={confirming === "delete" ? <QuestionNightsNotice nights={usingNights} count={1} /> : undefined}
+        confirmDisabled={isDeleteBlocked(usingNights)}
         confirmLabel="Delete question"
         onConfirm={async () => {
           const result = await deleteLibraryQuestion(item.id);

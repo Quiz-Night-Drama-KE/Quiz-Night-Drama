@@ -12,7 +12,7 @@ import { deleteLibraryQuestions } from "../libraryData/deleteActions";
 import { keepLibraryQuestions, restoreLibraryQuestions, selectAllLibraryQuestions } from "../libraryData/libraryActions";
 import { recheckLibraryQuestions } from "../tagging/recheckActions";
 import { LibraryQuestionEditor } from "./LibraryQuestionEditor";
-import { QuestionNightsNotice } from "./QuestionNightsNotice";
+import { isDeleteBlocked, QuestionNightsNotice, useQuestionNights } from "./QuestionNightsNotice";
 import { LibraryQuestionRow } from "./LibraryQuestionRow";
 import type { LibraryItem } from "../types";
 import { plural } from "@/lib/format/plural";
@@ -35,6 +35,7 @@ type BulkBarProps = { ids: string[]; isArchivedView: boolean; onClear: () => voi
 function BulkActions({ ids, isArchivedView, onClear, onNotice }: Readonly<BulkBarProps>) {
   const router = useRouter();
   const [isConfirmingDelete, setConfirmingDelete] = useState(false);
+  const usingNights = useQuestionNights(ids, isConfirmingDelete);
   const [problem, setProblem] = useState("");
   const [working, setWorking] = useState<"keep" | "check" | "restore" | null>(null);
   const [, startWork] = useTransition();
@@ -93,8 +94,9 @@ function BulkActions({ ids, isArchivedView, onClear, onNotice }: Readonly<BulkBa
         open={isConfirmingDelete}
         onOpenChange={setConfirmingDelete}
         title={`Delete ${count}?`}
-        description={`${ids.length === 1 ? "It’s" : "They’re"} deleted for good, with every copy. You can’t undo this.`}
-        extra={isConfirmingDelete ? <QuestionNightsNotice questionIds={ids} /> : undefined}
+        description={`${ids.length === 1 ? "It’s" : "They’re"} deleted for good, with every copy on a planned night. You can’t undo this.`}
+        extra={isConfirmingDelete ? <QuestionNightsNotice nights={usingNights} count={ids.length} /> : undefined}
+        confirmDisabled={isDeleteBlocked(usingNights)}
         confirmLabel={`Delete ${count}`}
         onConfirm={async () => done(await deleteLibraryQuestions(ids))}
       />
