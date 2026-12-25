@@ -43,8 +43,8 @@ from orgs o, (values
 ) as v(id, night_id, text, played, correct, topic)
 where o.user_id = '00000000-0000-4000-8000-00000000f1a1';
 
-insert into public.rounds (night_id, org_id, topic, position)
-select '00000000-0000-4000-8000-00000000f1b1', org_id, t.topic, t.position
+insert into public.rounds (night_id, org_id, topic, position, planned_count)
+select '00000000-0000-4000-8000-00000000f1b1', org_id, t.topic, t.position, 10
 from orgs, (values ('Geography', 0), ('Music', 1)) as t(topic, position)
 where user_id = '00000000-0000-4000-8000-00000000f1a1';
 
