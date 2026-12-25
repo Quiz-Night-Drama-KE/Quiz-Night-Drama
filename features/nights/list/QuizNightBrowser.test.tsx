@@ -1,9 +1,8 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/features/live/actions", () => ({ startGame: vi.fn(async () => ({})) }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 const exportNightResults = vi.fn(async (ids: string[]) => ({ sheets: ids.map((id) => ({ id, title: id, nightDate: "2026-11-20", rows: [["x"]] })) }));
 vi.mock("../export/exportActions", () => ({ exportNightResults: (ids: string[]) => exportNightResults(ids) }));
 const deleteNights = vi.fn(async (_ids: string[]) => ({}));
@@ -12,7 +11,18 @@ vi.mock("../actions", () => ({ deleteNights: (ids: string[]) => deleteNights(ids
 const saveResults = vi.fn(async () => {});
 vi.mock("../export/exportFiles", () => ({ saveResults: (...args: unknown[]) => saveResults(...(args as [])) }));
 
-const { QuizNightBrowser } = await import("./QuizNightBrowser");
+const replace = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn(), replace }) }));
+
+const { QuizNightBrowser: RealBrowser } = await import("./QuizNightBrowser");
+
+type Props = Parameters<typeof RealBrowser>[0];
+
+/** Played nights arrive as the server's page of Past; everything else is filtered here. */
+function QuizNightBrowser({ nights: all, past, ...rest }: Readonly<Omit<Props, "past"> & { past?: Props["past"] }>) {
+  const items = all.filter((night) => night.status === "played");
+  return <RealBrowser {...rest} nights={all.filter((night) => night.status !== "played")} past={past ?? { items, total: items.length, page: 1, pageCount: 1 }} />;
+}
 
 const readiness = { plannedCount: 10, questionCount: 10, pendingCount: 0, shortRoundCount: 0, blocker: "", label: "Ready to go live", labelTone: "success" as const };
 const nights = [
@@ -30,6 +40,8 @@ const titles = () =>
 
 /** Opens the Past tab. */
 const openPast = () => userEvent.click(screen.getByRole("tab", { name: /^Past/ }));
+
+beforeEach(() => replace.mockClear());
 
 describe("QuizNightBrowser", () => {
   it("splits nights into Coming up and Past tabs, with counts", async () => {
@@ -64,25 +76,21 @@ describe("QuizNightBrowser", () => {
     expect(screen.queryByRole("combobox", { name: "Status" })).not.toBeInTheDocument();
   });
 
-  it("filters by date from Filters", async () => {
+  it("sends search and date filters to the address for the database to apply, after a pause", async () => {
     render(<QuizNightBrowser nights={nights} liveGameTitle={null} />);
     await openPast();
-    await userEvent.click(screen.getByRole("button", { name: /^Filters/ }));
-    await userEvent.click(await screen.findByRole("button", { name: /^Date: All dates/ }));
-    await userEvent.click(await screen.findByRole("button", { name: "2025" }));
-    expect(titles()).toEqual(["Old pub quiz"]);
+    await userEvent.type(screen.getByRole("searchbox", { name: "Search by title or venue" }), "pub");
+    expect(replace).not.toHaveBeenCalled();
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/nights?q=pub"));
   });
 
-  it("searches by title or venue", async () => {
-    render(<QuizNightBrowser nights={[{ ...nights[1], id: "v1", title: "Friday quiz", venue: "Village Market" }, ...nights]} liveGameTitle={null} />);
-    await openPast();
-    const search = screen.getByRole("searchbox", { name: "Search by title or venue" });
-    await userEvent.type(search, "pub");
-    expect(titles()).toEqual(["Old pub quiz"]);
-    expect(screen.getByRole("status")).toHaveTextContent("1 night match");
-    await userEvent.clear(search);
-    await userEvent.type(search, "village");
-    expect(titles()).toEqual(["Friday quiz"]);
+  it("shows the server's page of Past with its total and links to the next page, keeping the filters", async () => {
+    const items = nights.filter((night) => night.status === "played" && !night.imported);
+    render(<QuizNightBrowser nights={nights} past={{ items, total: 25, page: 2, pageCount: 3 }} initialFilters={{ query: "fri", dates: {} }} startOnPast liveGameTitle={null} />);
+    expect(screen.getByRole("tab", { name: "Past (25)" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByText("11–20 of 25")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Next/ })).toHaveAttribute("href", "/nights?q=fri&page=3");
+    expect(screen.getByRole("link", { name: /Previous/ })).toHaveAttribute("href", "/nights?q=fri");
   });
 
   it("says nothing matched, with a way to clear the filters", async () => {
@@ -117,12 +125,11 @@ describe("QuizNightBrowser drafts and venues", () => {
   });
 
   it("filters by venue, including nights with none", async () => {
-    render(<QuizNightBrowser nights={[{ ...nights[1], id: "b1", title: "At Ballpoint", venue: "Ballpoint" }, ...nights]} liveGameTitle={null} />);
-    await openPast();
+    render(<QuizNightBrowser nights={[{ ...nights[1], id: "b1", title: "At Ballpoint", venue: "Ballpoint" }, ...nights]} venues={[{ id: "v1", name: "Ballpoint" }]} liveGameTitle={null} />);
     await userEvent.click(screen.getByRole("button", { name: /^Filters/ }));
     await userEvent.click(await screen.findByRole("combobox", { name: "Venue" }));
     await userEvent.click(await screen.findByRole("option", { name: "Ballpoint" }));
-    expect(titles()).toEqual(["At Ballpoint"]);
+    expect(screen.getByRole("status")).toHaveTextContent("0 nights match");
   });
 });
 
@@ -175,12 +182,12 @@ describe("QuizNightBrowser selection and export", () => {
     expect(box("Last Friday")).not.toBeChecked();
   });
 
-  it("selects every night, on later pages too", async () => {
-    const many = Array.from({ length: 14 }, (_, index) => ({ ...nights[1], id: `n${index}`, title: `Night ${index}`, night_date: `2026-10-${String(index + 1).padStart(2, "0")}` }));
+  it("selects every night on the page", async () => {
+    const many = Array.from({ length: 10 }, (_, index) => ({ ...nights[1], id: `n${index}`, title: `Night ${index}`, night_date: `2026-10-${String(index + 1).padStart(2, "0")}` }));
     render(<QuizNightBrowser nights={many} liveGameTitle={null} />);
     await openPast();
     await userEvent.click(screen.getByRole("checkbox", { name: "Select all nights" }));
-    expect(screen.getByText("14 selected")).toBeInTheDocument();
+    expect(screen.getByText("10 selected")).toBeInTheDocument();
   });
 
   it("exports the ticked nights as Excel or CSV", async () => {

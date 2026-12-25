@@ -22,6 +22,8 @@ type NightGridProps = {
   selection?: NightSelection;
   /** The list's header bar (select all and bulk actions), inside the list's border like the Questions list's. */
   header?: React.ReactNode;
+  /** The list is already one page from the server: show it whole and leave the pager to the page. */
+  isPagedOnServer?: boolean;
 };
 
 /** Quiz nights as cards or a compact list, 10 at a time. */
@@ -33,8 +35,9 @@ export function NightGrid({
   heading,
   selection,
   header,
+  isPagedOnServer = false,
 }: Readonly<NightGridProps>) {
-  const pager = usePagination(nights);
+  const pager = usePagination(nights, isPagedOnServer ? Math.max(nights.length, 1) : undefined);
   const [view, setView] = useViewMode(viewKey);
   return (
     <div className="grid gap-3">
@@ -79,7 +82,7 @@ export function NightGrid({
           </ul>
         </>
       )}
-      <PaginationFor pager={pager} label="quiz nights" />
+      {!isPagedOnServer && <PaginationFor pager={pager} label="quiz nights" />}
     </div>
   );
 }

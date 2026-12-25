@@ -1,20 +1,16 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { type DateRange, DateRangePicker } from "@/components/ui/dates/date-range-picker";
+import { DateRangePicker } from "@/components/ui/dates/date-range-picker";
 import { useViewMode, ViewToggle } from "@/components/ui/navigation/view-toggle";
 import { ChoiceSelect } from "@/components/ui/select/choice-select";
 import { FiltersPopover } from "@/components/ui/popovers/filters-popover";
 import { SearchField } from "@/components/ui/fields/search-field";
 import type { Night } from "../queries";
 import { plural } from "@/lib/format/plural";
+import { NO_NIGHT_FILTERS, NO_VENUE, type NightFilterState } from "./nightsParams";
 
-export type NightFilterState = { query: string; venue?: string; dates: DateRange };
-
-/** The venue filter's value for nights with no venue (imports often have none). */
-export const NO_VENUE = "__none";
-
-export const NO_NIGHT_FILTERS: NightFilterState = { query: "", dates: {} };
+export { NO_NIGHT_FILTERS, NO_VENUE, type NightFilterState } from "./nightsParams";
 
 /** Whether a night passes the search (title or venue), venue and date filters. Coming up or past is the tab's job. */
 export function matchesNightFilters(night: Night, { query, venue, dates }: NightFilterState): boolean {
@@ -27,7 +23,10 @@ export function matchesNightFilters(night: Night, { query, venue, dates }: Night
 }
 
 type Props = {
-  nights: Night[];
+  /** Saved venue names, for the venue filter. */
+  venueNames: string[];
+  /** Years with past nights, newest first, for the date filter. */
+  years: string[];
   filters: NightFilterState;
   onChange: (filters: NightFilterState) => void;
   shownCount: number;
@@ -37,11 +36,9 @@ type Props = {
  * Search and filters for Nights, laid out like Questions: search stays in view; venue, dates and the
  * List / Cards switch sit behind one Filters button that shows how many filters are on.
  */
-export function NightFilters({ nights, filters, onChange, shownCount }: Readonly<Props>) {
+export function NightFilters({ venueNames, years, filters, onChange, shownCount }: Readonly<Props>) {
   const [view, setView] = useViewMode("plan");
-  const venueNames = [...new Set(nights.flatMap((night) => (night.venue ? [night.venue] : [])))].sort((a, b) => a.localeCompare(b));
-  const venues: [string, string][] = [...venueNames.map((name): [string, string] => [name, name]), ...(nights.some((night) => !night.venue) ? [[NO_VENUE, "No venue"] as [string, string]] : [])];
-  const years = [...new Set(nights.map((night) => night.night_date.slice(0, 4)))].sort().reverse();
+  const venues: [string, string][] = [...[...venueNames].sort((a, b) => a.localeCompare(b)).map((name): [string, string] => [name, name]), [NO_VENUE, "No venue"]];
   const activeCount = [filters.venue, filters.dates.from || filters.dates.to].filter(Boolean).length;
   const isFiltered = activeCount > 0 || !!filters.query.trim();
   return (
