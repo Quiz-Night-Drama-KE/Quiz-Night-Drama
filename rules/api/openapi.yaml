@@ -1,0 +1,1398 @@
+openapi: 3.1.0
+info:
+  title: Quiz Night Drama API
+  version: 1.0.0
+  summary: HTTP routes and database functions behind Quiz Night Drama.
+  description: |
+    Two surfaces are documented here.
+
+    1. **Route handlers** served by the Next.js app (`/api/*` and `/auth/*`). Browsers call them with cookies.
+    2. **Database functions** exposed by Supabase's REST layer (PostgREST) as `POST /rest/v1/rpc/<name>`.
+       They live on a different server (`https://{project}.supabase.co`). Phones never call them
+       straight from the browser in normal use: the app calls them from server code, but they are
+       reachable, so their access rules and limits are part of the contract.
+
+    **Server actions are not documented as paths.** Most of the app's writes are Next.js server
+    actions. Next.js posts to them with an internal action id that changes on every build, so they are
+    not a public HTTP API and must not be called from outside the app. Their inputs and results are
+    documented in `rules/api.md`, section 2.
+
+    **Rule:** a new endpoint is added to `rules/api.md` and to this file in the same commit.
+
+    Where a detail could not be confirmed from the code it is marked *Unverified*.
+  license:
+    name: Proprietary
+    identifier: LicenseRef-Proprietary
+servers:
+  - url: https://quiznightdrama.co.ke
+    description: Production app (route handlers). Replace with the preview URL for previews.
+  - url: https://{project}.supabase.co
+    description: Supabase project (database functions under /rest/v1/rpc).
+    variables:
+      project:
+        default: your-project-ref
+        description: The Supabase project reference.
+tags:
+  - name: Phone
+    description: Endpoints a player's phone uses. Identified by the `tn_team` cookie or a team token.
+  - name: Venue screen
+    description: The venue screen for a signed-in host.
+  - name: Import
+    description: Quiz import review.
+  - name: Auth links
+    description: Landing routes for links in auth emails and OAuth.
+  - name: RPC phone
+    description: Database functions callable with only a team token (anonymous).
+  - name: RPC server only
+    description: Database functions only the secret key can call.
+  - name: RPC host
+    description: Database functions for signed-in members of an organization.
+paths:
+  /api/play/state:
+    get:
+      tags: [Phone]
+      operationId: getPlayState
+      summary: Where this phone's team stands in its game
+      description: |
+        Reads the `tn_team` cookie and returns the team's state. Phones poll it and refetch on game
+        events. Calls `player_game_data` (and `player_checkin` during the marking phase) with the cookie's token.
+        Phones are limited to 240 reads per minute per token; beyond that the route answers 429.
+      security:
+        - teamCookie: []
+      parameters:
+        - $ref: "#/components/parameters/TeamCookie"
+      responses:
+        "200":
+          description: The state. `not_joined` when there is no cookie.
+          headers:
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PlayerState" }
+              examples:
+                notJoined:
+                  summary: No team cookie
+                  value: { status: not_joined }
+        "429":
+          description: This phone asked too often (database error TNP12). It passes on by itself.
+          headers:
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+            Retry-After:
+              description: Seconds to wait before retrying.
+              schema: { type: integer, example: 10 }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RouteError" }
+              example: { error: slow_down, message: "Slow down a moment, then try again." }
+        "503":
+          description: The database couldn't be reached or returned an error.
+          headers:
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RouteError" }
+              example: { error: unavailable }
+  /api/live/screen:
+    get:
+      tags: [Venue screen]
+      operationId: getVenueScreen
+      summary: The venue screen's state for the signed-in host's running game
+      description: |
+        Returns the running game as the big screen shows it, or `null` when there is no running game.
+        The handler has no error branch: an unexpected failure is a framework 500.
+        *Unverified:* the exact response when signed out (the handler returns whatever `getVenueView()` gives, expected `null`).
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: The venue view, or `null`.
+          headers:
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - { $ref: "#/components/schemas/VenueView" }
+                  - { type: "null" }
+        "500":
+          description: Unexpected server error.
+  /api/import/freshness:
+    post:
+      tags: [Import]
+      operationId: checkImportFreshness
+      summary: Flag imported questions whose answers may be out of date
+      description: |
+        Checks one group (1 to 40) of questions from the import review. Costs one AI unit per group
+        against the organization's allowance (feature `tag_topics`). This is a route, not a server action,
+        because server actions from one page run one after another and the review sends several groups at once.
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FreshnessGroup" }
+            example:
+              - { text: "Who is the current UN Secretary-General?", answer: "António Guterres", year: "2023" }
+      responses:
+        "200":
+          description: "One entry per question, in order: a reason, or `null` when the question looks timeless."
+          headers:
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [reasons]
+                properties:
+                  reasons:
+                    type: array
+                    items: { type: [string, "null"], maxLength: 200 }
+              example: { reasons: ["The answer may have changed since this was written.", null] }
+        "400":
+          description: The body isn't valid JSON or doesn't match the schema.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MessageError" }
+              example: { error: "These questions couldn’t be checked." }
+        "502":
+          description: |
+            The check failed: signed out ("You’ve been signed out…"), allowance used up, or the AI call failed.
+            The same status covers all three because the shared helper returns one error shape.
+          headers:
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MessageError" }
+  /auth/callback:
+    get:
+      tags: [Auth links]
+      operationId: authCallback
+      security: []
+      summary: Exchange an email-link or OAuth code for a session
+      description: |
+        Exchanges `code` for a session cookie (PKCE) and redirects. Always answers with a redirect:
+        to `next` on success, otherwise to `/login?error=callback`.
+      parameters:
+        - name: code
+          in: query
+          required: false
+          description: One-time code from Supabase Auth. Missing or bad codes redirect to the error page.
+          schema: { type: string }
+        - $ref: "#/components/parameters/Next"
+      responses:
+        "307":
+          description: Redirect. `Location` is `{origin}{next}` or `{origin}/login?error=callback`. The session cookies are set on success.
+          headers:
+            Location: { $ref: "#/components/headers/Location" }
+            Set-Cookie:
+              description: Supabase session cookies (`sb-*`) on success.
+              schema: { type: string }
+  /auth/confirm:
+    get:
+      tags: [Auth links]
+      operationId: authConfirm
+      security: []
+      summary: Verify a one-time token hash from a branded auth email
+      description: |
+        Verifies the token with Supabase (`verifyOtp`) and signs the person in. Used for invites, which have no PKCE code.
+        For `type=email_change`, the redirect carries `email_change=done` once both addresses are confirmed,
+        or `half` while the other address is still pending.
+      parameters:
+        - name: token_hash
+          in: query
+          required: true
+          schema: { type: string }
+        - name: type
+          in: query
+          required: true
+          schema: { type: string, enum: [invite, signup, recovery, email_change, email] }
+        - $ref: "#/components/parameters/Next"
+      responses:
+        "307":
+          description: Redirect to `next`, or `/login?error=callback` when the token or type is missing or invalid.
+          headers:
+            Location: { $ref: "#/components/headers/Location" }
+            Set-Cookie:
+              description: Supabase session cookies (`sb-*`) on success.
+              schema: { type: string }
+  /rest/v1/rpc/player_game_data:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC phone]
+      operationId: rpcPlayerGameData
+      summary: What this team may see of its game
+      description: |
+        Definer function. Returns only what the host has revealed. Limit: 240 reads per minute per token
+        (shared `read` bucket with `player_checkin`). Rejects values that don't look like a token before touching a table.
+      security: [{ apikey: [] }]
+      requestBody: { $ref: "#/components/requestBodies/TeamTokenOnly" }
+      responses:
+        "200":
+          description: "The player view as JSON (shape: `PlayerView` in `lib/live/playerView/schema.ts`), or `null` when the game has ended."
+          content:
+            application/json:
+              schema: { type: [object, "null"], additionalProperties: true }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+  /rest/v1/rpc/player_checkin:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC phone]
+      operationId: rpcPlayerCheckin
+      summary: This break's frozen check-in
+      description: Definer. 240 reads per minute per token, shared with `player_game_data`.
+      security: [{ apikey: [] }]
+      requestBody: { $ref: "#/components/requestBodies/TeamTokenOnly" }
+      responses:
+        "200":
+          description: Whether the night froze its check-ins, and the check-in for this break.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  isFrozen: { type: boolean }
+                  checkin: { description: "Check-in definition (question and four choices), or null." }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+  /rest/v1/rpc/leave_game:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC phone]
+      operationId: rpcLeaveGame
+      summary: Remove the team from its game
+      description: Definer. Limit 10 per minute per token.
+      security: [{ apikey: [] }]
+      requestBody: { $ref: "#/components/requestBodies/TeamTokenOnly" }
+      responses:
+        "204": { description: Done. }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+  /rest/v1/rpc/submit_answer:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC phone]
+      operationId: rpcSubmitAnswer
+      summary: Lock in the team's answer to the open question
+      description: |
+        Definer. The first answer is final. Limit: 30 writes per minute per team (TNP10).
+        Errors: TNP05 game ended, TNP06 closed, TNP07 time's up, TNP08 already locked in, TNP10 too fast.
+        *Unverified:* the token-format check on writes is added in a separate change.
+      security: [{ apikey: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [team_token, answered_question_id, answer_payload]
+              properties:
+                team_token: { $ref: "#/components/schemas/TeamToken" }
+                answered_question_id: { type: string, format: uuid }
+                answer_payload:
+                  type: object
+                  additionalProperties: true
+                  description: Shape depends on the question type; the app builds it with `validAnswer`. Example `{"value":"Nairobi"}`.
+            example:
+              team_token: 0f3a9c1d5b7e2a4c6d8e0f1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e
+              answered_question_id: 6c2d8f0e-3b1a-4c7d-9e5f-0a1b2c3d4e5f
+              answer_payload: { value: Nairobi }
+      responses:
+        "204": { description: Saved. }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+  /rest/v1/rpc/flag_mark:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC phone]
+      operationId: rpcFlagMark
+      summary: Flag a mark the team thinks is wrong
+      description: Definer. 30 writes per minute per team (TNP10). Errors TNP05, TNP06, TNP10.
+      security: [{ apikey: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [team_token, flagged_question_id, flag_note]
+              properties:
+                team_token: { $ref: "#/components/schemas/TeamToken" }
+                flagged_question_id: { type: string, format: uuid }
+                flag_note: { type: string, maxLength: 300, description: "The app cuts it to 300 characters." }
+      responses:
+        "204": { description: Flag recorded. }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+  /rest/v1/rpc/submit_checkin:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC phone]
+      operationId: rpcSubmitCheckin
+      summary: The team's pick in the between-rounds check-in
+      description: Definer. 30 writes per minute per team. Errors TNP05, TNP06 closed, TNP10, TNP11 already answered.
+      security: [{ apikey: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [team_token, picked]
+              properties:
+                team_token: { $ref: "#/components/schemas/TeamToken" }
+                picked: { type: integer, minimum: 0, maximum: 3, description: "The app only sends 0 to 3; *unverified* whether the function checks the range itself." }
+      responses:
+        "204": { description: Saved. }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+  /rest/v1/rpc/join_game:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC server only]
+      operationId: rpcJoinGame
+      summary: Join a game by PIN with a team name
+      description: |
+        **Server only:** granted to `service_role`; anon and authenticated keys are refused (403, 42501).
+        The app calls it with the secret key so it can pass the caller's real IP for PIN-guessing limits.
+        A wrong PIN is returned as `error_code: TNP02` in a 200 body, not as an exception, so the failed attempt is kept.
+        Limits: 10 attempts per 10 minutes per device, 30 per 10 minutes per IP (TNP01).
+        Errors: 22023 invalid input, TNP01, TNP03 name taken, TNP04 finished, TNP05 full.
+      security: [{ secretKey: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [game_pin, team_name, device_key, client_ip]
+              properties:
+                game_pin: { type: string, pattern: "^[0-9]{6}$" }
+                team_name: { type: string, minLength: 1, maxLength: 30 }
+                device_key: { type: string, maxLength: 64, description: Random per-device key from the `tn_device` cookie. }
+                client_ip: { type: string, maxLength: 64 }
+      responses:
+        "200":
+          description: One row. `team_token` is set on success; otherwise `error_code` says why (TNP02).
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/JoinRow" }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "403": { $ref: "#/components/responses/PostgrestError" }
+  /rest/v1/rpc/rejoin_team:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC server only]
+      operationId: rpcRejoinTeam
+      summary: Move a team onto this phone with its 5-character code
+      description: |
+        **Server only** (`service_role`). The old phone stops working. Same attempt limits as `join_game`.
+        Errors include TNP01, TNP02 (as `error_code`), TNP09.
+      security: [{ secretKey: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [game_pin, team_code, device_key, client_ip]
+              properties:
+                game_pin: { type: string, pattern: "^[0-9]{6}$" }
+                team_code: { type: string, pattern: "^[A-Z0-9]{5}$" }
+                device_key: { type: string, maxLength: 64 }
+                client_ip: { type: string, maxLength: 64 }
+      responses:
+        "200":
+          description: One row, as for `join_game`.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/JoinRow" }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "403": { $ref: "#/components/responses/PostgrestError" }
+  /rest/v1/rpc/start_ai_request:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC server only]
+      operationId: rpcStartAiRequest
+      summary: Claim AI allowance before a request
+      description: |
+        **Server only** (`service_role`). Raises TNA01 (organization's 24-hour allowance used; default 300 units),
+        TNA02 (too many requests this minute), TNA03 (platform busy: 20,000 units a day, 120 requests a minute by default).
+      security: [{ secretKey: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [request_user_id, request_org_id, request_feature]
+              properties:
+                request_user_id: { type: string, format: uuid }
+                request_org_id: { type: string, format: uuid }
+                request_feature: { type: string, enum: [fill_round, editor_help, check_answers, tag_topics] }
+      responses:
+        "200":
+          description: The new request id, to pass to `finish_ai_request`.
+          content:
+            application/json:
+              schema: { type: string, format: uuid }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "403": { $ref: "#/components/responses/PostgrestError" }
+  /rest/v1/rpc/finish_ai_request:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC server only]
+      operationId: rpcFinishAiRequest
+      summary: Record the tokens an AI request used
+      description: "**Server only** (`service_role`)."
+      security: [{ secretKey: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [request_id, request_model, used_input_tokens, used_output_tokens, request_succeeded]
+              properties:
+                request_id: { type: string, format: uuid }
+                request_model: { type: string }
+                used_input_tokens: { type: integer, minimum: 0 }
+                used_output_tokens: { type: integer, minimum: 0 }
+                request_succeeded: { type: boolean }
+      responses:
+        "204": { description: Recorded. }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "403": { $ref: "#/components/responses/PostgrestError" }
+  /rest/v1/rpc/ai_allowance:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC host]
+      operationId: rpcAiAllowance
+      summary: AI units used in the last 24 hours and the daily limit
+      security: [{ apikey: [], bearerAuth: [] }]
+      requestBody: { $ref: "#/components/requestBodies/TargetOrg" }
+      responses:
+        "200":
+          description: One row.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    used: { type: integer }
+                    daily_limit: { type: integer }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+  /rest/v1/rpc/close_game:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC host]
+      operationId: rpcCloseGame
+      summary: Close a finished night and record its results
+      description: |
+        Definer. Idempotent once results are recorded. Errors: TNC01 not running, TNC02 quiz not finished,
+        TNC03 open flagged marks.
+      security: [{ apikey: [], bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [target_game_id]
+              properties:
+                target_game_id: { type: string, format: uuid }
+      responses:
+        "204": { description: Closed (or already closed with results). }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+  /rest/v1/rpc/host_team_code:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC host]
+      operationId: rpcHostTeamCode
+      summary: A team's 5-character rejoin code
+      security: [{ apikey: [], bearerAuth: [] }]
+      requestBody: { $ref: "#/components/requestBodies/TargetTeam" }
+      responses:
+        "200":
+          description: The code.
+          content:
+            application/json:
+              schema: { type: string, example: K7M2Q }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+  /rest/v1/rpc/host_new_team_code:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC host]
+      operationId: rpcHostNewTeamCode
+      summary: Replace a team's rejoin code
+      security: [{ apikey: [], bearerAuth: [] }]
+      requestBody: { $ref: "#/components/requestBodies/TargetTeam" }
+      responses:
+        "200":
+          description: The new code.
+          content:
+            application/json:
+              schema: { type: string, example: P4X9D }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+  /rest/v1/rpc/host_show_leaderboard_early:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC host]
+      operationId: rpcHostShowLeaderboardEarly
+      summary: Close a question early and show its leaderboard
+      description: |
+        Definer. Returns `false` when there is nothing to do (wrong phase, already shown, time already up).
+        Raises 42501 when the caller isn't a member of the game's organization.
+        *Unverified:* the exact shape of `target_results`; it is the per-team marks computed in the app.
+      security: [{ apikey: [], bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [target_game_id, target_question_id, target_shown, target_results]
+              properties:
+                target_game_id: { type: string, format: uuid }
+                target_question_id: { type: string, format: uuid }
+                target_shown: { type: integer, format: int16, description: Number of questions shown so far. }
+                target_results: { description: Marks computed by the app (array of objects). }
+      responses:
+        "200":
+          description: Whether the leaderboard was shown.
+          content:
+            application/json:
+              schema: { type: boolean }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+  /rest/v1/rpc/host_mark_answers:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC host]
+      operationId: rpcHostMarkAnswers
+      summary: Save automatic marks for many answers at once
+      description: Invoker (RLS limits it to the caller's games). Clears any host override on the answers it marks.
+      security: [{ apikey: [], bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [target_game_id, marks]
+              properties:
+                target_game_id: { type: string, format: uuid }
+                marks:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      team_id: { type: string, format: uuid }
+                      question_id: { type: string, format: uuid }
+                      auto_correct: { type: boolean }
+                      auto_points: { type: integer }
+                      is_close_match: { type: boolean }
+      responses:
+        "200":
+          description: Number of answers updated.
+          content:
+            application/json:
+              schema: { type: integer }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+  /rest/v1/rpc/game_standings:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC host]
+      operationId: rpcGameStandings
+      summary: Each team's running score and answer time
+      description: Invoker. Scores follow `pointsFor` (`lib/live/marks.ts`). Time counts only on answers that scored.
+      security: [{ apikey: [], bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [standings_game_id, scored_question_ids, scored_before_question_ids]
+              properties:
+                standings_game_id: { type: string, format: uuid }
+                scored_question_ids: { type: array, items: { type: string, format: uuid } }
+                scored_before_question_ids: { type: array, items: { type: string, format: uuid }, description: The same without the latest question. }
+      responses:
+        "200":
+          description: One row per team.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    team_id: { type: string, format: uuid }
+                    score: { type: integer }
+                    time_ms: { type: integer, format: int64 }
+                    score_before: { type: integer }
+                    time_ms_before: { type: integer, format: int64 }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+  /rest/v1/rpc/past_night_summaries:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC host]
+      operationId: rpcPastNightSummaries
+      summary: One page of played nights with their question and answer totals
+      description: Invoker. Played, non-imported nights, newest first. Every row carries `total_count` for paging.
+      security: [{ apikey: [], bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [summary_org_id]
+              properties:
+                summary_org_id: { type: string, format: uuid }
+                search_text: { type: [string, "null"], description: "Matches title or venue, case-insensitive." }
+                venue_name: { type: [string, "null"] }
+                without_venue: { type: boolean, default: false }
+                from_date: { type: [string, "null"], format: date }
+                to_date: { type: [string, "null"], format: date }
+                page_limit: { type: integer, default: 10, minimum: 1 }
+                page_offset: { type: integer, default: 0, minimum: 0 }
+            example: { summary_org_id: 0b9c3a52-7a41-4e0e-8a53-5d2b6b1a9c11, page_limit: 10, page_offset: 0 }
+      responses:
+        "200":
+          description: Up to `page_limit` rows.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: { type: string, format: uuid }
+                    title: { type: string }
+                    venue: { type: [string, "null"] }
+                    night_date: { type: string, format: date }
+                    status: { type: string }
+                    question_count: { type: integer, format: int64 }
+                    times_played: { type: integer, format: int64 }
+                    times_correct: { type: integer, format: int64 }
+                    total_count: { type: integer, format: int64 }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+  /rest/v1/rpc/venue_night_stats:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC host]
+      operationId: rpcVenueNightStats
+      summary: Night counts per venue
+      description: Invoker. Counts are bigint, so they stay correct past 1,000 nights.
+      security: [{ apikey: [], bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [stats_org_id]
+              properties:
+                stats_org_id: { type: string, format: uuid }
+      responses:
+        "200":
+          description: One row per venue key.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    venue_key: { type: string }
+                    night_count: { type: integer, format: int64 }
+                    played_count: { type: integer, format: int64 }
+                    planned_count: { type: integer, format: int64 }
+                    last_played_on: { type: [string, "null"], format: date }
+                    is_live: { type: boolean }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+  /rest/v1/rpc/round_topics:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC host]
+      operationId: rpcRoundTopics
+      summary: Distinct round topics used by the organization
+      description: Invoker.
+      security: [{ apikey: [], bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [topics_org_id]
+              properties:
+                topics_org_id: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Topic names.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    topic: { type: string }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+  /rest/v1/rpc/question_topic_counts:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC host]
+      operationId: rpcQuestionTopicCounts
+      summary: Questions per topic in the library
+      description: Invoker.
+      security: [{ apikey: [], bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [topics_org_id]
+              properties:
+                topics_org_id: { type: string, format: uuid }
+      responses:
+        "200":
+          description: One row per topic.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    name: { type: string }
+                    question_count: { type: integer, format: int64 }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+  /rest/v1/rpc/reorder_rounds:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC host]
+      operationId: rpcReorderRounds
+      summary: Put a night's rounds in a new order
+      description: Invoker. Live nights are locked (TNL01).
+      security: [{ apikey: [], bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [target_night_id, ordered_round_ids]
+              properties:
+                target_night_id: { type: string, format: uuid }
+                ordered_round_ids: { type: array, items: { type: string, format: uuid } }
+      responses:
+        "204": { description: Reordered. }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+  /rest/v1/rpc/update_venue:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC host]
+      operationId: rpcUpdateVenue
+      summary: Rename a venue
+      description: Invoker. The organization's nights follow the new name, so repeat-question tracking keeps working.
+      security: [{ apikey: [], bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [venue_id, venue_name]
+              properties:
+                venue_id: { type: string, format: uuid }
+                venue_name: { type: string }
+      responses:
+        "204": { description: Renamed. }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+  /rest/v1/rpc/import_quiz:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC host]
+      operationId: rpcImportQuiz
+      summary: Import a played quiz as an imported night
+      description: |
+        Invoker. Creates a played, imported night and its approved questions. 1 to 500 questions (22023 otherwise);
+        not logged in raises 28000.
+      security: [{ apikey: [], bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [quiz_org_id, quiz_title, played_on, quiz_questions]
+              properties:
+                quiz_org_id: { type: string, format: uuid }
+                quiz_title: { type: string }
+                played_on: { type: string, format: date }
+                quiz_questions:
+                  type: array
+                  minItems: 1
+                  maxItems: 500
+                  items:
+                    type: object
+                    required: [type, text]
+                    properties:
+                      type: { type: string }
+                      text: { type: string }
+                      body: { type: [string, "null"] }
+                      options: { type: [array, "null"] }
+                      answer: { type: object, additionalProperties: true }
+                      times_played: { type: integer }
+                      times_correct: { type: integer }
+      responses:
+        "200":
+          description: The new night's id.
+          content:
+            application/json:
+              schema: { type: string, format: uuid }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+  /rest/v1/rpc/create_invitation:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC host]
+      operationId: rpcCreateInvitation
+      summary: Invite someone to the organization
+      description: |
+        Definer. Errors: 42501 not allowed or role not allowed, 22023 bad email, 23505 already a member,
+        TNI01 more than 20 invitations an hour or 100 a day, TNI02 same address within 10 minutes.
+      security: [{ apikey: [], bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [target_org_id, invite_email, invite_role]
+              properties:
+                target_org_id: { type: string, format: uuid }
+                invite_email: { type: string, format: email }
+                invite_role: { type: string, enum: [admin], description: "The app only sends `admin`; *unverified* which other values the function accepts." }
+      responses:
+        "200":
+          description: One row.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    invitation_id: { type: string, format: uuid }
+                    has_account: { type: boolean }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+  /rest/v1/rpc/cancel_invitation:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC host]
+      operationId: rpcCancelInvitation
+      summary: Cancel a pending invitation
+      description: Definer. 42501 when the caller can't cancel it.
+      security: [{ apikey: [], bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [target_invitation_id]
+              properties:
+                target_invitation_id: { type: string, format: uuid }
+      responses:
+        "204": { description: Cancelled. }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+  /rest/v1/rpc/respond_to_invitation:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC host]
+      operationId: rpcRespondToInvitation
+      summary: Accept or decline an invitation
+      description: Definer. 42501 when it isn't for the caller; 22023 when it has expired.
+      security: [{ apikey: [], bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [target_invitation_id, accept]
+              properties:
+                target_invitation_id: { type: string, format: uuid }
+                accept: { type: boolean }
+      responses:
+        "200":
+          description: The organization id (*unverified* what is returned when declining).
+          content:
+            application/json:
+              schema: { type: [string, "null"], format: uuid }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+  /rest/v1/rpc/my_invitations:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC host]
+      operationId: rpcMyInvitations
+      summary: Pending invitations for the signed-in person
+      description: Definer. Takes no arguments; send `{}`.
+      security: [{ apikey: [], bearerAuth: [] }]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: false }
+      responses:
+        "200":
+          description: Invitations.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    invitation_id: { type: string, format: uuid }
+                    org_id: { type: string, format: uuid }
+                    organization_name: { type: string }
+                    role: { type: string }
+                    invited_by_name: { type: [string, "null"] }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+  /rest/v1/rpc/list_organization_members:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC host]
+      operationId: rpcListOrganizationMembers
+      summary: Members of the organization
+      description: Definer.
+      security: [{ apikey: [], bearerAuth: [] }]
+      requestBody: { $ref: "#/components/requestBodies/TargetOrg" }
+      responses:
+        "200":
+          description: Members.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    user_id: { type: string, format: uuid }
+                    email: { type: string }
+                    display_name: { type: [string, "null"] }
+                    role: { type: string, enum: [owner, admin] }
+                    joined_at: { type: string, format: date-time }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+  /rest/v1/rpc/remove_organization_member:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC host]
+      operationId: rpcRemoveOrganizationMember
+      summary: Remove someone from the organization
+      description: |
+        Definer. Returns true when the person's account was deleted because this was their only organization.
+        Errors: 22023 can't remove yourself, P0002 not a member, 42501 can't remove this person.
+      security: [{ apikey: [], bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [target_org_id, target_user_id]
+              properties:
+                target_org_id: { type: string, format: uuid }
+                target_user_id: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Whether the account was deleted.
+          content:
+            application/json:
+              schema: { type: boolean }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+  /rest/v1/rpc/organization_deletion_impact:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC host]
+      operationId: rpcOrganizationDeletionImpact
+      summary: How many people and accounts deleting the organization would remove
+      description: Definer.
+      security: [{ apikey: [], bearerAuth: [] }]
+      requestBody: { $ref: "#/components/requestBodies/TargetOrg" }
+      responses:
+        "200":
+          description: One row.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    member_count: { type: integer }
+                    accounts_deleted: { type: integer }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+  /rest/v1/rpc/delete_organization:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC host]
+      operationId: rpcDeleteOrganization
+      summary: Delete the organization and everything in it
+      description: |
+        Definer. Owner only (42501). `confirm_name` must match the organization's name (22023).
+        Returns true when the caller's own account was deleted too. Irreversible.
+      security: [{ apikey: [], bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [target_org_id, confirm_name]
+              properties:
+                target_org_id: { type: string, format: uuid }
+                confirm_name: { type: string }
+      responses:
+        "200":
+          description: Whether the caller's own account was deleted.
+          content:
+            application/json:
+              schema: { type: boolean }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+  /rest/v1/rpc/dismiss_setup_checklist:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC host]
+      operationId: rpcDismissSetupChecklist
+      summary: Hide the setup checklist
+      description: Definer.
+      security: [{ apikey: [], bearerAuth: [] }]
+      requestBody: { $ref: "#/components/requestBodies/TargetOrg" }
+      responses:
+        "204": { description: Done. }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+  /rest/v1/rpc/restore_setup_checklist:
+    post:
+      servers: [{ url: "https://{project}.supabase.co", variables: { project: { default: your-project-ref } } }]
+      tags: [RPC host]
+      operationId: rpcRestoreSetupChecklist
+      summary: Show the setup checklist again
+      description: Definer.
+      security: [{ apikey: [], bearerAuth: [] }]
+      requestBody: { $ref: "#/components/requestBodies/TargetOrg" }
+      responses:
+        "204": { description: Done. }
+        "400": { $ref: "#/components/responses/PostgrestError" }
+        "401": { $ref: "#/components/responses/BadKey" }
+components:
+  securitySchemes:
+    teamCookie:
+      type: apiKey
+      in: cookie
+      name: tn_team
+      description: httpOnly cookie holding the team token (64 hex characters), set when a phone joins. Expires after 12 hours.
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: sb-access-token
+      description: |
+        Supabase session cookies (`sb-<project>-auth-token`, possibly chunked), set at sign-in. The real cookie
+        name depends on the project reference; the exact name is *unverified* here.
+    apikey:
+      type: apiKey
+      in: header
+      name: apikey
+      description: |
+        Supabase publishable key (`sb_publishable_…`), public by design. For anonymous callers it is the only
+        credential; for signed-in callers send it together with `Authorization`.
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: The signed-in member's Supabase access token. Row-level security and in-function checks use it.
+    secretKey:
+      type: apiKey
+      in: header
+      name: apikey
+      description: Supabase secret key (`sb_secret_…`, `service_role`). Server only; never ship it to a browser.
+  headers:
+    NoStore:
+      description: Always `no-store`; these responses are never cached.
+      schema: { type: string, example: no-store }
+    Location:
+      description: Where the browser is sent next.
+      schema: { type: string, example: /dashboard }
+  parameters:
+    TeamCookie:
+      name: tn_team
+      in: cookie
+      required: false
+      description: The team token. Without it the route answers `not_joined`.
+      schema: { $ref: "#/components/schemas/TeamToken" }
+    Next:
+      name: next
+      in: query
+      required: false
+      description: Same-site path to land on. Anything not starting with a single `/`, or pointing elsewhere, is replaced by the home path.
+      schema: { type: string, default: / , example: /nights }
+  requestBodies:
+    TeamTokenOnly:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [team_token]
+            properties:
+              team_token: { $ref: "#/components/schemas/TeamToken" }
+    TargetOrg:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [target_org_id]
+            properties:
+              target_org_id: { type: string, format: uuid }
+    TargetTeam:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [target_team_id]
+            properties:
+              target_team_id: { type: string, format: uuid }
+  responses:
+    PostgrestError:
+      description: |
+        The function raised an error. PostgREST answers 400 for these exceptions, 403 for 42501 (not allowed),
+        404 for P0002 is *unverified*. Match on `code`, never on `message`.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/PostgrestError" }
+          examples:
+            tooFast:
+              summary: Team wrote more than 30 times in a minute
+              value: { code: TNP10, details: null, hint: null, message: "Slow down a moment, then try again." }
+    BadKey:
+      description: Missing or invalid `apikey` / JWT.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/PostgrestError" }
+  schemas:
+    TeamToken:
+      type: string
+      description: 64 hex characters issued at join. Functions accept 8 to 128 of letters, digits, `_` and `-`. Treat it as a password.
+      pattern: "^[A-Za-z0-9_-]{8,128}$"
+      example: 0f3a9c1d5b7e2a4c6d8e0f1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e
+    TnErrorCode:
+      type: string
+      description: Application error codes raised by database functions and triggers.
+      enum:
+        - TNP01
+        - TNP02
+        - TNP03
+        - TNP04
+        - TNP05
+        - TNP06
+        - TNP07
+        - TNP08
+        - TNP09
+        - TNP10
+        - TNP11
+        - TNP12
+        - TNA01
+        - TNA02
+        - TNA03
+        - TNI01
+        - TNI02
+        - TNL01
+        - TNN01
+        - TNC01
+        - TNC02
+        - TNC03
+        - TNQ01
+      x-enumDescriptions:
+        TNP01: Too many join attempts.
+        TNP02: No running game with that PIN.
+        TNP03: Team name taken.
+        TNP04: Game finished.
+        TNP05: Game full (join) or ended (answers).
+        TNP06: Answers, mark or check-in closed.
+        TNP07: Time's up.
+        TNP08: Answer already locked in.
+        TNP09: Phone already playing in another team.
+        TNP10: More than 30 team writes a minute.
+        TNP11: Check-in already answered.
+        TNP12: Phone read or leave limit reached.
+        TNA01: Organization's 24-hour AI allowance used.
+        TNA02: Too many AI requests this minute.
+        TNA03: AI busy across the platform.
+        TNI01: Too many invitations.
+        TNI02: Invitation just sent to that address.
+        TNL01: Night is live and locked.
+        TNN01: Played night can't go back to a draft.
+        TNC01: Game isn't running.
+        TNC02: Quiz not finished.
+        TNC03: Flagged marks still open.
+        TNQ01: Question was asked on a played night.
+    PostgrestError:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          description: A `TnErrorCode` or a Postgres code such as 22023, 23505, 28000, 42501, P0002.
+          anyOf:
+            - $ref: "#/components/schemas/TnErrorCode"
+            - { type: string, examples: ["42501"] }
+        message: { type: string }
+        details: { type: [string, "null"] }
+        hint: { type: [string, "null"] }
+    RouteError:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string, enum: [slow_down, unavailable] }
+        message: { type: string }
+    MessageError:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string, description: A message safe to show to the person. }
+    FreshnessGroup:
+      type: array
+      minItems: 1
+      maxItems: 40
+      items:
+        type: object
+        required: [text, answer, year]
+        properties:
+          text: { type: string, minLength: 1, maxLength: 500 }
+          answer: { type: string, maxLength: 300 }
+          year: { type: [string, "null"], pattern: "^\\d{4}$", description: "Year the question was written, if known." }
+    JoinRow:
+      type: object
+      properties:
+        team_token: { type: [string, "null"], description: Set on success. Store it in an httpOnly cookie. }
+        joined_game_id: { type: [string, "null"], format: uuid }
+        error_code: { type: [string, "null"], description: "`TNP02` when the PIN matches no running game." }
+    PlayerState:
+      description: Where a phone stands. Defined in `features/play/join/session.ts`.
+      oneOf:
+        - type: object
+          required: [status]
+          properties:
+            status: { const: not_joined }
+        - type: object
+          required: [status]
+          properties:
+            status: { const: ended }
+            view: { $ref: "#/components/schemas/PlayerView" }
+        - type: object
+          required: [status, view]
+          properties:
+            status: { const: playing }
+            view: { $ref: "#/components/schemas/PlayerView" }
+    PlayerView:
+      type: object
+      description: |
+        What a team may see; only revealed content is sent. Defined in `lib/live/playerView/schema.ts`.
+        Nested objects are summarised; see the type for their exact fields.
+      required: [gameId, title, venue, phase, team, score, current, questionSeconds, leaderboardShown, marked]
+      properties:
+        gameId: { type: string, format: uuid }
+        title: { type: string }
+        venue: { type: string }
+        phase: { $ref: "#/components/schemas/GamePhase" }
+        team:
+          type: object
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+            avatar: { type: integer, minimum: 0, maximum: 14 }
+            colour: { type: integer, minimum: 0, maximum: 7 }
+            code: { type: [string, "null"], description: The 5-character rejoin code. }
+        result: { type: [object, "null"], additionalProperties: true }
+        checkinChoice: { type: [integer, "null"], minimum: 0, maximum: 3 }
+        checkin: { type: [object, "null"], additionalProperties: true }
+        score: { type: integer }
+        round:
+          type: [object, "null"]
+          properties:
+            number: { type: integer }
+            topic: { type: string }
+            questionCount: { type: integer }
+        current: { type: array, items: { type: object, additionalProperties: true } }
+        secondsLeft: { type: [integer, "null"] }
+        questionSeconds: { type: integer }
+        leaderboardShown: { type: boolean }
+        marked: { type: array, items: { type: object, additionalProperties: true } }
+    GamePhase:
+      type: string
+      description: "*Unverified* complete list. The values seen in code include `lobby`, `question`, `marking`, `final` and `closed`."
+    VenueView:
+      type: object
+      description: |
+        The venue screen's state. Defined in `features/live/venueView/venueTypes.ts`; the main fields are listed.
+        Never contains answers, only right or wrong per team.
+      required: [gameId, phase, title, venue, pin, joinUrl, teams]
+      properties:
+        gameId: { type: string, format: uuid }
+        phase: { $ref: "#/components/schemas/GamePhase" }
+        title: { type: string }
+        venue: { type: string }
+        pin: { type: string, pattern: "^[0-9]{6}$" }
+        joinUrl: { type: string, format: uri }
+        joinAddress: { type: string, description: "Short address to read out, without scheme or PIN." }
+        qrSvg: { type: [string, "null"], description: "SVG markup of the join QR code, only in the lobby." }
+        teams: { type: array, items: { type: object, additionalProperties: true } }
+        maxTeams: { type: [integer, "null"] }
+        playersPerTeam: { type: [integer, "null"] }
+        round:
+          type: [object, "null"]
+          properties:
+            number: { type: integer }
+            topic: { type: string }
+        question: { type: [object, "null"], additionalProperties: true }
+        secondsLeft: { type: [integer, "null"] }
+        questionSeconds: { type: integer }
+        resultsShown: { type: boolean }
+        openDisputes: { type: integer }
+      additionalProperties: true

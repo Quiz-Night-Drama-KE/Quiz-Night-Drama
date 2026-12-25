@@ -1,0 +1,7 @@
+# Lint settings for openapi.yaml. Run: npx --yes @redocly/cli lint --config rules/api/redocly.yaml rules/api/openapi.yaml
+extends:
+  - recommended
+rules:
+  # /auth/callback and /auth/confirm only ever redirect (307); they have no 200 or 4xx body.
+  operation-2xx-response: off
+  operation-4xx-response: off
