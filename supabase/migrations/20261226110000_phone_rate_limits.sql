@@ -59,35 +59,3 @@ end;
 $$;
 
 revoke all on function private.throttle_phone(text, text, integer) from public, anon, authenticated;
-
--- The nightly clean-up also clears the new counters.
-create or replace function private.close_stale_games()
-returns void
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-  -- Read the phase before closing: an update's returning clause only sees the new values.
-  with stale as (
-    select id, night_id, org_id, phase = 'final' as finished
-    from public.games
-    where phase <> 'closed' and updated_at < now() - interval '12 hours'
-    for update
-  ), closed as (
-    update public.games g
-    set phase = 'closed', closed_at = now()
-    from stale
-    where g.id = stale.id
-    returning stale.night_id, stale.org_id, stale.finished
-  )
-  update public.nights n
-  set status = case when closed.finished then 'played' else 'draft' end
-  from closed
-  where n.id = closed.night_id and n.org_id = closed.org_id;
-
-  delete from private.team_throttle where window_start < now() - interval '1 day';
-  delete from private.invitation_sends where sent_at < now() - interval '2 days';
-  delete from private.phone_rate_limits where window_start < now() - interval '1 day';
-end;
-$$;
