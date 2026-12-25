@@ -9,6 +9,7 @@ const PAGES = [
   { path: "/forgot-password", heading: /password/i },
   { path: "/privacy", heading: "Privacy Policy" },
   { path: "/terms", heading: "Terms of Service" },
+  { path: "/cookies", heading: "Cookie Policy" },
   { path: "/join", heading: /join/i },
 ];
 

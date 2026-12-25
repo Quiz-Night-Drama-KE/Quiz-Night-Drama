@@ -131,6 +131,9 @@ export function LandingPage() {
             <Link href="/terms" className={footerLinkClass}>
               Terms of Service
             </Link>
+            <Link href="/cookies" className={footerLinkClass}>
+              Cookie Policy
+            </Link>
             <a
               href={whatsAppSupportUrl()}
               target="_blank"

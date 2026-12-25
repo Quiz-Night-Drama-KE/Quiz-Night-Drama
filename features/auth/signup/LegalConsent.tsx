@@ -14,6 +14,10 @@ export function LegalConsent() {
       and acknowledge our{" "}
       <Link href="/privacy" className={legalLinkClass}>
         Privacy Policy
+      </Link>{" "}
+      and{" "}
+      <Link href="/cookies" className={legalLinkClass}>
+        Cookie Policy
       </Link>
       .
     </p>

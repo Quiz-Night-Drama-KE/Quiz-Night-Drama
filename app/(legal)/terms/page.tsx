@@ -8,9 +8,9 @@ export const metadata: Metadata = publicPageMetadata("Terms of Service – Quiz 
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of Service" updated="19 October 2026">
+    <LegalPage title="Terms of Service" updated="25 December 2026">
       <p>
-        These terms are an agreement between you and {OPERATOR_NAME} (“we”, “us”) for using the Quiz Night Drama app. By creating an
+        These terms are an agreement between you and {OPERATOR_NAME} [legal business name and registration] (“we”, “us”) for using the Quiz Night Drama app. By creating an
         account or joining a game you agree to them. If you use Quiz Night Drama for an organization, you confirm you can agree
         on its behalf.
       </p>
@@ -26,7 +26,7 @@ export default function TermsPage() {
       <ul>
         <li>You must be 18 or over to create a host account.</li>
         <li>Keep your sign-in details safe and tell us if you think someone else has used your account.</li>
-        <li>You are responsible for what happens under your account and for the hosts you invite to your organization.</li>
+        <li>You are responsible for what happens under your account and for the people you invite to your organization.</li>
       </ul>
 
       <h2>Your content</h2>
@@ -41,6 +41,9 @@ export default function TermsPage() {
         AI-written questions and answers can be wrong. Check them before using them at a live night. You are responsible for
         what you ask on the night, including the accuracy of answers and the outcome of any prizes.
       </p>
+
+      <h2>Music questions</h2>
+      <p>Music clips play from YouTube, so YouTube’s Terms of Service apply to them. A clip can stop working if YouTube or its uploader removes it.</p>
 
       <h2>Players</h2>
       <p>
@@ -57,7 +60,8 @@ export default function TermsPage() {
       <h2>Data protection</h2>
       <p>
         Our <Link href="/privacy">Privacy Policy</Link> explains how we handle
-        personal data, including how long we keep it. Where we process players’ data for your organization, we do so on your
+        personal data, including how long we keep it, and our{" "}
+        <Link href="/cookies">Cookie Policy</Link> lists what we store in your browser. Where we process players’ data for your organization, we do so on your
         instructions as your data processor, under [a data processing agreement].
       </p>
 

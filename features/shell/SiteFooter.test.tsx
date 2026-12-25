@@ -13,6 +13,7 @@ describe("SiteFooter", () => {
     expect(
       screen.getByRole("link", { name: "Privacy Policy" }),
     ).toHaveAttribute("href", "/privacy");
+    expect(screen.getByRole("link", { name: "Cookie Policy" })).toHaveAttribute("href", "/cookies");
     expect(screen.getByRole("link", { name: "Email support" })).toHaveAttribute(
       "href",
       `mailto:${SUPPORT_EMAIL}`,

@@ -6,7 +6,7 @@ import { SUPPORT_EMAIL, whatsAppSupportUrl } from "@/lib/site/contact";
 const linkClass =
   "inline-flex min-h-11 items-center gap-1.5 rounded-sm font-semibold underline-offset-2 hover:text-ink-900 hover:underline focus-visible:outline-2 focus-visible:outline-(--color-focus-ring)";
 
-/** Terms, Privacy and support (email and WhatsApp) links, shown at the foot of the app, player and legal pages. */
+/** Terms, Privacy, Cookies and support (email and WhatsApp) links, shown at the foot of the app, player and legal pages. */
 export function SiteFooter({ className }: Readonly<{ className?: string }>) {
   return (
     <footer className={cn("border-t border-ink-200 bg-secondary py-2 text-sm text-ink-600", className)}>
@@ -19,6 +19,9 @@ export function SiteFooter({ className }: Readonly<{ className?: string }>) {
         </Link>
         <Link href="/privacy" className={linkClass}>
           Privacy Policy
+        </Link>
+        <Link href="/cookies" className={linkClass}>
+          Cookie Policy
         </Link>
         <a href={`mailto:${SUPPORT_EMAIL}`} className={linkClass}>
           Email support

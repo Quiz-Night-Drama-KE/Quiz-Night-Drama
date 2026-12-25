@@ -15,6 +15,7 @@ const ARTICLE_ID = "legal-document";
 const DOCUMENTS = [
   { href: "/terms", label: "Terms of Service" },
   { href: "/privacy", label: "Privacy Policy" },
+  { href: "/cookies", label: "Cookie Policy" },
 ] as const;
 
 /** Typography for the document body, so the pages themselves stay plain h2/p/ul/table markup. */
@@ -33,7 +34,7 @@ const prose = cn(
   "[&_td]:border-t [&_td]:border-ink-200 [&_td]:px-3 [&_td]:py-2.5 [&_td]:align-top",
 );
 
-/** Shared shell for the Privacy Policy and Terms of Service. */
+/** Shared shell for the Terms of Service, Privacy Policy and Cookie Policy. */
 export function LegalPage({
   title,
   updated,
@@ -50,7 +51,7 @@ export function LegalPage({
           <Link href="/" aria-label={`${PRODUCT_NAME} home`} className="inline-block">
             <Wordmark />
           </Link>
-          <nav aria-label="Legal documents" className="flex gap-1 rounded-pill bg-ink-100 p-1 text-sm max-[520px]:hidden">
+          <nav aria-label="Legal documents" className="flex gap-1 rounded-pill bg-ink-100 p-1 text-sm max-[700px]:hidden">
             {DOCUMENTS.map((document) => (
               <Link
                 key={document.href}

@@ -9,3 +9,4 @@
 - [Log in](https://quiz-night-drama.vercel.app/login): hosts and their team
 - [Privacy Policy](https://quiz-night-drama.vercel.app/privacy)
 - [Terms of Service](https://quiz-night-drama.vercel.app/terms)
+- [Cookie Policy](https://quiz-night-drama.vercel.app/cookies)

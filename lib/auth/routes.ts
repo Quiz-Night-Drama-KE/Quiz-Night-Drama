@@ -1,5 +1,5 @@
 /** Pages anyone can open without signing in, including players joining a game. Everything else sends signed-out visitors to /login. */
-const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/auth", "/join", "/play", "/api/play", "/privacy", "/terms"];
+const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/auth", "/join", "/play", "/api/play", "/privacy", "/terms", "/cookies"];
 /** Files for crawlers and link previews, which never sign in. */
 const CRAWLER_FILES = ["/robots.txt", "/sitemap.xml", "/llms.txt", "/opengraph-image"];
 

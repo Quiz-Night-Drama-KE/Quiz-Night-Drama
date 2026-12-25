@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LegalPage } from "@/features/legal/LegalPage";
 import { OPERATOR_NAME, PRIVACY_EMAIL, SUPPORT_EMAIL, SUPPORT_WHATSAPP_DISPLAY, whatsAppSupportUrl } from "@/lib/site/contact";
 import { publicPageMetadata } from "@/lib/site/seo";
@@ -7,7 +8,7 @@ export const metadata: Metadata = publicPageMetadata("Privacy Policy – Quiz Ni
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="6 December 2026">
+    <LegalPage title="Privacy Policy" updated="25 December 2026">
       <p>
         Quiz Night Drama (“we”, “us”) is run by {OPERATOR_NAME}, Kenya. This policy explains what personal data we handle when
         hosts use Quiz Night Drama to plan and run quiz nights, and when teams play
@@ -16,6 +17,7 @@ export default function PrivacyPage() {
         single host, so we are not registered with the Office of the Data
         Protection Commissioner.
       </p>
+      <p>[Legal business name, registration number, postal address and data protection contact]</p>
 
       <h2>Who this covers</h2>
       <ul>
@@ -39,8 +41,17 @@ export default function PrivacyPage() {
       <ul>
         <li>
           <strong>Host accounts</strong>: name, email address, password (stored
-          hashed by our authentication provider) or Google sign-in details, and
-          the organization you belong to.
+          hashed by our authentication provider) or Google sign-in details, the
+          organization you belong to and your role in it.
+        </li>
+        <li>
+          <strong>Invitations</strong>: the email address of a person you invite,
+          their role and who invited them.
+        </li>
+        <li>
+          <strong>AI use</strong>: who used an AI feature, which one, when and how
+          much, so we can apply limits; and the reasons hosts give when they
+          reject a suggestion.
         </li>
         <li>
           <strong>Quiz content</strong>: questions, answers, rounds, venue
@@ -48,14 +59,17 @@ export default function PrivacyPage() {
           past quiz exports such as Quiz.com files).
         </li>
         <li>
-          <strong>Players</strong>: the team name you type, your answers,
-          scores, and any marks you flag. We keep a random device token so you
-          can rejoin the same team. We don’t ask for names, phone numbers or
-          email addresses.
+          <strong>Players</strong>: the team name you type, your team’s colour
+          and avatar, answers and how quickly they were sent, scores, check-in
+          votes, and any marks you flag with your note. We keep a random device
+          code so you can rejoin the same team. We don’t ask for names, phone
+          numbers or email addresses.
         </li>
         <li>
-          <strong>Technical data</strong>: IP address, browser type and error
-          logs, kept for security and fixing faults.
+          <strong>Technical data</strong>: IP address, browser type, page
+          addresses and error reports, used for security and fixing faults. When
+          a team joins, we record the IP address and device code to stop PIN
+          guessing.
         </li>
       </ul>
 
@@ -83,11 +97,14 @@ export default function PrivacyPage() {
 
       <h2>AI features</h2>
       <p>
-        When a host asks the AI to write or check questions, we send the round
-        topic, the night’s existing questions and recent rejection feedback to
-        Anthropic. We don’t send player data. Anthropic processes this under its
-        commercial terms, which say it doesn’t train its models on this data, and
-        keeps it only for a limited period for safety and abuse monitoring.
+        When a host asks the AI to write, check or sort questions, we send
+        Google’s Gemini service what it needs for that task: the round topic and
+        notes, questions and answers (including ones being imported), questions
+        already asked at the venue and recent rejection feedback. To check
+        whether an answer is out of date, Gemini may also search Google. We don’t
+        send player data. Google handles this data under its Gemini API terms.
+        [Confirm the Gemini API is on a paid tier, where Google says it doesn’t
+        use this data to train its models.]
       </p>
 
       <h2>Who we share it with</h2>
@@ -102,7 +119,7 @@ export default function PrivacyPage() {
         <tbody>
           <tr>
             <td>Supabase</td>
-            <td>Database, sign-in, file storage</td>
+            <td>Database, sign-in, sign-in emails, file storage</td>
             <td>[Region, e.g. EU (Frankfurt)]</td>
           </tr>
           <tr>
@@ -111,14 +128,27 @@ export default function PrivacyPage() {
             <td>Global edge network</td>
           </tr>
           <tr>
-            <td>Anthropic</td>
-            <td>AI question writing</td>
-            <td>United States</td>
+            <td>Sentry</td>
+            <td>Error and speed reports, without screen recording</td>
+            <td>Germany</td>
+          </tr>
+          <tr>
+            <td>Cloudflare</td>
+            <td>Turnstile bot check on sign-in, sign-up and password forms</td>
+            <td>Global</td>
           </tr>
           <tr>
             <td>Google</td>
-            <td>“Continue with Google” sign-in, if you choose it</td>
+            <td>
+              Gemini AI, “Continue with Google” sign-in if you choose it, and
+              YouTube clips and titles for music questions
+            </td>
             <td>Global</td>
+          </tr>
+          <tr>
+            <td>[Email delivery provider, if not Supabase]</td>
+            <td>Invitation, confirmation and password emails</td>
+            <td>[Location]</td>
           </tr>
         </tbody>
       </table>
@@ -144,6 +174,22 @@ export default function PrivacyPage() {
               Deleted automatically 90 days after the night closes, by a daily
               clean-up job.
             </td>
+          </tr>
+          <tr>
+            <td>Join attempts (IP address and device code)</td>
+            <td>Deleted by the daily clean-up once a day old.</td>
+          </tr>
+          <tr>
+            <td>Invitations</td>
+            <td>
+              Removed when accepted, declined or cancelled. An unanswered one
+              stops working after 7 days and stays with the organization until
+              cancelled or the organization is deleted.
+            </td>
+          </tr>
+          <tr>
+            <td>AI use records</td>
+            <td>Until the account or organization is deleted.</td>
           </tr>
           <tr>
             <td>Questions, rounds and venue history</td>
@@ -172,7 +218,7 @@ export default function PrivacyPage() {
           </tr>
           <tr>
             <td>Security and error logs</td>
-            <td>Up to 90 days.</td>
+            <td>[Up to 90 days: confirm against the Vercel, Supabase and Sentry plans].</td>
           </tr>
           <tr>
             <td>Backups</td>
@@ -206,16 +252,16 @@ export default function PrivacyPage() {
       <h2>Security</h2>
       <p>
         Data is encrypted in transit and at rest, each organization’s data is
-        separated at the database level, and staff access is limited and logged.
+        separated at the database level, and access by our staff is limited.
         If a breach puts your data at risk, we’ll tell the Commissioner within
         72 hours and tell you without undue delay.
       </p>
 
       <h2>Cookies and offline storage</h2>
       <p>
-        We use only essential cookies to keep you signed in. The installable app
-        stores the page shell on your device so it opens quickly; it doesn’t
-        store answers or account data offline.
+        We use only the cookies the app needs to work, and no advertising or
+        analytics cookies. Our <Link href="/cookies">Cookie Policy</Link> lists
+        them and what else is stored on your device.
       </p>
 
       <h2>Changes</h2>

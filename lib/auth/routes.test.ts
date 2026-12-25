@@ -3,7 +3,7 @@ import { HOME_PATH, isPublicPath } from "./routes";
 
 describe("isPublicPath", () => {
   it("lets signed-out visitors reach the sign-in pages, the auth callback and the player pages", () => {
-    for (const path of ["/login", "/signup", "/forgot-password", "/auth/callback", "/join", "/play", "/api/play/state", "/privacy", "/terms"]) {
+    for (const path of ["/login", "/signup", "/forgot-password", "/auth/callback", "/join", "/play", "/api/play/state", "/privacy", "/terms", "/cookies"]) {
       expect(isPublicPath(path)).toBe(true);
     }
   });

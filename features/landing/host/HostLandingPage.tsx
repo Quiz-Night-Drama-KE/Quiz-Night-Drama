@@ -77,6 +77,12 @@ export function HostLandingPage() {
             >
               Terms of Service
             </Link>
+            <Link
+              href="/cookies"
+              className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+            >
+              Cookie Policy
+            </Link>
             <a
               href={whatsAppSupportUrl()}
               target="_blank"
