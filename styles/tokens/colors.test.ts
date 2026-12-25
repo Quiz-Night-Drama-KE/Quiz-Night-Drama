@@ -1,13 +1,16 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const css = readFileSync("styles/tokens/colors.css", "utf8");
-/** Resolves a token (following var() chains) to a hex colour. */
-function colour(name: string): string {
+const allCss = readFileSync("styles/tokens/colors.css", "utf8");
+const darkStart = allCss.indexOf('[data-theme="lights-down"]');
+
+const darkCss = allCss.slice(darkStart);
+/** Resolves a token (following var() chains) to a hex colour; the dark venue theme overrides the light one. */
+function colour(name: string, css = allCss): string {
   const value = new RegExp(`--${name}:\\s*([^;]+);`).exec(css)?.[1].trim();
   if (!value) throw new Error(`No token --${name}`);
   const alias = /^var\(--([\w-]+)\)$/.exec(value);
-  return alias ? colour(alias[1]) : value;
+  return alias ? colour(alias[1], allCss) : value;
 }
 function luminance(hex: string): number {
   const channels = [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
@@ -49,5 +52,25 @@ describe("colour token contrast", () => {
 
   it.each([["color-border-control", "color-bg-canvas"], ["color-focus-ring", "color-bg-canvas"]])("%s on %s is at least 3:1", (foreground, background) => {
     expect(contrast(foreground, background)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+/** The venue screen in its dark "lights down" theme. */
+describe("lights-down theme contrast", () => {
+  const dark = (name: string) => colour(name, darkCss);
+  const ratio = (foreground: string, background: string) => {
+    const [light, deep] = [luminance(dark(foreground)), luminance(dark(background))].sort((a, b) => b - a);
+    return (light + 0.05) / (deep + 0.05);
+  };
+  it.each([
+    ["color-screen-fg", "color-screen-bg"],
+    ["color-screen-muted", "color-screen-bg"],
+    ["color-screen-fg", "color-screen-surface"],
+    ["color-screen-muted", "color-screen-surface"],
+  ])("%s on %s is at least 4.5:1", (foreground, background) => {
+    expect(ratio(foreground, background)).toBeGreaterThanOrEqual(4.5);
+  });
+  it("keeps the chunky outline visible against the dark screen", () => {
+    expect(ratio("color-outline", "color-screen-bg")).toBeGreaterThanOrEqual(3);
   });
 });

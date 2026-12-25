@@ -118,14 +118,30 @@ test("only the page's own scripts run: each request gets a new nonce, and inject
   expect(injectedRan).toBe(false);
 });
 
-test.describe("on a small phone (360px)", () => {
-  test.use({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
-  for (const { path, heading } of PAGES) {
-    test(`${path} never scrolls sideways`, async ({ page }) => {
-      await page.goto(path);
-      await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
-      const { scrollWidth, clientWidth } = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth }));
-      expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+for (const width of [360, 390]) {
+  test.describe(`on a phone (${width}px)`, () => {
+    test.use({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true });
+    for (const { path, heading } of PAGES) {
+      test(`${path} never scrolls sideways`, async ({ page }) => {
+        await page.goto(path);
+        await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
+        const { scrollWidth, clientWidth } = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth }));
+        expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+      });
+    }
+  });
+}
+
+test.describe("forms with errors showing", () => {
+  for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+    test(`an empty forgot-password form has no axe violations and marks its field at ${viewport.width}px`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto("/forgot-password");
+      const email = page.getByLabel(/^Email/);
+      await expect(email).toHaveAttribute("required", "");
+      await page.getByRole("button", { name: /reset|send/i }).click();
+      await expect(email).toHaveAttribute("aria-invalid", "true");
+      await expectNoAxeViolations(page, "/forgot-password with an error");
     });
   }
 });
