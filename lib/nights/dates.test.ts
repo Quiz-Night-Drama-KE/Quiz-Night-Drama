@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dateForCopy, formatLongDate, nextQuizDate, todayInNairobi } from "./dates";
+import { dateForCopy, formatLongDate, nextQuizDate, todayInNairobi, toIsoDate } from "./dates";
 
 describe("nextQuizDate", () => {
   it("is today when today is a Wednesday or Friday", () => {
@@ -48,5 +48,25 @@ describe("todayInNairobi", () => {
   it("uses the Nairobi calendar day, not UTC's", () => {
     expect(todayInNairobi(new Date("2026-12-24T22:30:00Z"))).toBe("2026-12-25");
     expect(todayInNairobi(new Date("2026-12-24T20:59:00Z"))).toBe("2026-12-24");
+  });
+});
+
+describe("date edges", () => {
+  it("pads months and days and uses the local calendar day, even just before midnight", () => {
+    expect(toIsoDate(new Date(2027, 0, 5, 23, 59, 59))).toBe("2027-01-05");
+  });
+
+  it("finds quiz dates across a leap day", () => {
+    expect(nextQuizDate(new Date(2028, 1, 26))).toBe("2028-03-01");
+  });
+
+  it("moves a copy's date into the next year when needed", () => {
+    expect(dateForCopy("2027-01-01", new Date(2026, 11, 31))).toBe("2027-01-06");
+  });
+
+  it("treats an empty date as not set, and a missing original as no clash", () => {
+    expect(formatLongDate("")).toBe("No date set");
+    expect(formatLongDate(undefined)).toBe("No date set");
+    expect(dateForCopy(null, new Date(2026, 9, 21))).toBe("2026-10-21");
   });
 });

@@ -46,3 +46,20 @@ describe("resultsCsv", () => {
     expect(resultsFileName("  ")).toBe("Quiz night results.csv");
   });
 });
+
+describe("CSV formula guard edges", () => {
+  it("guards every formula starter, including full team names a player could type", () => {
+    for (const name of ["=1+1", "+254", "-2+3", "@SUM(A1)", "\tx"]) expect(csvField(name)).toBe(`'${name}`);
+    expect(csvField('=HYPERLINK("http://x","y")')).toBe('"\'=HYPERLINK(""http://x"",""y"")"');
+  });
+
+  it("leaves numbers, emoji, right-to-left text and empty strings alone", () => {
+    expect(csvField(-5)).toBe("-5");
+    expect(csvField("🎉 مرحبا")).toBe("🎉 مرحبا");
+    expect(csvField("")).toBe("");
+  });
+
+  it("falls back to a default file name when the title has nothing usable", () => {
+    expect(resultsFileName('//::**')).toBe("Quiz night results.csv");
+  });
+});

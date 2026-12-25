@@ -1,10 +1,10 @@
-/** Lowercase, strip accents and punctuation, and collapse spaces. */
+/** Lowercase, strip accents and punctuation, and collapse spaces. Any script's letters, digits and emoji are kept. */
 export function normalizeText(value: unknown): string {
   return String(value ?? "")
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/[^\p{L}\p{N}\p{M}\p{Extended_Pictographic}]+/gu, " ")
     .trim();
 }
 
