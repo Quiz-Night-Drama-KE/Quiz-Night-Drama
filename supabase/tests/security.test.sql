@@ -73,7 +73,7 @@ select throws_ok($$ update public.organizations set ai_daily_request_limit = 100
   '42501', null, 'A cannot raise its own AI allowance');
 
 -- Game channels: another organization hears nothing from a closed game.
-select ok(not public.can_listen_to_game('game:00000000-0000-4000-8000-00000000b0d2'),
+select ok(not realtime_checks.can_listen_to_game('game:00000000-0000-4000-8000-00000000b0d2'),
   'A cannot listen to B''s closed game');
 
 reset role;
@@ -81,15 +81,15 @@ reset role;
 -- Team phones (anonymous) hear open games only.
 set local role anon;
 set local request.jwt.claims = '{"role":"anon"}';
-select ok(public.can_listen_to_game('game:00000000-0000-4000-8000-00000000b0d1'), 'A phone can listen to an open game');
-select ok(not public.can_listen_to_game('game:00000000-0000-4000-8000-00000000b0d2'), 'A phone cannot listen once the game closes');
-select ok(not public.can_listen_to_game('game:%'), 'A phone cannot listen to a pattern of channels');
+select ok(realtime_checks.can_listen_to_game('game:00000000-0000-4000-8000-00000000b0d1'), 'A phone can listen to an open game');
+select ok(not realtime_checks.can_listen_to_game('game:00000000-0000-4000-8000-00000000b0d2'), 'A phone cannot listen once the game closes');
+select ok(not realtime_checks.can_listen_to_game('game:%'), 'A phone cannot listen to a pattern of channels');
 reset role;
 
 -- The organization's own members can still listen to a closed game.
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000b0b1","role":"authenticated"}';
-select ok(public.can_listen_to_game('game:00000000-0000-4000-8000-00000000b0d2'), 'B can listen to its own closed game');
+select ok(realtime_checks.can_listen_to_game('game:00000000-0000-4000-8000-00000000b0d2'), 'B can listen to its own closed game');
 reset role;
 
 -- ---------- Invitations ----------

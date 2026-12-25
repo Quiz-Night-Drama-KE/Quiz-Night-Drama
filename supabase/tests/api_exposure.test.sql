@@ -9,7 +9,7 @@
 -- "Success. No rows returned" = every check passed; any failure raises an error naming it.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(16);
+select plan(18);
 
 -- An organization with a running game, a question, a team and an answer, so every
 -- "sees nothing" check below has real rows it could have leaked.
@@ -56,13 +56,13 @@ select is(
   null,
   'No public view is readable by anonymous visitors (views skip row-level security)');
 
--- Callable without signing in: only functions guarded by a team token (or the realtime yes/no check).
+-- Callable without signing in: only functions guarded by a team token.
 -- Trigger functions are listed by Postgres but can't be called through the API.
 select is(
   (select array_agg(p.proname::text order by p.proname) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')
      and pg_get_function_result(p.oid) not in ('trigger', 'event_trigger')),
-  array['can_listen_to_game', 'flag_mark', 'leave_game', 'player_checkin', 'player_game_data', 'submit_answer', 'submit_checkin'],
+  array['flag_mark', 'leave_game', 'player_checkin', 'player_game_data', 'submit_answer', 'submit_checkin'],
   'Anonymous visitors can call only the known token-guarded functions');
 
 select ok(
@@ -168,6 +168,16 @@ select ok(
   (select pg_get_functiondef('private.new_rejoin_code()'::regprocedure) ~ 'gen_random_bytes'
      and pg_get_functiondef('private.new_rejoin_code()'::regprocedure) !~ 'random\(\)'),
   'Rejoin codes come from a secure random source, not random()');
+
+select ok(
+  to_regprocedure('public.can_listen_to_game(text)') is null
+  and has_function_privilege('anon', 'realtime_checks.can_listen_to_game(text)', 'execute'),
+  'The realtime listen check is off the REST API, but phones can still run it');
+
+select ok(
+  exists (select 1 from pg_policies where schemaname = 'realtime' and tablename = 'messages'
+          and qual like '%realtime_checks.can_listen_to_game%'),
+  'The realtime policy still uses the listen check');
 
 select * from finish();
 rollback;
