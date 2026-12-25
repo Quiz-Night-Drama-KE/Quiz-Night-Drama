@@ -20,22 +20,31 @@ describe("JoinForm", () => {
     search = "";
   });
 
+  it("marks the PIN and the team name or code as required", async () => {
+    render(<JoinForm />);
+    expect(screen.getByLabelText(/^Game PIN/)).toBeRequired();
+    expect(screen.getByLabelText(/^Team name/)).toBeRequired();
+    await userEvent.click(screen.getByRole("button", { name: /Already playing/ }));
+    expect(screen.getByLabelText(/^Team code/)).toBeRequired();
+  });
+
+
   it("doesn't carry a typed team name into the team code when switching to rejoin, or back", async () => {
     render(<JoinForm />);
-    await userEvent.type(screen.getByLabelText("Team name"), "Owls");
+    await userEvent.type(screen.getByLabelText(/^Team name/), "Owls");
     await userEvent.click(screen.getByRole("button", { name: "Already playing? Rejoin your team" }));
-    expect(screen.getByLabelText("Team code")).toHaveValue("");
-    await userEvent.type(screen.getByLabelText("Team code"), "K7Q2M");
+    expect(screen.getByLabelText(/^Team code/)).toHaveValue("");
+    await userEvent.type(screen.getByLabelText(/^Team code/), "K7Q2M");
     await userEvent.click(screen.getByRole("button", { name: "Join as a new team instead" }));
-    expect(screen.getByLabelText("Team name")).toHaveValue("");
+    expect(screen.getByLabelText(/^Team name/)).toHaveValue("");
   });
 
   it("formats the PIN as it's typed and sends the digits", async () => {
     joinGame.mockResolvedValue({});
     render(<JoinForm />);
-    await userEvent.type(screen.getByLabelText("Game PIN"), "48a2913");
-    expect(screen.getByLabelText("Game PIN")).toHaveValue("482 913");
-    await userEvent.type(screen.getByLabelText("Team name"), "Brainiacs");
+    await userEvent.type(screen.getByLabelText(/^Game PIN/), "48a2913");
+    expect(screen.getByLabelText(/^Game PIN/)).toHaveValue("482 913");
+    await userEvent.type(screen.getByLabelText(/^Team name/), "Brainiacs");
     await userEvent.click(screen.getByRole("button", { name: "Join the game" }));
     await waitFor(() => expect(joinGame).toHaveBeenCalled());
     expect(joinGame.mock.calls[0][1].get("pin")).toBe("482 913");
@@ -45,7 +54,7 @@ describe("JoinForm", () => {
   it("fills the PIN from a scanned QR code's link", () => {
     search = "pin=482913";
     render(<JoinForm />);
-    expect(screen.getByLabelText("Game PIN")).toHaveValue("482 913");
+    expect(screen.getByLabelText(/^Game PIN/)).toHaveValue("482 913");
   });
 
   it("shows a wrong PIN on the PIN field", async () => {
@@ -53,8 +62,8 @@ describe("JoinForm", () => {
     render(<JoinForm />);
     await userEvent.click(screen.getByRole("button", { name: "Join the game" }));
     expect(await screen.findByText("No game is running with that PIN. Check the venue screen.")).toBeInTheDocument();
-    expect(screen.getByLabelText("Game PIN")).toHaveAttribute("aria-invalid", "true");
-    expect(screen.getByLabelText("Team name")).toHaveValue("Brainiacs");
+    expect(screen.getByLabelText(/^Game PIN/)).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText(/^Team name/)).toHaveValue("Brainiacs");
   });
 
   it("rejoins a team on a new phone with the PIN and team code", async () => {
@@ -62,9 +71,9 @@ describe("JoinForm", () => {
     render(<JoinForm />);
     await userEvent.click(screen.getByRole("button", { name: "Already playing? Rejoin your team" }));
     expect(screen.getByRole("heading", { name: "Rejoin your team" })).toBeInTheDocument();
-    expect(screen.queryByLabelText("Team name")).not.toBeInTheDocument();
-    await userEvent.type(screen.getByLabelText("Game PIN"), "482913");
-    await userEvent.type(screen.getByLabelText("Team code"), "K7Q2M");
+    expect(screen.queryByLabelText(/^Team name/)).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText(/^Game PIN/), "482913");
+    await userEvent.type(screen.getByLabelText(/^Team code/), "K7Q2M");
     await userEvent.click(screen.getByRole("button", { name: "Rejoin my team" }));
     await waitFor(() => expect(rejoinTeam).toHaveBeenCalled());
     const sent = rejoinTeam.mock.calls[0][1];
@@ -77,8 +86,8 @@ describe("JoinForm", () => {
     render(<JoinForm />);
     await userEvent.click(screen.getByRole("button", { name: "Join the game" }));
     expect(await screen.findByText("No game is running with that PIN. Check the venue screen.")).toBeInTheDocument();
-    await userEvent.type(screen.getByLabelText("Game PIN"), "2");
+    await userEvent.type(screen.getByLabelText(/^Game PIN/), "2");
     expect(screen.queryByText("No game is running with that PIN. Check the venue screen.")).not.toBeInTheDocument();
-    expect(screen.getByLabelText("Game PIN")).not.toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText(/^Game PIN/)).not.toHaveAttribute("aria-invalid", "true");
   });
 });

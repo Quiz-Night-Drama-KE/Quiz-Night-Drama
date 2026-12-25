@@ -71,7 +71,7 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
   await test.step("login", async () => {
     await host.goto("/login");
     await host.getByLabel("Email").fill(email!);
-    await host.getByLabel("Password", { exact: true }).fill(password!);
+    await host.getByLabel(/^Password/).fill(password!);
     await host.getByRole("button", { name: "Log in", exact: true }).click();
     await expect(host).toHaveURL(/\/nights$/);
     await dismissFirstVisitDialogs(host);

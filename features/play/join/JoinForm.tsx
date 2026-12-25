@@ -55,6 +55,7 @@ export function JoinForm() {
       <TextField
         id="join-pin"
         name="pin"
+        required
         label="Game PIN"
         inputMode="numeric"
         autoComplete="off"
@@ -74,6 +75,7 @@ export function JoinForm() {
           key="code"
           id="join-code"
           name="code"
+          required
           label="Team code"
           autoComplete="off"
           autoCapitalize="characters"
@@ -89,6 +91,7 @@ export function JoinForm() {
           key="name"
           id="join-name"
           name="name"
+          required
           label="Team name"
           autoComplete="off"
           maxLength={30}

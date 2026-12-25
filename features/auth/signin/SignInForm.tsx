@@ -21,6 +21,7 @@ export function SignInForm() {
     <form ref={formRef} action={formAction} noValidate className="grid gap-4">
       <FormMessage>{state.errors?.form}</FormMessage>
       <EmailField
+        required
         placeholder="alex@quiznights.com"
         defaultValue={state.email}
         error={errorFor("email") ?? emailHint}
@@ -35,6 +36,7 @@ export function SignInForm() {
         }}
       />
       <PasswordField
+        required
         autoComplete="current-password"
         placeholder="Enter your password"
         error={errorFor("password")}

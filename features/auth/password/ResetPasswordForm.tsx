@@ -13,7 +13,7 @@ export function ResetPasswordForm() {
   return (
     <form ref={formRef} action={formAction} noValidate className="grid gap-4">
       <FormMessage>{state.errors?.form}</FormMessage>
-      <PasswordField label="New password" autoComplete="new-password" placeholder="Enter your password" error={errorFor("password")} onChange={clearError("password")} rules={PASSWORD_RULES} />
+      <PasswordField required label="New password" autoComplete="new-password" placeholder="Enter your password" error={errorFor("password")} onChange={clearError("password")} rules={PASSWORD_RULES} />
       <SubmitButton isPending={isPending} pendingLabel="Saving…">
         Save new password
       </SubmitButton>

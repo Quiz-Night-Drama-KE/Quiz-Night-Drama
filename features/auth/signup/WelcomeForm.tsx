@@ -19,6 +19,7 @@ export function WelcomeForm({
       <FormMessage>{state.errors?.form}</FormMessage>
       <input type="hidden" name="invitation" value={invitationId} />
       <TextField
+        required
         name="name"
         label="Your name"
         placeholder="Enter your name e.g. Alex Kimani"
@@ -28,6 +29,7 @@ export function WelcomeForm({
         onChange={clearError("name")}
       />
       <PasswordField
+        required
         label="Choose a password"
         placeholder="Enter your password"
         autoComplete="new-password"

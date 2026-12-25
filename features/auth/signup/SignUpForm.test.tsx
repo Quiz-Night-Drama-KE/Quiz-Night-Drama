@@ -9,17 +9,23 @@ vi.mock("../actions", () => ({
 import { SignUpForm } from "./SignUpForm";
 
 describe("SignUpForm", () => {
+  it("marks every field as required", () => {
+    render(<SignUpForm />);
+    for (const label of [/^Organization name/, /^Your name/, /^Email/, /^Password/]) expect(screen.getByLabelText(label)).toBeRequired();
+    expect(document.body).toHaveTextContent("Organization name *");
+  });
+
   it("shows example values inside the empty fields", () => {
     render(<SignUpForm />);
-    expect(screen.getByLabelText("Organization name")).toHaveAttribute(
+    expect(screen.getByLabelText(/^Organization name/)).toHaveAttribute(
       "placeholder",
       "Enter your quiz business, e.g. “Nairobi Quiz Co.”",
     );
-    expect(screen.getByLabelText("Your name")).toHaveAttribute(
+    expect(screen.getByLabelText(/^Your name/)).toHaveAttribute(
       "placeholder",
       "Enter your name e.g. Alex Kimani",
     );
-    expect(screen.getByLabelText("Email")).toHaveAttribute(
+    expect(screen.getByLabelText(/^Email/)).toHaveAttribute(
       "placeholder",
       "Enter your email e.g. alex@quiznights.com",
     );
