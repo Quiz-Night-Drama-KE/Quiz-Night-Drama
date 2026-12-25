@@ -4,14 +4,14 @@ A host-led quiz night app. Hosts plan nights from their question history and AI 
 
 ## Stack
 
-Next.js 16 (App Router) · React 19 · TypeScript · Tailwind v4 with design tokens · shadcn on Base UI · Supabase (Postgres, Auth, Storage, Realtime, pg_cron) · OpenAI (server only) · Vitest · Playwright + axe
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind v4 with design tokens · shadcn on Base UI · Supabase (Postgres, Auth, Storage, Realtime, pg_cron) · Google Gemini (server only) · Sentry · Vitest · Playwright + axe
 
 ## Getting started
 
 ```bash
 pnpm install
-cp .env.example .env        # fill in Supabase and OpenAI keys
-pnpm supabase db push       # apply migrations in supabase/migrations
+cp .env.example .env        # fill in Supabase and Gemini keys (see .env.example for every variable)
+pnpm exec supabase db push --remote="$SUPABASE_DB_URL"   # apply migrations in supabase/migrations
 pnpm dev                    # http://localhost:3000
 ```
 
@@ -21,9 +21,11 @@ pnpm dev                    # http://localhost:3000
 | --- | --- |
 | `pnpm dev` | Development server |
 | `pnpm build && pnpm start` | Production build |
+| `pnpm typecheck` | Type check |
 | `pnpm lint` | ESLint |
 | `pnpm test` | Unit and component tests (Vitest) |
-| `pnpm exec playwright test` | End-to-end and accessibility tests (needs `E2E_HOST_EMAIL` / `E2E_HOST_PASSWORD`) |
+| `pnpm test:db` | Database tests (pgTAP) against a local Supabase (`pnpm exec supabase start`, needs Docker) |
+| `pnpm test:e2e` | End-to-end and accessibility tests (Playwright + axe). `public-pages` needs nothing; `full-game` needs `E2E_HOST_EMAIL` / `E2E_HOST_PASSWORD`, a dedicated test host with its own organization. In CI it runs against the separate quiz-night-test Supabase project |
 
 ## Project structure
 
@@ -49,8 +51,8 @@ The app is hosted in two places:
 | Where | What runs there |
 | --- | --- |
 | **Vercel** | The Next.js app: pages, server actions, `app/api/*` route handlers and `proxy.ts`. All server code in this repo runs as Vercel functions. |
-| **Supabase (cloud project)** | Postgres with the RLS policies, Auth, Storage, Realtime, and the `pg_cron` jobs (such as the 90-day data deletion). Migrations are applied with `pnpm supabase db push`. |
-| **OpenAI** | An external API, called only from server code on Vercel. |
+| **Supabase (cloud project)** | Postgres with the RLS policies, Auth, Storage, Realtime, and the `pg_cron` jobs (such as the 90-day data deletion). Migrations are applied by CI. |
+| **Google Gemini** | An external API, called only from server code on Vercel. |
 
 ### Before going to production
 
@@ -63,7 +65,7 @@ The app is hosted in two places:
    - Providers → Email → confirm email on, minimum password length 8, password requirements "letters and digits" (matching the app's rules), leaked-password protection on.
 6. **Security Advisor**: Supabase → Advisors → Security Advisor → Rerun linter after every production migration, and fix anything it lists as an error.
 7. **Preview deployments**: point Preview at a separate staging Supabase project, not at production data.
-8. **Migrations**: Vercel doesn't apply database changes. The CI `migrate` job applies new ones to production on every push to `main`, after the tests pass.
+8. **Deploy flow**: Vercel's git deploy is off for `main` (`vercel.json`); previews stay automatic. On every push to `main`, CI runs checks, then applies migrations (`migrate`), runs the full quiz night (`full-game`), and only then triggers the production deploy through a Vercel deploy hook (`deploy`). Migrations must stay compatible with the previous app version (expand, then contract); see `rules/operations.md`, which also covers backups and Sentry.
 
 ## Continuous integration
 
@@ -77,6 +79,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and every
 | Public pages, accessibility, phone widths | Playwright + axe on sign-in, sign-up, join and legal pages, at desktop and 360px | Every PR and push |
 | Full quiz night | A whole night with two team phones, as the test host, against the quiz-night-test Supabase project | Pushes to `main` and manual runs |
 | Apply migrations to production | `supabase db push` over the Session pooler | Pushes to `main`, after the checks and database tests pass |
+| Deploy production | Calls the Vercel deploy hook | Pushes to `main`, after migrations and the full quiz night pass |
 
 Dependabot (`.github/dependabot.yml`) opens pull requests for security fixes and weekly updates, so they go through CI before merging.
 
@@ -89,14 +92,15 @@ Dependabot (`.github/dependabot.yml`) opens pull requests for security fixes and
    - `GEMINI_API_KEY`
    - `E2E_HOST_EMAIL`, `E2E_HOST_PASSWORD`: a **dedicated test account** that owns its **own test organization**, never a real host. The full-game test creates and deletes quiz nights in that account's organization.
    - Optionally add a required reviewer, so the full-game run waits for approval.
-3. **Environment `production`**, with one secret:
+3. **Environment `production`**, with two secrets:
    - `SUPABASE_DB_URL`: production's Session pooler connection string (Connect → Session pooler), with the database password. GitHub's runners can't reach the direct IPv6 address.
-   - Add a required reviewer, so migrations wait for approval.
+   - `VERCEL_DEPLOY_HOOK_URL`: a deploy hook for the `main` branch (Vercel → Project Settings → Git → Deploy Hooks).
+   - Add a required reviewer, so migrations and the deploy wait for approval.
 4. **Branch protection** (Settings → Branches → Add rule for `main`):
    - Require a pull request before merging.
-   - Require status checks to pass: the four jobs above that run on every PR.
+   - Require status checks to pass: the four jobs above that run on every PR (checks, audit, database, public pages).
    - Do not allow bypassing the rules.
 5. **Dependabot alerts and security updates**: Settings → Code security → enable both.
-6. **Vercel**: with the GitHub integration, every PR gets a preview deployment. In Project Settings → Build and Deployment → Deployment Checks, import the GitHub checks so production only goes live after CI passes.
+6. **Vercel**: with the GitHub integration, every PR still gets a preview deployment. Production is deployed only by the CI `deploy` job; `vercel.json` turns off Vercel's automatic deploy of `main`.
 
 Run the same checks locally before pushing: `pnpm typecheck && pnpm lint && pnpm test && pnpm build`.
