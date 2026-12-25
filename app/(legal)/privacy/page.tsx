@@ -169,10 +169,11 @@ export default function PrivacyPage() {
         </thead>
         <tbody>
           <tr>
-            <td>Team names, answers, scores and device tokens</td>
+            <td>Team names, answers and scores</td>
             <td>
-              Deleted automatically 90 days after the night closes, by a daily
-              clean-up job.
+              Kept with the night’s results while the organization’s account
+              is active. A team’s device token stops working when the night
+              closes.
             </td>
           </tr>
           <tr>
@@ -183,13 +184,13 @@ export default function PrivacyPage() {
             <td>Invitations</td>
             <td>
               Removed when accepted, declined or cancelled. An unanswered one
-              stops working after 7 days and stays with the organization until
-              cancelled or the organization is deleted.
+              stops working after 7 days and is deleted by the daily clean-up
+              30 days after that.
             </td>
           </tr>
           <tr>
             <td>AI use records</td>
-            <td>Until the account or organization is deleted.</td>
+            <td>Deleted automatically after 90 days.</td>
           </tr>
           <tr>
             <td>Questions, rounds and venue history</td>
