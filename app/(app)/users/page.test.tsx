@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -56,6 +56,9 @@ describe("Team page invitations", () => {
     await renderUsers();
     expect(screen.getByText(/invites or removes people/)).toBeInTheDocument();
     expect(screen.getByText(/can rename the organization/)).toBeInTheDocument();
+    // Everyone hosts nights, so there's no separate Host role in the key.
+    const key = screen.getByLabelText("What each role can do");
+    expect(within(key).getAllByRole("term").map((term) => term.textContent)).toEqual(["Owner", "Admin"]);
   });
 
   it("tells admins and hosts who to ask to add someone", async () => {

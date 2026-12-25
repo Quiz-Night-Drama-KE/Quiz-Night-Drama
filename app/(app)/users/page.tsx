@@ -18,22 +18,24 @@ import { getHost } from "@/lib/auth/host";
 
 export const metadata: Metadata = { title: "Team – Quiz Night Drama" };
 
-/** What each role can do, in a few words each; the chips match the ones on member rows. */
+/**
+ * What each role can do, in a few words each; the chips match the ones on member rows. Everyone hosts quiz
+ * nights, so there's no separate Host role: the owner, and admins.
+ */
 const ROLE_KEY: [Role, string][] = [
-  ["owner", "Runs everything, and invites or removes people"],
-  ["admin", "Plans and runs nights, and can rename the organization"],
-  ["host", "Plans and runs nights"],
+  ["owner", "Hosts nights, runs everything, and invites or removes people"],
+  ["admin", "Hosts nights, plans them, and can rename the organization"],
 ];
 
 function TeamHeader({ actions }: Readonly<{ actions?: React.ReactNode }>) {
   return (
     <>
       <PageHeader title="Team" description="Everyone in your organization. Only the owner invites people." actions={actions} />
-      <dl aria-label="What each role can do" className="-mt-2 mb-6 grid overflow-hidden rounded-lg border border-ink-200 bg-ink-50 min-[700px]:grid-cols-3">
+      <dl aria-label="What each role can do" className="-mt-2 mb-6 grid overflow-hidden rounded-lg border border-ink-200 bg-ink-50 min-[700px]:grid-cols-2">
         {ROLE_KEY.map(([role, can]) => (
           <div key={role} className="grid content-start justify-items-start gap-1.5 border-ink-200 px-4 py-3 not-first:border-t min-[700px]:not-first:border-t-0 min-[700px]:not-first:border-l">
             <dt>
-              <Chip variant={role === "host" ? "default" : "button"}>{ROLE_LABELS[role]}</Chip>
+              <Chip variant="button">{ROLE_LABELS[role]}</Chip>
             </dt>
             <dd className="text-sm text-pretty text-ink-600">{can}</dd>
           </div>
