@@ -140,7 +140,7 @@ describe("AccountForms", () => {
     await waitFor(() => expect(actions.updateOrganizationName.mock.calls[0][1].get("name")).toBe("Quiz Night Drama Ltd"));
   });
 
-  it("puts a name error on the Name field, clears it on edit, and ", async () => {
+  it("puts a name error on the Name field, clears it on edit", async () => {
     actions.updateDisplayName.mockResolvedValueOnce({ errors: { display_name: "Enter your name." } });
     render(<AccountForms {...props} />);
     const name = screen.getByLabelText(/^Name/);
