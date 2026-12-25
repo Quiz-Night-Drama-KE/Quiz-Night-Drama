@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dateForCopy, formatLongDate, nextQuizDate } from "./dates";
+import { dateForCopy, formatLongDate, nextQuizDate, todayInNairobi } from "./dates";
 
 describe("nextQuizDate", () => {
   it("is today when today is a Wednesday or Friday", () => {
@@ -41,5 +41,12 @@ describe("dateForCopy", () => {
     const copy = dateForCopy(next, today);
     expect(copy).not.toBe(next);
     expect(copy > next).toBe(true);
+  });
+});
+
+describe("todayInNairobi", () => {
+  it("uses the Nairobi calendar day, not UTC's", () => {
+    expect(todayInNairobi(new Date("2026-12-24T22:30:00Z"))).toBe("2026-12-25");
+    expect(todayInNairobi(new Date("2026-12-24T20:59:00Z"))).toBe("2026-12-24");
   });
 });

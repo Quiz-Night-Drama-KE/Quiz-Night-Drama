@@ -7,6 +7,14 @@ export function toIsoDate(date: Date): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
+/** The business runs in Nairobi; servers run in UTC, so "today" on the server must name the zone. */
+export const BUSINESS_TIME_ZONE = "Africa/Nairobi";
+
+/** Today's calendar date in Nairobi as "YYYY-MM-DD", whatever zone the server runs in. */
+export function todayInNairobi(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: BUSINESS_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
+
 /** The next Wednesday or Friday, counting today, as "YYYY-MM-DD". */
 export function nextQuizDate(today: Date = new Date()): string {
   for (let offset = 0; offset < 7; offset++) {

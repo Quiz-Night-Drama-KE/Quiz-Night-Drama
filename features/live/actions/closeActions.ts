@@ -2,6 +2,7 @@
 
 import { getHost } from "@/lib/auth/host";
 import { isMarkedCorrect } from "@/lib/live/scoring";
+import { todayInNairobi } from "@/lib/nights/dates";
 import { id, loadGame, refresh, selectAllPages, SIGNED_OUT, type ActionResult } from "./liveActionHelpers";
 
 /**
@@ -29,7 +30,7 @@ export async function closeGame(gameId: string): Promise<ActionResult> {
   if (!answers) return { error: "The night couldn’t be closed. Try again." };
 
   const venueKey = (night.venue ?? "").trim().toLowerCase();
-  const usedOn = new Date().toISOString().slice(0, 10);
+  const usedOn = todayInNairobi();
   if (slots?.length && venueKey) {
     const { error } = await supabase.from("question_uses").upsert(
       slots.map((slot) => ({
