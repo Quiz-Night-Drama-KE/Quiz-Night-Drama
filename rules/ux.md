@@ -32,7 +32,4 @@ Standing rules for new and changed UI.
 
 ## Findings not fixed
 
-- Account settings (name, organization name) show server errors in the card's message, not on the field. `features/account/SettingsLayout.tsx`
-- Sign-up, sign-in, welcome, reset-password and join forms don't mark required fields; adding it changes many label queries, including end-to-end tests.
-- `EditMemberDialog` shows any failed save on the Name field, including "signed out".
-- No screen reader, contrast or 390px browser pass was done in this audit (code reading and component tests only).
+- Axe, 390px overflow and token contrast are checked on the public and sign-in pages only (`tests/e2e/public-pages.a11y.spec.ts`, `styles/tokens/colors.test.ts`). The signed-in screens, the venue screen and the phone game have no browser accessibility pass yet, and nobody has tried a screen reader by hand.
