@@ -21,7 +21,7 @@ const saved = (previous: FormState, message: string): FormState => ({ message, s
 
 export async function updateDisplayName(previous: FormState, formData: FormData): Promise<FormState> {
   const parsed = z.string().trim().min(1, "Enter your name.").max(80, "Keep your name to 80 characters.").safeParse(formData.get("display_name"));
-  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  if (!parsed.success) return { errors: { display_name: parsed.error.issues[0].message } };
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };
   const { error } = await host.supabase.auth.updateUser({ data: { display_name: parsed.data } });
@@ -93,7 +93,7 @@ async function setFirstPassword(host: NonNullable<Awaited<ReturnType<typeof getH
 
 export async function updateOrganizationName(previous: FormState, formData: FormData): Promise<FormState> {
   const parsed = z.string().trim().min(1, "Enter the organization’s name.").max(120, "Keep the name to 120 characters.").safeParse(formData.get("name"));
-  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  if (!parsed.success) return { errors: { name: parsed.error.issues[0].message } };
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };
   // RLS also allows this only for owners and admins.

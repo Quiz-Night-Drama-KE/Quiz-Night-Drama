@@ -73,7 +73,7 @@ export function SecuritySettings({
               </div>
             )}
           </FormField>
-          <TextField id="account-email" name="email" label="New email" type="email" inputMode="email" autoComplete="email" onChange={emailForm.markDirty} />
+          <TextField id="account-email" name="email" label="New email" type="email" inputMode="email" autoComplete="email" onChange={() => emailForm.markDirty()} />
         </CardForm>
         )}
       </SettingsSection>
@@ -94,9 +94,9 @@ export function SecuritySettings({
             submitLabel={hasPassword ? "Change password" : "Set password"}
             pendingLabel="Saving…"
           >
-            {hasPassword && <PasswordField id="current-password" name="current_password" label="Current password" autoComplete="current-password" onChange={password.markDirty} />}
-            <PasswordField id="new-password" name="password" label={hasPassword ? "New password" : "Password"} autoComplete="new-password" rules={PASSWORD_RULES} onChange={password.markDirty} />
-            <TextField id="account-confirm" name="confirm" label={hasPassword ? "Confirm new password" : "Confirm password"} type="password" autoComplete="new-password" onChange={password.markDirty} />
+            {hasPassword && <PasswordField id="current-password" name="current_password" label="Current password" autoComplete="current-password" onChange={() => password.markDirty()} />}
+            <PasswordField id="new-password" name="password" label={hasPassword ? "New password" : "Password"} autoComplete="new-password" rules={PASSWORD_RULES} onChange={() => password.markDirty()} />
+            <TextField id="account-confirm" name="confirm" label={hasPassword ? "Confirm new password" : "Confirm password"} type="password" autoComplete="new-password" onChange={() => password.markDirty()} />
             <Captcha resetOn={password.state} />
           </CardForm>
         </div>

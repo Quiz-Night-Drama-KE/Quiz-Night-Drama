@@ -46,7 +46,7 @@ describe("AccountForms", () => {
     render(<AccountForms {...props} />);
     const save = within(section("Profile")).getByRole("button", { name: "Save" });
     expect(save).toBeDisabled();
-    const name = screen.getByLabelText("Name");
+    const name = screen.getByLabelText(/^Name/);
     await userEvent.clear(name);
     await userEvent.type(name, "Imali Kenyani");
     expect(save).toBeEnabled();
@@ -58,7 +58,7 @@ describe("AccountForms", () => {
   it("turns Save off again when the name is cleared or put back as it was", async () => {
     render(<AccountForms {...props} displayName="" />);
     const save = within(section("Profile")).getByRole("button", { name: "Save" });
-    const name = screen.getByLabelText("Name");
+    const name = screen.getByLabelText(/^Name/);
     await userEvent.type(name, "Imali");
     expect(save).toBeEnabled();
     await userEvent.clear(name);
@@ -70,7 +70,7 @@ describe("AccountForms", () => {
   it("turns Save off when an edited name is put back as it was", async () => {
     render(<AccountForms {...props} />);
     const save = within(section("Profile")).getByRole("button", { name: "Save" });
-    const name = screen.getByLabelText("Name");
+    const name = screen.getByLabelText(/^Name/);
     await userEvent.type(name, "x");
     expect(save).toBeEnabled();
     await userEvent.type(name, "{backspace}");
@@ -133,11 +133,36 @@ describe("AccountForms", () => {
 
   it("lets owners and admins rename the organization", async () => {
     const { rerender } = render(<AccountForms {...props} role="admin" />);
-    expect(screen.getByLabelText("Organization name")).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Organization name/)).toBeInTheDocument();
     rerender(<AccountForms {...props} />);
-    await userEvent.type(screen.getByLabelText("Organization name"), " Ltd");
+    await userEvent.type(screen.getByLabelText(/^Organization name/), " Ltd");
     await userEvent.click(within(section("Organization")).getByRole("button", { name: "Save" }));
     await waitFor(() => expect(actions.updateOrganizationName.mock.calls[0][1].get("name")).toBe("Quiz Night Drama Ltd"));
+  });
+
+  it("puts a name error on the Name field, clears it on edit, and ", async () => {
+    actions.updateDisplayName.mockResolvedValueOnce({ errors: { display_name: "Enter your name." } });
+    render(<AccountForms {...props} />);
+    const name = screen.getByLabelText(/^Name/);
+    await userEvent.type(name, " K");
+    await userEvent.click(within(section("Profile")).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(actions.updateDisplayName).toHaveBeenCalled());
+    await waitFor(() => expect(name).toHaveAttribute("aria-invalid", "true"));
+    expect(name).toHaveAccessibleDescription("Enter your name.");
+    await userEvent.type(name, "I");
+    expect(name).not.toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("puts an organization name error on its field", async () => {
+    actions.updateOrganizationName.mockResolvedValueOnce({ errors: { name: "Enter the organization’s name." } });
+    render(<AccountForms {...props} />);
+    const field = screen.getByLabelText(/^Organization name/);
+    await userEvent.type(field, "x");
+    await userEvent.click(within(section("Organization")).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(field).toHaveAttribute("aria-invalid", "true"));
+    expect(field).toHaveAccessibleDescription("Enter the organization’s name.");
+    await userEvent.type(field, "y");
+    expect(field).not.toHaveAttribute("aria-invalid", "true");
   });
 
   it("lets someone who signs in with Google set a first password, without a current one", async () => {
@@ -153,13 +178,13 @@ describe("AccountForms", () => {
   it("splits settings into Profile, Authentication and Danger zone tabs, and keeps typing when switching", async () => {
     render(<AccountForms {...props} />);
     expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["Profile", "Authentication", "Danger zone"]);
-    expect(screen.getByLabelText("Name")).toBeVisible();
-    await userEvent.type(screen.getByLabelText("Name"), " K");
+    expect(screen.getByLabelText(/^Name/)).toBeVisible();
+    await userEvent.type(screen.getByLabelText(/^Name/), " K");
     await userEvent.click(screen.getByRole("tab", { name: "Authentication" }));
     expect(screen.getByLabelText("New email")).toBeVisible();
     expect(window.location.search).toBe("?tab=sign-in");
     await userEvent.click(screen.getByRole("tab", { name: "Profile" }));
-    expect(screen.getByLabelText("Name")).toHaveValue("Imali K");
+    expect(screen.getByLabelText(/^Name/)).toHaveValue("Imali K");
   });
 
   it("opens Authentication when arriving from an email change link", () => {
@@ -201,7 +226,7 @@ describe("AccountForms", () => {
         </a>
       </UnsavedChangesProvider>,
     );
-    const name = screen.getByLabelText("Name");
+    const name = screen.getByLabelText(/^Name/);
     await userEvent.type(name, "!");
     await userEvent.click(screen.getByRole("link", { name: "Plan" }));
     // Generous waits: this test types a lot, and the full suite runs many files at once.
@@ -226,7 +251,7 @@ describe("AccountForms", () => {
         </a>
       </UnsavedChangesProvider>,
     );
-    await userEvent.type(screen.getByLabelText("Name"), " K");
+    await userEvent.type(screen.getByLabelText(/^Name/), " K");
     await userEvent.click(within(section("Profile")).getByRole("button", { name: "Save" }));
     await within(section("Profile")).findByRole("status");
     // The save is settled once Save turns back off; only then is leaving expected to be quiet.

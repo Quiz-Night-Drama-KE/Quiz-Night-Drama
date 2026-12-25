@@ -71,7 +71,15 @@ export function CardForm({ action, state, isPending, isDirty, hint, submitLabel,
 export function useDirtyForm(action: Action) {
   const [state, formAction, isPending] = useActionState<FormState, FormData>(action, {});
   const [dirtyFor, setDirtyFor] = useState<number | null>(null);
+  // Fields edited since this result came back: their errors are stale, so they're hidden until the next submit.
+  const [editedFor, setEditedFor] = useState<{ result: FormState; fields: ReadonlySet<string> }>({ result: state, fields: new Set() });
   const isDirty = dirtyFor === (state.savedCount ?? 0);
-  const markDirty = () => setDirtyFor(state.savedCount ?? 0);
-  return { state, formAction, isPending, isDirty, markDirty };
+  const edited = editedFor.result === state ? editedFor.fields : new Set<string>();
+  /** Marks the form changed and clears the error on the field that was edited. */
+  const markDirty = (field?: string) => {
+    setDirtyFor(state.savedCount ?? 0);
+    if (field && state.errors?.[field] && !edited.has(field)) setEditedFor({ result: state, fields: new Set(edited).add(field) });
+  };
+  const errorFor = (field: string) => (edited.has(field) ? undefined : state.errors?.[field]);
+  return { state, formAction, isPending, isDirty, markDirty, errorFor };
 }

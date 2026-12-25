@@ -25,7 +25,7 @@ export function OrganizationSettings({ organizationName }: Readonly<Organization
         submitLabel="Save"
         pendingLabel="Saving…"
       >
-        <TextField id="account-org" name="name" label="Organization name" defaultValue={organizationName} maxLength={120} onChange={organization.markDirty} />
+        <TextField id="account-org" name="name" label="Organization name" required error={organization.errorFor("name")} defaultValue={organizationName} maxLength={120} onChange={() => organization.markDirty("name")} />
       </CardForm>
     </SettingsSection>
   );

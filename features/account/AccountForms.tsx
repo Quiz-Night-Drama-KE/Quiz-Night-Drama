@@ -95,13 +95,15 @@ export function AccountForms({ displayName, email, pendingEmail, emailChangeStep
                 id="account-name"
                 name="display_name"
                 label="Name"
+                required
+                error={name.errorFor("display_name")}
                 autoComplete="name"
                 maxLength={80}
                 placeholder="e.g. Imali Kenyani"
                 value={nameValue}
                 onChange={(event) => {
                   setNameValue(event.target.value);
-                  name.markDirty();
+                  name.markDirty("display_name");
                 }}
               />
             </CardForm>
