@@ -34,7 +34,8 @@ export type AiUsage = { model: string; inputTokens: number; outputTokens: number
 /** A web page AI cited after searching. */
 export type AiSource = { title: string; url: string };
 
-export type AiResult<T> = ({ data: T } | { error: string }) & { usage?: AiUsage; sources?: AiSource[] };
+/** `limited` marks an error from the organization's AI allowance or rate limits, not from the AI itself. */
+export type AiResult<T> = ({ data: T } | { error: string; limited?: boolean }) & { usage?: AiUsage; sources?: AiSource[] };
 
 export type AskOptions = {
   /** Let the model search the web first, for facts newer than its training (today's title holders, records). Slower, and each search costs extra. */

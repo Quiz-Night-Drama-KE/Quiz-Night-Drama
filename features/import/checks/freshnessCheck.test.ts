@@ -4,8 +4,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 const askForJson = vi.fn();
 vi.mock("@/lib/ai/client", () => ({ askForJson: (...args: unknown[]) => askForJson(...args) }));
-vi.mock("@/lib/ai/usage", () => ({ withAiAllowance: (_host: unknown, _org: unknown, _feature: unknown, run: () => unknown) => run() }));
-vi.mock("@/lib/auth/host", () => ({ getHost: async () => ({ orgId: "org" }) }));
+const withAiAllowance = vi.fn((_host: unknown, _org: unknown, _feature: unknown, run: () => unknown) => run());
+vi.mock("@/lib/ai/usage", () => ({ withAiAllowance: (...args: [unknown, unknown, unknown, () => unknown]) => withAiAllowance(...args) }));
+const getHost = vi.fn(async (): Promise<{ orgId: string } | null> => ({ orgId: "org" }));
+vi.mock("@/lib/auth/host", () => ({ getHost: () => getHost() }));
 
 const { POST } = await import("@/app/api/import/freshness/route");
 
@@ -37,6 +39,25 @@ describe("POST /api/import/freshness", () => {
     expect(response.status).toBe(502);
     expect(await response.json()).toEqual({ error: "AI is busy." });
     expect(consoleError).toHaveBeenCalledWith("Import out-of-date check failed", "AI is busy.");
+    consoleError.mockRestore();
+  });
+
+  it("answers 401 when the host is signed out, without asking AI", async () => {
+    getHost.mockResolvedValueOnce(null);
+    const response = await post([{ text: "Capital of Kenya?", answer: "Nairobi", year: null }]);
+    expect(response.status).toBe(401);
+    expect(await response.json()).toEqual({ error: "You’ve been signed out. Log in again to import." });
+    expect(askForJson).not.toHaveBeenCalled();
+  });
+
+  it("answers 429 with Retry-After when the AI allowance is used up, and logs nothing", async () => {
+    const consoleError = vi.spyOn(console, "error");
+    withAiAllowance.mockResolvedValueOnce({ error: "Your organization has used today’s AI allowance.", limited: true });
+    const response = await post([{ text: "Capital of Kenya?", answer: "Nairobi", year: null }]);
+    expect(response.status).toBe(429);
+    expect(response.headers.get("Retry-After")).toBe("60");
+    expect(await response.json()).toEqual({ error: "Your organization has used today’s AI allowance." });
+    expect(consoleError).not.toHaveBeenCalled();
     consoleError.mockRestore();
   });
 });

@@ -28,14 +28,14 @@ All are Next.js App Router handlers. Browsers call them with cookies; none takes
 |---|---|---|---|
 | `GET /api/play/state` | Phone with `tn_team` | The team's game state (`not_joined`, `playing`, `ended`). Polled and refetched on game events. | 200 `PlayerState`; 429 `slow_down` with `Retry-After: 10` (database error TNP12); 503 `unavailable`. |
 | `GET /api/live/screen` | Signed-in member | The venue screen's view of the member's running game. | 200 `VenueView` or `null` (no running game or not signed in). No error branch in the handler: an unexpected failure is a framework 500. |
-| `POST /api/import/freshness` | Signed-in member | Asks AI which questions in an import review have out-of-date answers. Costs 1 AI unit per group. | 200 `{ reasons: (string\|null)[] }`; 400 bad body; 502 AI failed or signed out (`{ error }`). |
+| `POST /api/import/freshness` | Signed-in member | Asks AI which questions in an import review have out-of-date answers. Costs 1 AI unit per group. | 200 `{ reasons: (string\|null)[] }`; 400 bad body; 401 signed out; 429 AI allowance or rate used up (`Retry-After: 60`); 502 AI failed (`{ error }`). |
 | `GET /auth/callback` | Browser following an email or OAuth link | Exchanges `?code=` for a session cookie, then redirects to a same-site `next`. | 307 redirect to `next` on success, otherwise `/login?error=callback`. |
 | `GET /auth/confirm` | Browser following a branded auth email | Verifies `?token_hash=&type=` and signs the person in. | 307 redirect to `next` (with `email_change=done\|half` for `email_change`), otherwise `/login?error=callback`. |
 
 Notes
 
 - `next` is passed through `safeRedirectPath`: only same-site paths starting with a single `/` are accepted, otherwise the fallback `/` home path is used.
-- `/api/live/screen` and `/api/import/freshness` check the session inside the handler through `getHost()` (the proxy only refreshes the session cookie). The freshness route reports signed-out as a 502 `{ error }`, because the shared helper returns that shape; **unverified:** whether a 401 would be cleaner is not decided.
+- `/api/live/screen` and `/api/import/freshness` check the session inside the handler through `getHost()` (the proxy only refreshes the session cookie). The freshness route answers 401 when signed out.
 - Every response also carries the app-wide headers from `proxy.ts` (`Content-Security-Policy` with a per-request nonce, `X-Robots-Tag: noindex` on non-indexable paths).
 - Rate limits: there is no HTTP-layer limit in the app. `/api/play/state` is limited in the database (240 reads per minute per team token, TNP12). Add a Vercel or Cloudflare firewall rule for anything else; see `operations.md`.
 

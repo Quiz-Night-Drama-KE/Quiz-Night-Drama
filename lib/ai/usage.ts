@@ -23,7 +23,7 @@ export async function withAiAllowance<T>(host: Host, orgId: string, feature: AiF
   });
   if (error || !requestId) {
     if (error && !EXPECTED_LIMIT_CODES.includes(error.code)) console.error("Couldn't start AI request", error.code, error.message);
-    return { error: aiLimitMessage(error?.code) };
+    return { error: aiLimitMessage(error?.code), limited: EXPECTED_LIMIT_CODES.includes(error?.code ?? "") };
   }
 
   const result = await run();

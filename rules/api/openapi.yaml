@@ -155,10 +155,27 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/MessageError" }
               example: { error: "These questions couldn’t be checked." }
+        "401":
+          description: Signed out. The review stops checking; retrying can't help.
+          headers:
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MessageError" }
+              example: { error: "You’ve been signed out. Log in again to import." }
+        "429":
+          description: The organization's AI allowance or rate limit is used up (TNA01 daily, TNA02 per minute, TNA03 platform-wide). Not logged as an error.
+          headers:
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+            Retry-After:
+              description: Seconds to wait before trying again.
+              schema: { type: integer, example: 60 }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MessageError" }
+              example: { error: "You’re using AI very quickly. Wait a minute, then try again." }
         "502":
-          description: |
-            The check failed: signed out ("You’ve been signed out…"), allowance used up, or the AI call failed.
-            The same status covers all three because the shared helper returns one error shape.
+          description: The AI call itself failed. Logged on the server; the review retries twice.
           headers:
             Cache-Control: { $ref: "#/components/headers/NoStore" }
           content:
