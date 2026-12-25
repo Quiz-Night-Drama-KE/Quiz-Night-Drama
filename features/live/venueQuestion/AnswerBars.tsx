@@ -31,7 +31,7 @@ export function AnswerBars({ counts, isPoll }: Readonly<{ counts: NonNullable<Ve
           <span
             aria-hidden
             className={cn(
-              "relative grid size-[clamp(2rem,min(3vw,4.8vh),2.8rem)] shrink-0 place-items-center rounded-full font-display text-[0.8em] font-extrabold",
+              "relative grid size-[clamp(2rem,min(3vw,4.8vh),2.8rem)] shrink-0 place-items-center rounded-[22%] font-display text-[0.8em] font-extrabold",
               entry.isCorrect ? "bg-mint-400 text-indigo-800" : "bg-indigo-700 text-white",
             )}
           >

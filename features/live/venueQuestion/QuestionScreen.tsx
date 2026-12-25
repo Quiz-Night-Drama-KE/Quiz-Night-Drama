@@ -87,7 +87,7 @@ export function QuestionScreen({
               <span
                 aria-hidden
                 className={cn(
-                  "grid size-[clamp(2.2rem,min(3.4vw,5.44vh),3rem)] shrink-0 place-items-center rounded-full font-display text-[clamp(1.1rem,min(1.6vw,2.56vh),1.4rem)] font-extrabold",
+                  "grid size-[clamp(2.2rem,min(3.4vw,5.44vh),3rem)] shrink-0 place-items-center rounded-[22%] font-display text-[clamp(1.1rem,min(1.6vw,2.56vh),1.4rem)] font-extrabold",
                   isOrderRevealed ? "bg-mint-400 text-indigo-700" : "bg-indigo-700 text-white",
                 )}
               >

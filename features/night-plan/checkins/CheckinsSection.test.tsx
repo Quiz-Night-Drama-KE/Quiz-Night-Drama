@@ -20,11 +20,16 @@ beforeEach(() => vi.clearAllMocks());
 describe("CheckinsSection", () => {
   it("previews the check-in after each round, marking the host's own", () => {
     render(<CheckinsSection nightId="n1" tone="workplace" rounds={rounds} />);
-    const items = within(screen.getByRole("list", { name: "Check-ins after each round" })).getAllByRole("listitem").filter((item) => item.parentElement?.tagName === "OL");
+    const list = screen.getByRole("list", { name: "Check-ins after each round" });
+    const items = within(list).getAllByRole("listitem").filter((item) => item.parentElement === list);
     expect(items).toHaveLength(2);
     expect(WORKPLACE_CHECKINS.some((checkin) => items[0].textContent?.includes(checkin.question))).toBe(true);
     expect(items[1]).toHaveTextContent("After round 2: MusicYour own");
     expect(items[1]).toHaveTextContent("Coffee count?");
+    // Answers are lettered A, B, C… in a plain list, not pills.
+    const answers = within(items[1]).getByRole("list", { name: "Answers" });
+    expect(answers.tagName).toBe("OL");
+    expect(within(answers).getAllByRole("listitem")[0]).toHaveTextContent(/^A/);
   });
 
   it("turns check-ins off, explaining what the venue does instead", async () => {

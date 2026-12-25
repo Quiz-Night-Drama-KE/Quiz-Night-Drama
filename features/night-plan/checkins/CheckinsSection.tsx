@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/feedback/badge";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/inputs/toggle-group";
 import { FormMessage } from "@/features/auth/form/FormMessage";
+import { OptionTile } from "@/features/play/answers/OptionTile";
 import { type CheckinTone, isCheckinTone, nightCheckins } from "@/lib/live/checkins";
 import type { PlannedRound } from "../queries";
 import { setCheckinTone } from "./checkinActions";
@@ -94,13 +95,16 @@ export function CheckinsSection({ nightId, tone, rounds }: Readonly<CheckinsSect
                   </Button>
                 </div>
                 <p className="font-bold text-ink-900">{checkin.question}</p>
-                <ul aria-label="Answers" className="flex flex-wrap gap-1.5">
+                {/* The phone's coloured A–D tiles, smaller: a preview of what teams will see. */}
+                <ol aria-label="Answers" className="grid gap-x-6 gap-y-2 text-[0.95rem] text-ink-900 min-[641px]:grid-cols-2">
                   {checkin.answers.map((answer, index) => (
-                    <li key={`${index}-${answer}`} className="rounded-pill bg-ink-100 px-3 py-1 text-sm text-ink-700">
-                      {answer}
+                    <li key={`${index}-${answer}`} className="flex items-center gap-2.5">
+                      <OptionTile index={index} size="sm" />
+                      <span className="sr-only">{String.fromCharCode(65 + index)}. </span>
+                      <span className="min-w-0">{answer}</span>
                     </li>
                   ))}
-                </ul>
+                </ol>
                 {editingId === round.id && (
                   <EditCheckinDialog
                     nightId={nightId}

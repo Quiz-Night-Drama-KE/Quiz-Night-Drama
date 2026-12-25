@@ -17,7 +17,7 @@ function AnswerChips({ question, answer }: Readonly<Props>) {
         return (
           <li key={part} className="flex min-w-0 items-center gap-2 rounded-pill border-2 border-ink-900 bg-white py-1 ps-1 pe-4 font-bold text-ink-900">
             {index >= 0 ? (
-              <span aria-hidden className={cn("grid size-8 shrink-0 place-items-center rounded-full font-display font-extrabold", optionTone(index).tile)}>
+              <span aria-hidden className={cn("grid size-8 shrink-0 place-items-center rounded-[22%] font-display font-extrabold", optionTone(index).tile)}>
                 {LETTERS[index]}
               </span>
             ) : (
