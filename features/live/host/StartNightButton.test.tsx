@@ -70,13 +70,17 @@ describe("StartNightButton", () => {
     expect(push).not.toHaveBeenCalled();
   });
 
-  it("asks before Cancel throws away the players-per-team limit", async () => {
+  it("asks before Escape throws away the players-per-team limit, but Cancel closes straight away", async () => {
     render(<StartNightButton nightId="n1" />);
     await userEvent.click(screen.getByRole("button", { name: "Go live" }));
     await userEvent.type(screen.getByLabelText("Players per team"), "6");
-    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await userEvent.keyboard("{Escape}");
     await userEvent.click(await screen.findByRole("button", { name: "Keep editing" }));
     expect(screen.getByLabelText("Players per team")).toHaveValue(6);
+
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByLabelText("Players per team")).not.toBeInTheDocument());
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 });
 
