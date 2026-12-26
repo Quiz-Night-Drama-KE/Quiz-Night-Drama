@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { expectNoAxeViolations } from "./axe";
+import { dismissFirstVisitDialogs } from "./firstVisit";
 
 /**
  * The signed-in pages a host uses between quiz nights, checked with axe and for sideways scrolling on a
@@ -26,14 +27,7 @@ async function logIn(page: Page) {
   await page.getByLabel(/^Password/).fill(password!);
   await page.getByRole("button", { name: "Log in", exact: true }).click();
   await expect(page).toHaveURL(/\/nights$/);
-  // A new test account sees the welcome tour and the setup checklist first: close them if they show.
-  const tour = page.getByRole("dialog").filter({ hasText: /1 of \d/ });
-  if (await tour.isVisible({ timeout: 5_000 }).catch(() => false)) {
-    await tour.getByRole("button", { name: /close/i }).click();
-    await expect(tour).toBeHidden();
-  }
-  const closeHelp = page.getByRole("button", { name: "Close help" });
-  if (await closeHelp.isVisible({ timeout: 5_000 }).catch(() => false)) await closeHelp.click();
+  await dismissFirstVisitDialogs(page);
 }
 
 async function expectNoSidewaysScroll(page: Page, label: string) {

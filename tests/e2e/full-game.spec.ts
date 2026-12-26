@@ -1,5 +1,6 @@
 import { type Browser, expect, type Locator, type Page, test } from "@playwright/test";
 import { expectNoAxeViolations } from "./axe";
+import { dismissFirstVisitDialogs } from "./firstVisit";
 
 /**
  * A whole quiz night: the host plans a night, starts it, two teams join on phones,
@@ -23,28 +24,6 @@ async function joinAsTeam(browser: Browser, pin: string, teamName: string): Prom
   await phone.getByRole("button", { name: "Join the game" }).click();
   await expect(phone.getByRole("heading", { name: teamName })).toBeVisible();
   return phone;
-}
-
-/**
- * A new account (like a freshly made test host) is shown the welcome tour, then the help panel with the setup
- * checklist opens. Close both before doing anything, so neither covers a later click.
- */
-async function dismissFirstVisitDialogs(host: Page) {
-  const tour = host.getByRole("dialog").filter({ hasText: /1 of \d/ });
-  try {
-    await tour.waitFor({ state: "visible", timeout: 5_000 });
-    await tour.getByRole("button", { name: /close/i }).click();
-    await expect(tour).toBeHidden();
-  } catch {
-    // Already seen on this account.
-  }
-  const closeHelp = host.getByRole("button", { name: "Close help" });
-  try {
-    await closeHelp.waitFor({ state: "visible", timeout: 5_000 });
-    await closeHelp.click();
-  } catch {
-    // The setup checklist is finished or hidden on this account.
-  }
 }
 
 /** Picks a question type from the editor's Question type dropdown (its options open outside the dialog). */
