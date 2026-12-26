@@ -33,4 +33,4 @@ Standing rules for new and changed UI.
 
 ## Findings not fixed
 
-- Axe, 390px overflow and token contrast are checked on the public and sign-in pages only (`tests/e2e/public-pages.a11y.spec.ts`, `styles/tokens/colors.test.ts`). The signed-in screens, the venue screen and the phone game have no browser accessibility pass yet, and nobody has tried a screen reader by hand.
+- Automated checks cover: public and sign-in pages (`tests/e2e/public-pages.a11y.spec.ts`), signed-in pages and their create dialogs at 1280 and 390px (`tests/e2e/signed-in.a11y.spec.ts`), and the host, venue screen and phone at each stage of a night (`tests/e2e/full-game.spec.ts`), plus token contrast (`styles/tokens/colors.test.ts`). Not yet: a screen reader by hand (VoiceOver on iPhone and Mac), 200% zoom, and the import and question-library dialogs.

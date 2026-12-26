@@ -180,6 +180,11 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     await expect(cheetahs.getByRole("region", { name: "Question 1" }).getByText("Locked in!")).toBeVisible();
     await expect(host.getByText("Every team has answered.")).toBeVisible();
     await expectNoAxeViolations(host, "host controls during a question");
+    const screenDuringQuestion = await host.context().newPage();
+    await screenDuringQuestion.goto("/screen");
+    await expect(screenDuringQuestion.getByText("What is the capital of Kenya?")).toBeVisible();
+    await expectNoAxeViolations(screenDuringQuestion, "venue screen during a question");
+    await screenDuringQuestion.close();
     await expectNoAxeViolations(brainiacs, "phone answering a question");
 
     // After each scored question the host reveals its answer when ready, then moves on.
@@ -196,6 +201,7 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
 
     await host.getByRole("button", { name: "Next question" }).click();
     await brainiacs.getByRole("button", { name: /\. Tana$/ }).click();
+    await expectNoAxeViolations(brainiacs, "phone with a choice picked");
     await brainiacs.getByRole("button", { name: "Lock it in" }).click();
     await expect(brainiacs.getByRole("region", { name: "Question 2" }).getByText("Locked in!")).toBeVisible();
     await cheetahs.getByRole("button", { name: /\. Athi$/ }).click();
@@ -208,6 +214,8 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     await host.getByRole("button", { name: "End round and mark" }).click();
     // The venue shows the check-in first; the host reveals the round's results when ready.
     await expect(host.getByText("The check-in poll, no scores yet")).toBeVisible();
+    await expect(brainiacs.getByRole("region", { name: "Check-in" })).toBeVisible();
+    await expectNoAxeViolations(brainiacs, "phone check-in while the round is marked");
     await host.getByRole("button", { name: "Reveal the round results" }).click();
     await expectNoAxeViolations(host, "host controls after marking");
   });
