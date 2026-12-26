@@ -9,7 +9,7 @@ export const viewport: Viewport = { themeColor: "#1f20aa", viewportFit: "cover" 
 export default function PlayLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-10 flex items-center border-b border-ink-200 bg-white py-2 pt-[max(0.5rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))]">
+      <header className="sticky top-0 z-30 flex items-center border-b border-ink-200 bg-white py-2 pt-[max(0.5rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))]">
         <Wordmark />
       </header>
       <main className="mx-auto grid w-full flex-1 max-w-[480px] content-start gap-4 pt-5 pr-[max(1rem,env(safe-area-inset-right))] pb-6 pl-[max(1rem,env(safe-area-inset-left))]">{children}</main>

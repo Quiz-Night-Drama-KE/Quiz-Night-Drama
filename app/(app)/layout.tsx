@@ -24,7 +24,7 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
         Skip to content
       </a>
       {/* From 860px: logo left, tabs in the true centre of the page, Create and the avatar right. Phones put the tabs at the bottom. */}
-      <header className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b border-ink-200 bg-white px-4 py-2 min-[860px]:grid min-[860px]:grid-cols-[1fr_auto_1fr] min-[860px]:gap-4 min-[860px]:px-(--page-gutter) min-[860px]:py-2.5">
+      <header className="sticky top-0 z-30 flex flex-wrap items-center gap-3 border-b border-ink-200 bg-white px-4 py-2 min-[860px]:grid min-[860px]:grid-cols-[1fr_auto_1fr] min-[860px]:gap-4 min-[860px]:px-(--page-gutter) min-[860px]:py-2.5">
         <Link href="/nights" aria-label="Quiz Night Drama, Nights" className="inline-flex min-h-11 items-center justify-self-start rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring)">
           <Wordmark size="sm" />
         </Link>
