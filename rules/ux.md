@@ -10,6 +10,7 @@ Standing rules for new and changed UI.
 - Mark required fields with `required` on the shared field, and match labels in tests with a regex (`/^Name/`). Why: the asterisk is part of the label's text.
 - Use `noValidate` with your own messages, and the right `type`, `inputMode` and `autoComplete`. Why: the right keyboard and autofill, one error style.
 - Keep submit enabled unless the input is plainly incomplete or unchanged, and disable it while pending. Why: prevents double sends without hiding what's wrong.
+- Unsaved changes: a dialog asks "Discard unsaved changes?" only on an accidental close (Escape or a click outside) after something changed. Cancel and the X are deliberate and close straight away. Pages ask before leaving with unsaved changes. Destructive actions (delete, remove) always confirm.
 
 ## Accessibility
 

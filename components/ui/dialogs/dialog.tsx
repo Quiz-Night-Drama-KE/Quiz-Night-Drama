@@ -11,8 +11,9 @@ import { DialogGuardHost, DialogGuardProvider, useDialogGuard } from "@/componen
 const DialogConfirmContext = React.createContext<React.ReactNode>(null)
 
 /**
- * A dialog that asks "Discard unsaved changes?" before closing (Escape, outside click, Cancel, X)
- * while an editor inside it has registered unsaved changes. Closing it from code (e.g. after a save) never asks.
+ * A dialog that asks "Discard unsaved changes?" before an accidental close (Escape or a click outside)
+ * while an editor inside it has registered unsaved changes. Cancel and the X are a deliberate choice to
+ * throw the changes away, so they close straight away, as does closing from code (e.g. after a save).
  */
 function Dialog({ onOpenChange, actionsRef, ...props }: Readonly<DialogPrimitive.Root.Props>) {
   const guard = useDialogGuard()
@@ -20,7 +21,7 @@ function Dialog({ onOpenChange, actionsRef, ...props }: Readonly<DialogPrimitive
   const actions = actionsRef ?? ownActions
   const isDiscarding = React.useRef(false)
   const handleOpenChange: NonNullable<DialogPrimitive.Root.Props["onOpenChange"]> = (open, details) => {
-    if (!open && guard.isDirty() && !isDiscarding.current) {
+    if (!open && details.reason !== "close-press" && guard.isDirty() && !isDiscarding.current) {
       details.cancel()
       if (guard.isAsking()) return
       void guard.ask().then((discard) => {

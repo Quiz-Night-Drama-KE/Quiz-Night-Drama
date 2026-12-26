@@ -245,7 +245,7 @@ describe("Dialog with unsaved changes", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
-  it("asks before Escape, Cancel or the X close it with unsaved changes", async () => {
+  it("asks before Escape or a click outside closes it with unsaved changes", async () => {
     render(<Page>{<EditDialog />}</Page>);
     await userEvent.type(nameField(), "!");
     await userEvent.keyboard("{Escape}");
@@ -255,13 +255,17 @@ describe("Dialog with unsaved changes", () => {
     await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
     expect(screen.getByRole("dialog", { name: "Edit name" })).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "Close" }));
-    await userEvent.click(await screen.findByRole("button", { name: "Keep editing" }));
-    expect(screen.getByRole("dialog", { name: "Edit name" })).toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await userEvent.keyboard("{Escape}");
     await userEvent.click(await screen.findByRole("button", { name: "Discard and leave" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it.each(["Cancel", "Close"])("closes straight away with unsaved changes when %s is pressed", async (button) => {
+    render(<Page>{<EditDialog />}</Page>);
+    await userEvent.type(nameField(), "!");
+    await userEvent.click(screen.getByRole("button", { name: button }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
   it("closes without asking when the dialog closes itself after a save", async () => {

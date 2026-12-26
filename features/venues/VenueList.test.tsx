@@ -162,7 +162,7 @@ describe("VenueList", () => {
     await chooseAction("Kilimani Taproom", "Edit");
     const dialog = await screen.findByRole("dialog");
     await userEvent.type(within(dialog).getByLabelText(/Name/), " East");
-    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await userEvent.keyboard("{Escape}");
 
     expect(await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Keep editing" }));

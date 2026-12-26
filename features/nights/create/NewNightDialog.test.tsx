@@ -89,10 +89,15 @@ describe("NewNightDialog", () => {
 
     await openDialog();
     await userEvent.type(screen.getByLabelText(/Title/), " extra");
-    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await userEvent.keyboard("{Escape}");
     expect(await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Keep editing" }));
     expect(screen.getByRole("dialog", { name: "New quiz night" })).toBeInTheDocument();
     expect(screen.getByLabelText(/Title/)).toHaveDisplayValue(/ extra$/);
+
+    // Cancel is a deliberate choice: it discards without asking.
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 });

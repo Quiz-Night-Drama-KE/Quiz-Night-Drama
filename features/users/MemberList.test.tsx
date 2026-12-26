@@ -103,7 +103,7 @@ describe("MemberList", () => {
     render(<InviteForm />);
     await userEvent.click(screen.getByRole("button", { name: "Invite someone" }));
     await userEvent.type(await screen.findByLabelText(/^Email address/), "new@example.com");
-    await userEvent.click(screen.getByRole("button", { name: /close/i }));
+    await userEvent.keyboard("{Escape}");
     expect(await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" })).toBeInTheDocument();
   });
 

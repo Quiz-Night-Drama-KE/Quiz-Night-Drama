@@ -282,13 +282,14 @@ describe("editing", () => {
     await chooseAction("What is the capital of Kenya?", "Edit");
     dialog = await screen.findByRole("dialog", { name: "Edit question" });
     await userEvent.type(within(dialog).getByLabelText("Question"), " Really?");
-    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await userEvent.keyboard("{Escape}");
     expect(await screen.findByText("Discard unsaved changes?")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Keep editing" }));
     expect(screen.getByRole("dialog", { name: "Edit question" })).toBeInTheDocument();
+    // Cancel is a deliberate choice: it discards without asking.
     await userEvent.click(within(screen.getByRole("dialog", { name: "Edit question" })).getByRole("button", { name: "Cancel" }));
-    await userEvent.click(await screen.findByRole("button", { name: "Discard and leave" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.queryByText("Discard unsaved changes?")).not.toBeInTheDocument();
     expect(actions.updateLibraryQuestion).not.toHaveBeenCalled();
   });
 
@@ -342,7 +343,7 @@ describe("editing", () => {
     await chooseAction("What is the capital of Kenya?", "Edit");
     const dialog = await screen.findByRole("dialog", { name: "Edit question" });
     await chooseType("Checkbox", within(dialog));
-    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await userEvent.keyboard("{Escape}");
     expect(await screen.findByText("Discard unsaved changes?")).toBeInTheDocument();
   });
 
