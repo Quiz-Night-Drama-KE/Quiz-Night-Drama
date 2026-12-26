@@ -7,7 +7,7 @@ import type { Checkin } from "@/lib/live/checkins";
 import { cn } from "@/lib/utils";
 import { submitCheckin } from "../actions";
 import { OptionTile } from "../answers/OptionTile";
-import { optionLabel, optionTone } from "../answers/answerTypes";
+import { optionTone } from "../answers/answerTypes";
 import { buzz, phasePill, stageCard } from "../playStyles";
 
 type Props = { checkin: Checkin; choice: number | null; refresh: () => Promise<void> };
@@ -50,7 +50,6 @@ export function CheckinCard({ checkin, choice, refresh }: Readonly<Props>) {
               variant="option"
               size="lg"
               pressed={isPicked}
-              aria-label={optionLabel(index, answer)}
               aria-busy={isPicked && isSaving}
               disabled={isLocked}
               onPressedChange={() => void pick(index)}

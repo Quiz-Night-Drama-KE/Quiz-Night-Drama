@@ -2,7 +2,7 @@ import { useState } from "react";
 import { CheckIcon } from "@/components/icons";
 import { Toggle } from "@/components/ui/inputs/toggle";
 import { cn } from "@/lib/utils";
-import { type AnswerProps, optionLabel, optionTone } from "./answerTypes";
+import { type AnswerProps, optionTone } from "./answerTypes";
 import { LockItIn } from "./LockItIn";
 import { OptionTile } from "./OptionTile";
 
@@ -16,7 +16,6 @@ function Option({ index, option, isChosen, disabled, onToggle }: Readonly<Option
       size="lg"
       disabled={disabled}
       pressed={isChosen}
-      aria-label={optionLabel(index, option)}
       onPressedChange={onToggle}
       className={cn("gap-3 ps-2", optionTone(index).row, isChosen && "motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-200")}
     >

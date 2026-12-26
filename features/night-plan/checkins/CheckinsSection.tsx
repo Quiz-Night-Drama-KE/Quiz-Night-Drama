@@ -100,7 +100,6 @@ export function CheckinsSection({ nightId, tone, rounds }: Readonly<CheckinsSect
                   {checkin.answers.map((answer, index) => (
                     <li key={`${index}-${answer}`} className="flex items-center gap-2.5">
                       <OptionTile index={index} size="sm" />
-                      <span className="sr-only">{String.fromCharCode(65 + index)}. </span>
                       <span className="min-w-0">{answer}</span>
                     </li>
                   ))}
