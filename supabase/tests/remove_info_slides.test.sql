@@ -5,7 +5,7 @@
 -- "Success. No rows returned" = every check passed; any failure raises an error naming it.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(10);
+select plan(11);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values ('00000000-0000-4000-8000-00000000d1a1', 'no-slides@example.com', '{"organization_name":"No slides"}');
@@ -51,6 +51,11 @@ select doesnt_match(pg_get_functiondef('public.host_show_leaderboard_early(uuid,
 select doesnt_match(pg_get_functiondef('private.record_game_results(uuid)'::regprocedure), '''info''', 'every question gets its statistics');
 select doesnt_match(pg_get_functiondef('private.is_library_original(public.questions)'::regprocedure), '''info''', 'the library keeps every approved original');
 select doesnt_match(pg_get_functiondef('public.question_topic_counts(uuid)'::regprocedure), '''info''', 'topic counts include every question');
+
+select is(
+  (select count(*)::int from pg_indexes where schemaname = 'public' and tablename = 'questions' and indexdef like '%info%'),
+  0,
+  'No index on questions still mentions info slides');
 
 select * from finish(true);
 rollback;
