@@ -192,7 +192,7 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     await expect(host.getByText(/, with its answer$/)).toBeVisible({ timeout: 30_000 });
     await host.getByRole("button", { name: "End round and mark" }).click();
     // The venue shows the check-in first; the host reveals the round's results when ready.
-    await expect(host.getByText("The check-in poll, no scores yet")).toBeVisible();
+    await expect(host.getByText(/^The check-in poll: \d+ of \d+ teams? answered$/)).toBeVisible();
     await expect(brainiacs.getByRole("region", { name: "Check-in" })).toBeVisible();
     await expectNoAxeViolations(brainiacs, "phone check-in while the round is marked");
     await host.getByRole("button", { name: "Reveal the round results" }).click();

@@ -16,6 +16,7 @@ import { needsALook } from "./needsALook";
 import { showRoundResults } from "../actions";
 import type { HostGame } from "../queries";
 import { plural } from "@/lib/format/plural";
+import { gameCheckin } from "@/lib/live/checkins";
 
 type MarkingPhaseProps = {
   game: HostGame;
@@ -35,6 +36,11 @@ export function MarkingPhase({ game, round, isPending, onStep, answerOf, run }: 
   const results = game.roundResults.find((entry) => entry.roundNumber === round.number);
   const scored = round.questions.filter((item) => item.question.type !== "info");
   const toLookAt = scored.filter((item) => needsALook(item, game.teams, answerOf)).length;
+  const checkedIn = game.checkinCounts.reduce((sum, count) => sum + count, 0);
+  // While the poll is up, how many teams have answered, so the host can wait for stragglers or move on.
+  const pollOnScreen = gameCheckin(game, round.number)
+    ? `The check-in poll: ${checkedIn} of ${plural(game.teams.length, "team")} answered`
+    : "No scores yet";
   const nextLabel = isLastRound ? "Start the break" : `Start round ${round.number + 2}: ${game.rounds[game.currentRound + 1]?.topic ?? ""}`;
 
   const questions = (
@@ -83,7 +89,7 @@ export function MarkingPhase({ game, round, isPending, onStep, answerOf, run }: 
   return (
     <StepPanel
       label={`Round ${round.number + 1} marked`}
-      onScreen={game.leaderboardShown ? `Round ${round.number + 1} results` : "The check-in poll, no scores yet"}
+      onScreen={game.leaderboardShown ? `Round ${round.number + 1} results` : pollOnScreen}
       status={
         game.leaderboardShown
           ? results?.isFinalRound

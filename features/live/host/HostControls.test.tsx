@@ -301,6 +301,7 @@ describe("HostControls", () => {
       shown: 2,
       markedRounds: 1,
       teams,
+      checkinCounts: [1, 0, 0, 0],
       roundResults: [
         {
           roundNumber: 0,
@@ -314,11 +315,18 @@ describe("HostControls", () => {
     render(<HostControls game={game} joinUrl="" />);
     // Rankings lead; each question's marks fold away under Details.
     expect(screen.getByRole("button", { name: "Questions and marks (2)" })).toHaveAttribute("aria-expanded", "false");
-    expect(screen.getByText("The check-in poll, no scores yet")).toBeInTheDocument();
+    // How many teams have answered the poll, so the host can wait or move on.
+    expect(screen.getByText("The check-in poll: 1 of 2 teams answered")).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Check-in" })).not.toBeInTheDocument();
     const table = screen.getByRole("table");
     expect(within(table).queryByRole("columnheader", { name: "Total" })).not.toBeInTheDocument();
     expect(within(table).getByRole("rowheader", { name: "Brainiacs" })).toBeInTheDocument();
+  });
+
+  it("leaves the check-in count out when the night has no check-ins", () => {
+    render(<HostControls game={{ ...base, phase: "marking", shown: 2, markedRounds: 1, teams, checkins: [null] }} joinUrl="" />);
+    expect(screen.getByText("No scores yet")).toBeInTheDocument();
+    expect(screen.queryByText(/check-in poll/)).not.toBeInTheDocument();
   });
 
   it("shows a team's code only when the host asks, and makes a new one after confirming", async () => {
