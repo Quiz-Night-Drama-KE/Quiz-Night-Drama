@@ -5,14 +5,14 @@ import { QuestionScreen } from "../venueQuestion/QuestionScreen";
 import type { VenueView } from "../venueView/venue";
 import { VenueMarking } from "./VenueMarking";
 import { VenueLobby } from "./VenueLobby";
+import { VenueLoading } from "./VenueLoading";
 import { roundLabel } from "./venueStyles";
 
 /** Picks what the venue screen shows for the game's phase. */
 export function ScreenContent({
   view,
 }: Readonly<{ view: VenueView | null | undefined }>) {
-  if (view === undefined)
-    return <p className="text-center text-(--color-screen-muted)">Loading…</p>;
+  if (view === undefined) return <VenueLoading />;
   if (view === null) return <NoGameScreen />;
   if (view.phase === "lobby") return <VenueLobby view={view} />;
   if (view.phase === "question" && view.question)

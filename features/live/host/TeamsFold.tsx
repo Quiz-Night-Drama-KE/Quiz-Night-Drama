@@ -10,7 +10,7 @@ import type { HostGame } from "../queries";
 export function TeamsFold({ teams }: Readonly<{ teams: HostGame["teams"] }>) {
   if (!teams.length) return null;
   return (
-    <Collapsible className="group rounded-lg border border-ink-200 bg-white">
+    <Collapsible className="group rounded-xl surface-ink">
       <CollapsibleTrigger className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-4 py-2.5 text-left text-sm text-ink-600 outline-none hover:bg-ink-50 focus-visible:outline-2 focus-visible:outline-(--color-focus-ring)">
         <UsersIcon aria-hidden className="size-4 shrink-0" />
         <span className="min-w-0 flex-1">

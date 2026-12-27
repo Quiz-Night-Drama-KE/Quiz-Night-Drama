@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckIcon, CopyIcon, ExternalLinkIcon, MonitorIcon, RefreshCwIcon, Trash2Icon } from "@/components/icons";
+import { CheckIcon, CopyIcon, ExternalLinkIcon, InfoIcon, MonitorIcon, RefreshCwIcon, Trash2Icon } from "@/components/icons";
 import { useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialogs/confirm-dialog";
@@ -13,6 +13,7 @@ import { TeamCodeButton } from "./TeamCodeButton";
 import { TeamLabel } from "./TeamLabel";
 import type { HostGame } from "../queries";
 import { plural } from "@/lib/format/plural";
+import { teamColourFill } from "@/components/brand/TeamAvatar";
 
 type HostLobbyProps = {
   game: HostGame;
@@ -24,7 +25,10 @@ type HostLobbyProps = {
   withNotify: (action: () => Promise<{ error?: string }>) => Promise<{ error?: string }>;
 };
 
-/** The lobby: PIN, join link and the teams that have joined so far. */
+/**
+ * The lobby: on the left, getting the room ready and the PIN, large enough to read out across the room; on the
+ * right, the teams as cards in their own colours as they join.
+ */
 export function HostLobby({ game, joinUrl, isPending, onError, onStart, withNotify }: Readonly<HostLobbyProps>) {
   const [copied, setCopied] = useState(false);
   const copyJoinLink = async () => {
@@ -47,24 +51,22 @@ export function HostLobby({ game, joinUrl, isPending, onError, onStart, withNoti
         </Button>
       }
     >
+      <div className="grid items-start gap-6 min-[860px]:grid-cols-2 min-[860px]:gap-8">
       <div className="grid gap-4">
       <ol aria-label="Get the room ready" className="grid gap-3">
         <li className="flex flex-wrap items-center gap-3">
-          <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-indigo-700 font-display text-sm font-extrabold text-white">
+          <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full border-2 border-ink-900 bg-white font-display text-sm font-extrabold text-ink-900">
             1
-          </span>
-          <span className="font-bold">
-            <span className="sr-only">Step 1: </span>Open the venue screen on the TV
           </span>
           <a href="/screen" target="_blank" rel="noopener" className={buttonVariants({ variant: "outline", size: "sm" })}>
             <MonitorIcon aria-hidden />
-            Open the venue screen
+            <span className="sr-only">Step 1: </span>Open the venue screen on the TV
             <ExternalLinkIcon aria-hidden />
             <span className="sr-only">(opens in a new tab)</span>
           </a>
         </li>
         <li className="flex flex-wrap items-center gap-3">
-          <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-indigo-700 font-display text-sm font-extrabold text-white">
+          <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full border-2 border-ink-900 bg-white font-display text-sm font-extrabold text-ink-900">
             2
           </span>
           <span className="font-bold">
@@ -72,12 +74,12 @@ export function HostLobby({ game, joinUrl, isPending, onError, onStart, withNoti
           </span>
         </li>
       </ol>
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-pink-200 bg-pink-50 px-4 py-3">
+      <div className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border-2 border-ink-900 bg-white px-5 py-4 shadow-[0_6px_0_var(--magenta-700)]">
         <div>
-          <p className="text-sm text-ink-600">Game PIN for tonight</p>
+          <p className="font-bold text-ink-600">Game PIN for tonight</p>
           {/* Copying sits right by the PIN it shares, as an icon; New PIN is the one button on the side. */}
           <p className="flex items-center gap-1.5">
-            <span className="font-display text-[1.8rem] leading-none font-extrabold tracking-[0.06em] tabular-nums">{formatPin(game.pin)}</span>
+            <span className="font-display text-[clamp(2.6rem,5vw,4rem)] leading-none font-extrabold tracking-[0.06em] tabular-nums">{formatPin(game.pin)}</span>
             <Tooltip content={copied ? "Copied" : "Copy join link"}>
               <Button variant="ghost" size="icon-sm" aria-label={copied ? "Join link copied" : "Copy join link"} onClick={copyJoinLink}>
                 {copied ? <CheckIcon aria-hidden className="text-success" /> : <CopyIcon aria-hidden />}
@@ -103,7 +105,10 @@ export function HostLobby({ game, joinUrl, isPending, onError, onStart, withNoti
       <p className="flex flex-wrap items-center gap-x-2 text-sm text-ink-600">
         Teams join on their phones with the PIN or QR code, no app needed.
         <Popover>
-          <PopoverTrigger render={<Button variant="link" size="sm" className="h-auto px-0" />}>How the game works</PopoverTrigger>
+          <PopoverTrigger openOnHover delay={100} render={<Button variant="link" size="sm" className="h-auto gap-1 px-0" />}>
+            <InfoIcon aria-hidden />
+            How the game works
+          </PopoverTrigger>
           <PopoverContent align="start" className="w-72">
             <PopoverTitle>How the game works</PopoverTitle>
             <ul className="grid list-disc gap-1 ps-4 text-sm text-ink-900">
@@ -114,14 +119,20 @@ export function HostLobby({ game, joinUrl, isPending, onError, onStart, withNoti
           </PopoverContent>
         </Popover>
       </p>
-      <h2 className="font-bold">
+      </div>
+      <div className="grid gap-3">
+      <h2 className="font-display text-lg font-extrabold">
         Teams ({game.maxTeams ? `${game.teams.length} of ${game.maxTeams}` : game.teams.length})
       </h2>
       {game.teams.length ? (
-        <ul className="grid gap-1.5">
+        <ul className="grid gap-3">
           {game.teams.map((team) => (
-            <li key={team.id} className="flex items-center justify-between gap-2 border-b border-ink-100 py-1.5">
-              <TeamLabel team={team} />
+            <li
+              key={team.id}
+              className="flex items-center justify-between gap-2 rounded-xl border-2 border-ink-900 bg-white py-2 ps-3 pe-2 font-bold"
+              style={{ boxShadow: `0 4px 0 ${teamColourFill(team.colour)}` }}
+            >
+              <TeamLabel team={team} className="gap-2.5 [&>svg]:size-8 [&>*:first-child]:size-8" />
               <span className="flex shrink-0 items-center gap-1">
                 <TeamCodeButton teamId={team.id} teamName={team.name} />
                 <ConfirmDialog
@@ -140,8 +151,9 @@ export function HostLobby({ game, joinUrl, isPending, onError, onStart, withNoti
           ))}
         </ul>
       ) : (
-        <p className="text-ink-600">No teams yet. They appear here as they join.</p>
+        <p className="rounded-xl border-2 border-dashed border-ink-200 px-4 py-5 text-center text-ink-600">No teams yet. They appear here as they join.</p>
       )}
+      </div>
       </div>
     </StepPanel>
   );

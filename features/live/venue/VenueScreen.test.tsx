@@ -54,3 +54,15 @@ describe("VenueScreen header", () => {
     expect(screen.queryByText(/Ballpoint, Fri 27 Nov 2026, Ballpoint/)).not.toBeInTheDocument();
   });
 });
+
+describe("VenueScreen ticket", () => {
+  it("shows the client's white logo on the ink header around the ticket", async () => {
+    const view = { title: "Quiz night", venue: "", phase: "lobby", pin: "123456", joinAddress: "x/join", teams: [], secondsLeft: null, question: null };
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => view })));
+    render(<VenueScreen />);
+    expect(await screen.findByText("Quiz night")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Quiz Night Drama" })).toBeInTheDocument();
+    // The header sits on the ink around the ticket, so it takes the dark screen's colours.
+    expect(screen.getByRole("banner")).toHaveAttribute("data-theme", "lights-down");
+  });
+});

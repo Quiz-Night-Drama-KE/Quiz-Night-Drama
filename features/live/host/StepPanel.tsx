@@ -24,7 +24,7 @@ type StepPanelProps = {
  */
 export function StepPanel({ label, onScreen, children, status, action, details }: Readonly<StepPanelProps>) {
   return (
-    <section aria-label={label} className="grid gap-4 rounded-lg border border-ink-200 bg-white p-4 min-[860px]:p-5">
+    <section aria-label={label} className="grid gap-4 rounded-xl surface-ink p-4 min-[860px]:p-5">
       <p className="flex items-center gap-2 text-sm text-ink-600">
         <MonitorIcon aria-hidden className="size-4 shrink-0" />
         <span>

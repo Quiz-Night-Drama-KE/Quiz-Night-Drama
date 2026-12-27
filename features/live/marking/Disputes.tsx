@@ -50,7 +50,7 @@ export function Disputes({ game, disputes, teamName, answerOf, onSettle }: Reado
 
   if (isBreak) {
     return (
-      <section aria-labelledby="disputes-heading" className="grid gap-3 rounded-lg border border-ink-200 bg-white p-4">
+      <section aria-labelledby="disputes-heading" className="grid gap-3 rounded-xl surface-ink p-4">
         <h2 id="disputes-heading" className="flex items-center gap-2 font-bold">
           <FlagIcon aria-hidden className="size-4 text-ink-600" />
           Flagged marks <Chip variant="warning">{open} to review</Chip>
@@ -61,7 +61,7 @@ export function Disputes({ game, disputes, teamName, answerOf, onSettle }: Reado
   }
 
   return (
-    <details className="group rounded-lg border border-ink-200 bg-white">
+    <details className="group rounded-xl surface-ink">
       <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg px-4 py-2.5 text-sm text-ink-600 hover:bg-ink-50 [&::-webkit-details-marker]:hidden">
         <FlagIcon aria-hidden className="size-4 shrink-0" />
         <span className="min-w-0 flex-1">

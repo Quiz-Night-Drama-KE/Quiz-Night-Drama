@@ -10,6 +10,7 @@ import { useGameEvents } from "../useGameEvents";
 import { useVenueSound } from "../sound/useVenueSound";
 import type { VenueView } from "../venueView/venue";
 import { formatPin } from "@/lib/format/pin";
+import ticketStyles from "./ticket.module.css";
 
 // Lights down (the dark theme) is switched off for now. To bring it back, restore the commented code below.
 // const LIGHTS_DOWN_KEY = "tn-lights-down";
@@ -64,10 +65,11 @@ export function VenueScreen() {
   return (
     <div
       data-theme={isLightsDown ? "lights-down" : "light"}
-      className="flex h-dvh flex-col overflow-hidden bg-(--color-screen-bg) text-(--color-screen-fg) transition-colors duration-(--duration-slow)"
+      className={`${ticketStyles.stage} flex h-dvh flex-col overflow-hidden text-(--color-screen-fg)`}
     >
-      <header className="flex items-center gap-4 border-b border-(--color-screen-line) px-[clamp(1rem,min(3vw,4.8vh),2.5rem)] py-3">
-        <Wordmark />
+      {/* The header and footer sit on the ink around the ticket, so they take the dark screen's colours. */}
+      <header data-theme="lights-down" className="flex items-center gap-4 px-[clamp(1rem,min(3vw,4.8vh),2.5rem)] py-3">
+        <Wordmark tone="white" className="text-[clamp(1.5rem,min(2vw,3.2vh),2.25rem)] min-[860px]:text-[clamp(1.5rem,min(2vw,3.2vh),2.25rem)]" />
         {view && (
           <p className="hidden min-w-0 flex-1 truncate text-center font-display text-[clamp(1rem,min(1.4vw,2.24vh),1.25rem)] font-semibold text-(--color-screen-muted) min-[700px]:block">
             {view.title}
@@ -105,15 +107,20 @@ export function VenueScreen() {
         */}
       </header>
 
-      <main
-        className="mx-auto grid min-h-0 w-full max-w-375 flex-1 [align-content:safe_center] overflow-hidden px-[clamp(1rem,min(4vw,6.4vh),4rem)] py-[clamp(0.75rem,3vh,3rem)]"
-        aria-live="polite"
-      >
-        <ScreenContent view={view} />
-      </main>
+      <div className="flex min-h-0 flex-1 px-[clamp(0.75rem,min(3vw,4.8vh),2.5rem)] pb-[clamp(0.75rem,min(3vw,4.8vh),2.5rem)]">
+        <div className={`${ticketStyles.ticket} flex min-h-0 flex-1`}>
+         
+          <main
+            className="mx-auto grid min-h-0 w-full max-w-375 flex-1 [align-content:safe_center] overflow-hidden px-[clamp(2rem,min(5vw,8vh),5rem)] py-[clamp(1.5rem,5vh,4rem)]"
+            aria-live="polite"
+          >
+            <ScreenContent view={view} />
+          </main>
+        </div>
+      </div>
 
       {showLateJoin && (
-        <footer className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-(--color-screen-line) px-4 py-3 text-[clamp(0.95rem,min(1.4vw,2.24vh),1.25rem)] text-(--color-screen-muted)">
+        <footer data-theme="lights-down" className="-mt-[clamp(0.25rem,min(1.5vw,2.4vh),1.5rem)] flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-3 text-[clamp(0.95rem,min(1.4vw,2.24vh),1.25rem)] text-(--color-screen-muted)">
           Joining late? Go to{" "}
           <b className="text-(--color-screen-fg)">{view.joinAddress}</b> and
           enter{" "}

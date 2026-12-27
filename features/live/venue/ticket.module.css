@@ -1,0 +1,17 @@
+/* The venue screen is a white "admit one" ticket on deep ink, with notches bitten out of both sides.
+   Everything the room reads sits on the ticket. */
+.stage {
+  /* A faint grain, so the ink around the ticket isn't a flat fill. */
+  background-color: var(--ink-900);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+.ticket {
+  --notch: clamp(0.9rem, min(2.4vw, 4vh), 2.75rem);
+  position: relative;
+  border-radius: clamp(0.75rem, 1.6vw, 1.5rem);
+  background: var(--white);
+  mask:
+    radial-gradient(circle var(--notch) at 0 50%, transparent 98%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 50%, transparent 98%, black) right / 51% 100% no-repeat;
+}

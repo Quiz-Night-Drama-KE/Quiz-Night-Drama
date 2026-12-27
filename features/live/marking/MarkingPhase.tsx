@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { Button } from "@/components/ui/button";
 import type { HostStep } from "@/lib/live/state";
 import { maxPointsOf } from "@/lib/questions/music";
@@ -36,6 +38,8 @@ export function MarkingPhase({ game, round, isPending, onStep, answerOf, run }: 
   const results = game.roundResults.find((entry) => entry.roundNumber === round.number);
   const scored = round.questions;
   const toLookAt = scored.filter((item) => needsALook(item, game.teams, answerOf)).length;
+  // One question's marks open at a time, starting with the first.
+  const [openQuestionId, setOpenQuestionId] = useState<string | null>(scored[0]?.id ?? null);
   const checkedIn = game.checkinCounts.reduce((sum, count) => sum + count, 0);
   // While the poll is up, how many teams have answered, so the host can wait for stragglers or move on.
   const pollOnScreen = gameCheckin(game, round.number)
@@ -49,8 +53,12 @@ export function MarkingPhase({ game, round, isPending, onStep, answerOf, run }: 
         const right = game.teams.filter((team) => isMarkedCorrect(answerOf(team.id, item.id))).length;
         return (
           <li key={item.id}>
-            {/* Collapsed with its tally; open by itself where a typed answer was marked wrong, the misspellings to rescue. */}
-            <Collapsible defaultOpen={needsALook(item, game.teams, answerOf)} className="group rounded-md border border-ink-200">
+            {/* Each question shows its tally; opening one closes the last, so only one team list shows at a time. */}
+            <Collapsible
+              open={openQuestionId === item.id}
+              onOpenChange={(isOpen) => setOpenQuestionId(isOpen ? item.id : null)}
+              className="group rounded-md border border-ink-200"
+            >
               <CollapsibleTrigger className="flex w-full cursor-pointer items-start gap-2 px-3 py-2.5 text-left outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-focus-ring)">
                 <ChevronDownIcon aria-hidden className="mt-0.5 size-4 shrink-0 transition-transform group-data-open:rotate-180" />
                 <span className="grid min-w-0 flex-1 gap-1">
