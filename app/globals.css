@@ -327,6 +327,14 @@ input:-webkit-autofill:focus {
 }
 .landing-splash-drama { animation: landing-splash-fade 0.4s ease-out 0.85s backwards; }
 .landing-splash-rule { animation: landing-splash-rule 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.85s backwards; }
+.landing-splash-later { animation: landing-splash-fade 0.5s ease-out 1.1s backwards; }
+@keyframes player-loading-dot {
+  0%, 60%, 100% { translate: 0 0; }
+  30% { translate: 0 -5px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .player-loading-dot { animation: player-loading-dot 1s ease-in-out infinite; }
+}
 .landing-splash-panel {
   transform-box: fill-box;
   transform-origin: center;
@@ -342,7 +350,7 @@ input:-webkit-autofill:focus {
 @media (prefers-reduced-motion: reduce) {
   .landing-splash { display: none; }
   /* The venue screen's loader reuses the splash pieces: still, for reduced motion. */
-  .landing-splash-diamond, .landing-splash-name, .landing-splash-panel, .landing-splash-drama, .landing-splash-rule { animation: none; }
+  .landing-splash-diamond, .landing-splash-name, .landing-splash-panel, .landing-splash-drama, .landing-splash-rule, .landing-splash-later { animation: none; }
 }
 
 /* How to play as a story (LandingMotion adds is-story): the steps share one place, the phone stage shows. */
