@@ -3,20 +3,15 @@
 import { useState } from "react";
 import { RestoreIcon, PlayIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { formatClipTime } from "@/lib/questions/music";
+import { clipEmbedUrl, formatClipTime } from "@/lib/questions/music";
 
 type MusicClipPlayerProps = { videoId: string; start: number; duration: number };
 
 /**
  * The clip, on the host's device only: play it through the venue speakers. YouTube stops it at
  * the end time itself. Each Play reloads the embed with autoplay, which the click allows with sound.
- * The venue screen never shows the video, since it usually names the artist.
+ * The venue screen and the phones never get the video, since it usually names the artist.
  */
-export function clipEmbedUrl({ videoId, start, duration }: MusicClipPlayerProps, isPlaying: boolean): string {
-  const params = new URLSearchParams({ start: String(start), end: String(start + duration), rel: "0", playsinline: "1", autoplay: isPlaying ? "1" : "0" });
-  return `https://www.youtube-nocookie.com/embed/${videoId}?${params}`;
-}
-
 export function MusicClipPlayer(clip: Readonly<MusicClipPlayerProps>) {
   const [plays, setPlays] = useState(0);
   return (

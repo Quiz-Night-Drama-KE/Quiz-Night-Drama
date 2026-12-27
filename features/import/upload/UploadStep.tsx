@@ -41,7 +41,7 @@ export function UploadStep({ upload, onFile }: Readonly<{ upload: Upload; onFile
       <div className="grid gap-2.5">
         <DialogTitle>Import past quizzes</DialogTitle>
         <Steps step={1} />
-        <p className="text-ink-600">Bring in questions from earlier quiz nights. You’ll review everything before it’s saved.</p>
+        <p className="text-ink-600">Bring in questions from earlier quiz nights. You’ll review everything before it’s saved. Music questions need a YouTube link, so add those yourself.</p>
       </div>
       <label
         onDragEnter={(event) => {

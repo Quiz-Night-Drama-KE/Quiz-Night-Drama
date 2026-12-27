@@ -89,3 +89,12 @@ export function guessSongAndArtist(title: string, channel = ""): { song: string;
 export function maxPointsOf(question: { type: string; song?: unknown; artist?: unknown } | null | undefined): number {
   return question?.type === "music" ? (question.song ? 1 : 0) + (question.artist ? 1 : 0) : 1;
 }
+
+/**
+ * The privacy-friendly YouTube player for exactly the clip: from `start`, stopping after `duration` seconds.
+ * Autoplay only when a click starts it, which lets browsers play it with sound.
+ */
+export function clipEmbedUrl({ videoId, start, duration }: Readonly<{ videoId: string; start: number; duration: number }>, isPlaying: boolean): string {
+  const params = new URLSearchParams({ start: String(start), end: String(start + duration), rel: "0", playsinline: "1", autoplay: isPlaying ? "1" : "0" });
+  return `https://www.youtube-nocookie.com/embed/${videoId}?${params}`;
+}

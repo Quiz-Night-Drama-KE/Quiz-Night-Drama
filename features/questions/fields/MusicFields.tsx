@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { ExternalLinkIcon } from "@/components/icons";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/inputs/toggle-group";
 import { MUSIC_PROMPTS, parseClipTime, startFromLink, youTubeIdFrom, youTubeWatchUrl, formatClipTime } from "@/lib/questions/music";
 import { MUSIC_CLIP_SECONDS } from "@/lib/questions/schema";
 import type { MusicAsk } from "@/lib/questions/types";
-import { lookUpYouTubeVideo } from "./musicActions";
+import { ClipCheck, CLIP_TIP } from "./ClipCheck";
+import { lookUpYouTubeVideo, type YouTubeVideoCheck } from "./musicActions";
 import { PartFields } from "./MusicPartFields";
 import { attentionFor, type DraftFieldsProps, DraftInput, QuestionPart } from "../editor/QuestionPart";
 
@@ -17,25 +18,45 @@ const PILL =
   "min-h-8 rounded-pill border-[1.5px] border-ink-200 bg-white px-3 text-ink-900 hover:bg-white hover:text-ink-900 data-pressed:border-indigo-700 data-pressed:bg-indigo-50 data-pressed:text-indigo-700";
 
 /**
- * A music question: the YouTube clip the host plays from their own device, what teams name,
- * and the accepted answers. Pasting a link pre-fills the song and artist from the video's title.
+ * A music question: the YouTube clip the host plays from their own device (never the venue screen or
+ * phones), the snippet teams hear, what they name and the accepted answers. Pasting a link checks the
+ * video can play in the app and pre-fills the song and artist from its title.
  */
 export function MusicFields({ ids, draft, update, attention }: Readonly<DraftFieldsProps>) {
   const [found, setFound] = useState("");
+  const [check, setCheck] = useState<YouTubeVideoCheck["status"] | null>(null);
   const [isLooking, startLooking] = useTransition();
   const videoId = youTubeIdFrom(draft.musicLink);
   const start = parseClipTime(draft.musicStart);
   const answerNote = attentionFor(ids, attention, "correct");
 
+  // An existing question's video is checked once on opening, without touching the answers the host wrote.
+  const [openedWith] = useState(videoId);
+  useEffect(() => {
+    if (!openedWith) return;
+    let isCurrent = true;
+    void lookUpYouTubeVideo(openedWith).then((video) => {
+      if (!isCurrent) return;
+      setCheck(video.status);
+      if (video.status === "playable") setFound(video.title);
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, [openedWith]);
+
   const changeLink = (musicLink: string) => {
     const nextId = youTubeIdFrom(musicLink);
     const linkStart = startFromLink(musicLink);
     update({ musicLink, ...(linkStart !== null ? { musicStart: formatClipTime(linkStart) } : {}) });
+    if (nextId === videoId) return;
     setFound("");
-    if (!nextId || nextId === videoId) return;
+    setCheck(null);
+    if (!nextId) return;
     startLooking(async () => {
       const video = await lookUpYouTubeVideo(nextId);
-      if (!video) return;
+      setCheck(video.status);
+      if (video.status !== "playable") return;
       setFound(video.title);
       // Only fill what the host hasn't written.
       update({ ...(draft.song.trim() ? {} : { song: video.song }), ...(draft.artist.trim() ? {} : { artist: video.artist }) });
@@ -50,7 +71,7 @@ export function MusicFields({ ids, draft, update, attention }: Readonly<DraftFie
 
   return (
     <>
-      <QuestionPart tone="mixed" label="YouTube clip" labelFor={`${ids}-music-link`} hint="Plays from your device, never on the venue screen">
+      <QuestionPart tone="mixed" label="YouTube clip" labelFor={`${ids}-music-link`} hint="Plays from the host’s device only, never on the venue screen or phones">
         <DraftInput
           id={`${ids}-music-link`}
           value={draft.musicLink}
@@ -59,8 +80,8 @@ export function MusicFields({ ids, draft, update, attention }: Readonly<DraftFie
           onValueChange={changeLink}
           aria-invalid={!!draft.musicLink.trim() && !videoId}
         />
-        {isLooking && <p className="text-sm text-ink-600">Looking up the video…</p>}
-        {found && <p className="text-sm text-ink-600">Found “{found}”. Check the song and artist below.</p>}
+        {!draft.musicLink.trim() && <p className="text-sm text-ink-600">{CLIP_TIP}</p>}
+        {isLooking && <p className="text-sm text-ink-600">Checking the video…</p>}
         <div className="grid gap-2 min-[521px]:grid-cols-2">
           <label className="grid gap-1 text-sm font-bold">
             Starts at
@@ -82,7 +103,9 @@ export function MusicFields({ ids, draft, update, attention }: Readonly<DraftFie
             </Select>
           </div>
         </div>
-        {videoId && start !== null && (
+        {!isLooking && <ClipCheck check={check} title={found} clip={videoId && start !== null ? { videoId, start, duration: draft.musicDuration } : null} />}
+        {/* YouTube couldn't be reached: the host can still check the clip there. */}
+        {check === "unknown" && videoId && start !== null && (
           <a href={youTubeWatchUrl(videoId, start)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 justify-self-start text-sm font-bold text-link underline underline-offset-3">
             Check the clip on YouTube <ExternalLinkIcon aria-hidden className="size-3.5" />
           </a>

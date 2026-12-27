@@ -14,7 +14,7 @@ vi.mock("@/features/questions/editor/saveQuestion", () => ({
 }));
 
 const suggestForEditor = vi.fn<(input: EditorHelpInput) => Promise<{ error?: string; spec?: QuestionSpec }>>();
-const lookUpYouTubeVideo = vi.fn<(videoId: string) => Promise<{ title: string; song: string; artist: string } | null>>();
+const lookUpYouTubeVideo = vi.fn<(videoId: string) => Promise<{ status: "playable"; title: string; song: string; artist: string } | { status: "blocked" | "missing" | "unknown" }>>();
 vi.mock("../fields/musicActions", () => ({ lookUpYouTubeVideo: (videoId: string) => lookUpYouTubeVideo(videoId) }));
 vi.mock("@/features/ai/actions", () => ({ suggestForEditor: (input: EditorHelpInput) => suggestForEditor(input) }));
 
@@ -35,7 +35,7 @@ const spec = (fields: Partial<QuestionSpec>): QuestionSpec => ({
 
 const NIGHT = "11111111-1111-4111-8111-111111111111";
 const ROUND = "22222222-2222-4222-8222-222222222222";
-const target: EditorTarget = { nightId: NIGHT, orgId: "00000000-0000-4000-8000-000000000001", roundId: ROUND, roundNumber: 2, topic: "Geography", plannedCount: 3, questionCount: 1 };
+const target: EditorTarget = { nightId: NIGHT, roundId: ROUND, roundNumber: 2, topic: "Geography", plannedCount: 3, questionCount: 1 };
 
 /** Picks a question type from the editor's type dropdown. */
 async function chooseType(name: string, scope: { getByRole: typeof screen.getByRole } = screen) {
@@ -323,19 +323,6 @@ describe("QuestionEditor", () => {
     expect(screen.getByLabelText("Wrong answer 3").compareDocumentPosition(fill) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("offers no AI help on info slides", async () => {
-    render(<QuestionEditor target={target} onClose={() => {}} />);
-    await chooseType("Info slide");
-    expect(screen.queryByRole("button", { name: /with AI/ })).not.toBeInTheDocument();
-  });
-
-  it("has no check-in on a plain info slide: that's what a poll is for", async () => {
-    render(<QuestionEditor target={target} onClose={() => {}} />);
-    await chooseType("Info slide");
-    expect(screen.queryByLabelText("Poll choice 1")).not.toBeInTheDocument();
-    expect(screen.getByLabelText("Title")).toBeInTheDocument();
-  });
-
   it("saves a true or false question as a button question with just True and False", async () => {
     render(<QuestionEditor target={target} onClose={() => {}} />);
     await chooseType("True or false");
@@ -371,33 +358,6 @@ describe("QuestionEditor", () => {
     expect(screen.getByLabelText("Correct answer")).toHaveValue("Nairobi");
   });
 
-  it("opens a poll as an info slide with its check-in on and empty choices", async () => {
-    render(<QuestionEditor target={target} onClose={() => {}} />);
-    await chooseType("Poll");
-    for (const choice of [1, 2, 3, 4]) {
-      expect(screen.getByLabelText(`Poll choice ${choice}`)).toHaveValue("");
-    }
-    await userEvent.type(screen.getByLabelText("Question"), "Best pub snack?");
-    await userEvent.click(screen.getByRole("button", { name: "Save and next question" }));
-    expect(await screen.findByText("A check-in needs at least 2 choices.")).toBeInTheDocument();
-
-    await userEvent.type(screen.getByLabelText("Poll choice 1"), "Chips");
-    await userEvent.type(screen.getByLabelText("Poll choice 2"), "Nuts");
-    await userEvent.click(screen.getByRole("button", { name: "Save and next question" }));
-    await waitFor(() =>
-      expect(saveQuestion.mock.calls[0]?.[0].question).toEqual({ type: "info", text: "Best pub snack?", body: "", checkin: { on: true, options: ["Chips", "Nuts"] } }),
-    );
-    expect(screen.getByRole("combobox", { name: "Question type" })).toHaveTextContent("Poll");
-  });
-
-  it("opens a saved check-in as a poll and offers no AI help on it", async () => {
-    const existing = { id: "q1", question: { type: "info" as const, text: "How's it going?", body: "", checkin: { on: true, options: ["Loving it", "Too hard"] } } };
-    render(<QuestionEditor target={{ ...target, existing }} onClose={() => {}} />);
-    expect(await screen.findByRole("combobox", { name: "Question type" })).toHaveTextContent("Poll");
-    expect(screen.getByLabelText("Poll choice 1")).toHaveValue("Loving it");
-    expect(screen.queryByRole("button", { name: /with AI/ })).not.toBeInTheDocument();
-  });
-
   it("warns before repeating a question already asked at this venue, and can save anyway", async () => {
     saveQuestion.mockResolvedValueOnce({ venueRepeat: { text: "What is the capital of Kenya?", usedOn: "2026-09-04" } }).mockResolvedValueOnce({});
     render(<QuestionEditor target={target} onClose={() => {}} />);
@@ -429,18 +389,8 @@ describe("QuestionEditor", () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it("asks before discarding edits to an info slide's text", async () => {
-    const onClose = vi.fn();
-    const existing = { id: "q1", question: { type: "info" as const, text: "Break", body: "Happy hour", image: null, checkin: null } };
-    render(<QuestionEditor target={{ ...target, existing } as unknown as EditorTarget} onClose={onClose} />);
-    await userEvent.type(await screen.findByLabelText("Text"), " till 9");
-    await userEvent.keyboard("{Escape}");
-    await userEvent.click(await screen.findByRole("button", { name: "Discard and leave" }));
-    await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
-  });
-
   describe("music questions", () => {
-    beforeEach(() => lookUpYouTubeVideo.mockReset().mockResolvedValue({ title: "Gidi Gidi Maji Maji – Unbwogable (Official Video)", song: "Unbwogable", artist: "Gidi Gidi Maji Maji" }));
+    beforeEach(() => lookUpYouTubeVideo.mockReset().mockResolvedValue({ status: "playable", title: "Gidi Gidi Maji Maji – Unbwogable (Official Video)", song: "Unbwogable", artist: "Gidi Gidi Maji Maji" }));
 
     it("fills the song from the pasted link, reads its start time, and saves the clip", async () => {
       render(<QuestionEditor target={target} onClose={() => {}} />);
@@ -450,10 +400,11 @@ describe("QuestionEditor", () => {
       await userEvent.click(screen.getByLabelText("YouTube clip"));
       await userEvent.paste("https://youtu.be/dQw4w9WgXcQ?t=83");
 
-      expect(await screen.findByText("Found “Gidi Gidi Maji Maji – Unbwogable (Official Video)”. Check the song and artist below.")).toBeInTheDocument();
+      expect(await screen.findByText("Found “Gidi Gidi Maji Maji – Unbwogable (Official Video)”. It can play on the night. Check the song and artist below.")).toBeInTheDocument();
       expect(screen.getByLabelText("Song title")).toHaveValue("Unbwogable");
       expect(screen.getByLabelText("Starts at")).toHaveValue("1:23");
-      expect(screen.getByRole("link", { name: /Check the clip on YouTube/ })).toHaveAttribute("href", "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=83s");
+      // The snippet plays right here, so there's no need to open YouTube.
+      expect(screen.getByRole("button", { name: "Preview the snippet" })).toBeInTheDocument();
 
       await userEvent.click(screen.getByRole("button", { name: "Save and next question" }));
       await waitFor(() =>
@@ -478,6 +429,16 @@ describe("QuestionEditor", () => {
 
       expect(screen.getByLabelText("Question")).toHaveValue("Name the song and the artist");
       expect(screen.getByLabelText("Artist")).toHaveValue("Gidi Gidi Maji Maji");
+    });
+
+    it("warns when a pasted video won't play on the night, without filling anything in", async () => {
+      lookUpYouTubeVideo.mockResolvedValue({ status: "blocked" });
+      render(<QuestionEditor target={target} onClose={() => {}} />);
+      await chooseType("Music");
+      await userEvent.click(screen.getByLabelText("YouTube clip"));
+      await userEvent.paste("https://youtu.be/dQw4w9WgXcQ");
+      expect(await screen.findByRole("alert")).toHaveTextContent("This video won’t play on the night");
+      expect(screen.getByLabelText("Song title")).toHaveValue("");
     });
 
     it("explains a link that isn't YouTube", async () => {

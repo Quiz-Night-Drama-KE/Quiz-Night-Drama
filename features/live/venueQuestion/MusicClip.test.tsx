@@ -2,7 +2,8 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { contentSecurityPolicy } from "@/lib/http/securityHeaders";
-import { clipEmbedUrl, MusicClipPlayer } from "./MusicClipPlayer";
+import { clipEmbedUrl } from "@/lib/questions/music";
+import { MusicClipPlayer } from "./MusicClipPlayer";
 import { QuestionScreen } from "./QuestionScreen";
 import type { VenueView } from "../venueView/venue";
 

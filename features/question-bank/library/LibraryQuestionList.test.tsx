@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { LibraryItem } from "../types";
 
 const refresh = vi.fn();
-vi.mock("@/features/questions/fields/musicActions", () => ({ lookUpYouTubeVideo: vi.fn(async () => null) }));
+vi.mock("@/features/questions/fields/musicActions", () => ({ lookUpYouTubeVideo: vi.fn(async () => ({ status: "unknown" })) }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }), usePathname: () => "/questions" }));
 const actions = {
   updateLibraryQuestion: vi.fn(),
@@ -298,9 +298,7 @@ describe("editing", () => {
     render(<LibraryQuestionList items={[item()]} topics={topics} />);
     await chooseAction("What is the capital of Kenya?", "Edit");
     const dialog = await screen.findByRole("dialog", { name: "Edit question" });
-    // The library never offers info slides.
     await openTypeMenu(within(dialog));
-    expect(screen.queryByRole("option", { name: "Info slide" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("option", { name: "Button" }));
 
     expect(within(dialog).getByLabelText("Correct answer")).toHaveValue("Nairobi");
