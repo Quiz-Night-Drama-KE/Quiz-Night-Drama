@@ -41,7 +41,7 @@ export function FinalWait({ team }: Readonly<{ team: Team }>) {
 export function RoundMarked({ roundNumber }: Readonly<{ roundNumber: number | null }>) {
   return (
     <section aria-label="Round marked" className={cn(stageCard, "grid justify-items-center gap-2 bg-mint-100 px-4 py-5 text-center")}>
-      <span aria-hidden className="grid size-14 place-items-center rounded-full border-(length:--outline-width) border-ink-900 bg-mint-400 text-ink-900 motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:duration-500 motion-safe:ease-(--ease-pop)">
+      <span aria-hidden className="grid size-14 place-items-center rounded-full border-(length:--outline-width) border-ink-900 bg-mint-400 text-ink-900 motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:duration-500 motion-safe:ease-pop">
         <CheckIcon className="size-8" />
       </span>
       <h2 aria-live="polite" className={cn(display, "text-3xl text-ink-900")}>

@@ -38,7 +38,7 @@ function AnswerChips({ question, answer }: Readonly<Props>) {
 export function LockedIn({ question, answer }: Readonly<Props>) {
   return (
     <div className="grid justify-items-center gap-3 py-2 text-center">
-      <span aria-hidden className="grid size-16 place-items-center rounded-full border-(length:--outline-width) border-ink-900 bg-mint-400 text-ink-900 motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:duration-300 motion-safe:ease-(--ease-pop)">
+      <span aria-hidden className="grid size-16 place-items-center rounded-full border-(length:--outline-width) border-ink-900 bg-mint-400 text-ink-900 motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:duration-300 motion-safe:ease-pop">
         <CheckIcon className="size-9" />
       </span>
       <p role="status" className={cn(display, "text-3xl text-ink-900")}>

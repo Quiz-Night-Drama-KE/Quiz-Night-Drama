@@ -56,7 +56,7 @@ export function CheckinCard({ checkin, choice, refresh }: Readonly<Props>) {
               className={cn(
                 "gap-3 ps-2 transition-[opacity,transform] disabled:opacity-100",
                 optionTone(index).row,
-                isPicked && "motion-safe:animate-in motion-safe:zoom-in-90 motion-safe:duration-300 motion-safe:ease-(--ease-pop)",
+                isPicked && "motion-safe:animate-in motion-safe:zoom-in-90 motion-safe:duration-300 motion-safe:ease-pop",
                 isLocked && !isPicked && "[&:disabled]:opacity-45 motion-safe:scale-[0.97]",
               )}
             >
@@ -72,7 +72,7 @@ export function CheckinCard({ checkin, choice, refresh }: Readonly<Props>) {
       </p>
       {isDone && (
         <div className="grid justify-items-center gap-1.5 text-center">
-          <p className={cn(phasePill, "flex items-center gap-2 text-lg motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:duration-500 motion-safe:ease-(--ease-pop)")}>
+          <p className={cn(phasePill, "flex items-center gap-2 text-lg motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:duration-500 motion-safe:ease-pop")}>
             <CheckIcon aria-hidden className="size-5" /> Locked in!
           </p>
           <p className="text-sm text-ink-900">Watch the venue screen for everyone’s answers.</p>

@@ -44,7 +44,7 @@ export function FinalPlace({ rank, teamCount, score }: Readonly<Props>) {
       )}
     >
       {isWinner && <Confetti />}
-      {isWinner && <TrophyTileIcon aria-hidden className="relative size-16 text-indigo-700 motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:duration-500 motion-safe:ease-(--ease-pop)" />}
+      {isWinner && <TrophyTileIcon aria-hidden className="relative size-16 text-indigo-700 motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:duration-500 motion-safe:ease-pop" />}
       {isPodium && !isWinner && (
         <span aria-hidden className={cn("grid size-14 place-items-center rounded-full border-(length:--outline-width) border-ink-900", rank === 2 ? "bg-ink-200" : "bg-butter-400")}>
           <SparklesIcon className="size-7" />
