@@ -1,6 +1,6 @@
 "use client";
 
-import { LoaderCircleIcon } from "@/components/icons";
+import { LoaderCircleIcon, MusicIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { CorrectAnswer } from "@/features/questions/CorrectAnswer";
 import type { HostStep } from "@/lib/live/state";
@@ -115,9 +115,18 @@ export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf, r
           </div>
           {/* Only the host sees this before the reveal. */}
           <CorrectAnswer className="text-[1.05rem]">{describeAnswer(latest.question)}</CorrectAnswer>
-          {latest.question.type === "music" && (
-            <MusicClipPlayer key={latest.id} videoId={latest.question.videoId} start={latest.question.start} duration={latest.question.duration} />
-          )}
+          {latest.question.type === "music" &&
+            (latest.question.videoId ? (
+              <MusicClipPlayer key={latest.id} videoId={latest.question.videoId} start={latest.question.start} duration={latest.question.duration} />
+            ) : (
+              // No clip saved: the host plays it from YouTube on their own device.
+              <p className="flex items-start gap-2 rounded-md border border-ink-200 bg-ink-50 p-3 text-sm text-ink-900">
+                <MusicIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+                <span>
+                  <b>Play the song now</b> from YouTube on your device, through the venue speakers. Keep YouTube off the venue screen: its title gives the answer away.
+                </span>
+              </p>
+            ))}
         </div>
       )}
     </StepPanel>

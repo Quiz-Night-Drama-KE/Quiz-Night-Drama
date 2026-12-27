@@ -115,6 +115,25 @@ describe("HostControls", () => {
     expect(waiting.map((item) => item.textContent)).toEqual(["Cheetahs"]);
   });
 
+  it("plays a music question's saved clip, or tells the host to play the song themselves", () => {
+    const song = { type: "music" as const, text: "Name the song", start: 83, duration: 8, song: { answer: "Unbwogable", alts: [] } };
+    const withSong = (question: typeof song & { videoId?: string }): HostGame => ({
+      ...base,
+      phase: "question",
+      shown: 1,
+      teams,
+      secondsLeft: 12,
+      rounds: [{ number: 0, topic: "Music", questions: [{ id: "m1", round: 0, position: 0, question }] }],
+    });
+    const { unmount } = render(<HostControls game={withSong(song)} joinUrl="" />);
+    expect(screen.getByText("Play the song now")).toBeInTheDocument();
+    expect(screen.queryByTitle("Music clip")).not.toBeInTheDocument();
+    unmount();
+    render(<HostControls game={withSong({ ...song, videoId: "dQw4w9WgXcQ" })} joinUrl="" />);
+    expect(screen.getByRole("button", { name: "Play clip" })).toBeInTheDocument();
+    expect(screen.queryByText("Play the song now")).not.toBeInTheDocument();
+  });
+
   it("waits for the clock before the answer, and offers no End round mid-round", () => {
     render(<HostControls game={{ ...base, phase: "question", shown: 1, teams, secondsLeft: 12 }} joinUrl="" />);
     expect(screen.getByRole("button", { name: "Reveal the answer in 12s" })).toBeDisabled();
