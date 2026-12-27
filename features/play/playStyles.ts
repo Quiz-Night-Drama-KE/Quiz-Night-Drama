@@ -1,9 +1,9 @@
 /**
- * The venue screen's look, carried to the phones: an ink outline with a pink lift,
+ * The phones' look, as on the rest of the app: a white card with an ink outline and ink lift,
  * pink pills with ink text, and the display face for the big moments.
  */
 export const stageCard =
-  "rounded-lg border-(length:--outline-width) border-(--color-outline) bg-white shadow-[0_var(--lift)_0_var(--pink-500)] mb-(--lift)";
+  "rounded-3xl border-(length:--outline-width) border-ink-900 bg-white shadow-[0_var(--lift)_0_var(--ink-900)] mb-(--lift)";
 
 export const phasePill =
   "w-fit rounded-pill bg-pink-500 px-4 py-1.5 font-display text-base font-extrabold text-ink-900";

@@ -16,7 +16,7 @@ const toggleVariants = cva(
         default: "justify-center rounded-pill bg-transparent text-ink-600 hover:bg-ink-100 hover:text-ink-900 data-pressed:bg-indigo-700 data-pressed:text-white",
         tile: "justify-start rounded-md border-[1.5px] border-ink-200 bg-white text-left text-ink-900 hover:border-(--color-border-control) data-pressed:border-indigo-700 data-pressed:shadow-[inset_0_0_0_1px_var(--indigo-700)]",
         option:
-          "w-full justify-start rounded-md border-(length:--outline-width) border-ink-900 bg-white text-left text-ink-900 shadow-[0_var(--lift-sm)_0_var(--shadow-neutral)] mb-(--lift-sm) whitespace-normal active:translate-y-[calc(var(--lift-sm)-1px)] active:shadow-[0_1px_0_var(--shadow-neutral)] data-pressed:bg-type-button-bg data-pressed:text-type-button-fg",
+          "w-full justify-start rounded-pill border-(length:--outline-width) border-ink-900 bg-white text-left font-display text-lg font-extrabold text-ink-900 shadow-[0_var(--lift)_0_var(--ink-900)] mb-(--lift) whitespace-normal active:translate-y-[calc(var(--lift)-1px)] active:shadow-[0_1px_0_var(--ink-900)] data-pressed:translate-y-[calc(var(--lift)-2px)] data-pressed:shadow-[0_2px_0_var(--ink-900)] data-pressed:bg-type-button-bg data-pressed:text-type-button-fg",
       },
       size: {
         default: "min-h-11 px-3.5 py-2 text-[0.95rem]",

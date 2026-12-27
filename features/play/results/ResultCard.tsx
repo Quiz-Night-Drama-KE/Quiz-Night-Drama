@@ -23,10 +23,11 @@ function FlagMark({ questionId }: Readonly<{ questionId: string }>) {
     );
   if (!isOpen) {
     return (
+      // The whole strip is the button: a tap anywhere along it opens the note, not just on the words.
       <Button
         variant="ghost"
         size="sm"
-        className="justify-self-start"
+        className="w-full justify-start"
         onClick={() => setIsOpen(true)}
       >
         <FlagIcon aria-hidden /> Flag this mark
@@ -150,7 +151,7 @@ export function ResultCard({
       </dl>
       {/* Full marks can't be marked any better, so there is nothing to flag. */}
       {result.answered && !isRight && (
-        <div className="w-full rounded-md bg-white/80 px-2 py-1 text-left">
+        <div className="w-full rounded-md bg-white/80 text-left has-[form]:px-2 has-[form]:py-1">
           <FlagMark questionId={result.questionId} />
         </div>
       )}

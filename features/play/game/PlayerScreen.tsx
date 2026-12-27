@@ -1,6 +1,5 @@
 "use client";
 
-import { DiamondLoader } from "@/components/brand/DiamondLoader";
 import Link from "next/link";
 import { useEffect } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -8,6 +7,7 @@ import { ConfirmDialog } from "@/components/ui/dialogs/confirm-dialog";
 import { Notice } from "@/components/ui/feedback/notice";
 import { leaveGame } from "../actions";
 import { PlayerHeader } from "./PlayerHeader";
+import { PlayerLoading } from "./PlayerLoading";
 import { PlayerLobby } from "./PlayerLobby";
 import { FinalPlace } from "../results/FinalPlace";
 import { PostGameRecap } from "../results/PostGameRecap";
@@ -16,6 +16,13 @@ import { ThisRound } from "../results/ThisRound";
 import { useNewQuestionCue } from "./useNewQuestionCue";
 import { usePlayerView } from "./usePlayerView";
 import type { PlayerView } from "@/lib/live/playerView";
+
+/** The page's pastel for each stage: white while waiting, cream for questions, mint once a round is marked, white again while the winners are revealed and once the game ends. */
+const STAGE_TINT = { lobby: "bg-white", question: "bg-cream-100", marking: "bg-mint-100", final: "bg-white" } as const;
+
+function StageTint({ stage }: Readonly<{ stage: keyof typeof STAGE_TINT }>) {
+  return <div aria-hidden className={`fixed inset-0 -z-10 transition-colors duration-700 ${STAGE_TINT[stage]}`} />;
+}
 
 function NotJoined() {
   return (
@@ -116,13 +123,12 @@ export function PlayerScreen() {
   if (status === "not_joined") return <NotJoined />;
   if (status === "ended") return <GameEnded view={view} />;
   if (status === "loading" || !view) {
-    return (
-      <DiamondLoader label="Finding your game…" className="py-16 text-ink-600" />
-    );
+    return <PlayerLoading />;
   }
 
   return (
     <div className="grid gap-4">
+      <StageTint stage={view.phase === "lobby" || view.phase === "question" || view.phase === "marking" ? view.phase : "final"} />
       {isReconnecting && <ReconnectingBanner />}
       <p aria-live="polite" className="sr-only">
         {newestId ? `New question: ${view.current.find((question) => question.id === newestId)?.text ?? ""}` : ""}

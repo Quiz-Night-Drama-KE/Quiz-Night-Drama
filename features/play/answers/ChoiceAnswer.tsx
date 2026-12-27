@@ -40,11 +40,15 @@ function Option({ index, option, isChosen, disabled, onToggle, isMulti = false }
       disabled={disabled}
       pressed={isChosen}
       onPressedChange={onToggle}
-      className={cn("gap-3 ps-2", optionTone(index).row, isChosen && "motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-200")}
+      className={cn("min-h-14 gap-3 ps-2 text-lg", optionTone(index).row, isChosen && "motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-200")}
     >
       <OptionTile index={index} />
       <span className="min-w-0 flex-1 wrap-break-word">{option}</span>
-      {isMulti ? <TickBox isTicked={isChosen} /> : isChosen && <CheckIcon aria-hidden className="size-6" />}
+      {isMulti ? <TickBox isTicked={isChosen} /> : isChosen && (
+        <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full border-2 border-ink-900 bg-white text-ink-900">
+          <CheckIcon className="size-5" />
+        </span>
+      )}
     </Toggle>
   );
 }
@@ -53,7 +57,7 @@ function Option({ index, option, isChosen, disabled, onToggle, isMulti = false }
 export function ButtonAnswer({ question, onSave, disabled = false }: Readonly<AnswerProps>) {
   const [chosen, setChosen] = useState<string | null>(null);
   return (
-    <div className="grid gap-2">
+    <div className="grid gap-3">
       {(question.options ?? []).map((option, index) => (
         <Option key={option} index={index} option={option} isChosen={chosen === option} disabled={disabled} onToggle={() => setChosen(option)} />
       ))}
@@ -66,8 +70,8 @@ export function ButtonAnswer({ question, onSave, disabled = false }: Readonly<An
 export function CheckboxAnswer({ question, onSave, disabled = false }: Readonly<AnswerProps>) {
   const [chosen, setChosen] = useState<string[]>([]);
   return (
-    <div className="grid gap-2">
-      <p className="text-sm text-ink-900">Tick every answer that’s right.</p>
+    <div className="grid gap-3">
+      <p className="text-center text-sm font-bold text-ink-900">Tick every answer that’s right.</p>
       {(question.options ?? []).map((option, index) => {
         const isChosen = chosen.includes(option);
         return (

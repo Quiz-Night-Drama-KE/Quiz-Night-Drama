@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { AnswerDrumroll } from "@/features/live/venueQuestion/AnswerDrumroll";
+import { useAnswerReveal } from "@/features/live/venueQuestion/useAnswerReveal";
+import { cn } from "@/lib/utils";
 import type { CurrentQuestion, PlayerView } from "@/lib/live/playerView";
 import { submitAnswer } from "../actions";
 import { CheckinCard } from "./CheckinCard";
@@ -25,6 +28,8 @@ function OpenQuestions({ view, newestId, refresh }: Readonly<Props>) {
   };
   const question = view.current.at(-1);
   const result = question && view.result?.questionId === question.id ? view.result : null;
+  // The same drumroll as the venue screen before the answer shows, so phones never give it away early.
+  const reveal = useAnswerReveal(question?.id ?? null, !!result || view.leaderboardShown);
   return (
     <div className="grid gap-3">
       <div className="grid gap-1.5">
@@ -44,18 +49,26 @@ function OpenQuestions({ view, newestId, refresh }: Readonly<Props>) {
             aria-valuemax={view.round.questionCount}
             aria-valuenow={question.number}
             aria-valuetext={`Question ${question.number} of ${view.round.questionCount}`}
-            className="h-1.5 overflow-hidden rounded-full bg-ink-100"
+            className="flex gap-1"
           >
-            <div
-              className="h-full rounded-full bg-indigo-700 transition-[width] duration-300"
-              style={{ width: `${(question.number / view.round.questionCount) * 100}%` }}
-            />
+            {/* One segment per question: done in ink, this one in magenta, the rest to come. */}
+            {Array.from({ length: view.round.questionCount }, (_, index) => (
+              <span
+                key={index}
+                className={cn(
+                  "h-1.5 flex-1 rounded-full transition-colors duration-300",
+                  index + 1 < (question.number ?? 0) ? "bg-ink-900" : index + 1 === question.number ? "bg-magenta-700" : "bg-ink-900/15",
+                )}
+              />
+            ))}
           </div>
         )}
       </div>
       {/* Once the answer is shown: how the team did. Otherwise only the question being asked, like the venue screen. */}
       {/* The drumroll is the venue screen's moment; phones go straight to right or wrong. */}
-      {result ? (
+      {reveal === "revealing" ? (
+        <AnswerDrumroll className="justify-center justify-self-stretch px-4 py-5 text-[1.6rem]" />
+      ) : result ? (
         <ResultCard result={result} myAnswer={question ? answerText(question) : null} />
       ) : question && view.leaderboardShown ? (
         <QuestionClosed team={view.team} myAnswer={answerText(question)} />
@@ -68,6 +81,7 @@ function OpenQuestions({ view, newestId, refresh }: Readonly<Props>) {
           clock={{ secondsLeft: view.secondsLeft, total: view.questionSeconds }}
           status={statuses[question.id]}
           onSave={(value) => void save(question, value)}
+          team={view.team}
         />
       )}
     </div>

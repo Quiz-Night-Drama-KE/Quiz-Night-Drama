@@ -19,6 +19,8 @@ type Props = {
   clock?: { secondsLeft: number | null; total: number };
   status?: Status;
   onSave: (value: string | string[]) => void;
+  /** The team, whose character confirms the answer. */
+  team: { avatar: number; colour: number };
 };
 
 type Answer = CurrentQuestion["myAnswer"];
@@ -38,7 +40,7 @@ function DoublePoints() {
 }
 
 /** One open question on the phone, with its answer control and save feedback. */
-export function QuestionCard({ question, isNewest, isOpen, clock, status, onSave }: Readonly<Props>) {
+export function QuestionCard({ question, isNewest, isOpen, clock, status, onSave, team }: Readonly<Props>) {
   // Ticks on the phone, so the answer locks the moment the clock shows 0 (the server allows 2s of grace).
   const remaining = useCountdown(clock?.secondsLeft ?? null, question.id);
   // Keep the draft controls mounted while saving; lock only once the server confirms.
@@ -55,27 +57,24 @@ export function QuestionCard({ question, isNewest, isOpen, clock, status, onSave
     <section
       id={`question-${question.id}`}
       aria-label={`Question ${question.number}`}
-      className={cn(stageCard, "grid gap-3 px-4 py-4", isNewest && "motion-safe:animate-in motion-safe:slide-in-from-bottom-4 motion-safe:fade-in-0 motion-safe:duration-500")}
+      className={cn(stageCard, "relative mt-10 grid gap-4 px-4 pt-14 pb-5", isNewest && "motion-safe:animate-in motion-safe:slide-in-from-bottom-4 motion-safe:fade-in-0 motion-safe:duration-500")}
     >
-      {(isNewest || (isOpen && remaining !== null)) && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {isNewest && <Chip variant="button">New question</Chip>}
-          {isOpen && (
-            <CountdownRing
-              remaining={remaining}
-              total={total}
-              size="md"
-              className={cn("ms-auto", isRunningLow && "motion-safe:animate-pulse")}
-            />
-          )}
-        </div>
+      {/* The clock sits on the card's top edge, like a stopwatch on the question. */}
+      {isOpen && (
+        <CountdownRing
+          remaining={remaining}
+          total={total}
+          size="md"
+          className={cn("absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white ring-(length:--outline-width) ring-ink-900", isRunningLow && "motion-safe:animate-pulse")}
+        />
       )}
+      {isNewest && <Chip variant="button" className="absolute top-3 left-3">New question</Chip>}
       {question.isBonus && <DoublePoints />}
-      <p className={cn(display, "text-[1.6rem] wrap-break-word text-ink-900")}>
+      <p className={cn(display, "text-center text-[1.7rem] text-balance wrap-break-word text-ink-900")}>
         {question.number}. {question.text}
       </p>
       {isLockedIn ? (
-        <LockedIn question={question} answer={answer} />
+        <LockedIn question={question} answer={answer} team={team} />
       ) : isOpen && (remaining !== 0 || status?.state === "saving") ? (
         <>
           <AnswerControl question={question} onSave={send} disabled={status?.state === "saving"} />
