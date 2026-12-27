@@ -17,8 +17,11 @@ export function findButtonDraftProblem(draft: QuestionDraft, text: string): stri
 /** Music fields that didn't parse, explained in the host's terms. */
 export function findMusicDraftProblem(draft: QuestionDraft): string {
   if (draft.type !== "music") return "";
-  if (!youTubeIdFrom(draft.musicLink)) return trim(draft.musicLink) ? "That isn’t a YouTube video link. Copy the link from the video’s Share button." : "Paste the YouTube link for the song.";
-  if (parseClipTime(draft.musicStart) === null) return "Set where the clip starts, like 1:23.";
+  // The link is optional: only one that's there has to be a YouTube video, with a start time.
+  if (trim(draft.musicLink)) {
+    if (!youTubeIdFrom(draft.musicLink)) return "That isn’t a YouTube video link. Copy the link from the video’s Share button.";
+    if (parseClipTime(draft.musicStart) === null) return "Set where the clip starts, like 1:23.";
+  }
   if (draft.musicAsk !== "artist" && !trim(draft.song)) return "Add the song title.";
   if (draft.musicAsk !== "song" && !trim(draft.artist)) return "Add the artist.";
   return "";

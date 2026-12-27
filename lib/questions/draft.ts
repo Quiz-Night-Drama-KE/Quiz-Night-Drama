@@ -76,7 +76,7 @@ export function draftFromQuestion(question: Question): QuestionDraft {
     case "music":
       return {
         ...draft,
-        musicLink: youTubeWatchUrl(question.videoId, question.start),
+        musicLink: question.videoId ? youTubeWatchUrl(question.videoId, question.start) : "",
         musicStart: formatClipTime(question.start),
         musicDuration: question.duration,
         musicAsk: musicAsk(question),

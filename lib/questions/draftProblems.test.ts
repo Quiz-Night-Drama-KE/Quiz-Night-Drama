@@ -21,10 +21,14 @@ describe("findButtonDraftProblem", () => {
 describe("findMusicDraftProblem", () => {
   const music = { ...emptyDraft("music"), musicLink: "https://youtu.be/dQw4w9WgXcQ", musicStart: "0:10", musicAsk: "both" as const, song: "Song", artist: "Artist" };
 
-  it("accepts a complete one and tells a missing link from a bad one", () => {
+  it("accepts a complete one, and one with no link (the host plays the song themselves)", () => {
     expect(findMusicDraftProblem(music)).toBe("");
-    expect(findMusicDraftProblem({ ...music, musicLink: " " })).toBe("Paste the YouTube link for the song.");
+    expect(findMusicDraftProblem({ ...music, musicLink: " ", musicStart: "" })).toBe("");
+  });
+
+  it("checks a link only when there is one: a YouTube video, with a start time", () => {
     expect(findMusicDraftProblem({ ...music, musicLink: "https://example.com/x" })).toContain("isn’t a YouTube video link");
+    expect(findMusicDraftProblem({ ...music, musicStart: "soon" })).toBe("Set where the clip starts, like 1:23.");
   });
 
   it("asks only for the parts teams have to name", () => {

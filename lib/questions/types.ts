@@ -24,17 +24,18 @@ export type MusicPart = { answer: string; alts: string[] };
 export type MusicAsk = "song" | "artist" | "both";
 
 /**
- * A YouTube clip the host plays from their own device (the venue screen never shows the video,
- * which would give the answer away). Teams name the song, the artist, or both: 1 point per part.
+ * Teams name the song, the artist, or both: 1 point per part. The host plays the music themselves,
+ * usually from YouTube open on their own device. Optionally the question carries a YouTube clip the
+ * app plays from the host's controls (never on the venue screen or phones, which would give it away).
  */
 export type MusicQuestion = {
   type: "music";
   text: string;
-  /** The YouTube video id, e.g. "dQw4w9WgXcQ". */
-  videoId: string;
-  /** Where the clip starts, in seconds. */
+  /** The YouTube video id, e.g. "dQw4w9WgXcQ"; absent when the host plays the music themselves. */
+  videoId?: string;
+  /** Where the clip starts, in seconds (only with a video). */
   start: number;
-  /** How long the clip plays, in seconds (5 to 10). */
+  /** How long the clip plays, in seconds (5 to 10; only with a video). */
   duration: number;
   song?: MusicPart;
   artist?: MusicPart;

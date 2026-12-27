@@ -36,7 +36,8 @@ export function buildQuestion(draft: QuestionDraft, text: string): Question {
         type: "music",
         // Teams see the standard prompt when the host leaves the question blank.
         text: text || MUSIC_PROMPTS[draft.musicAsk],
-        videoId: youTubeIdFrom(draft.musicLink) ?? "",
+        // Optional: without a link, the host plays the music themselves.
+        ...(youTubeIdFrom(draft.musicLink) ? { videoId: youTubeIdFrom(draft.musicLink) ?? "" } : {}),
         start: parseClipTime(draft.musicStart) ?? 0,
         duration: draft.musicDuration || DEFAULT_CLIP_SECONDS,
         ...(draft.musicAsk !== "artist" ? { song: part(draft.song, draft.songAlts) } : {}),

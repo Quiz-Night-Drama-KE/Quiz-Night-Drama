@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Json } from "@/lib/database.types";
+import { DEFAULT_CLIP_SECONDS } from "./music";
 import { questionSchema } from "./schema";
 import type { Question } from "./types";
 
@@ -33,7 +34,8 @@ export function toQuestionColumns(question: Question): QuestionColumns {
       return {
         ...base,
         answer: {
-          clip: { videoId: question.videoId, start: question.start, duration: question.duration },
+          // No clip when the host plays the music themselves.
+          ...(question.videoId ? { clip: { videoId: question.videoId, start: question.start, duration: question.duration } } : {}),
           ...(question.song ? { song: question.song } : {}),
           ...(question.artist ? { artist: question.artist } : {}),
         },
@@ -65,7 +67,7 @@ export function fromQuestionColumns(columns: { type: string; text: string; body:
         return { type: "typeanswer", text: columns.text, answer: stored.value, alts: stored.alts ?? [] };
       case "music": {
         const clip = (stored.clip ?? {}) as Record<string, unknown>;
-        return { type: "music", text: columns.text, videoId: clip.videoId, start: clip.start, duration: clip.duration, song: stored.song, artist: stored.artist };
+        return { type: "music", text: columns.text, videoId: clip.videoId, start: clip.start ?? 0, duration: clip.duration ?? DEFAULT_CLIP_SECONDS, song: stored.song, artist: stored.artist };
       }
       default:
         return null;

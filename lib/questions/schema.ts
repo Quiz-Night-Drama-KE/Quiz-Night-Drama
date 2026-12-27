@@ -29,7 +29,7 @@ export const questionSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("music"),
     text,
-    videoId: z.string().regex(YOUTUBE_ID),
+    videoId: z.string().regex(YOUTUBE_ID).optional(),
     start: z.number().int().min(0).max(24 * 60 * 60),
     duration: z.number().int().min(MUSIC_CLIP_SECONDS.min).max(MUSIC_CLIP_SECONDS.max),
     song: musicPart.optional(),
