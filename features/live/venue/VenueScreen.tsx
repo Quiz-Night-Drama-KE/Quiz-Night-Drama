@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Wordmark } from "@/components/brand/Wordmark";
-import { MoonIcon, SunIcon, Volume2Icon, VolumeXIcon } from "@/components/icons";
+// Lights down is switched off for now: bring MoonIcon and SunIcon back with it.
+import { Volume2Icon, VolumeXIcon } from "@/components/icons";
 import { Toggle } from "@/components/ui/inputs/toggle";
 import { ScreenContent } from "./ScreenContent";
 import { useGameEvents } from "../useGameEvents";
@@ -10,12 +11,14 @@ import { useVenueSound } from "../sound/useVenueSound";
 import type { VenueView } from "../venueView/venue";
 import { formatPin } from "@/lib/format/pin";
 
-const LIGHTS_DOWN_KEY = "tn-lights-down";
+// Lights down (the dark theme) is switched off for now. To bring it back, restore the commented code below.
+// const LIGHTS_DOWN_KEY = "tn-lights-down";
 
 /** What everyone in the venue sees on the TV: readable across a room, one thing at a time. */
 export function VenueScreen() {
   const [view, setView] = useState<VenueView | null | undefined>(undefined);
-  const [isLightsDown, setIsLightsDown] = useState(false);
+  // const [isLightsDown, setIsLightsDown] = useState(false);
+  const isLightsDown = false;
 
   const load = useCallback(async () => {
     const response = await fetch("/api/live/screen", { cache: "no-store" });
@@ -26,11 +29,11 @@ export function VenueScreen() {
     // The screen follows a game the host runs elsewhere, so it fetches on mount and on every change.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
-    try {
-      setIsLightsDown(localStorage.getItem(LIGHTS_DOWN_KEY) === "1");
-    } catch {
-      // Storage can be unavailable; the light theme is the default anyway.
-    }
+    // try {
+    //   setIsLightsDown(localStorage.getItem(LIGHTS_DOWN_KEY) === "1");
+    // } catch {
+    //   // Storage can be unavailable; the light theme is the default anyway.
+    // }
   }, [load]);
   const { isSoundOn, toggleSound } = useVenueSound(view);
   // Team activity reloads too: answers and the fastest teams show as they come in.
@@ -45,15 +48,15 @@ export function VenueScreen() {
     return () => clearTimeout(timer);
   }, [secondsLeft, hasAnswer, load]);
 
-  const toggleLights = () => {
-    const next = !isLightsDown;
-    setIsLightsDown(next);
-    try {
-      localStorage.setItem(LIGHTS_DOWN_KEY, next ? "1" : "0");
-    } catch {
-      // Not remembered, but still switched for this session.
-    }
-  };
+  // const toggleLights = () => {
+  //   const next = !isLightsDown;
+  //   setIsLightsDown(next);
+  //   try {
+  //     localStorage.setItem(LIGHTS_DOWN_KEY, next ? "1" : "0");
+  //   } catch {
+  //     // Not remembered, but still switched for this session.
+  //   }
+  // };
 
   const showLateJoin =
     view && (view.phase === "question" || view.phase === "marking");
@@ -82,6 +85,7 @@ export function VenueScreen() {
           {isSoundOn ? <Volume2Icon aria-hidden className="size-4" /> : <VolumeXIcon aria-hidden className="size-4" />}
           <span className="max-[520px]:sr-only">{isSoundOn ? "Sound off" : "Sound on"}</span>
         </Toggle>
+        {/* Lights down is switched off for now.
         <Toggle
           pressed={isLightsDown}
           onPressedChange={toggleLights}
@@ -98,6 +102,7 @@ export function VenueScreen() {
             {isLightsDown ? "Lights up" : "Lights down"}
           </span>
         </Toggle>
+        */}
       </header>
 
       <main
@@ -112,7 +117,7 @@ export function VenueScreen() {
           Joining late? Go to{" "}
           <b className="text-(--color-screen-fg)">{view.joinAddress}</b> and
           enter{" "}
-          <b className="rounded-pill bg-pink-500 px-3 py-0.5 font-display tracking-[0.06em] text-indigo-700 tabular-nums">
+          <b className="rounded-pill bg-pink-500 px-3 py-0.5 font-display tracking-[0.06em] text-ink-900 tabular-nums">
             {formatPin(view.pin)}
           </b>
         </footer>

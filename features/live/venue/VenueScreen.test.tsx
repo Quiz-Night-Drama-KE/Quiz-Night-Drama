@@ -30,7 +30,8 @@ describe("VenueScreen sound toggle", () => {
     });
     expect(engine.unlock).toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Sound off" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Lights down" })).toBeInTheDocument();
+    // Lights down (the dark theme) is switched off for now.
+    expect(screen.queryByRole("button", { name: "Lights down" })).not.toBeInTheDocument();
   });
 
   it("shows off after a reload even if sound was remembered on, until a tap unlocks it", async () => {
