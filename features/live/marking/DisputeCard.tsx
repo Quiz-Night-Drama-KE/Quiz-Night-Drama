@@ -25,6 +25,8 @@ type DisputeCardProps = {
   question: Question | undefined;
   theirAnswer: string;
   onSettle: RunAction;
+  /** Called with true once the card has slid away, and with false if settling failed and it should come back. */
+  onSettled?: (isSettled: boolean) => void;
 };
 
 function DisputeStatusChip({ status }: Readonly<{ status: GameDispute["status"] }>) {
@@ -34,10 +36,10 @@ function DisputeStatusChip({ status }: Readonly<{ status: GameDispute["status"] 
 }
 
 /** One flagged mark: the team, their answer beside the right one, their note, and the host's reply and decision. */
-export function DisputeCard({ dispute, team, where, question, theirAnswer, onSettle }: Readonly<DisputeCardProps>) {
+export function DisputeCard({ dispute, team, where, question, theirAnswer, onSettle, onSettled }: Readonly<DisputeCardProps>) {
   const [reply, setReply] = useState("");
   const [acceptInFuture, setAcceptInFuture] = useState(false);
-  // Once settled, the card slides out of view straight away; the server's refresh then drops it.
+  // Once settled, the card slides out straight away and is dropped when the slide ends, without waiting for the server.
   const [isLeaving, setIsLeaving] = useState(false);
   const isOpen = dispute.status === "open";
   useUnsavedChanges(isOpen && !isLeaving && (reply.trim() !== "" || acceptInFuture));
@@ -45,13 +47,19 @@ export function DisputeCard({ dispute, team, where, question, theirAnswer, onSet
     onSettle(async () => {
       setIsLeaving(true);
       const result = await settleDispute(dispute.id, outcome, reply, outcome === "awarded" && acceptInFuture);
-      if (result.error) setIsLeaving(false);
+      if (result.error) {
+        setIsLeaving(false);
+        onSettled?.(false);
+      }
       return result;
     });
   return (
     <article
       aria-label={`${team.name}’s flag`}
       aria-busy={isLeaving}
+      onAnimationEnd={(event) => {
+        if (isLeaving && event.target === event.currentTarget) onSettled?.(true);
+      }}
       className={cn(
         "grid gap-3 rounded-lg border bg-white p-4",
         isOpen ? "border-warning/40 shadow-[inset_4px_0_0_var(--color-warning)]" : "border-ink-200",
@@ -103,10 +111,10 @@ export function DisputeCard({ dispute, team, where, question, theirAnswer, onSet
             />
             <div className="flex gap-2">
               <Button variant="outline" size="sm" disabled={isLeaving} onClick={() => settle("kept")}>
-                Keep the mark
+                Deny mark
               </Button>
               <Button size="sm" disabled={isLeaving} onClick={() => settle("awarded")}>
-                Award the point
+                Award mark
               </Button>
             </div>
           </div>

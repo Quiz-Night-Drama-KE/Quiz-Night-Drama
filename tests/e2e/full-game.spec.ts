@@ -205,8 +205,8 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
     await host.getByRole("button", { name: "Start the break" }).click();
     await expect(host.getByRole("heading", { name: "The break" })).toBeVisible();
     await host.getByLabel("Reply to Cheetahs (optional)").fill("Fair, have it");
-    await host.getByRole("button", { name: "Award the point" }).click();
-    await expect(host.getByRole("button", { name: "Award the point" })).toHaveCount(0);
+    await host.getByRole("button", { name: "Award mark" }).click();
+    await expect(host.getByRole("button", { name: "Award mark" })).toHaveCount(0);
   });
 
   await test.step("final scores, then revealing the winner ends the quiz", async () => {

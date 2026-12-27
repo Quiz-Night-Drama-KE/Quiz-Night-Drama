@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Chip } from "@/components/ui/feedback/badge";
 import { ChevronDownIcon, FlagIcon } from "@/components/icons";
 import { DisputeCard } from "./DisputeCard";
@@ -21,7 +22,16 @@ type DisputesProps = {
  * mid-game they fold into one quiet line, so the host keeps their eyes on the next question.
  */
 export function Disputes({ game, disputes, teamName, answerOf, onSettle }: Readonly<DisputesProps>) {
-  const openDisputes = disputes.filter((dispute) => dispute.status === "open");
+  // Flags the host has just settled leave at once; the server's refresh catches up behind them.
+  const [settledIds, setSettledIds] = useState<ReadonlySet<string>>(new Set());
+  const markSettled = (disputeId: string, isSettled: boolean) =>
+    setSettledIds((current) => {
+      const next = new Set(current);
+      if (isSettled) next.add(disputeId);
+      else next.delete(disputeId);
+      return next;
+    });
+  const openDisputes = disputes.filter((dispute) => dispute.status === "open" && !settledIds.has(dispute.id));
   const open = openDisputes.length;
   const isBreak = game.phase === "final";
   const questionOf = (questionId: string) => game.rounds.flatMap((round) => round.questions).find((item) => item.id === questionId)?.question;
@@ -43,6 +53,7 @@ export function Disputes({ game, disputes, teamName, answerOf, onSettle }: Reado
       question={questionOf(dispute.questionId)}
       theirAnswer={answerText(answerOf(dispute.teamId, dispute.questionId)?.payload)}
       onSettle={onSettle}
+      onSettled={(isSettled) => markSettled(dispute.id, isSettled)}
     />
   ));
 

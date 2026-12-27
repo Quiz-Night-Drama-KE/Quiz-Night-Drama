@@ -229,7 +229,7 @@ describe("HostControls", () => {
     expect(screen.getByText("Settle 1 flagged mark below to unlock the final scores.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Reveal winner" })).toBeDisabled();
     await userEvent.type(screen.getByLabelText("Reply to Cheetahs (optional)"), "Fair point");
-    await userEvent.click(screen.getByRole("button", { name: "Award the point" }));
+    await userEvent.click(screen.getByRole("button", { name: "Award mark" }));
     await waitFor(() => expect(actions.settleDispute).toHaveBeenCalledWith("d1", "awarded", "Fair point", false));
   });
 
@@ -244,9 +244,9 @@ describe("HostControls", () => {
       standings: [{ teamId: "a", name: "Brainiacs", score: 2, timeMs: 0, rank: 1 }],
     };
     const { rerender } = render(<HostControls game={game} joinUrl="" />);
-    await userEvent.click(screen.getByRole("button", { name: "Keep the mark" }));
+    await userEvent.click(screen.getByRole("button", { name: "Deny mark" }));
     // Leaving: the card can't be settled twice.
-    await waitFor(() => expect(screen.getByRole("button", { name: "Award the point" })).toBeDisabled());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Award mark" })).toBeDisabled());
     rerender(<HostControls game={{ ...game, disputes: [{ ...game.disputes[0], status: "kept" }] }} joinUrl="" />);
     expect(screen.queryByText("Tana is longest in Kenya")).not.toBeInTheDocument();
     expect(screen.queryByText("Flagged marks")).not.toBeInTheDocument();
