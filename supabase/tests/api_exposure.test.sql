@@ -9,7 +9,7 @@
 -- "Success. No rows returned" = every check passed; any failure raises an error naming it.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(18);
+select plan(19);
 
 -- An organization with a running game, a question, a team and an answer, so every
 -- "sees nothing" check below has real rows it could have leaked.
@@ -178,6 +178,10 @@ select ok(
   exists (select 1 from pg_policies where schemaname = 'realtime' and tablename = 'messages'
           and qual like '%realtime_checks.can_listen_to_game%'),
   'The realtime policy still uses the listen check');
+
+select ok(
+  to_regprocedure('public.reorder_questions(uuid, uuid[])') is null,
+  'The unused reorder_questions function is gone from the API');
 
 select * from finish();
 rollback;

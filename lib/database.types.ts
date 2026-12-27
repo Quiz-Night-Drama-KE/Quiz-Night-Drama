@@ -909,10 +909,6 @@ export type Database = {
       host_team_code: { Args: { target_team_id: string }; Returns: string }
       player_checkin: { Args: { team_token: string }; Returns: Json }
       player_game_data: { Args: { team_token: string }; Returns: Json }
-      reorder_questions: {
-        Args: { ordered_question_ids: string[]; target_round_id: string }
-        Returns: undefined
-      }
       delete_organization: {
         Args: { confirm_name: string; target_org_id: string }
         Returns: boolean
