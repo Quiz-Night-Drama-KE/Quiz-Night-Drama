@@ -23,9 +23,9 @@ describe("QuestionScreen", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Nairobi");
   });
 
-  it("says time's up but keeps the answer back until the host reveals it", () => {
+  it("keeps the answer back when time is up, until the host reveals it", () => {
     render(<QuestionScreen view={{ ...view, secondsLeft: 0 }} question={question} />);
-    expect(screen.getByText("Time’s up! The answer is coming…")).toBeInTheDocument();
+    expect(screen.queryByText(/Time’s up! The answer is coming/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Drumroll/)).not.toBeInTheDocument();
   });
 

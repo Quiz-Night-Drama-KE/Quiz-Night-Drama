@@ -26,7 +26,10 @@ function useAfter(ms: number | null): boolean {
  * every place revealed so far. After the winner, and a pause to cheer, the full final rankings.
  */
 function RevealStep({ latest, revealed, rankings }: Readonly<{ latest: PodiumPlace; revealed: PodiumPlace[]; rankings: VenueView["rankings"] }>) {
-  const isRevealed = useAfter(DRUM_ROLL_MS[latest.place]);
+  const rollMs = DRUM_ROLL_MS[latest.place];
+  const isRollOver = useAfter(rollMs || null);
+  // Runners-up have no drum roll: they show straight away.
+  const isRevealed = rollMs === 0 || isRollOver;
   const hasRankings = latest.place === 1 && rankings !== null && rankings.rows.length > 0;
   const showRankings = useAfter(hasRankings ? DRUM_ROLL_MS[1] + RANKINGS_DELAY_MS : null);
   if (showRankings && rankings) return <FinalRankings rankings={rankings} />;

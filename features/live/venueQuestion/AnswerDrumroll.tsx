@@ -3,14 +3,17 @@ import { cn } from "@/lib/utils";
 
 const DOT_DELAYS = ["0ms", "150ms", "300ms"];
 
-/** The venue screen's playful wait between a question closing and its answer: "Drumroll, please…" with bouncing dots. */
+/**
+ * The playful wait between the host revealing an answer and it appearing: "Drumroll, please…" with bouncing dots.
+ * The venue screen and the phones both play it, so everyone sees the answer at the same moment.
+ */
 export function AnswerDrumroll({ className }: Readonly<{ className?: string }>) {
   return (
     <div
       role="status"
       className={cn(
-        "flex items-center gap-[0.6em] justify-self-start rounded-lg bg-butter-400 font-display font-extrabold text-indigo-800 motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:fade-in-0",
-        "px-[clamp(1rem,min(2vw,3.2vh),1.8rem)] py-[clamp(0.7rem,1.5vh,1.2rem)] text-[clamp(1.4rem,min(3vw,4.8vh),2.8rem)] shadow-[0_0_0_4px_var(--color-screen-bg),0_0_0_7px_var(--butter-400)]",
+        "flex items-center gap-[0.6em] justify-self-start rounded-2xl border-(length:--outline-width) border-ink-900 bg-butter-200 font-display font-extrabold text-ink-900 motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:fade-in-0",
+        "px-[clamp(1rem,min(2vw,3.2vh),1.8rem)] py-[clamp(0.7rem,1.5vh,1.2rem)] text-[clamp(1.4rem,min(3vw,4.8vh),2.8rem)] shadow-[0_6px_0_var(--ink-900)]",
         className,
       )}
     >

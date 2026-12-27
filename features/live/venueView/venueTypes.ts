@@ -35,6 +35,9 @@ export type VenueTeam = { name: string; avatar: number; colour: number };
 /** One of the first teams to answer the open question. Only who, in order: no time or score. */
 export type VenueFastTeam = VenueTeam;
 
+/** A podium place on the venue screen, with each team's mascot. */
+export type VenuePodiumPlace = PodiumPlace & { mascots?: VenueTeam[] };
+
 /** One team on the final rankings board: its overall rank, a score per round (in round order) and the total. */
 export type VenueRankingRow = { name: string; rank: number; roundScores: number[]; total: number };
 
@@ -65,14 +68,14 @@ export type VenueView = {
   /** The round just marked: per team and question, only right or wrong, never the answers. */
   roundResults: RoundResults | null;
   /** During the break: the podium place the host has revealed, or null for the break screen. */
-  reveal: PodiumPlace | null;
+  reveal: VenuePodiumPlace | null;
   /** Every podium place revealed so far, from the 2nd runner-up up to the latest (the last one is `reveal`). */
-  revealed: PodiumPlace[];
+  revealed: VenuePodiumPlace[];
   /** Once the winner is revealed: every team's score per round and in total, for the final rankings board. */
   rankings: VenueRankings | null;
   openDisputes: number;
   /** After a question's time is up and the host shows it: the leaderboard, or null. */
-  /** While a question is open: the first 3 teams to lock in, fastest first (never whether they're right). */
+  /** Until the answer is revealed: the first teams to lock in, fastest first (never whether they're right). */
   fastest: VenueFastTeam[];
   /** Between rounds: the "How's it going?" check-in and how many teams picked each answer. */
   checkin: CheckinTally | null;

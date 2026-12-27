@@ -49,38 +49,33 @@ describe("the venue screen at the end of the night", () => {
   const second = { place: 2 as const, label: "1st runner-up", teams: ["Cheetahs", "Dolphins"], score: 7 };
   const winner = { place: 1 as const, label: "Winner", teams: ["Brainiacs"], score: 12 };
 
-  it("reveals a podium place after a drum roll, tied teams together", () => {
-    vi.useFakeTimers();
+  it("reveals a runner-up straight away, with no drum roll, tied teams together", () => {
     render(<ScreenContent view={{ ...view, reveal: second, revealed: [second] }} />);
-    expect(screen.getByText("Drum roll…")).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Cheetahs & Dolphins" })).not.toBeInTheDocument();
-    act(() => vi.advanceTimersByTime(DRUM_ROLL_MS[2]));
+    expect(screen.queryByText("Drum roll…")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Cheetahs & Dolphins" })).toBeInTheDocument();
     expect(screen.getByText("1st runner-up")).toBeInTheDocument();
     expect(screen.getByText("7 points, tied")).toBeInTheDocument();
   });
 
-  it("builds up longer for each place, the winner longest", () => {
-    expect(DRUM_ROLL_MS[3]).toBeLessThan(DRUM_ROLL_MS[2]);
-    expect(DRUM_ROLL_MS[2]).toBeLessThan(DRUM_ROLL_MS[1]);
+  it("saves the drum roll for the winner", () => {
+    expect(DRUM_ROLL_MS[3]).toBe(0);
+    expect(DRUM_ROLL_MS[2]).toBe(0);
     vi.useFakeTimers();
     render(<ScreenContent view={{ ...view, reveal: winner, revealed: [third, second, winner] }} />);
-    // The 2nd runner-up's roll would be over by now; the winner's is still building.
-    act(() => vi.advanceTimersByTime(DRUM_ROLL_MS[2]));
     expect(screen.getByText("Drum roll…")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Brainiacs" })).not.toBeInTheDocument();
-    act(() => vi.advanceTimersByTime(DRUM_ROLL_MS[1] - DRUM_ROLL_MS[2]));
+    act(() => vi.advanceTimersByTime(DRUM_ROLL_MS[1]));
     expect(screen.getByRole("heading", { name: "Brainiacs" })).toBeInTheDocument();
   });
 
-  it("keeps earlier places on their podium steps while the next drum roll plays", () => {
+  it("keeps earlier places on their podium steps while the winner's drum roll plays", () => {
     vi.useFakeTimers();
-    render(<ScreenContent view={{ ...view, reveal: second, revealed: [third, second] }} />);
+    render(<ScreenContent view={{ ...view, reveal: winner, revealed: [third, second, winner] }} />);
     expect(within(screen.getByTestId("podium-step-3")).getByText("Dolphins")).toBeInTheDocument();
-    expect(within(screen.getByTestId("podium-step-2")).queryByText("Cheetahs & Dolphins")).not.toBeInTheDocument();
-    expect(within(screen.getByTestId("podium-step-1")).queryByText(/\w{2,}/)).not.toBeInTheDocument();
-    act(() => vi.advanceTimersByTime(DRUM_ROLL_MS[2]));
     expect(within(screen.getByTestId("podium-step-2")).getByText("Cheetahs & Dolphins")).toBeInTheDocument();
+    expect(within(screen.getByTestId("podium-step-1")).queryByText("Brainiacs")).not.toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(DRUM_ROLL_MS[1]));
+    expect(within(screen.getByTestId("podium-step-1")).getByText("Brainiacs")).toBeInTheDocument();
     expect(within(screen.getByTestId("podium-step-3")).getByText("Dolphins")).toBeInTheDocument();
   });
 

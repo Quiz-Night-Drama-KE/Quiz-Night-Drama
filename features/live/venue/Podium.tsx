@@ -1,4 +1,6 @@
 import { TrophyTileIcon } from "@/components/icons";
+import { TeamAvatar } from "@/components/brand/TeamAvatar";
+import type { VenuePodiumPlace } from "../venueView/venueTypes";
 import type { PodiumPlace } from "@/lib/live/scoring";
 import { cn } from "@/lib/utils";
 
@@ -18,7 +20,7 @@ export function Podium({
   pending = null,
   isEntering = true,
   className,
-}: Readonly<{ revealed?: PodiumPlace[]; pending?: PodiumPlace["place"] | null; isEntering?: boolean; className?: string }>) {
+}: Readonly<{ revealed?: VenuePodiumPlace[]; pending?: PodiumPlace["place"] | null; isEntering?: boolean; className?: string }>) {
   const isEmpty = revealed.length === 0 && pending === null;
   return (
     <div className={cn("grid w-[clamp(280px,min(56vw,80vh),760px)] grid-cols-3 items-end gap-[clamp(0.5rem,1.2vw,1rem)]", className)}>
@@ -30,6 +32,13 @@ export function Podium({
             {isEmpty && step.place === 1 && (
               <TrophyTileIcon aria-hidden className="size-[clamp(2.75rem,min(5.5vw,8.8vh),4.75rem)] text-pink-500" />
             )}
+            {place?.mascots?.length ? (
+              <div aria-hidden className="flex justify-center -space-x-[0.6em] text-[clamp(1.75rem,min(4vw,5.5vh),4rem)] motion-safe:animate-in motion-safe:zoom-in-75 motion-safe:fade-in-0 motion-safe:duration-500">
+                {place.mascots.map((team) => (
+                  <TeamAvatar key={team.name} avatar={team.avatar} colour={team.colour} className="size-[1em] rounded-full border-2 border-ink-900" />
+                ))}
+              </div>
+            ) : null}
             {place && (
               <p className="line-clamp-2 text-center font-display text-[clamp(0.95rem,min(1.6vw,2.6vh),1.5rem)] leading-tight font-extrabold text-balance motion-safe:animate-in motion-safe:zoom-in-75 motion-safe:fade-in-0 motion-safe:duration-500">
                 {place.teams.join(" & ")}

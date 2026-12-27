@@ -84,8 +84,8 @@ describe("fastestTeams", () => {
     expect(Object.keys(teams[0]).sort()).toEqual(["avatar", "colour", "name"]);
   });
 
-  it("goes once time is up or the answer is showing", () => {
-    expect(fastestTeams(game({ secondsLeft: 0 }))).toEqual([]);
+  it("stays up once time is up, and goes when the answer is showing", () => {
+    expect(fastestTeams(game({ secondsLeft: 0 })).map((team) => team.name)).toEqual(["Team b", "Team c", "Team a", "Team d"]);
     expect(fastestTeams(game({ leaderboardShown: true }))).toEqual([]);
   });
 });
@@ -127,6 +127,11 @@ describe("revealedPlace", () => {
 
   it("keeps the winner on screen after revealing them ends the quiz", () => {
     expect(revealedPlace(ended, 0)).toMatchObject({ place: 1, teams: ["Brainiacs"] });
+  });
+
+  it("brings each team's mascot, so the screen can show who won", () => {
+    const withTeams = { ...ended, teams: [{ id: "a", name: "Brainiacs", avatar: 4, colour: 2 }] } as unknown as HostGame;
+    expect(revealedPlace(withTeams, 0)?.mascots).toEqual([{ name: "Brainiacs", avatar: 4, colour: 2 }]);
   });
 
   it("shows nothing for a night that ended without a reveal", () => {
