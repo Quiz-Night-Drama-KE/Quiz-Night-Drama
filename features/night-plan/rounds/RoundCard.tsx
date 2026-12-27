@@ -26,6 +26,9 @@ type RoundCardProps = {
   onAddQuestion: () => void;
   onEditQuestion: (item: PlannedQuestion) => void;
   otherTopics?: string[];
+  /** Whether this round's questions are the ones open (one round at a time). */
+  isQuestionsOpen?: boolean;
+  onQuestionsOpenChange?: (isOpen: boolean) => void;
 };
 
 /** One round: progress towards its planned count, picking from the database first (AI fills the gaps), add question and its question list. */
@@ -41,13 +44,14 @@ export function RoundCard({
   onAddQuestion,
   onEditQuestion,
   otherTopics = [],
+  isQuestionsOpen = false,
+  onQuestionsOpenChange = () => undefined,
 }: Readonly<RoundCardProps>) {
   const have = round.questions.length;
   const left = Math.max(0, round.plannedCount - have);
-  const justFilled = aiMessage?.roundId === round.id && !aiMessage.isError;
   const toReview = round.questions.filter((item) => item.status === "pending").length;
   return (
-    <div className="rounded-md border border-ink-200 bg-white">
+    <div className="rounded-xl surface-ink">
       {/* On phones the buttons drop to their own row, so the topic and count keep the full width. */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 pr-4 pl-2">
         {roundHandle}
@@ -111,14 +115,7 @@ export function RoundCard({
         </div>
       )}
       {have > 0 && (
-        // Opens itself once AI has added questions, so they're right there to check.
-        <RoundQuestions
-          key={justFilled ? "filled" : "list"}
-          nightId={nightId}
-          round={round}
-          onEdit={onEditQuestion}
-          defaultOpen={justFilled}
-        />
+        <RoundQuestions nightId={nightId} round={round} onEdit={onEditQuestion} isOpen={isQuestionsOpen} onOpenChange={onQuestionsOpenChange} />
       )}
     </div>
   );

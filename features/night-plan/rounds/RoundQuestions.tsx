@@ -14,21 +14,24 @@ type RoundQuestionsProps = {
   nightId: string;
   round: PlannedRound;
   onEdit: (item: PlannedQuestion) => void;
-  /** Open on arrival, e.g. right after AI added questions, so they're in view. */
-  defaultOpen?: boolean;
+  /** Whether this round's list is the one open: the night plan opens one round's questions at a time. */
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
 };
 
-/** A round's questions, collapsed by default, in the order they'll be asked. */
+/** A round's questions, collapsed until the host opens them, in the order they'll be asked. */
 export function RoundQuestions({
   nightId,
   round,
   onEdit,
-  defaultOpen = false,
+  isOpen,
+  onOpenChange,
 }: Readonly<RoundQuestionsProps>) {
   const have = round.questions.length;
   return (
     <Collapsible
-      defaultOpen={defaultOpen}
+      open={isOpen}
+      onOpenChange={onOpenChange}
       className="group border-t border-ink-200"
     >
       <CollapsibleTrigger className="flex w-full cursor-pointer items-center gap-1.5 px-4 py-2.5 text-[0.9rem] font-bold text-indigo-700 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-focus-ring)">

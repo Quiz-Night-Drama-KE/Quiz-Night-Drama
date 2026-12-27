@@ -33,6 +33,8 @@ export function RoundsSection({
   const router = useRouter();
   const [aiMessage, setAiMessage] = useState<AiFillMessage | null>(null);
 
+  // One round's questions open at a time: opening another closes the last.
+  const [openQuestionsRoundId, setOpenQuestionsRoundId] = useState<string | null>(null);
   // "With AI" first asks what AI should know; writing starts from the dialog.
   const [askingRound, setAskingRound] = useState<PlannedRound | null>(null);
   const fillWithAi = async (round: PlannedRound, notes: string) => {
@@ -47,6 +49,8 @@ export function RoundsSection({
     if (result.error) {
       setAiMessage({ roundId: round.id, text: result.error, isError: true });
     } else {
+      // Open the round AI just filled, so its new questions are right there to check.
+      setOpenQuestionsRoundId(round.id);
       setAiMessage({
         roundId: round.id,
         text: `AI added ${plural(result.added ?? 0, "question")} to this round. Check them in the review window: each needs your approval before the night can go live.`,
@@ -86,6 +90,8 @@ export function RoundsSection({
               aiMessage={aiMessage}
               aiNote={aiNote}
               otherTopics={rounds.filter((other) => other.id !== round.id).map((other) => other.topic)}
+              isQuestionsOpen={openQuestionsRoundId === round.id}
+              onQuestionsOpenChange={(isOpen) => setOpenQuestionsRoundId(isOpen ? round.id : null)}
               onFillWithAi={() => setAskingRound(round)}
               onAddQuestion={() => setEditorTarget(targetFor(round))}
               onEditQuestion={({ id, question }) =>

@@ -10,7 +10,7 @@ vi.mock("@/features/question-bank/picker/BankDialog", () => ({
   BankDialog: ({ renderTrigger }: { renderTrigger: (open: () => void) => React.ReactNode }) => renderTrigger(openLibrary),
 }));
 vi.mock("./RoundQuestions", () => ({
-  RoundQuestions: ({ defaultOpen }: { defaultOpen?: boolean }) => <p>Question list {defaultOpen ? "open" : "closed"}</p>,
+  RoundQuestions: ({ isOpen }: { isOpen: boolean }) => <p>Question list {isOpen ? "open" : "closed"}</p>,
 }));
 
 const round = { id: "r1", topic: "Sport", plannedCount: 10, questions: [] } as unknown as PlannedRound;
@@ -66,9 +66,9 @@ describe("RoundCard", () => {
     expect(screen.queryByRole("button", { name: "Add questions" })).not.toBeInTheDocument();
   });
 
-  it("opens the round's list after AI fills it, without an extra message", () => {
+  it("shows the round's list when it's the open one, without an extra message after AI fills it", () => {
     const withQuestions = { ...round, questions: [{ id: "q1", status: "pending" }, { id: "q2", status: "pending" }] } as unknown as PlannedRound;
-    renderCard({ round: withQuestions, aiMessage: { roundId: "r1", text: "AI added 2 questions to this round.", isError: false } });
+    renderCard({ round: withQuestions, isQuestionsOpen: true, aiMessage: { roundId: "r1", text: "AI added 2 questions to this round.", isError: false } });
     expect(screen.queryByText("AI added 2 questions to this round.")).not.toBeInTheDocument();
     expect(screen.getByText("Question list open")).toBeInTheDocument();
   });
