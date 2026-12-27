@@ -176,6 +176,9 @@ describe("PlayerScreen", () => {
     expect(screen.getByText("Round 1: Music")).toBeInTheDocument();
 
     const round = screen.getByText("Round 1: Music").closest("details")!;
+    // A chevron shows the round opens; the shared name lets the browser keep one round open at a time.
+    expect(round.querySelector("summary svg")).toBeInTheDocument();
+    expect(round).toHaveAttribute("name", "final-results-round");
     await userEvent.click(screen.getByText("Round 1: Music"));
     const riverQuestion = within(round).getByText("Longest river?").closest("li")!;
     expect(within(riverQuestion).getByText("Your answer")).toBeVisible();
@@ -324,6 +327,15 @@ describe("PlayerScreen", () => {
     await userEvent.click(screen.getByRole("button", { name: "Send flag" }));
     await waitFor(() => expect(flagMark).toHaveBeenCalledWith(latest.id, "Spelling of the band"));
     expect(await screen.findByText("Flag sent. The host will check it.")).toBeInTheDocument();
+  });
+
+  it("offers no flag on a right answer, so a team can't flag full marks by mistake", async () => {
+    const latest = view.current[1];
+    mockState({ ...view, leaderboardShown: true, result: { questionId: latest.id, answered: true, points: 1, maxPoints: 1, answer: "Gidi Gidi Maji Maji", rank: 3, score: 5, teamCount: 8 } });
+    render(<PlayerScreen />);
+    const result = await screen.findByRole("region", { name: "Your result" });
+    expect(result).toHaveTextContent("Right!");
+    expect(within(result).queryByRole("button", { name: "Flag this mark" })).not.toBeInTheDocument();
   });
 
   it("asks how it's going between rounds", async () => {

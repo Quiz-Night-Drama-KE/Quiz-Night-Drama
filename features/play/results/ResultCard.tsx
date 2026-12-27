@@ -94,7 +94,8 @@ export function ResultCard({ result, myAnswer }: Readonly<{ result: PlayerResult
           <dd className="font-bold wrap-break-word"><AnswerText text={result.answer} /></dd>
         </div>
       </dl>
-      {result.answered && (
+      {/* Full marks can't be marked any better, so there is nothing to flag. */}
+      {result.answered && !isRight && (
         <div className="w-full rounded-md bg-white/80 px-2 py-1 text-left">
           <FlagMark questionId={result.questionId} />
         </div>
