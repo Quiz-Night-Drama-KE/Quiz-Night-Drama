@@ -66,7 +66,8 @@ export function LiveGameLinks({ game, layout }: LiveGameLinksProps) {
     </>
   );
   return (
-    <div className="-mx-4 flex basis-[calc(100%+2rem)] items-center gap-3 bg-magenta-700 px-4 min-[860px]:hidden">
+    // min-w-0: as a flex item of the header, the strip would otherwise grow to its whole title and push the page sideways.
+    <div className="-mx-4 flex min-w-0 basis-[calc(100%+2rem)] items-center gap-3 bg-magenta-700 px-4 min-[860px]:hidden">
       {isHere ? (
         <>
           <p className={bar}>{label}</p>
