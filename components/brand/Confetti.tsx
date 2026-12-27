@@ -40,7 +40,10 @@ export function Confetti() {
     return () => {
       isActive = false;
       cancelAnimationFrame(frame);
-      fire.reset?.();
+      // Decoration only: where there's no canvas to draw on (tests, some old browsers) clearing up throws, and that mustn't break the screen.
+      try {
+        fire.reset?.();
+      } catch {}
     };
   }, []);
   return null;
