@@ -58,7 +58,6 @@ describe("listLibraryQuestions", () => {
     const [count] = queries;
     expect(has(count, "eq", "org_id", ORG)).toBe(true);
     expect(has(count, "eq", "status", "approved")).toBe(true);
-    expect(has(count, "neq", "type", "info")).toBe(true);
     // Each question once: reused copies are left out.
     expect(has(count, "is", "copied_from", null)).toBe(true);
     // Approved questions written in nights still being planned, or kept after leaving their round, count too.

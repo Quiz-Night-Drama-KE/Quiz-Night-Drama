@@ -11,7 +11,6 @@ const ANSWER_HINT: Record<QuestionDraft["type"], string> = {
   typeanswer: "",
   reorder: "The items’ order in the file is the correct order.",
   music: "",
-  info: "",
 };
 
 type AnswerPanelProps = {

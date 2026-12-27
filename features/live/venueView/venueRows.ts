@@ -1,6 +1,5 @@
 import { describeAnswer } from "@/lib/questions/storage";
 import { scrambledItems } from "@/lib/live/scramble";
-import { slideImageUrl } from "@/lib/storage/slideImages";
 import { type PodiumPlace, podium } from "@/lib/live/scoring";
 import { musicAsk } from "@/lib/questions/music";
 import type { HostGame } from "../queries";
@@ -25,20 +24,16 @@ export function currentQuestion(game: HostGame): VenueQuestion | null {
   const latest = revealed.at(-1);
   if (!latest) return null;
   const { question } = latest;
-  const number = question.type === "info" ? null : revealed.filter((item) => item.question.type !== "info").length;
   return {
-    number,
+    number: revealed.length,
     type: question.type,
     text: question.text,
-    body: question.type === "info" ? question.body : null,
     options: question.type === "button" || question.type === "checkbox" ? question.options : null,
     items: question.type === "reorder" ? scrambledItems(question.items, latest.id) : null,
     unit: question.type === "range" ? (question.unit ?? null) : null,
-    imageUrl: question.type === "info" ? slideImageUrl(question.image) : null,
-    hasCheckin: question.type === "info" && !!question.checkin?.on,
     musicAsk: question.type === "music" ? musicAsk(question) : null,
     acceptsRange: question.type === "range" && question.min < question.max,
-    answer: question.type !== "info" && question.type !== "reorder" && isClosed(game) ? describeAnswer(question) : null,
+    answer: question.type !== "reorder" && isClosed(game) ? describeAnswer(question) : null,
     answerOrder: question.type === "reorder" && isClosed(game) ? question.items : null,
     isBonus: (latest.multiplier ?? 1) > 1,
     optionCounts: optionCounts(game, latest),
@@ -86,7 +81,7 @@ export function fastestTeams(game: HostGame): VenueFastTeam[] {
   const latest = currentQuestion(game);
   const round = game.rounds.find((entry) => entry.number === game.currentRound);
   const slot = round?.questions.find((item) => item.position === game.shown - 1);
-  if (!latest || !slot || slot.question.type === "info") return [];
+  if (!latest || !slot) return [];
   const teamOf = new Map(game.teams.map((team) => [team.id, team]));
   return game.answers
     .filter((answer) => answer.questionId === slot.id && answer.answerMs != null && teamOf.has(answer.teamId))
@@ -95,13 +90,11 @@ export function fastestTeams(game: HostGame): VenueFastTeam[] {
     .map((answer) => venueTeam(teamOf.get(answer.teamId)!));
 }
 
-/** Teams per option for a choice question once time is up, or for a poll at any time. */
+/** Teams per option for a choice question once time is up. */
 function optionCounts(game: HostGame, slot: HostGame["rounds"][number]["questions"][number]): VenueQuestion["optionCounts"] {
   const { question } = slot;
-  const isPoll = question.type === "info" && !!question.checkin?.on;
-  const isChoice = question.type === "button" || question.type === "checkbox";
-  if (!isPoll && !(isChoice && isClosed(game))) return null;
-  const options: string[] = question.type === "info" ? (question.checkin?.options ?? []) : question.type === "button" || question.type === "checkbox" ? question.options : [];
+  if ((question.type !== "button" && question.type !== "checkbox") || !isClosed(game)) return null;
+  const { options } = question;
   const correct = question.type === "button" ? [question.answer] : question.type === "checkbox" ? question.answers : [];
   const picks = (game.answers ?? [])
     .filter((answer) => answer.questionId === slot.id)

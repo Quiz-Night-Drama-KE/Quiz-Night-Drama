@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { CorrectAnswer } from "@/features/questions/CorrectAnswer";
 import type { HostStep } from "@/lib/live/state";
 import { describeAnswer } from "@/lib/questions/storage";
-import { CheckinTally } from "./CheckinTally";
 import { StepPanel } from "./StepPanel";
 import { TeamLabel } from "./TeamLabel";
 import { CountdownRing } from "../timing/CountdownRing";
@@ -30,32 +29,29 @@ export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf, r
   const round = game.rounds.find((entry) => entry.number === roundIndex)!;
   const revealed = round.questions.filter((item) => item.position < game.shown);
   const latest = revealed.at(-1);
-  const latestNumber = revealed.filter((item) => item.question.type !== "info").length;
+  const latestNumber = revealed.length;
   const hasMore = game.shown < round.questions.length;
   const answeredCount = latest ? game.teams.filter((team) => answerOf(team.id, latest.id)).length : 0;
   const waitingTeams = latest ? game.teams.filter((team) => !answerOf(team.id, latest.id)) : [];
   const allTeamsAnswered = game.teams.length > 0 && answeredCount === game.teams.length;
-  const isInfo = latest?.question.type === "info";
-  const remaining = useCountdown(isInfo ? null : game.secondsLeft, latest?.id ?? null);
+  const remaining = useCountdown(game.secondsLeft, latest?.id ?? null);
   // Time running out only stops answers. The host reveals the answer when the room is ready,
   // or early once every team has locked in.
   const isTimeUp = remaining === null || remaining === 0;
   const wait = isTimeUp || game.leaderboardShown ? "" : ` in ${remaining}s`;
   // The answer appears after the same short drumroll the venue screen plays.
   const stage = useAnswerReveal(latest?.id ?? null, game.leaderboardShown);
-  const isRevealing = !isInfo && (isPending || stage === "revealing");
+  const isRevealing = isPending || stage === "revealing";
 
-  const onScreen = isInfo
-    ? "Info slide"
-    : game.leaderboardShown
-      ? stage === "revealed"
-        ? `Question ${latestNumber}, with its answer`
-        : "Drumroll…"
-      : isTimeUp
-        ? `Question ${latestNumber}: time’s up, answer hidden`
-        : `Question ${latestNumber}, ${remaining}s left`;
+  const onScreen = game.leaderboardShown
+    ? stage === "revealed"
+      ? `Question ${latestNumber}, with its answer`
+      : "Drumroll…"
+    : isTimeUp
+      ? `Question ${latestNumber}: time’s up, answer hidden`
+      : `Question ${latestNumber}, ${remaining}s left`;
 
-  const status = isInfo ? null : game.leaderboardShown ? (
+  const status = game.leaderboardShown ? (
     `${answeredCount} of ${game.teams.length} teams answered.`
   ) : allTeamsAnswered ? (
     "Every team has answered."
@@ -86,9 +82,9 @@ export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf, r
       <LoaderCircleIcon aria-hidden className="animate-spin" />
       Revealing the answer…
     </Button>
-  ) : !isInfo && !game.leaderboardShown && (isTimeUp || allTeamsAnswered) ? (
+  ) : !game.leaderboardShown && (isTimeUp || allTeamsAnswered) ? (
     <Button onClick={() => run(() => showLeaderboard(game.id))}>{isTimeUp ? "Reveal the answer" : "Reveal the answer now"}</Button>
-  ) : !isInfo && !game.leaderboardShown ? (
+  ) : !game.leaderboardShown ? (
     <Button disabled>Reveal the answer{wait}</Button>
   ) : hasMore ? (
     <Button disabled={isPending} onClick={() => onStep("revealNext")}>
@@ -106,7 +102,7 @@ export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf, r
         <div className="grid gap-3">
           <div className="flex items-start gap-4">
             <p className="min-w-0 flex-1 text-lg leading-snug">{latest.question.text}</p>
-            {!isInfo && !game.leaderboardShown && (
+            {!game.leaderboardShown && (
               <div className="flex shrink-0 items-center gap-2">
                 {!isTimeUp && (
                   <Button size="sm" variant="outline" disabled={isPending} onClick={() => run(() => addTime(game.id))}>
@@ -118,11 +114,10 @@ export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf, r
             )}
           </div>
           {/* Only the host sees this before the reveal. */}
-          {!isInfo && <CorrectAnswer className="text-[1.05rem]">{describeAnswer(latest.question)}</CorrectAnswer>}
+          <CorrectAnswer className="text-[1.05rem]">{describeAnswer(latest.question)}</CorrectAnswer>
           {latest.question.type === "music" && (
             <MusicClipPlayer key={latest.id} videoId={latest.question.videoId} start={latest.question.start} duration={latest.question.duration} />
           )}
-          {latest.question.type === "info" && <CheckinTally game={game} questionId={latest.id} slide={latest.question} answerOf={answerOf} />}
         </div>
       )}
     </StepPanel>

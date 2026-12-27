@@ -4,15 +4,12 @@ import type { GamePhase } from "@/lib/live/state";
 import type { MusicAsk } from "@/lib/questions/types";
 
 export type VenueQuestion = {
-  number: number | null;
+  number: number;
   type: string;
   text: string;
-  body: string | null;
   options: string[] | null;
   items: string[] | null;
   unit: string | null;
-  imageUrl: string | null;
-  hasCheckin: boolean;
   /** Music: what teams name. The clip plays from the host's device, so the screen never gets the video. */
   musicAsk: MusicAsk | null;
   /** Range questions: whether near misses count, or only the exact number (a year, a count). */
@@ -25,7 +22,7 @@ export type VenueQuestion = {
   isBonus: boolean;
   /**
    * How the room answered: teams per option, in the options' order. For choice questions once time is
-   * up; for a poll (an info slide's check-in) live, since nothing is right or wrong. Null otherwise.
+   * up. Null otherwise.
    */
   optionCounts: { option: string; count: number; isCorrect: boolean }[] | null;
 };

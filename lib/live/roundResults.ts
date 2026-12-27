@@ -32,10 +32,10 @@ export type RoundResults = {
   rows: RoundResultRow[];
 };
 
-type ResultRound = { number: number; topic: string; questions: { id: string; isScored: boolean }[] };
+type ResultRound = { number: number; topic: string; questions: { id: string }[] };
 
 /**
- * Each marked round's results: every team's mark per scored question, ranked by that
+ * Each marked round's results: every team's mark per question, ranked by that
  * round's score, with the running total (hidden after the final round).
  */
 export function roundResults(
@@ -51,7 +51,7 @@ export function roundResults(
     .filter((round) => round.number < markedRounds)
     .sort((a, b) => a.number - b.number)
     .map((round) => {
-      const scored = round.questions.filter((question) => question.isScored);
+      const scored = round.questions;
       const isFinalRound = round.number === lastRound;
       const rows = teams.map((team) => {
         const results: QuestionOutcome[] = scored.map((question) => {

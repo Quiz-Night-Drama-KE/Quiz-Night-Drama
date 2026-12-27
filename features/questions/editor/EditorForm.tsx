@@ -50,7 +50,6 @@ export function EditorForm({ target, lastKind, onTypeChosen, onDone }: Readonly<
         editor={editor}
         // One AI button for the whole question, under the answers, instead of a sparkle on every part.
         aiFor={noFieldAi}
-        orgId={target.orgId}
         onTypeChosen={onTypeChosen}
         suggest={{ task: suggestTask, isBusy: aiTask === suggestTask, isDisabled: !!aiTask || isPending || !!aiNote?.isUsedUp, onSuggest: () => question.askAi(suggestTask) }}
         onQuestionBlur={() => void question.checkRepeat()}

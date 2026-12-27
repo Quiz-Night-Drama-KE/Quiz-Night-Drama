@@ -21,7 +21,6 @@ export async function getBankOverview(): Promise<
         .from("questions")
         .select("id", { count: "exact", head: true })
         .eq("org_id", host.orgId)
-        .neq("type", "info")
         .is("archived_at", null)
         .is("topic", null),
       selectAllPages((from, to) =>

@@ -20,14 +20,10 @@ export async function advance(gameId: string, step: HostStep): Promise<ActionRes
   const roundSizes: number[] = [];
   for (const slot of slots ?? []) roundSizes[slot.round_number] = (roundSizes[slot.round_number] ?? 0) + 1;
 
-  // A scored question moves on only once the host has revealed its answer (which also marks it).
+  // A question moves on only once the host has revealed its answer (which also marks it).
   if ((step === "revealNext" || step === "endRound") && game.phase === "question" && !game.leaderboard_shown) {
     const current = slots?.find((slot) => slot.round_number === game.current_round && slot.position === game.shown - 1);
-    if (current) {
-      const { data: question } = await supabase.from("questions").select("type").eq("id", current.question_id).maybeSingle();
-      // Info slides have no answer to reveal.
-      if (question?.type !== "info") return { error: "Reveal the answer first." };
-    }
+    if (current) return { error: "Reveal the answer first." };
   }
 
   const result = advanceGame(

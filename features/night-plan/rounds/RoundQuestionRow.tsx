@@ -31,7 +31,7 @@ export function RoundQuestionRow({
 }: Readonly<RoundQuestionRowProps>) {
   const { id, status, question, aiCheck } = item;
   const outOfDate = status === "pending" ? (item.outOfDate ?? aiCheck?.outOfDate) : undefined;
-  const answer = question.type === "info" ? "" : describeAnswer(question);
+  const answer = describeAnswer(question);
   return (
     <div className="grid gap-1 py-2.5 pr-2 pl-1">
       <div className="group/row flex items-start gap-1 sm:gap-2">

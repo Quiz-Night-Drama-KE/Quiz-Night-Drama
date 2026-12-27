@@ -35,7 +35,7 @@ export function itemIssues(item: ImportItem, review: Pick<Review, "aiReview">): 
     const match = /“(.+)”$/.exec(item.reason)?.[1];
     issues.push({ kind: "duplicate", label: "Already in your library", detail: match ?? item.reason });
   }
-  const problem = draft.type === "info" ? null : findQuestionProblem(draft);
+  const problem = findQuestionProblem(draft);
   if (problem) issues.push({ kind: problem && item.status === "missing" ? "missing" : "problem", label: item.status === "missing" ? "Answer missing" : "Needs fixing", detail: problem });
   const ai = review.aiReview[item.index];
   const isAiClean = !!ai && ai.findings.length === 0;

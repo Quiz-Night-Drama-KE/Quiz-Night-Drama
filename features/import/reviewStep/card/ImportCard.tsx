@@ -46,7 +46,7 @@ export function ImportCard(props: Readonly<ImportCardProps>) {
   } = props;
   const { change: aiChange, source: aiSource, fix: aiFix, isFixing: isAiFixing = false, onFixAndApprove } = ai;
   const { draft } = item;
-  const hasAnswerField = !!draft.text && draft.type !== "info";
+  const hasAnswerField = !!draft.text;
 
   // An answer problem (none chosen, or one that doesn't fit) isn't spelled out: Keep is simply disabled until it's fixed.
   const isAnswerIssue = (issue: Issue) =>

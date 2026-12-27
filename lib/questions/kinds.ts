@@ -7,11 +7,10 @@ export const TRUE_FALSE_OPTIONS = ["True", "False"] as const;
 export type TrueFalseAnswer = (typeof TRUE_FALSE_OPTIONS)[number];
 
 /**
- * What the host picks in the editor. "True or false" and "Poll" are quick starts, not stored
- * types: a true or false question is a button question with only True and False, and a poll is
- * an info slide with its check-in on.
+ * What the host picks in the editor. "True or false" is a quick start, not a stored type: it is a
+ * button question with only True and False.
  */
-export const QUESTION_KINDS = ["button", "truefalse", "checkbox", "reorder", "range", "typeanswer", "music", "info", "poll"] as const;
+export const QUESTION_KINDS = ["button", "truefalse", "checkbox", "reorder", "range", "typeanswer", "music"] as const;
 
 export type QuestionKind = (typeof QUESTION_KINDS)[number];
 
@@ -23,20 +22,17 @@ export function isTrueFalseOptions(options: readonly string[] | undefined): bool
 /** The question type a kind is stored as. */
 export function typeOfKind(kind: QuestionKind): QuestionType {
   if (kind === "truefalse") return "button";
-  if (kind === "poll") return "info";
   return kind;
 }
 
-/** How a stored question is presented: a True/False button question is "True or false", an info slide with a check-in is a "Poll". */
-export function kindOfQuestion(question: Pick<Question, "type"> & { options?: readonly string[]; checkin?: { on: boolean } | null }): QuestionKind {
+/** How a stored question is presented: a True/False button question is "True or false". */
+export function kindOfQuestion(question: Pick<Question, "type"> & { options?: readonly string[] }): QuestionKind {
   if (question.type === "button" && isTrueFalseOptions(question.options)) return "truefalse";
-  if (question.type === "info" && question.checkin?.on) return "poll";
   return question.type;
 }
 
 /** Same as {@link kindOfQuestion}, for a question the host is still writing. */
-export function kindOfDraft(draft: Pick<QuestionDraft, "type" | "trueFalse" | "checkinOn">): QuestionKind {
+export function kindOfDraft(draft: Pick<QuestionDraft, "type" | "trueFalse">): QuestionKind {
   if (draft.type === "button" && draft.trueFalse) return "truefalse";
-  if (draft.type === "info" && draft.checkinOn) return "poll";
   return draft.type;
 }

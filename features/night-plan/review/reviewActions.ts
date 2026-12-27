@@ -66,7 +66,7 @@ function withRewrite(
   rewrite: TimelessRewrite,
 ): Question | null {
   const reworded = { ...question, text: rewrite.question };
-  if (!rewrite.answer || reworded.type === "info") return reworded;
+  if (!rewrite.answer) return reworded;
   if (reworded.type === "typeanswer")
     return { ...reworded, answer: rewrite.answer, alts: [] };
   return withSuggestedAnswer(reworded, rewrite.answer);

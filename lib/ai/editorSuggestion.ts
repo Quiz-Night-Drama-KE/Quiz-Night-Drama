@@ -21,8 +21,6 @@ export function describeEditorDraft(draft: QuestionDraft): Record<string, unknow
       return { ...base, answer: draft.correct, alternatives: draft.alts.filter(Boolean) };
     case "music":
       return base;
-    case "info":
-      return { ...base, body: draft.body };
   }
 }
 
@@ -78,9 +76,8 @@ const mergers: Record<QuestionDraft["type"], (merge: Merge) => void> = {
   reorder: mergeReorder,
   range: mergeRange,
   typeanswer: mergeTypeAnswer,
-  // Music and info slides get no AI help: the host writes them.
+  // Music gets no AI help: the host writes it.
   music: () => {},
-  info: () => {},
 };
 
 /**

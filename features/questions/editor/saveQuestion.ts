@@ -123,16 +123,10 @@ export async function saveQuestion(
   if (!host) return { error: SIGNED_OUT };
 
   // Never the same question twice in one night, in any round: there's no reason to allow it.
-  if (question.type !== "info") {
-    const repeat = findNightRepeat(question.text, await questionsInNight(host.supabase, nightId), questionId);
-    if (repeat) return { nightRepeat: `${nightRepeatMessage(repeat)}. Ask something else.` };
-  }
+  const repeat = findNightRepeat(question.text, await questionsInNight(host.supabase, nightId), questionId);
+  if (repeat) return { nightRepeat: `${nightRepeatMessage(repeat)}. Ask something else.` };
 
-  if (
-    !questionId &&
-    !parsed.data.allowVenueRepeat &&
-    question.type !== "info"
-  ) {
+  if (!questionId && !parsed.data.allowVenueRepeat) {
     const venueRepeat = await findVenueRepeat(host, nightId, question.text);
     if (venueRepeat) return { venueRepeat };
   }

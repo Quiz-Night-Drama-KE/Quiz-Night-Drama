@@ -59,10 +59,7 @@ export async function rejectQuestion(
       org_id: row.org_id,
       topic: round?.topic ?? "",
       question_text: row.text.slice(0, 500),
-      answer: (question && question.type !== "info"
-        ? describeAnswer(question)
-        : ""
-      ).slice(0, 300),
+      answer: (question ? describeAnswer(question) : "").slice(0, 300),
       reasons: parsed.data.reasons,
       note: parsed.data.note,
     });
@@ -96,7 +93,6 @@ export async function deleteQuestion(
     .eq("id", id.parse(questionId))
     .eq("night_id", id.parse(nightId))
     .eq("status", "approved")
-    .neq("type", "info")
     .is("copied_from", null)
     .select("id");
   if (keepError) return failed;

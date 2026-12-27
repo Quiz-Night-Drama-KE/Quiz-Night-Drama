@@ -63,7 +63,6 @@ async function matchingRows(
     .eq("org_id", host.orgId)
     // A null night_id never equals anything, so questions kept outside any night are asked for by name.
     .or(`night_id.is.null,night_id.neq.${nightId}`)
-    .neq("type", "info")
     .eq("status", "approved")
     // Archived questions are never offered for new nights.
     .is("archived_at", null);
@@ -119,7 +118,7 @@ export async function searchBankQuestions(
 
   const items = candidates.flatMap((row): BankItem[] => {
     const question = fromQuestionColumns(row);
-    if (!question || question.type === "info") return [];
+    if (!question) return [];
     return [
       {
         id: row.id,

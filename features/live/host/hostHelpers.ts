@@ -23,7 +23,7 @@ export function nightProgress(game: ProgressGame): { label: string; value: numbe
   if (!round) return null;
   const where = `Round ${round.number + 1} of ${total}: ${round.topic}`;
   if (game.phase === "marking") return { label: `${where}, marked`, value: round.number + 1, max: total };
-  const scored = round.questions.filter((item) => item.question.type !== "info");
+  const scored = round.questions;
   const asked = scored.filter((item) => item.position < game.shown).length;
   return { label: asked ? `${where}, question ${asked} of ${scored.length}` : where, value: round.number + (scored.length ? asked / scored.length : 0), max: total };
 }

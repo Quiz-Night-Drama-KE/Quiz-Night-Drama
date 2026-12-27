@@ -24,7 +24,6 @@ type FilterApi = {
 export function applyFilters<Query>(query: Query, host: Host, filters: BankFilters): Query {
   let filtered = (query as unknown as FilterApi)
     .eq("org_id", host.orgId)
-    .neq("type", "info")
     .eq("status", "approved")
     // Each question once: copies reused into later nights point back to their original.
     .is("copied_from", null);

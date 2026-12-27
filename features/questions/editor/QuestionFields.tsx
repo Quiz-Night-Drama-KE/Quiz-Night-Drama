@@ -9,7 +9,6 @@ import { MUSIC_PROMPTS } from "@/lib/questions/music";
 import { kindOfDraft, QUESTION_KINDS, type QuestionKind } from "@/lib/questions/kinds";
 import type { QuestionType } from "@/lib/questions/types";
 import { ButtonFields, CheckboxFields, TrueFalseFields, TypeAnswerFields } from "../fields/ChoiceAnswerFields";
-import { InfoSlideFields } from "../fields/InfoSlideFields";
 import { MusicFields } from "../fields/MusicFields";
 import { RangeFields, ReorderFields } from "../fields/NumberAndOrderFields";
 import { type AiHelp, type DraftFieldsProps, QuestionPart } from "./QuestionPart";
@@ -17,7 +16,7 @@ import { QuestionTypePicker } from "./QuestionTypePicker";
 import { QUESTION_TYPE_INFO } from "../questionTypes";
 import type { ConvertibleDraft } from "./useConvertibleDraft";
 
-const ANSWER_FIELDS: Record<Exclude<QuestionType, "info">, (props: Readonly<DraftFieldsProps>) => React.ReactNode> = {
+const ANSWER_FIELDS: Record<QuestionType, (props: Readonly<DraftFieldsProps>) => React.ReactNode> = {
   button: ButtonFields,
   checkbox: CheckboxFields,
   typeanswer: TypeAnswerFields,
@@ -67,8 +66,6 @@ type QuestionFieldsProps = {
   aiFor: (task: FieldTask) => AiHelp | undefined;
   /** Kinds the host can choose between; all of them by default. */
   types?: readonly QuestionKind[];
-  /** Needed to edit info slides (images are stored in the organization's folder). */
-  orgId?: string;
   onTypeChosen?: (kind: QuestionKind) => void;
   suggest?: SuggestOptions;
   /** Shown right under the question box, e.g. "Round 1 already asks this". */
@@ -81,23 +78,22 @@ type QuestionFieldsProps = {
   besideType?: React.ReactNode;
 };
 
-/** The parts every question editor shares: type, question, answers (or an info slide's fields), and what changed on a type switch. */
-export function QuestionFields({ ids, editor, aiFor, types = QUESTION_KINDS, orgId, onTypeChosen, suggest, belowQuestion, onQuestionBlur, afterAnswers, besideType }: Readonly<QuestionFieldsProps>) {
+/** The parts every question editor shares: type, question, answers and what changed on a type switch. */
+export function QuestionFields({ ids, editor, aiFor, types = QUESTION_KINDS, onTypeChosen, suggest, belowQuestion, onQuestionBlur, afterAnswers, besideType }: Readonly<QuestionFieldsProps>) {
   const { draft, update, attention } = editor;
   const type = draft.type;
   const kind = kindOfDraft(draft);
-  const isPoll = kind === "poll";
-  const AnswerFields = type === "info" ? null : kind === "truefalse" ? TrueFalseFields : ANSWER_FIELDS[type];
+  const AnswerFields = kind === "truefalse" ? TrueFalseFields : ANSWER_FIELDS[type];
   // The question comes first: it's what the host came to write. The type sits under it, quietly: most stay Button.
   return (
     <>
-      <QuestionPart tone="question" label={type === "info" && !isPoll ? "Title" : "Question"} labelFor={`${ids}-text`} ai={aiFor("question")}>
+      <QuestionPart tone="question" label="Question" labelFor={`${ids}-text`} ai={aiFor("question")}>
         <Textarea
           id={`${ids}-text`}
           rows={2}
           className="field-sizing-content max-h-60 min-h-16"
           value={draft.text}
-          placeholder={type === "music" ? MUSIC_PROMPTS[draft.musicAsk] : isPoll ? "e.g. Best quiz night snack?" : "Type your question"}
+          placeholder={type === "music" ? MUSIC_PROMPTS[draft.musicAsk] : "Type your question"}
           onChange={(event) => update({ text: event.target.value })}
           onBlur={onQuestionBlur}
         />
@@ -118,12 +114,8 @@ export function QuestionFields({ ids, editor, aiFor, types = QUESTION_KINDS, org
       </div>
       <SwitchNotice editor={editor} suggest={suggest} />
 
-      {AnswerFields ? (
-        <AnswerFields ids={ids} draft={draft} update={update} aiFor={aiFor} attention={attention} />
-      ) : (
-        orgId && <InfoSlideFields ids={ids} draft={draft} update={update} orgId={orgId} isPoll={isPoll} />
-      )}
-      {AnswerFields && type !== "music" && afterAnswers}
+      <AnswerFields ids={ids} draft={draft} update={update} aiFor={aiFor} attention={attention} />
+      {type !== "music" && afterAnswers}
     </>
   );
 }

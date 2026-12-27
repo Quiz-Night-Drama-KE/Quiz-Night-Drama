@@ -35,7 +35,6 @@ function typeFromLabel(label: string): QuestionType | "" {
   if (/check|multi.?answer|multiple correct/.test(value)) return "checkbox";
   if (/order|sort|sequence/.test(value)) return "reorder";
   if (/range|number|numeric/.test(value)) return "range";
-  if (/info|slide|announce/.test(value)) return "info";
   if (/button|mc|multiple|choice|single/.test(value)) return "button";
   if (/type|open|text|written/.test(value)) return "typeanswer";
   return "";
@@ -74,14 +73,11 @@ export function candidatesFromTable(rows: string[][], map: ColumnMap): Candidate
         draft = { type, text, value, min: value, max: value };
         break;
       }
-      case "info":
-        draft = { type, text, body: answer };
-        break;
       default:
         draft = { type: "typeanswer", text, answer, alts: splitList(cell("alternatives")) };
     }
     const note = TIME_SENSITIVE.test(text) ? "Time-sensitive wording. Check the answer is still true." : "";
-    return { draft, note, hasNoAnswer: type !== "info" && !answer && !options.length, dateUsed: cellToIsoDate(cell("date_used")) };
+    return { draft, note, hasNoAnswer: !answer && !options.length, dateUsed: cellToIsoDate(cell("date_used")) };
   });
 }
 

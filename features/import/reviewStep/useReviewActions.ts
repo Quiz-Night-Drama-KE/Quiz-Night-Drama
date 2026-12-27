@@ -81,7 +81,7 @@ export function useReviewActions({ review, setReview, attention, approved, onImp
 
   /** Which one-click AI fix this question gets, if any: fill its missing answer, or update an out-of-date one to today's. */
   const aiFixFor = (target: ImportItem): AiChange | null => {
-    if (!target.draft.text || target.draft.type === "info") return null;
+    if (!target.draft.text) return null;
     if (hasNoAnswer(target.draft)) return "answer";
     return isOutOfDate(target) && (target.draft.type === "button" || target.draft.type === "typeanswer") ? "update" : null;
   };

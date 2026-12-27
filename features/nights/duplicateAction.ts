@@ -115,7 +115,7 @@ export async function duplicateNight(sourceId: string, previous: NewNightState, 
     const questionRows = questions.map((question) => {
       const roundId = question.round_id && roundFor.has(question.round_id) ? roundFor.get(question.round_id)! : roundFor.get(question.id)!;
       const position = positions.get(roundId) ?? 0;
-      const heardHere = question.type === "info" ? undefined : heardAt(question.text);
+      const heardHere = heardAt(question.text);
       positions.set(roundId, position + 1);
       return {
         org_id: host.orgId,

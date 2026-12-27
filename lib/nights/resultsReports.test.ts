@@ -11,7 +11,6 @@ const night: NightResults = {
   nightDate: "2026-11-20",
   questions: [
     { id: "q1", question: choice("First?", "A"), multiplier: 1, round: { number: 1, topic: "Kenya" } },
-    { id: "info", question: { type: "info", text: "Break", body: "" }, multiplier: 1, round: { number: 1, topic: "Kenya" } },
     { id: "q2", question: choice("=Second?", "B"), multiplier: 2, round: { number: 2, topic: "Science" } },
   ],
   teams: [

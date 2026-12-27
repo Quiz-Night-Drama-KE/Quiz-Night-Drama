@@ -88,8 +88,6 @@ export function AnswerEditor({ draft, onChange, id, canTypeNewAnswer = false }: 
     }
     case "reorder":
       return <div id={id}><OrderedAnswer items={draft.items ?? []} /></div>;
-    case "info":
-      return null;
     default:
       return <Input id={id} value={draft.answer ?? ""} onChange={(event) => onChange({ ...draft, answer: event.target.value })} />;
   }

@@ -55,8 +55,8 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Quiz content</strong>: questions, answers, rounds, venue
-          names, dates, info slides and images you upload or import (including
-          past quiz exports such as Quiz.com files).
+          names, dates and anything you import (including past quiz exports
+          such as Quiz.com files).
         </li>
         <li>
           <strong>Players</strong>: the team name you type, your team’s colour

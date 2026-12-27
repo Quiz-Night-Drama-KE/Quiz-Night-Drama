@@ -36,11 +36,4 @@ export type QuestionDraft = {
   songAlts: string[];
   artist: string;
   artistAlts: string[];
-  /** Info slide text. */
-  body: string;
-  /** Info slide image's storage path, or "". */
-  image: string;
-  /** Info slide check-in poll, answered on phones and not scored. */
-  checkinOn: boolean;
-  checkinOptions: [string, string, string, string];
 };

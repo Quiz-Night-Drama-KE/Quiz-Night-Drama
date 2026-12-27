@@ -7,8 +7,8 @@ const teams = [
   { id: "c", name: "Dolphins" },
 ];
 const rounds = [
-  { number: 0, topic: "Geography", questions: [{ id: "q1", isScored: true }, { id: "s1", isScored: false }, { id: "q2", isScored: true }] },
-  { number: 1, topic: "Music", questions: [{ id: "q3", isScored: true }] },
+  { number: 0, topic: "Geography", questions: [{ id: "q1" }, { id: "q2" }] },
+  { number: 1, topic: "Music", questions: [{ id: "q3" }] },
 ];
 const right = { autoCorrect: true, override: null };
 const wrong = { autoCorrect: false, override: null };
@@ -17,7 +17,6 @@ const answers = [
   { teamId: "a", questionId: "q2", ...right },
   { teamId: "b", questionId: "q1", ...wrong },
   { teamId: "b", questionId: "q2", autoCorrect: false, override: true },
-  { teamId: "b", questionId: "s1", ...right },
   { teamId: "b", questionId: "q3", ...right },
   { teamId: "c", questionId: "q3", ...right },
 ];
@@ -43,7 +42,7 @@ describe("rankByScore", () => {
 });
 
 describe("roundResults", () => {
-  it("only covers marked rounds, skips info slides and marks missing answers", () => {
+  it("only covers marked rounds and marks missing answers", () => {
     const [first, ...rest] = roundResults(teams, rounds, answers, 1);
     expect(rest).toEqual([]);
     expect(first).toMatchObject({ roundNumber: 0, topic: "Geography", questionCount: 2, isFinalRound: false });
@@ -71,7 +70,7 @@ describe("roundResults", () => {
   });
 
   it("keeps running totals across rounds before the final one", () => {
-    const threeRounds = [...rounds, { number: 2, topic: "Film", questions: [{ id: "q4", isScored: true }] }];
+    const threeRounds = [...rounds, { number: 2, topic: "Film", questions: [{ id: "q4" }] }];
     const second = roundResults(teams, threeRounds, answers, 2)[1];
     expect(second.isFinalRound).toBe(false);
     expect(second.rows.map((row) => [row.name, row.total])).toEqual([
@@ -118,7 +117,7 @@ describe("partial points", () => {
       { teamId: "b", questionId: "m", mark: { autoCorrect: true, override: null, autoPoints: 2, maxPoints: 2 } },
     ];
     expect(standings(teams, marks, new Set(["m"])).map((entry) => [entry.name, entry.score])).toEqual([["Bravo", 2], ["Alpha", 1]]);
-    const [round] = roundResults(teams, [{ number: 0, topic: "Music", questions: [{ id: "m", isScored: true }] }], marks.map(({ teamId, questionId, mark }) => ({ teamId, questionId, ...mark })), 1);
+    const [round] = roundResults(teams, [{ number: 0, topic: "Music", questions: [{ id: "m" }] }], marks.map(({ teamId, questionId, mark }) => ({ teamId, questionId, ...mark })), 1);
     expect(round.rows.map((row) => [row.name, row.results[0], row.roundScore])).toEqual([["Bravo", "correct", 2], ["Alpha", "partial", 1]]);
   });
 });

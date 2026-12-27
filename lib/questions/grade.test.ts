@@ -10,9 +10,6 @@ const typed: Question = { type: "typeanswer", text: "Duo behind Unbwogable?", an
 const shortTyped: Question = { type: "typeanswer", text: "Kenya's currency?", answer: "Shilling", alts: [] };
 
 describe("gradeAnswer", () => {
-  it("doesn't score info slides", () => {
-    expect(gradeAnswer("anything", { type: "info", text: "Happy hour", body: "" })).toEqual({ ok: null });
-  });
 
   it("marks a button answer right only when it is the answer", () => {
     expect(gradeAnswer("Nairobi", button).ok).toBe(true);

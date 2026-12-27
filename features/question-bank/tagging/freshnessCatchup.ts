@@ -18,7 +18,6 @@ export async function countUnchecked(host: Host): Promise<number> {
     .from("questions")
     .select("id", { count: "exact", head: true })
     .eq("org_id", host.orgId)
-    .neq("type", "info")
     .not("topic", "is", null)
     .is("freshness_checked_at", null);
   return count ?? 0;
@@ -35,7 +34,6 @@ export async function checkFreshness(
     .from("questions")
     .select(COLUMNS)
     .eq("org_id", host.orgId)
-    .neq("type", "info")
     .not("topic", "is", null)
     .is("freshness_checked_at", null)
     .order("created_at", { ascending: false })

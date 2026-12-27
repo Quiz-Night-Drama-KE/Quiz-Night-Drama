@@ -6,12 +6,12 @@ const LETTERS = "ABCDEFGH";
 
 /**
  * How the room answered: a bar per option, growing to its share of the teams. Once time is up the
- * right option(s) light up mint with a tick. Polls show the same bars live, with nothing marked right.
+ * right option(s) light up mint with a tick.
  */
-export function AnswerBars({ counts, isPoll }: Readonly<{ counts: NonNullable<VenueQuestion["optionCounts"]>; isPoll: boolean }>) {
+export function AnswerBars({ counts }: Readonly<{ counts: NonNullable<VenueQuestion["optionCounts"]> }>) {
   const most = Math.max(1, ...counts.map((entry) => entry.count));
   return (
-    <ol aria-label={isPoll ? "Poll results" : "How the room answered"} className="grid gap-[clamp(0.4rem,1.2vh,0.75rem)] min-[700px]:grid-cols-2">
+    <ol aria-label="How the room answered" className="grid gap-[clamp(0.4rem,1.2vh,0.75rem)] min-[700px]:grid-cols-2">
       {counts.map((entry, index) => (
         <li
           key={entry.option}

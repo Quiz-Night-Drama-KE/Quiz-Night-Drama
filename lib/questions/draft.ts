@@ -8,8 +8,6 @@ export type { QuestionDraft } from "./draftType";
 import { findButtonDraftProblem, findMusicDraftProblem, findRangeNumberProblem } from "./draftProblems";
 import { findQuestionProblem } from "./validate";
 
-export const DEFAULT_CHECKIN_OPTIONS: QuestionDraft["checkinOptions"] = ["Loving it", "All good", "Too hard", "Too easy"];
-
 export function emptyDraft(type: QuestionType = "button"): QuestionDraft {
   return {
     type,
@@ -38,28 +36,18 @@ export function emptyDraft(type: QuestionType = "button"): QuestionDraft {
     songAlts: [""],
     artist: "",
     artistAlts: [""],
-    body: "",
-    image: "",
-    checkinOn: false,
-    checkinOptions: [...DEFAULT_CHECKIN_OPTIONS],
   };
 }
 
-/** A new draft of a kind: "true or false" is a button question set to True/False, "poll" an info slide with its check-in on and blank choices. */
+/** A new draft of a kind: "true or false" is a button question set to True/False. */
 export function draftForKind(kind: QuestionKind): QuestionDraft {
   return withKind(emptyDraft(typeOfKind(kind)), kind);
 }
 
-/** The draft turned into another kind of the same type (button and true or false, info slide and poll). */
+/** The draft turned into another kind of the same type (button and true or false). */
 export function withKind(draft: QuestionDraft, kind: QuestionKind): QuestionDraft {
   if (kind === "truefalse") return { ...draft, trueFalse: true };
   if (kind === "button") return { ...draft, trueFalse: false };
-  if (kind === "poll") {
-    // Untouched suggested check-in choices make way for the host's own.
-    const isUntouched = draft.checkinOptions.every((option, index) => option === DEFAULT_CHECKIN_OPTIONS[index]);
-    return { ...draft, checkinOn: true, checkinOptions: isUntouched ? ["", "", "", ""] : draft.checkinOptions };
-  }
-  if (kind === "info") return { ...draft, checkinOn: false };
   return draft;
 }
 
@@ -96,16 +84,6 @@ export function draftFromQuestion(question: Question): QuestionDraft {
         songAlts: question.song?.alts.length ? question.song.alts : [""],
         artist: question.artist?.answer ?? "",
         artistAlts: question.artist?.alts.length ? question.artist.alts : [""],
-      };
-    case "info":
-      return {
-        ...draft,
-        body: question.body,
-        image: question.image ?? "",
-        checkinOn: !!question.checkin?.on,
-        checkinOptions: question.checkin?.on
-          ? ([0, 1, 2, 3].map((index) => question.checkin?.options[index] ?? "") as QuestionDraft["checkinOptions"])
-          : draft.checkinOptions,
       };
   }
 }

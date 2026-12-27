@@ -8,7 +8,6 @@ const music = (fields: Partial<CurrentQuestion>): CurrentQuestion => ({
   id: "m1",
   type: "music",
   text: "Name the song and the artist",
-  body: null,
   options: null,
   items: null,
   unit: null,

@@ -35,13 +35,6 @@ export const questionSchema = z.discriminatedUnion("type", [
     song: musicPart.optional(),
     artist: musicPart.optional(),
   }),
-  z.object({
-    type: z.literal("info"),
-    text,
-    body: z.string(),
-    image: z.string().regex(/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp)$/).optional(),
-    checkin: z.object({ on: z.boolean(), options: z.array(text).max(4) }).optional(),
-  }),
 ]).refine((question) => question.type !== "music" || !!question.song || !!question.artist, {
   message: "A music question asks for the song, the artist, or both.",
 });

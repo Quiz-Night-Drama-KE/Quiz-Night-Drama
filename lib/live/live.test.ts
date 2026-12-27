@@ -68,7 +68,7 @@ describe("scoring", () => {
       { teamId: "a", questionId: "q2", mark: right },
       { teamId: "b", questionId: "q1", mark: right },
       { teamId: "c", questionId: "q1", mark: right },
-      { teamId: "c", questionId: "info", mark: right },
+      { teamId: "c", questionId: "q3", mark: right },
     ];
     expect(standings(teams, marks, new Set(["q1", "q2"]))).toEqual([
       { teamId: "a", name: "The Titans", score: 2, timeMs: 0, rank: 1 },
@@ -113,7 +113,7 @@ describe("scoring", () => {
 });
 
 describe("answers", () => {
-  const open = (fields: Partial<OpenQuestion>): OpenQuestion => ({ id: "q", type: "typeanswer", text: "?", body: null, options: null, items: null, unit: null, ...fields });
+  const open = (fields: Partial<OpenQuestion>): OpenQuestion => ({ id: "q", type: "typeanswer", text: "?", options: null, items: null, unit: null, ...fields });
 
   it("accepts only answers that fit the question", () => {
     const button = open({ type: "button", options: ["Nairobi", "Mombasa", "Kisumu", "Nakuru"] });
@@ -128,10 +128,6 @@ describe("answers", () => {
     expect(validAnswer(open({}), "  Gidi Gidi ")).toEqual({ value: "Gidi Gidi" });
     expect(validAnswer(open({}), "")).toBeNull();
     expect(validAnswer(open({}), "x".repeat(101))).toBeNull();
-    expect(validAnswer(open({ type: "info" }), "hi")).toBeNull();
-    const checkin = open({ type: "info", checkinOptions: ["Loving it", "Too hard"] });
-    expect(validAnswer(checkin, "Loving it")).toEqual({ value: "Loving it" });
-    expect(validAnswer(checkin, "Meh")).toBeNull();
   });
 
   it("marks stored answers with the grading rules", () => {

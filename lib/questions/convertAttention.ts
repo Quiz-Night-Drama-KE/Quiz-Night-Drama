@@ -26,8 +26,6 @@ export function missingParts(draft: QuestionDraft): Attention[] {
       return filled(draft.items) >= 2 ? [] : [{ field: "items", message: "Add 2 to 4 items in the correct order." }];
     case "music":
       return trim(draft.song) ? [] : [{ field: "correct", message: "Add the song title, then paste the YouTube link." }];
-    case "info":
-      return [];
   }
 }
 

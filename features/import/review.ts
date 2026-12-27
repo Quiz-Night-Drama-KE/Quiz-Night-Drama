@@ -107,7 +107,7 @@ export function questionsToCheckFreshness(review: Review): { text: string; answe
     const text = item.draft.text ?? "";
     if (!text || text in review.freshness || seen.has(text) || (item.status !== "ready" && item.status !== "review")) return [];
     const question = completeQuestion(item.draft);
-    if (!question || question.type === "info") return [];
+    if (!question) return [];
     seen.add(text);
     return [{ text, answer: describeAnswer(question).slice(0, 300), year }];
   });

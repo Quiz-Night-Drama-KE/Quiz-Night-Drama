@@ -6,7 +6,6 @@ import { QuizQuestionList } from "./QuizQuestionList";
 const questions = [
   { id: "q1", number: 11, question: { type: "button", text: "Capital of Kenya?", options: ["Mombasa", "Nairobi", "Kisumu", "Nakuru"], answer: "Mombasa" } as Question },
   { id: "q2", number: 12, question: { type: "reorder", text: "Oldest first", items: ["Kenyatta", "Moi"] } as Question },
-  { id: "q3", number: 13, question: { type: "info", text: "Happy hour", body: "" } as Question },
   { id: "q4", number: 14, question: null },
 ];
 
@@ -21,8 +20,7 @@ describe("QuizQuestionList", () => {
     expect(items[0]).toHaveTextContent("Answer: Mombasa");
     // An order shows as a numbered list, not "Kenyatta → Moi".
     expect(items[1]).toHaveTextContent("Answer: 1Kenyatta2Moi");
-    expect(items[2]).toHaveTextContent("Info slide, not scored");
-    expect(items[3]).toHaveTextContent("This question couldn’t be read.");
+    expect(items[2]).toHaveTextContent("This question couldn’t be read.");
   });
 
   it("is read only: a played night's answers can't be edited", () => {

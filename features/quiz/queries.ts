@@ -53,7 +53,7 @@ export async function getPastQuiz(nightId: string): Promise<PastQuiz | null> {
     .limit(MAX_QUESTIONS);
   if (questionsError) throw new Error(`Couldn't load this quiz's questions: ${questionsError.message}`);
 
-  const { data: results } = await supabase.from("questions").select("times_played, times_correct").eq("night_id", nightId).neq("type", "info");
+  const { data: results } = await supabase.from("questions").select("times_played, times_correct").eq("night_id", nightId);
   const played = (results ?? []).reduce((sum, row) => sum + row.times_played, 0);
   const correct = (results ?? []).reduce((sum, row) => sum + row.times_correct, 0);
   const difficulty: Record<Difficulty, number> = { easy: 0, medium: 0, hard: 0 };
@@ -78,7 +78,7 @@ export async function getPastQuiz(nightId: string): Promise<PastQuiz | null> {
       id: row.id,
       number: index + 1,
       question: fromQuestionColumns(row),
-      difficulty: row.type === "info" ? null : measuredDifficulty(row.times_played, row.times_correct),
+      difficulty: measuredDifficulty(row.times_played, row.times_correct),
     })),
     summary: {
       percentCorrect: played ? Math.round((correct / played) * 100) : null,

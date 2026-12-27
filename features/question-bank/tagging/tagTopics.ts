@@ -24,7 +24,6 @@ export async function tagUntagged(
     .from("questions")
     .select(COLUMNS)
     .eq("org_id", host.orgId)
-    .neq("type", "info")
     .is("topic", null);
   if (nightId) untaggedQuery = untaggedQuery.eq("night_id", nightId);
   const { data } = await untaggedQuery.order("created_at", { ascending: false }).limit(TOPIC_BATCH);

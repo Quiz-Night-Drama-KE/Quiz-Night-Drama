@@ -47,23 +47,18 @@ function findTypeAnswerProblem(question: QuestionDraft): string {
   return String(question.answer ?? "").trim() ? "" : "Add the answer.";
 }
 
-function findInfoProblem(question: QuestionDraft): string {
-  return question.checkin?.on && question.checkin.options.filter(Boolean).length < 2 ? "A check-in needs at least 2 choices." : "";
-}
-
 const problemFinders: Partial<Record<QuestionDraft["type"], (question: QuestionDraft) => string>> = {
   button: findChoiceProblem,
   checkbox: findChoiceProblem,
   reorder: findReorderProblem,
   range: findRangeProblem,
   typeanswer: findTypeAnswerProblem,
-  info: findInfoProblem,
 };
 
 /** Returns what the host must fix before the question can be used, or "" when it's complete. */
 export function findQuestionProblem(question: QuestionDraft): string {
   if (!String(question.text ?? "").trim()) {
-    return question.type === "info" ? "Add a title." : "Write the question.";
+    return "Write the question.";
   }
   return problemFinders[question.type]?.(question) ?? "";
 }

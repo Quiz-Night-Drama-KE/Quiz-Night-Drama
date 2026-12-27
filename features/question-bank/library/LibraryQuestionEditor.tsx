@@ -14,12 +14,8 @@ import { QUESTION_TYPE_INFO } from "@/features/questions/questionTypes";
 import { useConvertibleDraft } from "@/features/questions/editor/useConvertibleDraft";
 import { valuesDiffer } from "@/lib/forms/dirtiness";
 import { draftFromQuestion, questionFromDraft } from "@/lib/questions/draft";
-import { QUESTION_TYPES } from "@/lib/questions/types";
 import { updateLibraryQuestion } from "../libraryData/libraryActions";
 import type { LibraryItem } from "../types";
-
-/** Info slides aren't listed on the Questions page, so a question can't be turned into one here. */
-const LIBRARY_TYPES = QUESTION_TYPES.filter((type) => type !== "info");
 
 type EditorBodyProps = { item: LibraryItem; topics: string[]; onDone: () => void };
 
@@ -77,7 +73,6 @@ function EditorBody({ item, topics, onDone }: Readonly<EditorBodyProps>) {
         ids={ids}
         editor={editing}
         aiFor={noAi}
-        types={LIBRARY_TYPES}
         besideType={
           <div className="grid gap-1">
             <label htmlFor={`${ids}-topic`} className="text-sm font-bold">

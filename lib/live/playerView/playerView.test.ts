@@ -11,8 +11,7 @@ const base = {
   questions: [
     { id: "q1", round: 0, position: 0, type: "typeanswer", text: "Capital?", body: null, options: null, items: null, unit: null, answer: { value: "Nairobi", alts: [] } },
     { id: "q2", round: 0, position: 1, type: "button", text: "Longest river?", body: null, options: ["Tana", "Nile", "Athi", "Congo"], items: null, unit: null, answer: { value: "Tana" } },
-    { id: "s1", round: 1, position: 0, type: "info", text: "Happy hour", body: "2-for-1", options: null, items: null, unit: null, answer: null },
-    { id: "q3", round: 1, position: 1, type: "reorder", text: "Oldest first", body: null, options: null, items: ["Moi", "Kenyatta"], unit: null, answer: null },
+    { id: "q3", round: 1, position: 0, type: "reorder", text: "Oldest first", body: null, options: null, items: ["Moi", "Kenyatta"], unit: null, answer: null },
   ],
   answers: [
     { questionId: "q1", payload: { value: "Nairobi" }, correct: true },
@@ -24,7 +23,7 @@ const base = {
 
 describe("buildPlayerView", () => {
   it("tells the phone what a music question asks for, without any clip", () => {
-    const music = { id: "m1", round: 1, position: 2, type: "music", text: "Name the song", body: null, options: null, items: null, unit: null, musicAsk: "both", answer: null };
+    const music = { id: "m1", round: 1, position: 1, type: "music", text: "Name the song", body: null, options: null, items: null, unit: null, musicAsk: "both", answer: null };
     const view = buildPlayerView({ ...base, game: { ...base.game, shown: 3 }, questions: [...base.questions, music] })!;
     const current = view.current.find((question) => question.id === "m1")!;
     expect(current).toMatchObject({ type: "music", musicAsk: "both", number: 2 });
@@ -35,9 +34,7 @@ describe("buildPlayerView", () => {
     const view = buildPlayerView(base)!;
     expect(view.round).toEqual({ number: 1, topic: "Music", questionCount: 1 });
     expect(view.leaderboardShown).toBe(false);
-    expect(view.current[0]).toMatchObject({ imageUrl: null, checkinOptions: null });
     expect(view.current.map((question) => [question.id, question.number, question.myAnswer])).toEqual([
-      ["s1", null, null],
       ["q3", 1, ["Kenyatta", "Moi"]],
     ]);
   });

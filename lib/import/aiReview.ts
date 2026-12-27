@@ -85,10 +85,10 @@ export function readAiReview(questions: AiReviewQuestion[], output: AiReviewOutp
   });
 }
 
-/** The question as it's sent to AI, or null for ones AI can't review (no text, info slides). */
+/** The question as it's sent to AI, or null for ones AI can't review (no text, music). */
 export function toAiReviewQuestion(draft: QuestionDraft): AiReviewQuestion | null {
   const text = draft.text?.trim();
-  if (!text || draft.type === "info" || draft.type === "music") return null;
+  if (!text || draft.type === "music") return null;
   const answer =
     draft.type === "checkbox"
       ? (draft.answers ?? []).join(" + ")

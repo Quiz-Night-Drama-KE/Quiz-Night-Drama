@@ -49,7 +49,6 @@ export function completeQuestion(draft: QuestionDraft): Question | null {
   const parsed = questionSchema.safeParse({
     ...draft,
     ...(draft.type === "typeanswer" ? { alts: draft.alts ?? [] } : {}),
-    ...(draft.type === "info" ? { body: draft.body ?? "" } : {}),
   });
   return parsed.success ? parsed.data : null;
 }

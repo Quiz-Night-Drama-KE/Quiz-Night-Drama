@@ -77,7 +77,7 @@ export async function getRunningGame({ recentWinner = false }: { recentWinner?: 
   const asked = rounds
     .flatMap((round) => round.questions)
     .filter((item) => item.round < game.marked_rounds || (item.round === game.current_round && game.phase === "question" && item.position < game.shown));
-  const scored = new Set(asked.filter((item) => item.question.type !== "info").map((item) => item.id));
+  const scored = new Set(asked.map((item) => item.id));
   const multiplierOf = new Map(rounds.flatMap((round) => round.questions).map((item) => [item.id, item.multiplier]));
   const latestId = game.phase === "question" ? asked.findLast((item) => item.round === game.current_round)?.id : undefined;
   const scoredBefore = new Set([...scored].filter((questionId) => questionId !== latestId));
@@ -139,7 +139,7 @@ export async function getRunningGame({ recentWinner = false }: { recentWinner?: 
     standings: standingsNow,
     roundResults: roundResults(
       teams ?? [],
-      rounds.map((round) => ({ ...round, questions: round.questions.map((item) => ({ id: item.id, isScored: item.question.type !== "info" })) })),
+      rounds.map((round) => ({ ...round, questions: round.questions.map((item) => ({ id: item.id })) })),
       gameAnswers,
       game.marked_rounds,
     ),

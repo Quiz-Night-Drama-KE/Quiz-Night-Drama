@@ -70,11 +70,9 @@ export function ReviewCard({
           Options: {question.options.join(", ")}
         </p>
       )}
-      {question.type !== "info" && (
-        <p className="text-[0.92rem]">
-          Answer: <b className="text-success"><AnswerText text={describeAnswer(question)} /></b>
-        </p>
-      )}
+      <p className="text-[0.92rem]">
+        Answer: <b className="text-success"><AnswerText text={describeAnswer(question)} /></b>
+      </p>
       {aiCheck && (
         <AiNote check={aiCheck}>
           {aiCheck.verdict === "wrong" &&

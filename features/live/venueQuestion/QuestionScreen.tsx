@@ -1,5 +1,4 @@
 import { MusicIcon } from "@/components/icons";
-import { SlideText } from "@/components/ui/layout/slide-text";
 import { cn } from "@/lib/utils";
 import { QuestionClock } from "../timing/CountdownRing";
 import { AnswerBars } from "./AnswerBars";
@@ -30,28 +29,24 @@ export function QuestionScreen({
   const tiles = question.options ?? answerOrder ?? question.items;
   // When the answer shows on a put-in-order question, the tiles sort into the right order, numbered.
   const isOrderRevealed = !!answerOrder;
-  // A poll's tally shows all along; a choice question's only shows with its answer.
-  const optionCounts = question.type === "info" || isRevealed ? question.optionCounts : null;
+  // A choice question's tally only shows with its answer.
+  const optionCounts = isRevealed ? question.optionCounts : null;
   return (
     <div className="grid gap-[clamp(0.6rem,2.2vh,1.6rem)]">
       <div className="flex flex-wrap items-center gap-4">
-        {question.number !== null && (
-          <span
-            aria-label={`Question ${question.number}`}
-            className="grid size-[clamp(3.5rem,min(6vw,9.6vh),5.5rem)] shrink-0 place-items-center rounded-full bg-pink-500 font-display text-[clamp(1.6rem,min(3vw,4.8vh),2.6rem)] font-extrabold text-ink-900 shadow-[0_0_0_4px_var(--color-screen-bg),0_0_0_7px_var(--color-badge-ring)] animate-in zoom-in-50"
-          >
-            {question.number}
-          </span>
-        )}
+        <span
+          aria-label={`Question ${question.number}`}
+          className="grid size-[clamp(3.5rem,min(6vw,9.6vh),5.5rem)] shrink-0 place-items-center rounded-full bg-pink-500 font-display text-[clamp(1.6rem,min(3vw,4.8vh),2.6rem)] font-extrabold text-ink-900 shadow-[0_0_0_4px_var(--color-screen-bg),0_0_0_7px_var(--color-badge-ring)] animate-in zoom-in-50"
+        >
+          {question.number}
+        </span>
         <p className={eyebrow}>{roundLabel(view.round)}</p>
         {question.isBonus && (
           <span className="rounded-pill bg-butter-400 px-4 py-1 font-display text-[clamp(1rem,min(1.6vw,2.56vh),1.4rem)] font-extrabold text-indigo-800 motion-safe:animate-pulse">
             Double points!
           </span>
         )}
-        {question.type !== "info" && (
-          <QuestionClock secondsLeft={view.secondsLeft} questionId={`${question.number}:${question.text}`} total={view.questionSeconds} size="lg" className="ms-auto" />
-        )}
+        <QuestionClock secondsLeft={view.secondsLeft} questionId={`${question.number}:${question.text}`} total={view.questionSeconds} size="lg" className="ms-auto" />
       </div>
       {/* Long questions step down a size, so the question and its choices fit a laptop as well as a venue TV. */}
       <h1
@@ -67,7 +62,7 @@ export function QuestionScreen({
       >
         {question.text}
       </h1>
-      {optionCounts && <AnswerBars counts={optionCounts} isPoll={question.type === "info"} />}
+      {optionCounts && <AnswerBars counts={optionCounts} />}
       {tiles && !optionCounts && (
         <ol
           aria-label={isOrderRevealed ? "The right order" : undefined}
@@ -121,23 +116,8 @@ export function QuestionScreen({
         </div>
       )}
       {question.type === "typeanswer" && !isRevealed && <AnswerField placeholder="Type your answer on your phone" />}
-      {question.imageUrl && (
-        // eslint-disable-next-line @next/next/no-img-element -- a host upload from Supabase Storage, already resized
-        <img
-          src={question.imageUrl}
-          alt=""
-          className="max-h-[25vh] max-w-full justify-self-start rounded-lg object-contain"
-        />
-      )}
-      {question.body && (
-        <SlideText
-          text={question.body}
-          className="max-w-[60ch] text-[clamp(1.1rem,min(2vw,3.2vh),1.8rem)]"
-        />
-      )}
-      {question.hasCheckin && <Hint>Answer the check-in on your phone</Hint>}
       {/* Time's up stops the answers; the answer itself waits for the host. */}
-      {stage === "open" && view.secondsLeft === 0 && question.type !== "info" && <Hint>Time’s up! The answer is coming…</Hint>}
+      {stage === "open" && view.secondsLeft === 0 && <Hint>Time’s up! The answer is coming…</Hint>}
       {stage === "revealing" && <AnswerDrumroll />}
       {question.answer && isRevealed && (
         <div

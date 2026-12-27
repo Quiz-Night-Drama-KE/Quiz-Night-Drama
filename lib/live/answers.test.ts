@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Question } from "@/lib/questions/types";
 import { markAnswer, type OpenQuestion, validAnswer } from "./answers";
 
-const open = (over: Partial<OpenQuestion>): OpenQuestion => ({ id: "q", type: "button", text: "?", body: null, options: ["A", "B", "C", "D"], items: null, unit: null, ...over });
+const open = (over: Partial<OpenQuestion>): OpenQuestion => ({ id: "q", type: "button", text: "?", options: ["A", "B", "C", "D"], items: null, unit: null, ...over });
 const junk = [undefined, null, 0, true, {}, [], ""];
 
 describe("validAnswer payload edges", () => {
@@ -13,7 +13,6 @@ describe("validAnswer payload edges", () => {
       open({ type: "range" }),
       open({ type: "reorder", items: ["x", "y"] }),
       open({ type: "music" }),
-      open({ type: "info", checkinOptions: ["Yes"] }),
     ];
     for (const question of questions) for (const value of junk) expect(validAnswer(question, value)).toBeNull();
   });

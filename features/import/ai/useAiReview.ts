@@ -122,7 +122,7 @@ export function useAiReview(review: Review, setReview: SetReview) {
   }
 
   async function fillMissing() {
-    const items = effectiveItems(latest.current).filter((item) => item.draft.text && item.draft.type !== "info" && hasNoAnswer(item.draft) && isUndecided(item));
+    const items = effectiveItems(latest.current).filter((item) => item.draft.text && hasNoAnswer(item.draft) && isUndecided(item));
     setStep("missing", { status: "running", total: items.length });
     for (const batch of batches(items, 30)) {
       const result = await fillMissingAnswers(batch).catch(() => ({ filled: {} as Record<number, QuestionDraft>, error: "AI isn’t available right now." }));

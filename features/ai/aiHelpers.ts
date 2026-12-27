@@ -10,7 +10,7 @@ const AVOID_LIMIT = 150;
 export async function textsToAvoid(supabase: Host["supabase"], nightId: string, orgId: string): Promise<string[]> {
   const [{ data: night }, { data: recent }] = await Promise.all([
     supabase.from("questions").select("text").eq("night_id", nightId),
-    supabase.from("questions").select("text").eq("org_id", orgId).neq("type", "info").order("created_at", { ascending: false }).limit(AVOID_LIMIT),
+    supabase.from("questions").select("text").eq("org_id", orgId).order("created_at", { ascending: false }).limit(AVOID_LIMIT),
   ]);
   return [...new Set([...(night ?? []), ...(recent ?? [])].map((row) => row.text))].slice(0, AVOID_LIMIT);
 }

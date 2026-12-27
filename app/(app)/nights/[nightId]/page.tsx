@@ -71,7 +71,7 @@ async function NightPlanPage({ params }: Readonly<{ params: Params }>) {
               {plan.rounds.length >= 4 && <AddRoundDialog nightId={plan.id} roundCount={plan.rounds.length} topics={topics} usedTopics={plan.rounds.map((round) => round.topic)} />}
             </div>
           </div>
-          <RoundsSection nightId={plan.id} orgId={plan.orgId} rounds={plan.rounds} aiNote={aiNote} />
+          <RoundsSection nightId={plan.id} rounds={plan.rounds} aiNote={aiNote} />
           <AddRoundDialog nightId={plan.id} roundCount={plan.rounds.length} topics={topics} usedTopics={plan.rounds.map((round) => round.topic)} appearance="slot" />
         </section>
           }

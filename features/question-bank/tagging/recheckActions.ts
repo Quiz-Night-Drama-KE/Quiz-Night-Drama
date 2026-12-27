@@ -28,7 +28,7 @@ export async function recheckLibraryQuestions(questionIds: string[]): Promise<Re
   const chosen = unique.slice(0, MAX_RECHECK);
   const rows: Row[] = [];
   for (const chunk of chunks(chosen)) {
-    const { data, error } = await host.supabase.from("questions").select(COLUMNS).in("id", chunk).eq("org_id", host.orgId).neq("type", "info");
+    const { data, error } = await host.supabase.from("questions").select(COLUMNS).in("id", chunk).eq("org_id", host.orgId);
     if (error) return { error: "The questions couldn’t be checked. Try again." };
     rows.push(...((data ?? []) as unknown as Row[]));
   }

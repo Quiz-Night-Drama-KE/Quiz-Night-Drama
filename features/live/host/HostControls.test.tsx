@@ -249,25 +249,6 @@ describe("HostControls", () => {
     expect(screen.getByLabelText("Reply to Cheetahs (optional)")).toBeVisible();
   });
 
-  it("tallies an info slide's check-in", () => {
-    const slide = { id: "s1", round: 0, position: 0, question: { type: "info" as const, text: "How's it going?", body: "", checkin: { on: true, options: ["Loving it", "Too hard"] } } };
-    const game: HostGame = {
-      ...base,
-      phase: "question",
-      shown: 1,
-      teams,
-      rounds: [{ number: 0, topic: "Geography", questions: [slide, { ...capital, position: 1 }] }],
-      answers: [
-        { teamId: "a", questionId: "s1", payload: { value: "Loving it" }, autoCorrect: null, override: null, isCloseMatch: false },
-        { teamId: "b", questionId: "s1", payload: { value: "Loving it" }, autoCorrect: null, override: null, isCloseMatch: false },
-      ],
-    };
-    render(<HostControls game={game} joinUrl="" />);
-    expect(screen.getByText("Check-in: 2 of 2 teams answered. Not scored.")).toBeInTheDocument();
-    expect(screen.getByText("Loving it").nextSibling).toHaveTextContent("2");
-    expect(screen.getByText("Too hard").nextSibling).toHaveTextContent("0");
-  });
-
   it("starts the lobby with the two-step checklist, venue screen first", () => {
     render(<HostControls game={base} joinUrl="" />);
     const steps = within(screen.getByRole("list", { name: "Get the room ready" })).getAllByRole("listitem");

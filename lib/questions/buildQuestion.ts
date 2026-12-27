@@ -43,13 +43,5 @@ export function buildQuestion(draft: QuestionDraft, text: string): Question {
         ...(draft.musicAsk !== "song" ? { artist: part(draft.artist, draft.artistAlts) } : {}),
       };
     }
-    case "info":
-      return {
-        type: "info",
-        text,
-        body: draft.body,
-        ...(draft.image ? { image: draft.image } : {}),
-        ...(draft.checkinOn ? { checkin: { on: true, options: draft.checkinOptions.map(trim).filter(Boolean) } } : {}),
-      };
   }
 }

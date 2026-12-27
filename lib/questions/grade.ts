@@ -2,11 +2,11 @@ import { normalizeAnswer, parseNumber } from "./normalize";
 import type { MusicQuestion, Question, SubmittedAnswer } from "./types";
 
 /**
- * ok is null for info slides, which aren't scored. isCloseMatch is kept for answers marked
+ * isCloseMatch is kept for answers marked
  * before marking became strict (typos accepted); new answers never set it.
  */
 export type GradeResult = {
-  ok: boolean | null;
+  ok: boolean;
   isCloseMatch?: boolean;
   /** Questions worth more than 1 (music asking for song and artist): points earned, 1 per right part. */
   points?: number;
@@ -14,8 +14,6 @@ export type GradeResult = {
 
 export function gradeAnswer(submitted: SubmittedAnswer, question: Question): GradeResult {
   switch (question.type) {
-    case "info":
-      return { ok: null };
     case "button":
       return { ok: typeof submitted === "string" && submitted !== "" && submitted === question.answer };
     case "checkbox": {

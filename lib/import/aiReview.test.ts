@@ -57,8 +57,7 @@ describe("withAiFix", () => {
 });
 
 describe("toAiReviewQuestion", () => {
-  it("skips info slides and rows without text", () => {
-    expect(toAiReviewQuestion({ type: "info", text: "Round 2" })).toBeNull();
+  it("skips rows without text", () => {
     expect(toAiReviewQuestion({ type: "typeanswer", text: "" })).toBeNull();
   });
 

@@ -24,13 +24,9 @@ from recap_org
 cross join (values
   ('00000000-0000-4000-8000-00000000c1c1'::uuid, 'Capital of Kenya?', '{"value":"Nairobi","alts":[]}'::jsonb),
   ('00000000-0000-4000-8000-00000000c1c2'::uuid, 'Longest river in Kenya?', '{"value":"Tana","alts":[]}'::jsonb),
+  ('00000000-0000-4000-8000-00000000c1c3'::uuid, 'Largest lake in Kenya?', '{"value":"Victoria","alts":[]}'::jsonb),
   ('00000000-0000-4000-8000-00000000c1c4'::uuid, 'Highest mountain in Kenya?', '{"value":"Mount Kenya","alts":[]}'::jsonb)
 ) as q(id, text, answer);
-
-insert into public.questions (id, org_id, owner_id, night_id, type, text, answer, status, source)
-select '00000000-0000-4000-8000-00000000c1c3', org_id, '00000000-0000-4000-8000-00000000c1a1',
-  '00000000-0000-4000-8000-00000000c1b1', 'info', 'Break time', '{}'::jsonb, 'approved', 'manual'
-from recap_org;
 
 insert into public.games (id, org_id, night_id, pin, phase, current_round, shown, marked_rounds, closed_at)
 select '00000000-0000-4000-8000-00000000c1d1', org_id, '00000000-0000-4000-8000-00000000c1b1',
@@ -82,8 +78,8 @@ select is(
   (select (entry->>'questionCount')::integer
    from jsonb_array_elements(public.player_game_data('recap-team-token')->'rounds') as entry
    where entry->>'number' = '1'),
-  2,
-  'round progress includes unrevealed scored questions and excludes info slides'
+  3,
+  'round progress includes questions not yet revealed'
 );
 select is(
   (select count(*) from private.team_for_token('recap-team-token')),

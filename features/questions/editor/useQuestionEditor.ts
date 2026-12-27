@@ -44,7 +44,7 @@ export function useQuestionEditor(target: EditorTarget, lastKind: QuestionKind, 
   };
   /** Checks the question as soon as the host leaves its box, so a repeat shows before they write the answers. */
   const checkRepeat = async () => {
-    if (draft.type === "info" || draft.text.trim().length < 8) return;
+    if (draft.text.trim().length < 8) return;
     const text = draft.text;
     const found = await checkForRepeat({ nightId: target.nightId, text, questionId: target.existing?.id });
     // Ignore the answer if the host has changed the question since.
@@ -84,7 +84,7 @@ export function useQuestionEditor(target: EditorTarget, lastKind: QuestionKind, 
     converting.replace((current) => (current.type === spec.type ? mergeSuggestion(current, spec, task) : current));
   };
   const aiFor = (task: FieldTask): AiHelp | undefined =>
-    draft.type === "info" || draft.type === "music" ? undefined : { onGenerate: () => askAi(task), isBusy: aiTask === task, isDisabled: !!aiTask || isPending };
+    draft.type === "music" ? undefined : { onGenerate: () => askAi(task), isBusy: aiTask === task, isDisabled: !!aiTask || isPending };
 
   /** Saves; then, for a new question, clears the form for the next one unless `close` (or the round is full). */
   const save = (allowVenueRepeat = false, close = false) => {

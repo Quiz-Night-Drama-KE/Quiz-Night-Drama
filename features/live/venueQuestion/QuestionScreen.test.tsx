@@ -4,8 +4,8 @@ import { QuestionScreen } from "./QuestionScreen";
 import type { VenueQuestion, VenueView } from "../venueView/venue";
 
 const question: VenueQuestion = {
-  number: 1, type: "button", text: "Capital of Kenya?", body: null, options: ["Mombasa", "Nairobi"], items: null,
-  unit: null, imageUrl: null, hasCheckin: false, musicAsk: null, acceptsRange: false, answer: null, answerOrder: null, isBonus: false, optionCounts: null,
+  number: 1, type: "button", text: "Capital of Kenya?", options: ["Mombasa", "Nairobi"], items: null,
+  unit: null, musicAsk: null, acceptsRange: false, answer: null, answerOrder: null, isBonus: false, optionCounts: null,
 };
 const view = { round: { number: 0, topic: "Geography" }, secondsLeft: 12, questionSeconds: 30 } as VenueView;
 
@@ -63,11 +63,6 @@ describe("QuestionScreen", () => {
     expect(screen.getByText("Close counts!")).toBeVisible();
   });
 
-  it("shows no clock on an info slide", () => {
-    render(<QuestionScreen view={view} question={{ ...question, number: null, type: "info", options: null }} />);
-    expect(screen.queryByRole("timer")).not.toBeInTheDocument();
-  });
-
   it("sorts a put-in-order question's tiles into the right order, numbered, when time is up", () => {
     const order = { ...question, type: "reorder", options: null, items: ["Moi", "Kenyatta", "Kibaki"] };
     const { rerender } = render(<QuestionScreen view={view} question={order} />);
@@ -90,10 +85,5 @@ describe("QuestionScreen", () => {
     expect(bars).toHaveTextContent("B. Nairobi (right answer)5 teams");
     // Two per row on a TV, so four options fit without scrolling.
     expect(bars).toHaveClass("min-[700px]:grid-cols-2");
-  });
-
-  it("shows a poll's results live, with nothing marked right", () => {
-    render(<QuestionScreen view={view} question={{ ...question, number: null, type: "info", options: null, optionCounts: [{ option: "Sukuma", count: 3, isCorrect: false }] }} />);
-    expect(screen.getByRole("list", { name: "Poll results" })).toHaveTextContent("A. Sukuma3 teams");
   });
 });

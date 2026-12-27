@@ -53,8 +53,8 @@ export async function startGame(nightId: string, limits: { maxTeams?: string | n
   }
   if (!gameId) return { error: "The game couldn’t be started. Try again." };
 
-  // Double points, when the host turned it on, go to the night's last scored question (not an info slide).
-  const bonusId = night.final_bonus ? slots.flat().findLast(({ question }) => question.type !== "info")?.question.id : undefined;
+  // Double points, when the host turned it on, go to the night's last question.
+  const bonusId = night.final_bonus ? slots.flat().at(-1)?.question.id : undefined;
   const { error: slotError } = await supabase.from("game_questions").insert(
     slots.flatMap((roundSlots, roundNumber) =>
       roundSlots.map(({ question, round }, position) => ({

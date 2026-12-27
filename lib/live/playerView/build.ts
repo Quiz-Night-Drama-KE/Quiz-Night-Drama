@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { maxPointsOf } from "@/lib/questions/music";
 import { describeAnswer, fromQuestionColumns } from "@/lib/questions/storage";
-import { slideImageUrl } from "@/lib/storage/slideImages";
 import { checkinFor } from "@/lib/live/checkins";
 import { rawSchema, type PlayerView } from "./schema";
 
@@ -25,13 +24,8 @@ export function buildPlayerView(raw: unknown): PlayerView | null {
   const answerFor = (questionId: string) => answers.find((answer) => answer.questionId === questionId);
   const topicOf = (round: number) => rounds.find((entry) => entry.number === round)?.topic ?? "";
 
-  // Question numbers count scored questions only; info slides aren't numbered.
-  const numbered = (round: number) => {
-    let count = 0;
-    return questions
-      .filter((question) => question.round === round)
-      .map((question) => ({ question, number: question.type === "info" ? null : ++count }));
-  };
+  const numbered = (round: number) =>
+    questions.filter((question) => question.round === round).map((question, index) => ({ question, number: index + 1 }));
 
   const current =
     game.phase === "question"
@@ -39,12 +33,9 @@ export function buildPlayerView(raw: unknown): PlayerView | null {
           id: question.id,
           type: question.type,
           text: question.text,
-          body: question.body,
           options: question.options,
           items: question.items,
           unit: question.unit,
-          imageUrl: slideImageUrl(question.image),
-          checkinOptions: question.checkin ?? null,
           musicAsk: question.musicAsk ?? null,
           isBonus: (question.multiplier ?? 1) > 1,
           number,
@@ -56,8 +47,7 @@ export function buildPlayerView(raw: unknown): PlayerView | null {
     .filter((round) => round.number < game.markedRounds)
     .map((round) => {
       const items = numbered(round.number).flatMap(({ question, number }) => {
-        if (number === null) return [];
-        const stored = question.answer === null ? null : fromQuestionColumns({ ...question, answer: question.answer as never });
+        const stored = question.answer === null ? null : fromQuestionColumns({ ...question, body: null, answer: question.answer as never });
         const answer = answerFor(question.id);
         const dispute = disputes.find((entry) => entry.questionId === question.id);
         return [

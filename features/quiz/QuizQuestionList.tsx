@@ -15,9 +15,6 @@ type AnswerSummaryProps = { question: Question };
 
 /** The correct answer as it was played. A played night is the record, so it can't be edited here. */
 function AnswerSummary({ question }: Readonly<AnswerSummaryProps>) {
-  if (question.type === "info") {
-    return <p className="text-[0.92rem] text-ink-600">Info slide, not scored</p>;
-  }
   return (
     <div className="flex">
       <p className="flex min-w-0 items-center gap-1.5 rounded-md bg-success-bg px-2.5 py-1.5 text-[0.92rem] text-success">

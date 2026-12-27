@@ -31,8 +31,8 @@ const view: PlayerView = {
   score: 1,
   round: { number: 1, topic: "Geography", questionCount: 8 },
   current: [
-    { id: "q3", type: "button", text: "Capital of Kenya?", body: null, options: ["Mombasa", "Nairobi", "Kisumu", "Nakuru"], items: null, unit: null, number: 1, myAnswer: null },
-    { id: "q4", type: "typeanswer", text: "Who sang Unbwogable?", body: null, options: null, items: null, unit: null, number: 2, myAnswer: null },
+    { id: "q3", type: "button", text: "Capital of Kenya?", options: ["Mombasa", "Nairobi", "Kisumu", "Nakuru"], items: null, unit: null, number: 1, myAnswer: null },
+    { id: "q4", type: "typeanswer", text: "Who sang Unbwogable?", options: null, items: null, unit: null, number: 2, myAnswer: null },
   ],
   marked: [
     {
@@ -389,56 +389,6 @@ describe("PlayerScreen", () => {
     expect(leaveGame).not.toHaveBeenCalled();
     await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Leave game" }));
     await waitFor(() => expect(leaveGame).toHaveBeenCalled());
-  });
-
-  it("shows an info slide's check-in and saves the team's choice", async () => {
-    mockState({
-      ...view,
-      current: [
-        {
-          id: "s1",
-          type: "info",
-          text: "How's it going?",
-          body: null,
-          options: null,
-          items: null,
-          unit: null,
-          imageUrl: "https://example.supabase.co/storage/v1/object/public/slide-images/a.jpg",
-          checkinOptions: ["Loving it", "Too hard"],
-          number: null,
-          myAnswer: null,
-        },
-      ],
-    });
-    const { container } = render(<PlayerScreen />);
-    await userEvent.click(await screen.findByRole("button", { name: "Loving it" }));
-    await waitFor(() => expect(submitAnswer).toHaveBeenCalledWith("s1", "Loving it"));
-    expect(container.querySelector("img")).toHaveAttribute("src", "https://example.supabase.co/storage/v1/object/public/slide-images/a.jpg");
-  });
-
-  it("locks an info slide's check-in once the team has picked", async () => {
-    mockState({
-      ...view,
-      current: [
-        {
-          id: "s1",
-          type: "info",
-          text: "How's it going?",
-          body: null,
-          options: null,
-          items: null,
-          unit: null,
-          imageUrl: null,
-          checkinOptions: ["Loving it", "Too hard"],
-          number: null,
-          myAnswer: "Loving it",
-        },
-      ],
-    });
-    render(<PlayerScreen />);
-    expect(await screen.findByRole("button", { name: "Too hard" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Loving it" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByText("Locked in. Thanks!")).toBeInTheDocument();
   });
 
   it("builds the wait for the winners after the last round", async () => {

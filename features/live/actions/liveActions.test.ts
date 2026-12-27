@@ -123,9 +123,8 @@ describe("startGame", () => {
     expect(await startGame(NIGHT, { questionSeconds: "3" })).toEqual({ error: "Give teams at least 5 seconds." });
   });
 
-  it("doubles the night's last scored question when the host turned on the final bonus", async () => {
+  it("doubles the night's last question when the host turned on the final bonus", async () => {
     const LAST = "00000000-0000-4000-8000-0000000000a1";
-    const SLIDE = "00000000-0000-4000-8000-0000000000a2";
     const night = {
       id: NIGHT,
       org_id: ORG,
@@ -135,7 +134,6 @@ describe("startGame", () => {
       questions: [
         { id: QUESTION, round_id: ROUND, position: 0, created_at: "2026-01-01", status: "approved", type: "button" },
         { id: LAST, round_id: ROUND, position: 1, created_at: "2026-01-01", status: "approved", type: "typeanswer" },
-        { id: SLIDE, round_id: ROUND, position: 2, created_at: "2026-01-01", status: "approved", type: "info" },
       ],
     };
     const { queries } = signIn((query) => {
@@ -145,7 +143,7 @@ describe("startGame", () => {
     expect(await startGame(NIGHT)).toEqual({});
     expect(writes(queries, "games", "insert")[0].payload).toMatchObject({ final_bonus: true });
     const slots = writes(queries, "game_questions", "insert")[0].payload as { question_id: string; points_multiplier: number }[];
-    expect(slots.map((slot) => [slot.question_id, slot.points_multiplier])).toEqual([[QUESTION, 1], [LAST, 2], [SLIDE, 1]]);
+    expect(slots.map((slot) => [slot.question_id, slot.points_multiplier])).toEqual([[QUESTION, 1], [LAST, 2]]);
   });
 
   it("saves the host's team limits on the new game, with blanks as no limit", async () => {
@@ -256,20 +254,13 @@ describe("advance", () => {
     expect(writes(queries, "games", "update")[0].payload).toMatchObject({ phase: "question", shown: 2 });
   });
 
-  it("waits for the reveal even after the clock runs out, but moves straight on from an info slide", async () => {
+  it("waits for the reveal even after the clock runs out", async () => {
     const expired = new Date(Date.now() - 31_000).toISOString();
     signIn((query) => {
       if (isGameLoad(query)) return { data: runningGame({ revealed_at: expired, question_seconds: 30, leaderboard_shown: false }) };
       if (query.table === "game_questions") return { data: [0, 1, 2].map((position) => ({ question_id: QUESTION, round_number: 0, position })) };
-      if (query.table === "questions") return { data: { type: "typeanswer" } };
     });
     expect(await advance(GAME, "revealNext")).toEqual({ error: "Reveal the answer first." });
-    signIn((query) => {
-      if (isGameLoad(query)) return { data: runningGame({ revealed_at: new Date().toISOString(), question_seconds: 30, leaderboard_shown: false }) };
-      if (query.table === "game_questions") return { data: [0, 1, 2].map((position) => ({ question_id: QUESTION, round_number: 0, position })) };
-      if (query.table === "questions") return { data: { type: "info" } };
-    });
-    expect(await advance(GAME, "revealNext")).toEqual({});
   });
 
   it("starts the question clock when a question is revealed", async () => {

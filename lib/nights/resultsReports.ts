@@ -15,11 +15,9 @@ const TYPE_LABELS: Record<string, string> = {
 
 const seconds = (ms: number, digits = 1): number => Number((ms / 1000).toFixed(digits));
 
-/** The scored questions (info slides left out), each with its round's label, like "Round 2: Geography". */
+/** The questions, each with its round's label, like "Round 2: Geography". */
 function scoredQuestions(night: NightResults): (ResultsQuestion & { roundLabel: string })[] {
-  return night.questions
-    .filter((item) => item.question.type !== "info")
-    .map((item) => ({ ...item, roundLabel: item.round ? `Round ${item.round.number}: ${item.round.topic}` : "Round 1" }));
+  return night.questions.map((item) => ({ ...item, roundLabel: item.round ? `Round ${item.round.number}: ${item.round.topic}` : "Round 1" }));
 }
 
 /** What a team gave, as text: the option, the ticked options, their order, or what they typed. */

@@ -26,11 +26,10 @@ export function Disputes({ game, disputes, teamName, answerOf, onSettle }: Reado
   const isBreak = game.phase === "final";
   const questionOf = (questionId: string) => game.rounds.flatMap((round) => round.questions).find((item) => item.id === questionId)?.question;
   const teamOf = (teamId: string) => game.teams.find((team) => team.id === teamId) ?? { name: teamName(teamId), avatar: 0, colour: 0 };
-  /** "Round 1, question 2", counting scored questions only, as teams numbered them. */
+  /** "Round 1, question 2", as teams numbered them. */
   const whereOf = (questionId: string) => {
     for (const round of game.rounds) {
-      const scored = round.questions.filter((item) => item.question.type !== "info");
-      const index = scored.findIndex((item) => item.id === questionId);
+      const index = round.questions.findIndex((item) => item.id === questionId);
       if (index >= 0) return `round ${round.number + 1}, question ${index + 1}`;
     }
     return null;

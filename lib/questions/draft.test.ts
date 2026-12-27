@@ -66,7 +66,6 @@ describe("questionFromDraft", () => {
 
   it("uses validation rules for the rest", () => {
     expect(questionFromDraft({ ...emptyDraft("typeanswer"), text: "?" })).toEqual({ problem: "Add the answer." });
-    expect(questionFromDraft({ ...emptyDraft("info"), text: "" })).toEqual({ problem: "Add a title." });
   });
 });
 
@@ -77,9 +76,6 @@ describe("draftFromQuestion", () => {
     { type: "reorder", text: "Oldest first", items: ["Kenyatta", "Moi", "Kibaki"] },
     { type: "range", text: "Height?", value: 5199, min: 5000, max: 5400, unit: "m" },
     { type: "typeanswer", text: "Duo?", answer: "Gidi Gidi Maji Maji", alts: ["Gidi Gidi"] },
-    { type: "info", text: "Happy hour", body: "2-for-1" },
-    { type: "info", text: "How's it going?", body: "", checkin: { on: true, options: ["Loving it", "Too hard"] } },
-    { type: "info", text: "Sponsor", body: "", image: "00000000-0000-4000-8000-000000000001/3f2b6f8e-1d2c-4b5a-9e8f-7a6b5c4d3e2f.jpg" },
   ];
 
   it.each(questions.map((question) => [question.type, question] as const))("reopens a %s question unchanged", (_type, question) => {

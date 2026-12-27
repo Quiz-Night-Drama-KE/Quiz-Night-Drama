@@ -51,7 +51,7 @@ export async function markQuestions(host: Host, gameId: string, slots: { questio
   const marks = [];
   for (const answer of answers) {
     const question = questions.get(answer.question_id);
-    if (!question || question.type === "info") continue;
+    if (!question) continue;
     const { correct, isCloseMatch, points } = markAnswer(answer.payload, question);
     const multiplier = multiplierOf.get(answer.question_id) ?? 1;
     marks.push({

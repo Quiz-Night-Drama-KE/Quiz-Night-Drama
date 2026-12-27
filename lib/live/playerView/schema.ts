@@ -37,14 +37,11 @@ const rawSchema = z.object({
       id: z.string(),
       round: z.number(),
       position: z.number(),
-      type: z.enum(["button", "checkbox", "reorder", "range", "typeanswer", "music", "info"]),
+      type: z.enum(["button", "checkbox", "reorder", "range", "typeanswer", "music"]),
       text: z.string(),
-      body: z.string().nullable(),
       options: z.array(z.string()).nullable(),
       items: z.array(z.string()).nullable(),
       unit: z.string().nullable(),
-      image: z.string().nullable().optional(),
-      checkin: z.array(z.string()).nullable().optional(),
       musicAsk: z.enum(["song", "artist", "both"]).nullable().optional(),
       multiplier: z.number().optional(),
       answer: z.unknown().nullable(),
@@ -57,7 +54,7 @@ const rawSchema = z.object({
 export { rawSchema };
 
 /** isBonus: double points (the night's last question, when the host turned it on). */
-export type CurrentQuestion = OpenQuestion & { number: number | null; myAnswer: string | string[] | null; isBonus?: boolean };
+export type CurrentQuestion = OpenQuestion & { number: number; myAnswer: string | string[] | null; isBonus?: boolean };
 
 export type MarkedQuestion = {
   id: string;

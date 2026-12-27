@@ -29,8 +29,7 @@ export function forAi(row: Row): QuestionForAi {
   const question = fromQuestionColumns(row);
   return {
     text: row.text,
-    answer:
-      question && question.type !== "info" ? describeAnswer(question) : "",
+    answer: question ? describeAnswer(question) : "",
     year: row.nights?.night_date?.slice(0, 4) ?? null,
   };
 }

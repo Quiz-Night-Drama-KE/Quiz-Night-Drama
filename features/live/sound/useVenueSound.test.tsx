@@ -31,7 +31,7 @@ const baseView: VenueView = {
 };
 
 const question = (text: string) =>
-  ({ number: 1, type: "text", text, body: null, options: null, items: null, unit: null, imageUrl: null, hasCheckin: false, musicAsk: null, acceptsRange: false, answer: null, answerOrder: null, isBonus: false }) as VenueView["question"];
+  ({ number: 1, type: "text", text, options: null, items: null, unit: null, musicAsk: null, acceptsRange: false, answer: null, answerOrder: null, isBonus: false }) as VenueView["question"];
 
 const questionView = (text = "Q1", secondsLeft = 30): VenueView => ({ ...baseView, phase: "question", question: question(text), secondsLeft });
 

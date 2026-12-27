@@ -4,9 +4,8 @@ import { findQuestionProblem } from "./validate";
 const options = ["Nairobi", "Mombasa", "Kisumu", "Nakuru"];
 
 describe("findQuestionProblem", () => {
-  it("needs question text, or a title for info slides", () => {
+  it("needs question text", () => {
     expect(findQuestionProblem({ type: "typeanswer", text: "  ", answer: "x" })).toBe("Write the question.");
-    expect(findQuestionProblem({ type: "info", text: "" })).toBe("Add a title.");
   });
 
   it("accepts a complete button question", () => {
@@ -48,10 +47,5 @@ describe("findQuestionProblem", () => {
 
   it("needs a typed answer", () => {
     expect(findQuestionProblem({ type: "typeanswer", text: "?", answer: " " })).toBe("Add the answer.");
-  });
-
-  it("needs 2 check-in choices when a check-in is on", () => {
-    expect(findQuestionProblem({ type: "info", text: "Hi", checkin: { on: true, options: ["Yes", ""] } })).toBe("A check-in needs at least 2 choices.");
-    expect(findQuestionProblem({ type: "info", text: "Hi", checkin: { on: false, options: [] } })).toBe("");
   });
 });

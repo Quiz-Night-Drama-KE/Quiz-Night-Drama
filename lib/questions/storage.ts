@@ -38,12 +38,6 @@ export function toQuestionColumns(question: Question): QuestionColumns {
           ...(question.artist ? { artist: question.artist } : {}),
         },
       };
-    case "info":
-      return {
-        ...base,
-        body: question.body,
-        answer: { ...(question.checkin ? { checkin: question.checkin } : {}), ...(question.image ? { image: question.image } : {}) },
-      };
   }
 }
 
@@ -73,8 +67,6 @@ export function fromQuestionColumns(columns: { type: string; text: string; body:
         const clip = (stored.clip ?? {}) as Record<string, unknown>;
         return { type: "music", text: columns.text, videoId: clip.videoId, start: clip.start, duration: clip.duration, song: stored.song, artist: stored.artist };
       }
-      case "info":
-        return { type: "info", text: columns.text, body: columns.body ?? "", checkin: stored.checkin, image: stored.image };
       default:
         return null;
     }
@@ -102,7 +94,5 @@ export function describeAnswer(question: Question): string {
         value ? `${label}: ${value.alts.length ? `${value.answer} (also ${value.alts.join(", ")})` : value.answer}` : "";
       return [part("Song", question.song), part("Artist", question.artist)].filter(Boolean).join(" · ");
     }
-    case "info":
-      return "Info slide";
   }
 }

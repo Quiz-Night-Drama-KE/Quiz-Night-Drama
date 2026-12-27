@@ -24,7 +24,7 @@ describe("standings edge cases", () => {
   });
 
   it("ignores marks for unknown teams and unscored questions, and treats a missing time as zero", () => {
-    const rows = standings(teams, [mark("gone", "q1", true, 5), mark("a", "info", true, 5), mark("a", "q1", true, null)], scored);
+    const rows = standings(teams, [mark("gone", "q1", true, 5), mark("a", "q9", true, 5), mark("a", "q1", true, null)], scored);
     expect(rows.find((row) => row.teamId === "a")).toMatchObject({ score: 1, timeMs: 0, rank: 1 });
     expect(rows).toHaveLength(4);
   });

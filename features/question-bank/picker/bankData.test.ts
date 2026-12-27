@@ -27,7 +27,7 @@ const row = (id: string, text: string, overrides: Record<string, unknown>) => ({
 });
 
 function host(rows: unknown[]) {
-  const fake = fakeSupabase((query) => (query.table === "questions" && query.filters.some(([method]) => method === "neq") ? { data: rows } : { data: [] }));
+  const fake = fakeSupabase((query) => (query.table === "questions" && query.filters.some(([method]) => method === "or") ? { data: rows } : { data: [] }));
   return { host: { supabase: fake.supabase, orgId: "org", userId: "u" } as never, queries: fake.queries };
 }
 
@@ -45,7 +45,7 @@ describe("searchBankQuestions", () => {
     expect(items.map((item) => item.id)).toEqual(["draft", "kept", "played-copy"]);
     expect(items[1]).toMatchObject({ nightId: null, fromTitle: "" });
     // A question with no night must not be dropped by "not this night".
-    const search = queries.find((query) => query.filters.some(([method]) => method === "neq"));
+    const search = queries.find((query) => query.filters.some(([method]) => method === "or"));
     expect(search?.filters).toContainEqual(["or", `night_id.is.null,night_id.neq.${NIGHT}`]);
   });
 });

@@ -1,4 +1,4 @@
-export const QUESTION_TYPES = ["button", "checkbox", "reorder", "range", "typeanswer", "music", "info"] as const;
+export const QUESTION_TYPES = ["button", "checkbox", "reorder", "range", "typeanswer", "music"] as const;
 
 export type QuestionType = (typeof QUESTION_TYPES)[number];
 
@@ -40,24 +40,13 @@ export type MusicQuestion = {
   artist?: MusicPart;
 };
 
-/** An announcement, ad or check-in. Not scored. */
-export type InfoSlide = {
-  type: "info";
-  text: string;
-  body: string;
-  /** Storage path of an optional image, e.g. "<org_id>/<uuid>.jpg". */
-  image?: string;
-  checkin?: { on: boolean; options: string[] };
-};
-
 export type Question =
   | ButtonQuestion
   | CheckboxQuestion
   | ReorderQuestion
   | RangeQuestion
   | TypeAnswerQuestion
-  | MusicQuestion
-  | InfoSlide;
+  | MusicQuestion;
 
 /** A question while the host is still writing it: any field may be missing. */
 export type QuestionDraft = {
@@ -72,9 +61,6 @@ export type QuestionDraft = {
   max?: number | null;
   unit?: string;
   alts?: string[];
-  body?: string;
-  image?: string;
-  checkin?: { on: boolean; options: string[] };
 };
 
 /** What a team submitted: an option, a set of options, an order, or typed text. */

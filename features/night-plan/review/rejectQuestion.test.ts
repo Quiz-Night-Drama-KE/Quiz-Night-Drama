@@ -37,7 +37,6 @@ describe("deleteQuestion", () => {
     expect(detach.payload).toEqual({ night_id: null, round_id: null, position: 0 });
     expect(hasEq(detach, "status", "approved")).toBe(true);
     expect(detach.filters).toContainEqual(["is", "copied_from", null]);
-    expect(detach.filters).toContainEqual(["neq", "type", "info"]);
     expect(queries.some((query) => query.action === "delete")).toBe(false);
   });
 

@@ -34,7 +34,7 @@ type MarkingPhaseProps = {
 export function MarkingPhase({ game, round, isPending, onStep, answerOf, run }: Readonly<MarkingPhaseProps>) {
   const isLastRound = game.currentRound >= game.rounds.length - 1;
   const results = game.roundResults.find((entry) => entry.roundNumber === round.number);
-  const scored = round.questions.filter((item) => item.question.type !== "info");
+  const scored = round.questions;
   const toLookAt = scored.filter((item) => needsALook(item, game.teams, answerOf)).length;
   const checkedIn = game.checkinCounts.reduce((sum, count) => sum + count, 0);
   // While the poll is up, how many teams have answered, so the host can wait for stragglers or move on.

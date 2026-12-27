@@ -57,7 +57,7 @@ export function useConvertibleDraft(initial: QuestionDraft) {
     if (fromKind === toKind) return previous;
     const to = typeOfKind(toKind);
     const from = previous.draft.type;
-    // Button and true or false (info slide and poll) are one type: nothing is converted, so nothing is lost or undone.
+    // Button and true or false are one type: nothing is converted, so nothing is lost or undone.
     if (from === to) return { ...previous, draft: withKind(previous.draft, toKind), attention: {}, switchedFrom: null, justSwitched: null };
     // Switching away from a type with no answers loses nothing, so there's nothing to report or undo.
     // Answers the host wrote earlier for the type they're returning to still come back.

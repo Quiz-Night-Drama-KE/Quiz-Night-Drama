@@ -43,7 +43,6 @@ describe("colour token contrast", () => {
     ["color-type-range-fg", "color-type-range-bg"],
     ["color-type-typeanswer-fg", "color-type-typeanswer-bg"],
     ["color-type-music-fg", "color-type-music-bg"],
-    ["color-type-info-fg", "color-type-info-bg"],
     ["color-brand-badge-fg", "color-brand-badge"],
   ];
   it.each(text)("%s on %s is at least 4.5:1", (foreground, background) => {

@@ -43,7 +43,7 @@ export async function lastUses(host: Host, ids: string[]): Promise<Map<string, {
 
 export function toItem(row: Row, last: Awaited<ReturnType<typeof lastUses>>): LibraryItem[] {
   const question = fromQuestionColumns(row);
-  if (!question || question.type === "info") return [];
+  if (!question) return [];
   const use = last.get(row.id);
   return [
     {

@@ -43,9 +43,8 @@ export function QuestionCard({ question, isNewest, isOpen, clock, status, onSave
   const remaining = useCountdown(clock?.secondsLeft ?? null, question.id);
   // Keep the draft controls mounted while saving; lock only once the server confirms.
   const [sent, setSent] = useState<Answer>(null);
-  const isCheckin = question.type === "info";
   const answer = hasAnswer(question.myAnswer) ? question.myAnswer : status?.state === "saved" ? sent : null;
-  const isLockedIn = !isCheckin && hasAnswer(answer);
+  const isLockedIn = hasAnswer(answer);
   const total = clock?.total ?? 30;
   const isRunningLow = remaining !== null && countdownTone(remaining, total) === "hurry";
   const send = (value: string | string[]) => {
@@ -55,7 +54,7 @@ export function QuestionCard({ question, isNewest, isOpen, clock, status, onSave
   return (
     <section
       id={`question-${question.id}`}
-      aria-label={question.number ? `Question ${question.number}` : question.text}
+      aria-label={`Question ${question.number}`}
       className={cn(stageCard, "grid gap-3 px-4 py-4", isNewest && "motion-safe:animate-in motion-safe:slide-in-from-bottom-4 motion-safe:fade-in-0 motion-safe:duration-500")}
     >
       {(isNewest || (isOpen && remaining !== null)) && (
@@ -73,8 +72,7 @@ export function QuestionCard({ question, isNewest, isOpen, clock, status, onSave
       )}
       {question.isBonus && <DoublePoints />}
       <p className={cn(display, "text-[1.6rem] wrap-break-word text-ink-900")}>
-        {question.number ? `${question.number}. ` : ""}
-        {question.text}
+        {question.number}. {question.text}
       </p>
       {isLockedIn ? (
         <LockedIn question={question} answer={answer} />

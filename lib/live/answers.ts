@@ -7,14 +7,10 @@ export type OpenQuestion = {
   id: string;
   type: Question["type"];
   text: string;
-  body: string | null;
   options: string[] | null;
   /** Reorder items in a scrambled order. */
   items: string[] | null;
   unit: string | null;
-  /** Info slides: the image's URL and, when a check-in is on, its choices. */
-  imageUrl?: string | null;
-  checkinOptions?: string[] | null;
   /** Music: what teams name (the clip itself plays from the host's device and never reaches phones). */
   musicAsk?: MusicAsk | null;
 };
@@ -60,11 +56,6 @@ export function validAnswer(question: OpenQuestion, value: unknown): AnswerPaylo
       const [song, artist] = parsed.data.map((part) => part.trim());
       const parts = z.tuple([text, text]).safeParse([song, artist]);
       return parts.success && (song || artist) ? { value: parts.data } : null;
-    }
-    case "info": {
-      // Only a check-in can be answered on an info slide, with one of its choices.
-      const parsed = text.safeParse(value);
-      return parsed.success && question.checkinOptions?.includes(parsed.data) ? { value: parsed.data } : null;
     }
   }
 }

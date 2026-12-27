@@ -13,7 +13,6 @@ const TILE_COLOURS = {
   range: "bg-type-range-bg text-type-range-fg",
   typeanswer: "bg-type-typeanswer-bg text-type-typeanswer-fg",
   music: "bg-type-music-bg text-type-music-fg",
-  "info-slide": "bg-type-info-bg text-type-info-fg",
 } as const;
 
 function TypeOption({ type }: Readonly<{ type: QuestionKind }>) {

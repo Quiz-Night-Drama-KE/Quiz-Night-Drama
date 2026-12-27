@@ -18,7 +18,7 @@ export async function listLibraryQuestionTexts(): Promise<string[]> {
   const host = await getHost();
   if (!host) return [];
   const data = await selectAllPages((from, to) =>
-    host.supabase.from("questions").select("text").eq("org_id", host.orgId).neq("type", "info").order("id").range(from, to),
+    host.supabase.from("questions").select("text").eq("org_id", host.orgId).order("id").range(from, to),
   );
   return (data ?? []).map((row) => row.text);
 }

@@ -26,10 +26,7 @@ const typeanswer = withFields("typeanswer", { correct: "Nairobi", alts: ["Nai"] 
 const range = withFields("range", { value: "5199", min: "5000", max: "5400", unit: "m" });
 const reorder = withFields("reorder", { items: ["First", "Second", "Third", ""] });
 const music = withFields("music", { musicLink: "https://youtu.be/dQw4w9WgXcQ", song: "Unbwogable", songAlts: ["Unbwogable!"] });
-const info = withFields("info", { body: "Happy hour till 9", checkinOn: true });
-const SOURCES: Record<QuestionType, QuestionDraft> = { button, checkbox, typeanswer, range, reorder, music, info };
-
-const fields = (draft: QuestionDraft, from: QuestionDraft) => convertDraft(from, draft.type).attention.map((entry) => entry.field);
+const SOURCES: Record<QuestionType, QuestionDraft> = { button, checkbox, typeanswer, range, reorder, music };
 
 describe("convertDraft", () => {
   for (const from of QUESTION_TYPES) {
@@ -137,7 +134,7 @@ describe("convertDraft", () => {
   });
 
   it("other types to reorder: items are empty and flagged", () => {
-    for (const source of [typeanswer, range, info]) {
+    for (const source of [typeanswer, range]) {
       const { draft, attention } = convertDraft(source, "reorder");
       expect(draft.items).toEqual(["", "", "", ""]);
       expect(attention.map((entry) => entry.field)).toEqual(["items"]);
@@ -155,18 +152,6 @@ describe("convertDraft", () => {
     expect(draft.checkboxOptions.map((option) => option.text)).toEqual(["A", "B", "C", "D"]);
     expect(draft.checkboxOptions.some((option) => option.isCorrect)).toBe(false);
     expect(attention.map((entry) => entry.field)).toEqual(["options"]);
-  });
-
-  it("anything to an info slide keeps the text as the title", () => {
-    for (const from of QUESTION_TYPES.filter((type) => type !== "info")) {
-      const { draft, attention } = convertDraft(SOURCES[from], "info");
-      expect(draft).toMatchObject({ type: "info", text: SOURCES[from].text, body: "", checkinOn: false });
-      expect(attention).toEqual([]);
-    }
-  });
-
-  it("an info slide to a question keeps the title as the question and flags the answer", () => {
-    expect(fields(withFields("typeanswer", {}), info)).toEqual(["correct"]);
   });
 
   it("a draft with only its text written is converted without flags", () => {

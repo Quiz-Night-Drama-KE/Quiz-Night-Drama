@@ -145,13 +145,4 @@ describe("RoundQuestionRow details", () => {
     expect(screen.queryByText("True or false")).not.toBeInTheDocument();
     expect(screen.queryByText("Button")).not.toBeInTheDocument();
   });
-
-  it("shows no answer line or type for an info slide, poll or not", () => {
-    const { unmount } = render(rowFor({ type: "info", text: "Best snack?", body: "", checkin: { on: true, options: ["Chips", "Nuts"] } }));
-    expect(screen.queryByText("Poll")).not.toBeInTheDocument();
-    expect(screen.queryByText("Answer:", { exact: false })).not.toBeInTheDocument();
-    unmount();
-    render(rowFor({ type: "info", text: "Happy hour", body: "" }));
-    expect(screen.queryByText("Info slide")).not.toBeInTheDocument();
-  });
 });
