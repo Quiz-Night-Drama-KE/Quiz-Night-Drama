@@ -36,7 +36,7 @@ export function Wordmark({ size = "md", tone = "colour", className }: Readonly<W
       <span aria-hidden className={cn("h-[1em] w-px", isWhite ? "bg-white/40" : isInk ? "bg-ink-900/30" : "bg-indigo-200")} />
       <span
         aria-hidden
-        className={cn("font-wordmark text-[0.42em] font-medium tracking-[0.32em]", isWhite ? "text-white" : isInk ? "text-ink-900" : "text-[#7f5ff3]")}
+        className={cn("font-wordmark text-[0.42em] font-medium tracking-[0.32em]", isWhite ? "text-white" : isInk ? "text-ink-900" : "text-[#6a48e0]")}
       >
         DRAMA
       </span>
