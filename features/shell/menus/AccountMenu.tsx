@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef } from "react";
-import { ChevronDownIcon, LogOutIcon, OrganizationIcon, SettingsIcon } from "@/components/icons";
+import { ChevronDownIcon, LogOutIcon, SettingsIcon } from "@/components/icons";
 import { Chip } from "@/components/ui/feedback/badge";
 import {
   DropdownMenu,
@@ -40,14 +40,14 @@ function Avatar({ label, size }: Readonly<{ label: string; size: "sm" | "md" }>)
   );
 }
 
-type AccountMenuProps = { email: string; name?: string; organizationName?: string; role?: Role; organizations?: OrganizationChoice[]; activeOrgId?: string };
+type AccountMenuProps = { email: string; name?: string; role?: Role; organizations?: OrganizationChoice[]; activeOrgId?: string };
 
 /**
- * The avatar (no organization name beside it while there's only one organization) opens who's signed in, their organization and role, account settings, Team, (the tour replays from the help button; WhatsApp support is in the footer)
+ * The avatar opens who's signed in and their role (the organization's name is in the header, beside the diamond), account settings, Team, (the tour replays from the help button; WhatsApp support is in the footer)
  * and Sign out. Sign out submits a real form, so its server action's redirect to /login
  * runs as a form submission; the form sits outside the menu, which unmounts on choosing.
  */
-export function AccountMenu({ email, name, organizationName, role, organizations = [], activeOrgId = "" }: Readonly<AccountMenuProps>) {
+export function AccountMenu({ email, name, role, organizations = [], activeOrgId = "" }: Readonly<AccountMenuProps>) {
   const label = name || email;
   const confirmLeave = useConfirmLeave();
   const isConfirmed = useRef(false);
@@ -74,7 +74,7 @@ export function AccountMenu({ email, name, organizationName, role, organizations
       />
       <DropdownMenu>
         <DropdownMenuTrigger
-          aria-label={`Account: ${[name, email, organizationName].filter(Boolean).join(", ")}`}
+          aria-label={`Account: ${[name, email].filter(Boolean).join(", ")}`}
           className="group flex cursor-pointer items-center gap-1 rounded-pill p-0.5 pr-1.5 outline-none hover:bg-ink-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring) data-popup-open:bg-ink-100"
         >
           <Avatar label={label} size="sm" />
@@ -90,17 +90,8 @@ export function AccountMenu({ email, name, organizationName, role, organizations
                 {name && <span className="truncate font-display text-base font-extrabold text-ink-900">{name}</span>}
                 <span className={name ? "truncate text-sm font-normal text-ink-600" : "truncate font-bold text-ink-900"}>{email}</span>
               </span>
+              {role && <Chip variant="button" className="ml-auto shrink-0">{ROLE_LABELS[role]}</Chip>}
             </DropdownMenuLabel>
-            {organizationName && (
-              <DropdownMenuLabel className="mx-3 mb-3 flex items-center gap-2 rounded-md bg-ink-50 px-3 py-2 text-sm font-normal">
-                <OrganizationIcon aria-hidden className="size-4 shrink-0 text-ink-600" />
-                <span className="min-w-0 flex-1 truncate">
-                  <span className="sr-only">Organization: </span>
-                  <b className="text-ink-900">{organizationName}</b>
-                </span>
-                {role && <Chip variant="button">{ROLE_LABELS[role]}</Chip>}
-              </DropdownMenuLabel>
-            )}
           </DropdownMenuGroup>
           <OrganizationSwitcher organizations={organizations} activeId={activeOrgId} />
           <DropdownMenuSeparator className="mx-0 my-0" />

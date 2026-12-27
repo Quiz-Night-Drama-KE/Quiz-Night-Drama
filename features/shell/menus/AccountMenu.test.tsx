@@ -19,19 +19,20 @@ describe("AccountMenu", () => {
     expect(button).toHaveTextContent("");
   });
 
-  it("shows only the avatar in the navbar, keeping the organization's name inside the menu", () => {
-    render(<AccountMenu email="host@example.com" organizationName="Nairobi Quiz Co." />);
-    expect(screen.getByRole("button", { name: "Account: host@example.com, Nairobi Quiz Co." })).not.toHaveTextContent("Nairobi Quiz Co.");
+  it("leaves the organization's name to the header, showing the role instead", async () => {
+    render(<AccountMenu email="host@example.com" role="owner" />);
+    await userEvent.click(screen.getByRole("button", { name: "Account: host@example.com" }));
+    expect(await screen.findByRole("menu")).not.toHaveTextContent("Organization:");
+    expect(screen.getByRole("menu")).toHaveTextContent("Owner");
   });
 
   it("opens from the avatar and shows who is signed in, and where", async () => {
-    render(<AccountMenu email="host@example.com" organizationName="Quiz Night Drama" />);
+    render(<AccountMenu email="host@example.com" />);
 
-    await userEvent.click(screen.getByRole("button", { name: "Account: host@example.com, Quiz Night Drama" }));
+    await userEvent.click(screen.getByRole("button", { name: "Account: host@example.com" }));
 
     expect(await screen.findByRole("menu")).toHaveTextContent("Signed in as");
     expect(screen.getByRole("menu")).toHaveTextContent("host@example.com");
-    expect(screen.getByRole("menu")).toHaveTextContent("Organization: Quiz Night Drama");
     expect(screen.getByRole("menuitem", { name: "Account settings" })).toHaveAttribute("href", "/account");
     // Team is a main tab now, so the menu leaves it out.
     expect(screen.queryByRole("menuitem", { name: "Team" })).not.toBeInTheDocument();
@@ -76,8 +77,8 @@ describe("AccountMenu with a name", () => {
       { id: "org-a", name: "Pop's Diner", role: "owner" as const },
       { id: "org-b", name: "Nairobi Quiz Co.", role: "admin" as const },
     ];
-    render(<AccountMenu email="host@example.com" organizationName="Pop's Diner" role="owner" organizations={organizations} activeOrgId="org-a" />);
-    await userEvent.click(screen.getByRole("button", { name: "Account: host@example.com, Pop's Diner" }));
+    render(<AccountMenu email="host@example.com" role="owner" organizations={organizations} activeOrgId="org-a" />);
+    await userEvent.click(screen.getByRole("button", { name: "Account: host@example.com" }));
     expect(await screen.findByRole("menuitemradio", { name: /Pop's Diner/ })).toHaveAttribute("aria-checked", "true");
     await userEvent.click(screen.getByRole("menuitemradio", { name: /Nairobi Quiz Co\./ }));
     await waitFor(() => expect(switchOrganization).toHaveBeenCalledWith("org-b"));
