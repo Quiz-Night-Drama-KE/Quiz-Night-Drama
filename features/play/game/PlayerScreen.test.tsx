@@ -293,7 +293,11 @@ describe("PlayerScreen", () => {
     const checkbox = { ...view.current[0], type: "checkbox" as const, text: "Which are Kenyan cities?" };
     mockState({ ...view, current: [checkbox] });
     render(<PlayerScreen />);
-    await userEvent.click(await screen.findByRole("button", { name: "D. Nakuru" }));
+    const nakuru = await screen.findByRole("button", { name: "D. Nakuru" });
+    // Every row has a box to tick, so it's clear more than one can be picked; ticking fills it.
+    expect(nakuru.querySelector("span.rounded-sm svg")).toBeNull();
+    await userEvent.click(nakuru);
+    expect(nakuru.querySelector("span.rounded-sm svg")).not.toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "B. Nairobi" }));
     expect(submitAnswer).not.toHaveBeenCalled();
     await userEvent.click(

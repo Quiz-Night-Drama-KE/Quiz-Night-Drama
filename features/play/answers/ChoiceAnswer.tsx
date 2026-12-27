@@ -6,10 +6,33 @@ import { type AnswerProps, optionTone } from "./answerTypes";
 import { LockItIn } from "./LockItIn";
 import { OptionTile } from "./OptionTile";
 
-type OptionProps = { index: number; option: string; isChosen: boolean; disabled: boolean; onToggle: () => void };
+type OptionProps = {
+  index: number;
+  option: string;
+  isChosen: boolean;
+  disabled: boolean;
+  onToggle: () => void;
+  /** A checkbox question: every row shows a box to tick, so it's clear more than one can be picked. */
+  isMulti?: boolean;
+};
+
+/** A box that's empty until ticked, in the row's own colour. */
+function TickBox({ isTicked }: Readonly<{ isTicked: boolean }>) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "grid size-7 shrink-0 place-items-center rounded-sm border-2 border-current transition-colors",
+        isTicked ? "bg-white text-ink-900" : "bg-white text-ink-600",
+      )}
+    >
+      {isTicked && <CheckIcon className="size-5 motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:duration-150" />}
+    </span>
+  );
+}
 
 /** One answer: its letter tile, the text, and a tick once picked (so the pick never rests on colour alone). */
-function Option({ index, option, isChosen, disabled, onToggle }: Readonly<OptionProps>) {
+function Option({ index, option, isChosen, disabled, onToggle, isMulti = false }: Readonly<OptionProps>) {
   return (
     <Toggle
       variant="option"
@@ -21,7 +44,7 @@ function Option({ index, option, isChosen, disabled, onToggle }: Readonly<Option
     >
       <OptionTile index={index} />
       <span className="min-w-0 flex-1 wrap-break-word">{option}</span>
-      {isChosen && <CheckIcon aria-hidden className="size-6" />}
+      {isMulti ? <TickBox isTicked={isChosen} /> : isChosen && <CheckIcon aria-hidden className="size-6" />}
     </Toggle>
   );
 }
@@ -53,6 +76,7 @@ export function CheckboxAnswer({ question, onSave, disabled = false }: Readonly<
             index={index}
             option={option}
             isChosen={isChosen}
+            isMulti
             disabled={disabled}
             onToggle={() => setChosen(isChosen ? chosen.filter((item) => item !== option) : [...chosen, option])}
           />
