@@ -168,7 +168,7 @@ describe("BankDialog search", () => {
     actions.searchBank.mockResolvedValue({ items, nightTexts: [] });
   });
 
-  it("has no topic or type field, searches by words, and groups results by night", async () => {
+  it("has no topic field, offers a type filter, searches by words, and groups results by night", async () => {
     render(
       <BankDialog
         nightId="night-1"
@@ -188,7 +188,7 @@ describe("BankDialog search", () => {
       within(dialog).getByRole("button", { name: /Filters/ }),
     );
     expect(await screen.findByLabelText("Venue")).toBeInTheDocument();
-    expect(screen.queryByLabelText("Type")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Type")).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
     await userEvent.type(
       within(dialog).getByLabelText("Search questions and answers"),
