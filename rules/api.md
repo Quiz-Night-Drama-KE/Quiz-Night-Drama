@@ -11,7 +11,7 @@ Counts at the time of writing: 5 route handlers, 36 server-action files with 86 
 ## Who can call what
 
 | Caller | How they are identified | Reaches |
-|---|---|---|
+| --- | --- | --- |
 | **Anonymous visitor** | Nothing. Browser holds only the publishable key. | Public pages, `/auth/*`. No table access (RLS, no anon policies). |
 | **Phone (team)** | httpOnly cookie `tn_team` (64-hex team token), plus `tn_device` (device key). | `GET /api/play/state`, the `play` server actions, and the token-checked database functions. |
 | **Signed-in member** | Supabase session cookies (`sb-*`), read with `getClaims()`. Member of one or more organizations. | Host routes, host server actions, the `authenticated` database functions. RLS limits every row to their organizations. |
@@ -25,7 +25,7 @@ Roles are `owner` and `admin` only; everyone who is a member can host nights.
 All are Next.js App Router handlers. Browsers call them with cookies; none takes an API key. Every response sets its own `Cache-Control`; routes under `app/api` are `no-store`.
 
 | Method and path | Caller | Purpose | Responses |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `GET /api/play/state` | Phone with `tn_team` | The team's game state (`not_joined`, `playing`, `ended`). Polled and refetched on game events. | 200 `PlayerState`; 429 `slow_down` with `Retry-After: 10` (database error TNP12); 503 `unavailable`. |
 | `GET /api/live/screen` | Signed-in member | The venue screen's view of the member's running game. | 200 `VenueView` or `null` (no running game or not signed in). No error branch in the handler: an unexpected failure is a framework 500. |
 | `POST /api/import/freshness` | Signed-in member | Asks AI which questions in an import review have out-of-date answers. Costs 1 AI unit per group. | 200 `{ reasons: (string\|null)[] }`; 400 bad body; 401 signed out; 429 AI allowance or rate used up (`Retry-After: 60`); 502 AI failed (`{ error }`). |
@@ -57,7 +57,7 @@ Access column: **Host** = signed-in member (admin or owner), **Owner** = owner o
 ### Phone (`features/play`) — Phone / Anon
 
 | Action | Input | Result | Database call |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `joinGame` | form `pin` (6 digits), `name` (1–30 chars, needs a letter or digit, profanity-filtered) | redirect `/play`, or `JoinState { error, field: "pin"\|"name", pin, name }` | `join_game` (secret key) |
 | `rejoinTeam` | form `pin`, `code` (5 chars A–Z0–9) | redirect `/play`, or `JoinState` | `rejoin_team` (secret key) |
 | `submitAnswer(questionId, value)` | uuid, answer value validated by `validAnswer` per question type | `{ error? }` | `submit_answer` |
@@ -68,7 +68,7 @@ Access column: **Host** = signed-in member (admin or owner), **Owner** = owner o
 ### Auth (`features/auth`) — Anon (some Host)
 
 | Action | Input | Result |
-|---|---|---|
+| --- | --- | --- |
 | `signIn` | form `email`, `password`, `remember`, captcha token | redirect `/`, or `AuthFormState { errors: { email, password, form }, email }` |
 | `signUp` | form `name`, `organization`, `email`, `password`, captcha | `AuthFormState` (`done: true` = confirm-your-email step) |
 | `requestPasswordReset` | form `email`, captcha | `AuthFormState` (`done: true`; never reveals whether the address exists) |
@@ -80,7 +80,7 @@ Access column: **Host** = signed-in member (admin or owner), **Owner** = owner o
 ### Account and organizations — Host (Owner where noted)
 
 | Action | Input | Result | Notes |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `updateDisplayName` | form `name` (≤80) | `FormState` | |
 | `updateEmail` | form `email` | `FormState` | Supabase sends confirmation links to both addresses. |
 | `updatePassword` (account) | form `password` (+ `current` when one exists) | `FormState` | First password sets `app_metadata.has_password` through the admin client. |
@@ -93,7 +93,7 @@ Access column: **Host** = signed-in member (admin or owner), **Owner** = owner o
 ### Team (`features/users`) — Host (Owner where noted)
 
 | Action | Input | Result | Notes |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `inviteMember` | form `email` | `InviteState` (`sentCount`) | `create_invitation` then Supabase admin invite email. Limits TNI01/TNI02. |
 | `cancelInvitation(invitationId)` | uuid | `{ error? }` | `cancel_invitation` |
 | `removeMember(userId)` | uuid | `{ error? }` | `remove_organization_member`; deletes the account if it was their only organization. |
@@ -106,7 +106,7 @@ Access column: **Host** = signed-in member (admin or owner), **Owner** = owner o
 ### Nights and planning — Host
 
 | Action | Result | Notes |
-|---|---|---|
+| --- | --- | --- |
 | `createNight(prev, formData)` (`nights`) | `NewNightState` | One night per venue per date (23505 → field error). |
 | `duplicateNight(sourceId, prev, formData)` | `NewNightState` | Copies rounds and questions with `copied_from`. |
 | `deleteNights(ids)` | `ActionResult` | Only drafts delete (TNL01 / played-night guard). |
@@ -134,7 +134,7 @@ Access column: **Host** = signed-in member (admin or owner), **Owner** = owner o
 ### Live game (`features/live/actions`) — Host
 
 | Action | Result | Database |
-|---|---|---|
+| --- | --- | --- |
 | `startGame(nightId, limits)`, `newPin(gameId)`, `removeTeam(gameId, teamId)` | `ActionResult` | tables (RLS) |
 | `advance(gameId, step)`, `revealPlace(gameId, place)`, `abandonGame(gameId)` | `ActionResult` | conditional update; phase changes only through `advance` |
 | `showLeaderboard`, `showRoundResults`, `addTime(gameId)` | `ActionResult` | `host_show_leaderboard_early`, `host_mark_answers` |
@@ -151,7 +151,7 @@ Kinds: **definer** runs with owner rights and checks access inside; **invoker** 
 ### Phone: anonymous with a team token (`anon`, `authenticated`)
 
 | Function | Arguments | Returns | Kind | Errors | Limit |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | `player_game_data` | `team_token text` | `jsonb` player view | definer | TNP12 | 240 reads/min per token (`read` bucket) |
 | `player_checkin` | `team_token text` | `jsonb { isFrozen, checkin }` | definer | TNP12 | shares the 240/min `read` bucket |
 | `leave_game` | `team_token text` | void | definer | TNP12 | 10/min per token |
@@ -164,7 +164,7 @@ Every phone function rejects anything that isn't shaped like a token (`private.i
 ### Server only (`service_role`)
 
 | Function | Arguments | Returns | Errors | Limit |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `join_game` | `game_pin text`, `team_name text`, `device_key text`, `client_ip text` | table `(team_token, joined_game_id, error_code)` | 22023, TNP01, TNP03–TNP05; wrong PIN comes back as `error_code = 'TNP02'` rather than an exception, so the attempt is kept | 10 attempts / 10 min per device, 30 / 10 min per IP |
 | `rejoin_team` | `game_pin`, `team_code`, `device_key`, `client_ip` (all text) | table `(team_token, joined_game_id, error_code)` | TNP01, TNP02, TNP09 and others | same attempt limits |
 | `start_ai_request` | `request_user_id uuid`, `request_org_id uuid`, `request_feature text` | `uuid` request id | TNA01–TNA03 | org daily allowance (default 300), per-user per-minute, platform daily units (20,000) and per-minute (120) |
@@ -177,7 +177,7 @@ Every phone function rejects anything that isn't shaped like a token (`private.i
 Membership of the organization is checked inside definer functions (42501) or by RLS for invoker functions.
 
 | Function | Arguments | Returns | Kind | Used by |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `ai_allowance` | `target_org_id` | table `(used, daily_limit)` | definer | AI usage meter |
 | `close_game` | `target_game_id` | void | definer | `closeGame` (TNC01–03) |
 | `host_team_code`, `host_new_team_code` | `target_team_id` | `text` code | definer | team code button |
@@ -213,7 +213,7 @@ Table writes made by server actions can also fail with TNL01 (live night locked)
 PostgREST returns `{ "code", "details", "hint", "message" }` with an HTTP status (400 for these exceptions, 403 for 42501). Match on `code`, never on `message`.
 
 | Code | Meaning | Shown as |
-|---|---|---|
+| --- | --- | --- |
 | TNP01 | Too many join or rejoin attempts | "Too many attempts. Wait a few minutes…" |
 | TNP02 | No running game with that PIN (returned as `error_code`) | field error on PIN |
 | TNP03 | Team name taken or looks the same | field error on name |
@@ -246,7 +246,7 @@ PostgREST returns `{ "code", "details", "hint", "message" }` with an HTTP status
 ## 5. Rate limits at a glance
 
 | Surface | Limit | Where enforced |
-|---|---|---|
+| --- | --- | --- |
 | Join / rejoin PIN attempts | 10 per 10 min per device, 30 per 10 min per IP | database (`private.pin_attempts`) |
 | Phone reads (`player_game_data`, `player_checkin`) | 240 per minute per token | database |
 | `leave_game` | 10 per minute per token | database |
