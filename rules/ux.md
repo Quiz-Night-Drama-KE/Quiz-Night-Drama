@@ -19,6 +19,8 @@ Standing rules for new and changed UI.
 - Keep touch targets at least 44px on coarse pointers, and small buttons at least 40px with a mouse. Why: phones are the main device; 40px keeps dense rows usable.
 - Announce results that appear without navigation (`role="status"`, `role="alert"`, `aria-live`). Why: screen reader users don't see them arrive.
 - Put motion behind `motion-safe:` or rely on the global reduced-motion rule. Why: WCAG and comfort.
+- Text and icons on pink use ink (`text-ink-900`), never indigo. Why: indigo on pink is low contrast and looks childish.
+- No looping bounce on the trophy or team avatars on the live screens. Why: it reads as childish; entrances and the finale carry the energy.
 
 ## Progressive disclosure and consistency
 

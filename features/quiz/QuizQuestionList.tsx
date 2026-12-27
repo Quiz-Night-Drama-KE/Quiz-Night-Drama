@@ -36,7 +36,7 @@ function QuestionItem({ item }: Readonly<{ item: QuizQuestion }>) {
     <li className="grid grid-cols-[auto_1fr] gap-x-3.5 border-b border-ink-200 px-4 py-4 last:border-b-0 min-[860px]:px-5">
       <span
         aria-hidden
-        className="mt-0.5 grid size-8 place-items-center rounded-full bg-pink-500 font-display text-sm font-extrabold text-indigo-700 shadow-[0_0_0_2px_var(--white),0_0_0_3.5px_var(--indigo-700)]"
+        className="mt-0.5 grid size-8 place-items-center rounded-full bg-pink-500 font-display text-sm font-extrabold text-ink-900 shadow-[0_0_0_2px_var(--white),0_0_0_3.5px_var(--indigo-700)]"
       >
         {item.number}
       </span>

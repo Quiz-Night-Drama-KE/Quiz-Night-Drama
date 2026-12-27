@@ -25,7 +25,7 @@ export function BreakScreen({ view }: Readonly<{ view: VenueView }>) {
     <div className="grid justify-items-center gap-[clamp(1.25rem,min(3vw,4.8vh),2.5rem)] text-center">
       <div className="grid justify-items-center gap-[clamp(0.5rem,1.5vh,1rem)]">
         <h1 className={cn(big, "text-[clamp(2.6rem,min(6vw,9.6vh),5.5rem)]")}>The break</h1>
-        <p className="w-fit rounded-pill bg-pink-500 px-5 py-1.5 font-display text-[clamp(1.1rem,min(2vw,3.2vh),1.8rem)] font-extrabold text-indigo-700">
+        <p className="w-fit rounded-pill bg-pink-500 px-5 py-1.5 font-display text-[clamp(1.1rem,min(2vw,3.2vh),1.8rem)] font-extrabold text-ink-900">
           Winners announced after the break
         </p>
         <p className="text-[clamp(1rem,min(1.6vw,2.56vh),1.4rem)] text-(--color-screen-muted)">Grab a drink, we’ll be right back.</p>

@@ -18,7 +18,7 @@ export function FastestTeams({ teams }: Readonly<{ teams: VenueFastTeam[] }>) {
           >
             <span
               aria-hidden
-              className="grid size-[1.6em] shrink-0 place-items-center rounded-full bg-pink-500 font-display text-[0.85em] font-extrabold text-indigo-700"
+              className="grid size-[1.6em] shrink-0 place-items-center rounded-full bg-pink-500 font-display text-[0.85em] font-extrabold text-ink-900"
             >
               {index + 1}
             </span>

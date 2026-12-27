@@ -38,7 +38,7 @@ export function QuestionScreen({
         {question.number !== null && (
           <span
             aria-label={`Question ${question.number}`}
-            className="grid size-[clamp(3.5rem,min(6vw,9.6vh),5.5rem)] shrink-0 place-items-center rounded-full bg-pink-500 font-display text-[clamp(1.6rem,min(3vw,4.8vh),2.6rem)] font-extrabold text-indigo-700 shadow-[0_0_0_4px_var(--color-screen-bg),0_0_0_7px_var(--color-badge-ring)] animate-in zoom-in-50"
+            className="grid size-[clamp(3.5rem,min(6vw,9.6vh),5.5rem)] shrink-0 place-items-center rounded-full bg-pink-500 font-display text-[clamp(1.6rem,min(3vw,4.8vh),2.6rem)] font-extrabold text-ink-900 shadow-[0_0_0_4px_var(--color-screen-bg),0_0_0_7px_var(--color-badge-ring)] animate-in zoom-in-50"
           >
             {question.number}
           </span>
@@ -111,7 +111,7 @@ export function QuestionScreen({
       )}
       {question.musicAsk && (
         <div className="flex items-center gap-4">
-          <span aria-hidden className="grid size-[clamp(3rem,min(5vw,8vh),4.5rem)] shrink-0 place-items-center rounded-full bg-pink-500 text-indigo-700">
+          <span aria-hidden className="grid size-[clamp(3rem,min(5vw,8vh),4.5rem)] shrink-0 place-items-center rounded-full bg-pink-500 text-ink-900">
             <MusicIcon className="size-1/2 animate-pulse" />
           </span>
           <Hint>

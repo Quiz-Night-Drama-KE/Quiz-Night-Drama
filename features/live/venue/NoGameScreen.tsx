@@ -18,7 +18,7 @@ export function NoGameScreen() {
       <figure className="grid justify-items-center gap-3 justify-self-center">
         <div className="grid aspect-square w-[clamp(180px,min(26vw,41.6vh),340px)] place-items-center rounded-lg border-(length:--outline-width) border-dashed border-(--color-screen-line) bg-(--color-screen-surface)">
           <span className="grid size-[38%] place-items-center rounded-full bg-pink-500 shadow-[0_0_0_6px_var(--color-screen-bg),0_0_0_9px_var(--indigo-700)]">
-            <MonitorIcon aria-hidden className="size-1/2 text-indigo-700" />
+            <MonitorIcon aria-hidden className="size-1/2 text-ink-900" />
           </span>
         </div>
         <figcaption className="flex items-center gap-2 font-display text-lg font-semibold text-(--color-screen-muted)">
@@ -34,7 +34,7 @@ export function NoGameScreen() {
             <li key={step.id} className="flex items-center gap-3">
               <span
                 aria-hidden
-                className="grid size-[clamp(1.75rem,min(2.4vw,3.84vh),2.25rem)] shrink-0 place-items-center rounded-full bg-pink-500 font-display text-[clamp(0.9rem,min(1.2vw,1.92vh),1.1rem)] font-extrabold text-indigo-700"
+                className="grid size-[clamp(1.75rem,min(2.4vw,3.84vh),2.25rem)] shrink-0 place-items-center rounded-full bg-pink-500 font-display text-[clamp(0.9rem,min(1.2vw,1.92vh),1.1rem)] font-extrabold text-ink-900"
               >
                 {index + 1}
               </span>

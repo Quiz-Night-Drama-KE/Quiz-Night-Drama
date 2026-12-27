@@ -28,7 +28,7 @@ export function Podium({
         return (
           <div key={step.place} className="grid justify-items-center gap-2" data-testid={`podium-step-${step.place}`}>
             {isEmpty && step.place === 1 && (
-              <TrophyTileIcon aria-hidden className="size-[clamp(2.75rem,min(5.5vw,8.8vh),4.75rem)] text-pink-500 motion-safe:animate-bounce motion-safe:[animation-duration:2.4s]" />
+              <TrophyTileIcon aria-hidden className="size-[clamp(2.75rem,min(5.5vw,8.8vh),4.75rem)] text-pink-500" />
             )}
             {place && (
               <p className="line-clamp-2 text-center font-display text-[clamp(0.95rem,min(1.6vw,2.6vh),1.5rem)] leading-tight font-extrabold text-balance motion-safe:animate-in motion-safe:zoom-in-75 motion-safe:fade-in-0 motion-safe:duration-500">
@@ -43,7 +43,7 @@ export function Podium({
             <div
               aria-hidden
               className={cn(
-                "grid w-full place-items-center rounded-t-lg border-(length:--outline-width) border-b-0 border-(--color-outline) font-display font-extrabold text-indigo-700 transition-colors duration-500",
+                "grid w-full place-items-center rounded-t-lg border-(length:--outline-width) border-b-0 border-(--color-outline) font-display font-extrabold text-ink-900 transition-colors duration-500",
                 isEntering && "motion-safe:animate-in motion-safe:slide-in-from-bottom-6 motion-safe:fade-in-0 motion-safe:duration-700 motion-safe:fill-mode-both",
                 place ? "bg-pink-500 shadow-[inset_0_calc(-1*var(--lift))_0_var(--indigo-700)]" : "bg-white shadow-[inset_0_calc(-1*var(--lift))_0_var(--pink-500)]",
                 step.height,

@@ -55,7 +55,7 @@ export function VenueLobby({ view }: Readonly<{ view: VenueView }>) {
             <li key={step.id} className="flex items-center gap-3">
               <span
                 aria-hidden
-                className="grid size-[clamp(1.75rem,min(2.4vw,3.84vh),2.25rem)] shrink-0 place-items-center rounded-full bg-pink-500 font-display text-[clamp(0.9rem,min(1.2vw,1.92vh),1.1rem)] font-extrabold text-indigo-700"
+                className="grid size-[clamp(1.75rem,min(2.4vw,3.84vh),2.25rem)] shrink-0 place-items-center rounded-full bg-pink-500 font-display text-[clamp(0.9rem,min(1.2vw,1.92vh),1.1rem)] font-extrabold text-ink-900"
               >
                 {index + 1}
               </span>

@@ -10,7 +10,7 @@ export const LETTERS = "ABCD";
  */
 export const OPTION_TONES = [
   { tile: "bg-indigo-700 text-white", row: "data-pressed:bg-indigo-700 data-pressed:text-white" },
-  { tile: "bg-pink-500 text-indigo-700", row: "data-pressed:bg-pink-500 data-pressed:text-indigo-700" },
+  { tile: "bg-pink-500 text-ink-900", row: "data-pressed:bg-pink-500 data-pressed:text-ink-900" },
   { tile: "bg-cyan-700 text-white", row: "data-pressed:bg-cyan-700 data-pressed:text-white" },
   { tile: "bg-butter-400 text-ink-900", row: "data-pressed:bg-butter-400 data-pressed:text-ink-900" },
 ] as const;

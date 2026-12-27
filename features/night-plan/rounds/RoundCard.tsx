@@ -53,7 +53,7 @@ export function RoundCard({
         {roundHandle}
         <span
           aria-hidden
-          className="grid size-8 shrink-0 place-items-center rounded-full bg-pink-500 font-extrabold text-indigo-700 shadow-[0_0_0_2px_var(--white),0_0_0_3.5px_var(--indigo-700)]"
+          className="grid size-8 shrink-0 place-items-center rounded-full bg-pink-500 font-extrabold text-ink-900 shadow-[0_0_0_2px_var(--white),0_0_0_3.5px_var(--indigo-700)]"
         >
           {roundNumber}
         </span>

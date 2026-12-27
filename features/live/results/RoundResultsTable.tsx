@@ -16,7 +16,7 @@ export const SCREEN_PAGE_MS = 8000;
 const MEDALS: Record<number, string> = {
   1: "bg-butter-400 text-indigo-800 shadow-[0_0_0_3px_var(--color-screen-bg),0_0_0_5px_var(--butter-400)]",
   2: "bg-cyan-500 text-indigo-800",
-  3: "bg-pink-500 text-indigo-800",
+  3: "bg-pink-500 text-ink-900",
 };
 
 type RoundResultsTableProps = {

@@ -1,12 +1,12 @@
 /**
  * The venue screen's look, carried to the phones: an ink outline with a pink lift,
- * pink pills with indigo text, and the display face for the big moments.
+ * pink pills with ink text, and the display face for the big moments.
  */
 export const stageCard =
   "rounded-lg border-(length:--outline-width) border-(--color-outline) bg-white shadow-[0_var(--lift)_0_var(--pink-500)] mb-(--lift)";
 
 export const phasePill =
-  "w-fit rounded-pill bg-pink-500 px-4 py-1.5 font-display text-base font-extrabold text-indigo-700";
+  "w-fit rounded-pill bg-pink-500 px-4 py-1.5 font-display text-base font-extrabold text-ink-900";
 
 export const display = "font-display font-extrabold leading-[1.1] tracking-[-0.02em]";
 

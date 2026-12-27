@@ -7,12 +7,12 @@ import { MiniPodium } from "./MiniPodium";
 
 type Team = PlayerView["team"];
 
-function BobbingAvatar({ team, className }: Readonly<{ team: Team; className?: string }>) {
+function OutlinedAvatar({ team, className }: Readonly<{ team: Team; className?: string }>) {
   return (
     <TeamAvatar
       avatar={team.avatar}
       colour={team.colour}
-      className={cn("shrink-0 rounded-full border-(length:--outline-width) border-ink-900 motion-safe:animate-bounce motion-safe:[animation-duration:2.6s]", className)}
+      className={cn("shrink-0 rounded-full border-(length:--outline-width) border-ink-900", className)}
     />
   );
 }
@@ -30,7 +30,7 @@ export function FinalWait({ team }: Readonly<{ team: Team }>) {
       <p className={cn(phasePill, "flex items-center gap-2")}>
         <MonitorIcon aria-hidden className="size-5" /> Winners on the big screen
       </p>
-      <BobbingAvatar team={team} className="size-24" />
+      <OutlinedAvatar team={team} className="size-24" />
       <MiniPodium />
       <p className="max-w-[28ch] text-ink-900">Put your phone down and enjoy the break. Open this page again any time: it catches up.</p>
     </section>
@@ -56,7 +56,7 @@ export function RoundMarked({ roundNumber }: Readonly<{ roundNumber: number | nu
 export function QuestionClosed({ team, myAnswer }: Readonly<{ team: Team; myAnswer: string | null }>) {
   return (
     <section aria-label="Question closed" className={cn(stageCard, "grid justify-items-center gap-3 px-4 py-5 text-center")}>
-      <BobbingAvatar team={team} className="size-16" />
+      <OutlinedAvatar team={team} className="size-16" />
       <p role="status" className={cn(display, "text-2xl text-ink-900")}>
         Leaderboard on the big screen
       </p>

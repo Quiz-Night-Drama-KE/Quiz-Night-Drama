@@ -14,7 +14,7 @@ export function MiniPodium() {
     <div aria-hidden className="grid w-56 grid-cols-3 items-end gap-2">
       {STEPS.map((step) => (
         <div key={step.place} className="grid justify-items-center gap-1.5">
-          {step.place === 1 && <TrophyTileIcon className="size-10 text-pink-500 motion-safe:animate-bounce motion-safe:[animation-duration:2.4s]" />}
+          {step.place === 1 && <TrophyTileIcon className="size-10 text-pink-500" />}
           <div
             className={cn(
               "grid w-full place-items-center rounded-t-md border-(length:--outline-width) border-b-0 border-ink-900 bg-white font-display text-2xl leading-none font-extrabold text-indigo-700 shadow-[inset_0_calc(-1*var(--lift))_0_var(--pink-500)] motion-safe:animate-in motion-safe:slide-in-from-bottom-4 motion-safe:fade-in-0 motion-safe:duration-700 motion-safe:fill-mode-both",
