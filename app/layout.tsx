@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { connection } from "next/server";
-import { Atkinson_Hyperlegible, Bagel_Fat_One, Bricolage_Grotesque } from "next/font/google";
+import { Atkinson_Hyperlegible, Bricolage_Grotesque, Montserrat } from "next/font/google";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import { PRODUCT_NAME } from "@/lib/site/contact";
 import { SITE_DESCRIPTION, SITE_URL, siteJsonLd } from "@/lib/site/seo";
@@ -18,9 +18,10 @@ const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
 });
 
-const bagel = Bagel_Fat_One({
-  variable: "--font-bagel-fat-one",
-  weight: "400",
+// The client logo's lettering: "Quiz" semibold, "Night" extra light, "DRAMA" medium.
+const montserrat = Montserrat({
+  variable: "--font-montserrat",
+  weight: ["200", "500", "600"],
   subsets: ["latin"],
 });
 
@@ -43,7 +44,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${atkinson.variable} ${bricolage.variable} ${bagel.variable} h-full antialiased`}
+      className={`${atkinson.variable} ${bricolage.variable} ${montserrat.variable} h-full antialiased`}
     >
       <body className="min-h-dvh flex flex-col">
         <script

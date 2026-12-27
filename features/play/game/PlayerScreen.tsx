@@ -1,6 +1,6 @@
 "use client";
 
-import { LoaderCircleIcon } from "@/components/icons";
+import { DiamondLoader } from "@/components/brand/DiamondLoader";
 import Link from "next/link";
 import { useEffect } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -117,9 +117,7 @@ export function PlayerScreen() {
   if (status === "ended") return <GameEnded view={view} />;
   if (status === "loading" || !view) {
     return (
-      <p role="status" className="flex items-center gap-2 text-ink-600">
-        <LoaderCircleIcon aria-hidden className="size-4 animate-spin" /> Finding your game…
-      </p>
+      <DiamondLoader label="Finding your game…" className="py-16 text-ink-600" />
     );
   }
 
