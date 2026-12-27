@@ -2,7 +2,7 @@ import { type CSSProperties, Fragment } from "react";
 import { TrophyTileIcon } from "@/components/icons";
 import type { PodiumPlace } from "@/lib/live/scoring";
 import { cn } from "@/lib/utils";
-import { Confetti } from "./Confetti";
+import { Confetti } from "@/components/brand/Confetti";
 import { Drum } from "./Drum";
 import styles from "./finale.module.css";
 import { big } from "./venueStyles";
@@ -58,7 +58,7 @@ function Revealed({ place }: Readonly<{ place: PodiumPlace }>) {
     <div className="grid justify-items-center gap-[clamp(0.5rem,1.5vh,1rem)] text-center motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:fade-in motion-safe:duration-700 motion-safe:ease-out">
       {isWinner && <Confetti />}
       {isWinner && <TrophyTileIcon aria-hidden className="size-[clamp(3rem,min(7vw,11vh),6rem)] text-pink-500" />}
-      <p className="rounded-pill bg-pink-500 px-5 py-1 font-display text-[clamp(1rem,min(1.6vw,2.56vh),1.4rem)] font-extrabold text-indigo-700">{place.label}</p>
+      <p className="rounded-pill bg-pink-500 px-5 py-1 font-display text-[clamp(1rem,min(1.6vw,2.56vh),1.4rem)] font-extrabold text-ink-900">{place.label}</p>
       <h1 className={cn(big, isWinner ? "text-[clamp(2.6rem,min(7vw,11vh),6.5rem)]" : "text-[clamp(2.2rem,min(5.5vw,8.8vh),5rem)]")}>{place.teams.join(" & ")}</h1>
       <p className="text-[clamp(1.1rem,min(2vw,3.2vh),1.8rem)] text-(--color-screen-muted) tabular-nums">
         {place.score} point{pluralSuffix(place.score)}

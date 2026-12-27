@@ -1,7 +1,7 @@
 import { SparklesIcon, TrophyTileIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { display } from "../playStyles";
-import { Confetti } from "./Confetti";
+import { Confetti } from "@/components/brand/Confetti";
 import { plural } from "@/lib/format/plural";
 
 /** "1st", "2nd", "3rd", "11th", "22nd"… */
@@ -40,7 +40,7 @@ export function FinalPlace({ rank, teamCount, score }: Readonly<Props>) {
     <div
       className={cn(
         "relative grid w-full justify-items-center gap-1.5 overflow-hidden rounded-lg px-4 py-5 text-center",
-        isWinner ? "bg-pink-500 text-indigo-700" : isPodium ? "bg-butter-100 text-ink-900" : "bg-indigo-50 text-indigo-800",
+        isWinner ? "bg-pink-500 text-ink-900" : isPodium ? "bg-butter-100 text-ink-900" : "bg-indigo-50 text-indigo-800",
       )}
     >
       {isWinner && <Confetti />}
