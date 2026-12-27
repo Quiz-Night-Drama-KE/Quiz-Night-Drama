@@ -54,7 +54,6 @@ export async function addRound(nightId: string, previous: RoundFormState, formDa
   const parsed = roundSchema.safeParse({
     topic: formData.get("topic") ?? "",
     planned_count: formData.get("planned_count") ?? "",
-    ai_notes: formData.get("ai_notes") ?? "",
   });
   if (!parsed.success) return { errors: fieldErrors<keyof z.infer<typeof roundSchema>>(parsed.error.issues), savedCount: previous.savedCount };
   const host = await signedInHost();
@@ -75,12 +74,11 @@ export async function addRound(nightId: string, previous: RoundFormState, formDa
   return { savedCount: (previous.savedCount ?? 0) + 1 };
 }
 
-/** Changes a round's topic, size or AI notes. It can't shrink below the questions it already has. */
+/** Changes a round's topic or size; its AI notes stay as they are. It can't shrink below the questions it already has. */
 export async function updateRound(nightId: string, roundId: string, previous: RoundFormState, formData: FormData): Promise<RoundFormState> {
   const parsed = roundSchema.safeParse({
     topic: formData.get("topic") ?? "",
     planned_count: formData.get("planned_count") ?? "",
-    ai_notes: formData.get("ai_notes") ?? "",
   });
   if (!parsed.success) return { errors: fieldErrors<keyof z.infer<typeof roundSchema>>(parsed.error.issues), savedCount: previous.savedCount };
   const host = await signedInHost();

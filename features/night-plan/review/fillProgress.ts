@@ -32,9 +32,10 @@ const step = (key: string, label: string, status: ChecklistStep["status"], detai
 
 /**
  * Fills one round with AI, publishing each real step as it happens: looking at the round, what it
- * steers clear of, then writing (with the seconds so far). `part` says where it is in a whole-night fill.
+ * steers clear of, then writing (with the seconds so far). `part` says where it is in a whole-night fill;
+ * `notes`, when given, is what the host just told AI about the round.
  */
-export async function fillRoundWithProgress(nightId: string, roundId: string, part = ""): Promise<{ error?: string; added?: number }> {
+export async function fillRoundWithProgress(nightId: string, roundId: string, part = "", notes?: string): Promise<{ error?: string; added?: number }> {
   const id = nextId++;
   const heading = (topic: string) => `AI is writing questions${topic ? ` for ${topic}` : ""}${part ? ` (${part})` : ""}`;
   publish({ id, heading: heading(""), writingSince: null, steps: [step("look", "Looking at the round", "running"), step("avoid", "Steering clear of questions already asked", "waiting"), step("write", "Writing and checking questions", "waiting")] });
@@ -56,7 +57,7 @@ export async function fillRoundWithProgress(nightId: string, roundId: string, pa
     ],
   });
 
-  const result = await fillRoundWithAi(nightId, roundId);
+  const result = await fillRoundWithAi(nightId, roundId, notes);
   publish(null);
   return result;
 }

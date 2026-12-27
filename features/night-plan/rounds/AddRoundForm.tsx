@@ -5,11 +5,7 @@ import { PlusIcon } from "@/components/icons";
 import { useActionState, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogFooter } from "@/components/ui/dialogs/dialog";
-import {
-  FormField,
-  TextareaField,
-  TextField,
-} from "@/components/ui/fields/form-fields";
+import { FormField, TextField } from "@/components/ui/fields/form-fields";
 import { CreatableCombobox } from "@/components/ui/select/creatable-combobox";
 import {
   useFormDirty,
@@ -19,7 +15,7 @@ import { FormMessage } from "@/features/auth/form/FormMessage";
 import { addRound, updateRound } from "../actions";
 import type { RoundFormState } from "./roundSchema";
 
-type Field = "topic" | "planned_count" | "ai_notes";
+type Field = "topic" | "planned_count";
 
 type AddRoundFormProps = {
   nightId: string;
@@ -27,11 +23,11 @@ type AddRoundFormProps = {
   /** Topics the night's rounds already use: left out of the suggestions (mixed ones like General Knowledge stay). */
   usedTopics?: string[];
   /** Set to edit this round instead of adding one; `focusCount` starts on the number of questions. */
-  editing?: { roundId: string; topic: string; plannedCount: number; aiNotes: string; focusCount?: boolean };
+  editing?: { roundId: string; topic: string; plannedCount: number; focusCount?: boolean };
   onSaved: () => void;
 };
 
-/** Topic, number of questions and AI notes for a new round. Shown inside AddRoundDialog. */
+/** Topic and number of questions for a new round. Notes for AI are asked for when the host writes questions with AI. Shown inside AddRoundDialog. */
 export function AddRoundForm({
   nightId,
   topics,
@@ -111,16 +107,6 @@ export function AddRoundForm({
         onChange={clear("planned_count")}
       />
 
-      <TextareaField
-        id="round-notes"
-        name="ai_notes"
-        label="Notes for AI"
-        hint="Optional. Used whenever you generate questions for this round."
-        placeholder="Optional, e.g. “focus on 2000s Genge” or “no politics after 2013”"
-        defaultValue={editing?.aiNotes ?? ""}
-        error={errorFor("ai_notes")}
-        onChange={clear("ai_notes")}
-      />
       <FormMessage>{state.errors?.form}</FormMessage>
       <DialogFooter>
         <DialogClose render={<Button variant="outline" type="button" />}>

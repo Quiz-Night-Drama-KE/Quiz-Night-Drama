@@ -17,11 +17,13 @@ import { capFields, hostFeedback, id, SIGNED_OUT, textsToAvoid } from "./aiHelpe
 
 // ---------- fill a round ----------
 
+/** What the host tells AI about a round, asked for when they write questions with AI. */
+const aiNotesSchema = z.string().trim().max(500);
+
 const generatedSchema = z.object({
   questions: z.array(questionSpecSchema.extend({ confidence: z.enum(["high", "low"]), check: z.string() })),
 });
 
-/** Writes the questions a round still needs. They arrive as pending, for the host to review. */
 /** What filling a round with AI will involve, for the progress window: how many to write and how many past questions it steers clear of. */
 export async function prepareRoundFill(
   nightId: string,
@@ -44,14 +46,25 @@ export async function prepareRoundFill(
   return { topic: round.topic, needed, avoiding };
 }
 
-export async function fillRoundWithAi(nightId: string, roundId: string): Promise<{ error?: string; added?: number }> {
+/**
+ * Writes the questions a round still needs. `notes` is what the host just told AI about the round: saved on the
+ * round (so later fills and the editor's AI help use it too) and used for this fill. Left out, the saved notes are used.
+ */
+export async function fillRoundWithAi(nightId: string, roundId: string, notes?: string): Promise<{ error?: string; added?: number }> {
   if (!id.safeParse(nightId).success || !id.safeParse(roundId).success) return { error: "That round couldn’t be found." };
+  const parsedNotes = notes === undefined ? null : aiNotesSchema.safeParse(notes);
+  if (parsedNotes && !parsedNotes.success) return { error: "Keep notes for AI under 500 characters." };
   const host = await signedInHost();
   if (!host) return { error: SIGNED_OUT };
   const { supabase } = host;
 
   const { data: round } = await supabase.from("rounds").select("org_id, topic, planned_count, ai_notes").eq("id", roundId).eq("night_id", nightId).maybeSingle();
   if (!round) return { error: "That round couldn’t be found." };
+  if (parsedNotes && parsedNotes.data !== round.ai_notes) {
+    const { error } = await supabase.from("rounds").update({ ai_notes: parsedNotes.data }).eq("id", roundId);
+    if (error) return { error: "Your notes for AI couldn’t be saved. Try again." };
+    round.ai_notes = parsedNotes.data;
+  }
   const { count } = await supabase.from("questions").select("id", { count: "exact", head: true }).eq("round_id", roundId);
   const have = count ?? 0;
   const needed = round.planned_count - have;

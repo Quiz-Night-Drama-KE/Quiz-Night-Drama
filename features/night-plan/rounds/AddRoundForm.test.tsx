@@ -22,10 +22,13 @@ describe("AddRoundForm", () => {
     expect(count).toHaveAccessibleDescription(/Up to 21 questions per round/);
   });
 
-  it("asks before the dialog closes with notes typed in", async () => {
+  it("asks before the dialog closes with changes typed in, and leaves notes for AI until AI writes", async () => {
     render(<AddRoundDialog nightId="n1" roundCount={0} topics={[]} />);
     await userEvent.click(screen.getByRole("button", { name: "Add round" }));
-    await userEvent.type(await screen.findByLabelText(/Notes for AI/), "No politics");
+    const count = await screen.findByLabelText(/Number of questions/);
+    expect(screen.queryByLabelText(/Notes for AI|Anything AI should know/)).not.toBeInTheDocument();
+    await userEvent.clear(count);
+    await userEvent.type(count, "8");
     await userEvent.keyboard("{Escape}");
     expect(await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Discard and leave" }));

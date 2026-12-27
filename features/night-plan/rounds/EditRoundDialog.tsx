@@ -15,7 +15,7 @@ type EditRoundDialogProps = {
   onClose: () => void;
 };
 
-/** Change a round's topic, size or AI notes, with the same form as adding one. */
+/** Change a round's topic or size, with the same form as adding one. */
 export function EditRoundDialog({ nightId, round, roundNumber, usedTopics, openOn, onClose }: Readonly<EditRoundDialogProps>) {
   const have = round.questions.length;
   return (
@@ -32,7 +32,7 @@ export function EditRoundDialog({ nightId, round, roundNumber, usedTopics, openO
             nightId={nightId}
             topics={[round.topic]}
             usedTopics={usedTopics}
-            editing={{ roundId: round.id, topic: round.topic, plannedCount: round.plannedCount, aiNotes: round.aiNotes ?? "", focusCount: openOn === "count" }}
+            editing={{ roundId: round.id, topic: round.topic, plannedCount: round.plannedCount, focusCount: openOn === "count" }}
             onSaved={onClose}
           />
         )}

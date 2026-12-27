@@ -7,7 +7,6 @@ export const roundSchema = z.object({
     .int("Enter a whole number of questions.")
     .min(1, "A round needs at least 1 question.")
     .max(21, "A round can have up to 21 questions."),
-  ai_notes: z.string().trim().max(500, "Keep notes under 500 characters."),
 });
 
 export type RoundFormState = {

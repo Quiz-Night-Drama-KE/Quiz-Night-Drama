@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { requestReview } from "../review/reviewRequest";
 import { fillRoundWithProgress } from "../review/fillProgress";
+import { FillRoundDialog } from "./FillRoundDialog";
 import {
   type EditorTarget,
   QuestionEditor,
@@ -17,7 +18,6 @@ import { plural } from "@/lib/format/plural";
 
 type RoundsSectionProps = {
   nightId: string;
-  orgId: string;
   rounds: PlannedRound[];
   /** Today's AI allowance, when it's low or used up. */
   aiNote?: AllowanceNote | null;
@@ -25,7 +25,6 @@ type RoundsSectionProps = {
 
 export function RoundsSection({
   nightId,
-  orgId,
   rounds,
   aiNote = null,
 }: Readonly<RoundsSectionProps>) {
@@ -34,10 +33,13 @@ export function RoundsSection({
   const router = useRouter();
   const [aiMessage, setAiMessage] = useState<AiFillMessage | null>(null);
 
-  const fillWithAi = async (round: PlannedRound) => {
+  // "With AI" first asks what AI should know; writing starts from the dialog.
+  const [askingRound, setAskingRound] = useState<PlannedRound | null>(null);
+  const fillWithAi = async (round: PlannedRound, notes: string) => {
+    setAskingRound(null);
     setFillingRoundId(round.id);
     setAiMessage(null);
-    const result = await fillRoundWithProgress(nightId, round.id);
+    const result = await fillRoundWithProgress(nightId, round.id, "", notes);
     setFillingRoundId(null);
     // Show the new questions straight away, and open the review on them.
     router.refresh();
@@ -57,7 +59,6 @@ export function RoundsSection({
     existing?: EditorTarget["existing"],
   ): EditorTarget => ({
     nightId,
-    orgId,
     roundId: round.id,
     roundNumber: rounds.findIndex((entry) => entry.id === round.id) + 1,
     topic: round.topic,
@@ -85,7 +86,7 @@ export function RoundsSection({
               aiMessage={aiMessage}
               aiNote={aiNote}
               otherTopics={rounds.filter((other) => other.id !== round.id).map((other) => other.topic)}
-              onFillWithAi={() => fillWithAi(round)}
+              onFillWithAi={() => setAskingRound(round)}
               onAddQuestion={() => setEditorTarget(targetFor(round))}
               onEditQuestion={({ id, question }) =>
                 setEditorTarget(targetFor(round, { id, question }))
@@ -94,6 +95,11 @@ export function RoundsSection({
           )}
         />
       )}
+      <FillRoundDialog
+        round={askingRound}
+        onClose={() => setAskingRound(null)}
+        onWrite={(notes) => askingRound && void fillWithAi(askingRound, notes)}
+      />
       <QuestionEditor
         target={editorTarget}
         onClose={() => setEditorTarget(null)}
