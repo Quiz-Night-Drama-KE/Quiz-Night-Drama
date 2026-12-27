@@ -390,6 +390,21 @@ describe("QuestionEditor", () => {
   });
 
   describe("music questions", () => {
+    // The in-app clip is optional, folded away under the answers.
+    const openClip = () => userEvent.click(screen.getByRole("button", { name: "Play a clip from the app instead (optional)" }));
+
+    it("saves without a link, for the host to play from YouTube themselves", async () => {
+      render(<QuestionEditor target={target} onClose={() => {}} />);
+      await chooseType("Music");
+      expect(screen.queryByLabelText("YouTube clip")).not.toBeInTheDocument();
+      await userEvent.type(screen.getByLabelText("Song title"), "Unbwogable");
+      await userEvent.click(screen.getByRole("button", { name: "Save and next question" }));
+      await waitFor(() =>
+        expect(saveQuestion.mock.calls[0]?.[0].question).toEqual({ type: "music", text: "Name the song", start: 0, duration: 8, song: { answer: "Unbwogable", alts: [] } }),
+      );
+      expect(lookUpYouTubeVideo).not.toHaveBeenCalled();
+    });
+
     beforeEach(() => lookUpYouTubeVideo.mockReset().mockResolvedValue({ status: "playable", title: "Gidi Gidi Maji Maji – Unbwogable (Official Video)", song: "Unbwogable", artist: "Gidi Gidi Maji Maji" }));
 
     it("fills the song from the pasted link, reads its start time, and saves the clip", async () => {
@@ -397,6 +412,7 @@ describe("QuestionEditor", () => {
       await chooseType("Music");
       // Music gets no AI help, as the host asked.
       expect(screen.queryByRole("button", { name: /Autofill/ })).not.toBeInTheDocument();
+      await openClip();
       await userEvent.click(screen.getByLabelText("YouTube clip"));
       await userEvent.paste("https://youtu.be/dQw4w9WgXcQ?t=83");
 
@@ -422,6 +438,7 @@ describe("QuestionEditor", () => {
     it("asks for both and swaps in the matching prompt, keeping the artist it found", async () => {
       render(<QuestionEditor target={target} onClose={() => {}} />);
       await chooseType("Music");
+      await openClip();
       await userEvent.click(screen.getByLabelText("YouTube clip"));
       await userEvent.paste("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
       await screen.findByText(/Found/);
@@ -435,6 +452,7 @@ describe("QuestionEditor", () => {
       lookUpYouTubeVideo.mockResolvedValue({ status: "blocked" });
       render(<QuestionEditor target={target} onClose={() => {}} />);
       await chooseType("Music");
+      await openClip();
       await userEvent.click(screen.getByLabelText("YouTube clip"));
       await userEvent.paste("https://youtu.be/dQw4w9WgXcQ");
       expect(await screen.findByRole("alert")).toHaveTextContent("This video won’t play on the night");
@@ -444,6 +462,7 @@ describe("QuestionEditor", () => {
     it("explains a link that isn't YouTube", async () => {
       render(<QuestionEditor target={target} onClose={() => {}} />);
       await chooseType("Music");
+      await openClip();
       await userEvent.click(screen.getByLabelText("YouTube clip"));
       await userEvent.paste("https://vimeo.com/123");
       await userEvent.type(screen.getByLabelText("Song title"), "Unbwogable");
