@@ -15,6 +15,9 @@
   --mint-200: #bdebd5;
   --mint-400: #6fd3a6;
   --mint-700: #1e7a52;
+  /* The landing page's warm paper. */
+  --cream-100: #f8f3ea;
+  --cream-300: #eadfc9;
   --butter-50: #fffbeb;
   --butter-100: #fff2c2;
   --butter-200: #ffe58a;
@@ -113,6 +116,6 @@
   --color-screen-muted: var(--ink-200);
   --color-screen-line: var(--ink-700);
   --color-screen-surface: #26233a;
-  /* Chunky outlines (wordmark, PIN tiles) turn light so they show on the dark screen. */
+  /* Chunky outlines (PIN tiles) turn light so they show on the dark screen. */
   --color-outline: var(--white);
 }

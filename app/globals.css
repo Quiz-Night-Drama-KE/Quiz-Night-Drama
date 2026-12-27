@@ -55,6 +55,8 @@
   --color-mint-200: var(--mint-200);
   --color-mint-400: var(--mint-400);
   --color-mint-700: var(--mint-700);
+  --color-cream-100: var(--cream-100);
+  --color-cream-300: var(--cream-300);
   --color-butter-50: var(--butter-50);
   --color-butter-100: var(--butter-100);
   --color-butter-200: var(--butter-200);
@@ -176,20 +178,6 @@
     background-color: var(--secondary);
   }
 }
-/* The "Quiz Night Drama" wordmark: Bagel Fat One in pink, a thick ink outline and a solid ink drop.
-   Size it with text-* classes; see components/brand/Wordmark.tsx. */
-@utility wordmark {
-  font-family: var(--font-wordmark);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0.035em;
-  white-space: nowrap;
-  color: var(--pink-500);
-  padding: 4px 4px 8px;
-  -webkit-text-stroke: 0.24em var(--color-outline);
-  paint-order: stroke fill;
-  text-shadow: 0 0.16em 0 var(--color-outline);
-}
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -262,4 +250,116 @@ input:-webkit-autofill:focus {
   -webkit-box-shadow: 0 0 0 1000px var(--white) inset;
   -webkit-text-fill-color: var(--ink-900);
   caret-color: var(--ink-900);
+}
+
+
+/* The faded diamond sits in the stage's bottom-right corner and turns a little as the page scrolls. */
+.landing-diamond {
+  right: 0;
+  bottom: 0;
+  translate: 30% 30%;
+}
+/* Whole-page motion on scroll, where the browser supports scroll-driven animation. */
+@keyframes landing-diamond-turn {
+  to { translate: 30% 18%; rotate: 10deg; }
+}
+@keyframes landing-slide {
+  from { translate: -48px 0; opacity: 0; }
+  to { translate: 0 0; opacity: 1; }
+}
+@keyframes landing-pop-in {
+  0% { scale: 0.6; opacity: 0; }
+  70% { scale: 1.1; opacity: 1; }
+  100% { scale: 1; }
+}
+@supports (animation-timeline: view()) {
+  .landing-diamond {
+    animation: landing-diamond-turn linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 100vh;
+  }
+  .landing-reveal-side {
+    animation: landing-slide linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 80%;
+  }
+  .landing-reveal-pop {
+    animation: landing-pop-in linear both;
+    animation-timeline: view();
+    animation-range: entry 20% entry 100%;
+  }
+  /* Each How to play step starts rising a little after the one before it. */
+  .landing-step {
+    animation-range: entry calc(var(--step, 0) * 12%) entry calc(60% + var(--step, 0) * 12%);
+  }
+}
+
+/* Landing splash: the diamond's panels pop in with a pastel flash, the name rises, then three curtains lift in turn.
+   Never blocks taps; reduced motion skips it. */
+@keyframes landing-splash-lift {
+  to { clip-path: inset(0 0 100% 0); }
+}
+@keyframes landing-splash-done {
+  to { visibility: hidden; }
+}
+@keyframes landing-splash-panel {
+  0% { opacity: 0; scale: 0.3; fill: var(--panel-flash); }
+  55% { opacity: 1; scale: 1.12; fill: var(--panel-flash); }
+  100% { opacity: 1; scale: 1; fill: transparent; }
+}
+@keyframes landing-splash-name {
+  from { translate: 0 110%; }
+}
+@keyframes landing-splash-diamond {
+  0% { rotate: -90deg; scale: 0.6; }
+  70% { rotate: 6deg; scale: 1.05; }
+  100% { rotate: 0deg; scale: 1; }
+}
+.landing-splash { animation: landing-splash-done 0s linear 2.15s forwards; }
+.landing-splash-curtain { animation: landing-splash-lift 0.6s cubic-bezier(0.7, 0, 0.3, 1) forwards; }
+.landing-splash-diamond { animation: landing-splash-diamond 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.landing-splash-name { animation: landing-splash-name 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.55s backwards; }
+@keyframes landing-splash-rule {
+  from { scale: 0 1; }
+}
+@keyframes landing-splash-fade {
+  from { opacity: 0; }
+}
+.landing-splash-drama { animation: landing-splash-fade 0.4s ease-out 0.85s backwards; }
+.landing-splash-rule { animation: landing-splash-rule 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.85s backwards; }
+.landing-splash-panel {
+  transform-box: fill-box;
+  transform-origin: center;
+  fill: transparent;
+  --panel-flash: var(--indigo-100);
+  animation: landing-splash-panel 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.landing-splash-panel:nth-child(2) { animation-delay: 0.08s; --panel-flash: var(--pink-200); }
+.landing-splash-panel:nth-child(3) { animation-delay: 0.16s; --panel-flash: var(--mint-200); }
+.landing-splash-panel:nth-child(4) { animation-delay: 0.24s; --panel-flash: var(--butter-200); }
+.landing-splash-panel:nth-child(5) { animation-delay: 0.32s; --panel-flash: var(--magenta-200); }
+.landing-splash-panel:nth-child(6) { animation-delay: 0.4s; --panel-flash: var(--indigo-100); }
+@media (prefers-reduced-motion: reduce) {
+  .landing-splash { display: none; }
+  /* The venue screen's loader reuses the splash pieces: still, for reduced motion. */
+  .landing-splash-diamond, .landing-splash-name, .landing-splash-panel, .landing-splash-drama, .landing-splash-rule { animation: none; }
+}
+
+/* How to play as a story (LandingMotion adds is-story): the steps share one place, the phone stage shows. */
+.is-story [data-story-stage] { display: grid; }
+.is-story [data-story-inline-shot] { display: none; }
+.is-story [data-story-steps] > * { grid-area: 1 / 1; }
+@media (max-width: 859px) {
+  .is-story [data-story-stage] { order: -1; }
+}
+
+
+.landing-splash[hidden] { display: none; }
+
+
+/* The signed-in pages' card: white, an ink border and an ink offset shadow, as on the landing and sign-in pages. */
+@utility surface-ink {
+  border: 2px solid var(--ink-900);
+  background-color: var(--color-white, #fff);
+  box-shadow: 0 4px 0 var(--ink-900);
 }

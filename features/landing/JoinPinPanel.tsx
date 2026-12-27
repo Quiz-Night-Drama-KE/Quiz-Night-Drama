@@ -11,7 +11,7 @@ const subscribeToNothing = () => () => {};
 /**
  * The landing page's join box: type the PIN from the venue screen and go to /join with it filled in,
  * where the team picks a name and an avatar. A plain GET form, so it works before JavaScript loads.
- * Join lights up once the PIN is complete.
+ * Join gives a little wiggle once the PIN is complete.
  */
 export function JoinPinPanel() {
   const [pin, setPin] = useState("");
@@ -45,60 +45,52 @@ export function JoinPinPanel() {
       method="get"
       noValidate={isHydrated}
       onSubmit={onSubmit}
-      aria-labelledby="join-title"
-      className="mx-auto grid w-full max-w-[56rem] gap-5 rounded-xl border-(length:--outline-width) border-ink-900 bg-pink-200 px-5 py-7 shadow-[0_var(--lift)_0_var(--shadow-pink)] min-[860px]:gap-6 min-[860px]:px-10 min-[860px]:py-10 motion-safe:animate-[landing-drop_700ms_cubic-bezier(0.16,1,0.3,1)_both]"
+      className="grid w-full max-w-[40rem] grid-cols-[minmax(0,1fr)] gap-5"
     >
-      <div className="grid gap-1 text-center">
-        <h1 id="join-title" className="font-display text-[clamp(2rem,5.5vw,3.25rem)] leading-none font-extrabold tracking-[-0.025em]">
-          Join a game
-        </h1>
-        <label htmlFor="landing-pin" className="text-[clamp(1.05rem,2.4vw,1.3rem)] font-bold text-ink-700">
-          Enter the PIN on the venue screen
-        </label>
-      </div>
-
-      <div className="grid gap-4 min-[640px]:grid-cols-[minmax(0,1fr)_auto] min-[640px]:items-start">
-        <div className="grid gap-3">
-          <input
-            ref={inputRef}
-            id="landing-pin"
-            onFocus={caretToEnd}
-            name="pin"
-            inputMode="numeric"
-            autoComplete="off"
-            enterKeyHint="go"
-            required
-            pattern="\d{3} ?\d{3}"
-            placeholder="123 456"
-            aria-describedby="landing-pin-hint landing-pin-error"
-            aria-invalid={hasError}
-            value={formatPin(pin)}
-            onChange={(event) => {
-              setPin(event.target.value.replace(/\D/g, "").slice(0, PIN_LENGTH));
-              setShowError(false);
-            }}
-            className="h-[clamp(5rem,14vw,6.5rem)] w-full rounded-pill border-(length:--outline-width) border-ink-900 bg-white px-6 text-center font-display text-[clamp(2.75rem,9vw,4.5rem)] font-extrabold tracking-[0.1em] text-ink-900 tabular-nums shadow-[inset_0_4px_0_var(--ink-100)] placeholder:text-ink-600 outline-2 outline-transparent focus-visible:shadow-[inset_0_4px_0_var(--ink-100),0_0_0_5px_var(--pink-500)]"
-          />
-          <p id="landing-pin-error" aria-live="polite" className={hasError ? "text-center font-bold text-balance text-danger" : "sr-only"}>
-            {hasError ? "Enter all six digits from the venue screen." : ""}
-          </p>
-          <p id="landing-pin-hint" className="sr-only">
-            Six digits. Your host shows the PIN on the venue screen.
-          </p>
-        </div>
+      <h1 id="join-title" className="font-display text-[clamp(2.8rem,5.6vw,5.4rem)] leading-[0.92] font-extrabold tracking-[-0.045em]">
+        <label htmlFor="landing-pin">Join tonight&rsquo;s quiz.</label>
+      </h1>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
+      <div className="flex items-center gap-2 rounded-pill border-2 border-ink-900 bg-white p-1.5 pl-6 shadow-[0_6px_0_var(--ink-900)] focus-within:shadow-[0_6px_0_var(--ink-900),0_0_0_5px_var(--pink-500)]">
+        <input
+          ref={inputRef}
+          id="landing-pin"
+          onFocus={caretToEnd}
+          name="pin"
+          inputMode="numeric"
+          autoComplete="off"
+          enterKeyHint="go"
+          required
+          pattern="\d{3} ?\d{3}"
+          placeholder="123 456"
+          aria-describedby="landing-pin-hint landing-pin-error"
+          aria-invalid={hasError}
+          value={formatPin(pin)}
+          onChange={(event) => {
+            setPin(event.target.value.replace(/\D/g, "").slice(0, PIN_LENGTH));
+            setShowError(false);
+          }}
+          className="h-14 min-w-0 flex-1 bg-transparent font-display text-[clamp(1.6rem,4vw,2.4rem)] font-extrabold tracking-[0.12em] text-ink-900 tabular-nums outline-none placeholder:text-ink-400 min-[860px]:h-16"
+        />
         <button
           type="submit"
+         
           // Re-mounting on completion replays the "ready" wiggle each time the sixth digit goes in.
           key={isComplete ? "ready" : "waiting"}
           className={cn(
-            "inline-flex h-[clamp(5rem,14vw,6.5rem)] cursor-pointer items-center justify-center rounded-pill border-(length:--outline-width) border-ink-900 px-10 font-display text-[clamp(1.6rem,4.5vw,2rem)] font-extrabold transition-[background-color,box-shadow,translate] duration-150 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-pink-500 active:translate-y-1 active:shadow-none",
-            isComplete
-              ? "bg-magenta-700 text-white shadow-[0_var(--lift)_0_var(--ink-900)] motion-safe:animate-[landing-ready_450ms_ease-out]"
-              : "bg-white text-ink-900 shadow-[0_var(--lift)_0_var(--shadow-neutral)] hover:bg-ink-50",
+            "inline-flex h-14 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-indigo-700 px-7 font-display text-lg font-extrabold text-white transition-[background-color,translate] duration-150 hover:bg-indigo-800 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-pink-500 active:translate-y-0.5 min-[860px]:h-16 min-[860px]:px-9",
+            isComplete && "motion-safe:animate-[landing-ready_450ms_ease-out]",
           )}
         >
           Join
         </button>
+      </div>
+      <p id="landing-pin-error" aria-live="polite" className={hasError ? "font-bold text-balance text-danger" : "sr-only"}>
+        {hasError ? "Enter all six digits from the venue screen." : ""}
+      </p>
+      <p id="landing-pin-hint" className="text-ink-600">
+        Type the PIN shown on the venue screen.
+      </p>
       </div>
     </form>
   );
