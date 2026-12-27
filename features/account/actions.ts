@@ -10,7 +10,7 @@ import { HOME_PATH } from "@/lib/auth/routes";
 import type { FormResult } from "@/lib/actions/common";
 import { ACTIVE_ORG_COOKIE, getHost } from "@/lib/auth/host";
 import { removeOrganizationImages } from "@/lib/storage/organizationImages";
-import { hasPassword } from "@/lib/account/signInMethod";
+import { hasPassword } from "@/lib/account/signInMethod/signInMethod";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export type FormState = FormResult & { savedCount?: number };

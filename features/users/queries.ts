@@ -1,8 +1,8 @@
 import "server-only";
 
 import type { Host } from "@/lib/auth/host";
-import { isRole } from "@/lib/account/identity";
-import type { Member } from "@/lib/account/members";
+import { isRole } from "@/lib/account/identity/identity";
+import type { Member } from "@/lib/account/members/members";
 import type { Invitation } from "./PendingInvitations";
 
 

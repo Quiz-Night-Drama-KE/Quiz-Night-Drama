@@ -16,7 +16,7 @@ import {
 import { useConfirmLeave } from "@/components/ui/unsaved-changes";
 import { signOut } from "@/features/auth/actions";
 import type { OrganizationChoice } from "@/features/organizations/types";
-import { initialsFor, ROLE_LABELS, type Role } from "@/lib/account/identity";
+import { initialsFor, ROLE_LABELS, type Role } from "@/lib/account/identity/identity";
 import { OrganizationSwitcher } from "./OrganizationSwitcher";
 
 const SIGN_OUT_FORM_ID = "sign-out-form";

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialogs/confirm-dialog";
 import { TextField } from "@/components/ui/fields/form-fields";
 import { Notice } from "@/components/ui/feedback/notice";
-import { type DeletionImpact, deletionWarning } from "@/lib/account/members";
+import { type DeletionImpact, deletionWarning } from "@/lib/account/members/members";
 import { deleteOrganization, updateOrganizationName } from "./actions";
 import { CardForm, SettingsSection, useDirtyForm } from "./SettingsLayout";
 

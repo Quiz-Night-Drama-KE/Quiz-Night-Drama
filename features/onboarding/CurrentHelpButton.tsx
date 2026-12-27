@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { listVenues } from "@/features/nights/queries";
-import { manageableRoles } from "@/lib/account/members";
+import { manageableRoles } from "@/lib/account/members/members";
 import { getHost } from "@/lib/auth/host";
 import { HelpButton } from "./HelpButton";
 import { getSetupProgress } from "./queries";

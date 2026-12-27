@@ -10,7 +10,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { ListPanel } from "@/components/ui/layout/list-panel";
 import { PaginationFor, usePagination } from "@/components/ui/navigation/pagination";
 import { FormMessage } from "@/features/auth/form/FormMessage";
-import { ROLE_LABELS, type Role } from "@/lib/account/identity";
+import { ROLE_LABELS, type Role } from "@/lib/account/identity/identity";
 import { formatLongDate } from "@/lib/nights/dates";
 import { cancelInvitation, inviteMember } from "./inviteActions";
 

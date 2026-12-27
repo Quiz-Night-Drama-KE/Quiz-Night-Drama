@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { email as emailSchema } from "@/features/auth/schema";
-import { ROLE_LABELS } from "@/lib/account/identity";
+import { ROLE_LABELS } from "@/lib/account/identity/identity";
 import type { FormResult } from "@/lib/actions/common";
 import { getHost } from "@/lib/auth/host";
 import { createAdminClient } from "@/lib/supabase/admin";

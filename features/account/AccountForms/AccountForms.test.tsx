@@ -2,16 +2,16 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { UnsavedChangesProvider } from "@/components/ui/unsaved-changes";
-import { AccountForms } from "./AccountForms";
+import { AccountForms } from "../AccountForms/AccountForms";
 
 const followed = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/account" }));
-import type { FormState } from "./actions";
+import type { FormState } from "../actions";
 
 type Action = (previous: FormState, formData: FormData) => Promise<FormState>;
 const actions = { updateDisplayName: vi.fn<Action>(), updateEmail: vi.fn<Action>(), updatePassword: vi.fn<Action>(), updateOrganizationName: vi.fn<Action>() };
 const deleteOrganization = vi.fn<(name: string) => Promise<{ error?: string }>>();
-vi.mock("./actions", () => ({
+vi.mock("../actions", () => ({
   updateDisplayName: (previous: FormState, formData: FormData) => actions.updateDisplayName(previous, formData),
   updateEmail: (previous: FormState, formData: FormData) => actions.updateEmail(previous, formData),
   updatePassword: (previous: FormState, formData: FormData) => actions.updatePassword(previous, formData),

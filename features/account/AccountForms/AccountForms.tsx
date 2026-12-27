@@ -6,13 +6,13 @@ import { Chip } from "@/components/ui/feedback/badge";
 import { TextField } from "@/components/ui/fields/form-fields";
 import { TeamAvatar } from "@/components/brand/TeamAvatar";
 import { avatarFor } from "@/lib/account/avatar";
-import { ROLE_LABELS, type Role } from "@/lib/account/identity";
-import type { DeletionImpact } from "@/lib/account/members";
-import { updateDisplayName } from "./actions";
-import { DeleteOrganization, OrganizationSettings } from "./OrganizationSettings";
-import { SecuritySettings } from "./SecuritySettings";
+import { ROLE_LABELS, type Role } from "@/lib/account/identity/identity";
+import type { DeletionImpact } from "@/lib/account/members/members";
+import { updateDisplayName } from "../actions";
+import { DeleteOrganization, OrganizationSettings } from "../OrganizationSettings";
+import { SecuritySettings } from "../SecuritySettings";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/navigation/tabs";
-import { CardForm, SettingsSection, useDirtyForm } from "./SettingsLayout";
+import { CardForm, SettingsSection, useDirtyForm } from "../SettingsLayout";
 
 type AccountFormsProps = {
   displayName: string;

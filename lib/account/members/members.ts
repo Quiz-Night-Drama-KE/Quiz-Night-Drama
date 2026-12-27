@@ -1,4 +1,4 @@
-import type { Role } from "./identity";
+import type { Role } from "../identity/identity";
 
 export type Member = { userId: string; email: string; displayName: string; role: Role; joinedAt: string };
 

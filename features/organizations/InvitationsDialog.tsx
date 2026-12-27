@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialogs/dialog";
-import { ROLE_LABELS } from "@/lib/account/identity";
+import { ROLE_LABELS } from "@/lib/account/identity/identity";
 import { InvitationActions } from "./InvitationActions";
 import type { PendingInvitation } from "./types";
 

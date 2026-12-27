@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { AccountForms, type AccountTab } from "@/features/account/AccountForms";
+import { AccountForms, type AccountTab } from "@/features/account/AccountForms/AccountForms";
 import { ListSkeleton } from "@/components/ui/feedback/list-skeleton";
 import { PageHeader } from "@/features/shell/PageHeader";
 import { getHost } from "@/lib/auth/host";
-import { hasPassword, usesGoogle } from "@/lib/account/signInMethod";
+import { hasPassword, usesGoogle } from "@/lib/account/signInMethod/signInMethod";
 
 export const metadata: Metadata = { title: "Account settings – Quiz Night Drama" };
 

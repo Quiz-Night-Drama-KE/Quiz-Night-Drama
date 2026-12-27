@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import type { Member } from "@/lib/account/members";
+import type { Member } from "@/lib/account/members/members";
 import { InviteForm } from "./InviteForm";
 import { MemberList } from "./MemberList";
 

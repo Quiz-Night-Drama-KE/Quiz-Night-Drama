@@ -7,7 +7,7 @@ import { AuthHeading, authLinkClass } from "@/features/auth/form/AuthHeading";
 import { LegalConsent } from "@/features/auth/signup/LegalConsent";
 import { WelcomeForm } from "@/features/auth/signup/WelcomeForm";
 import { listMyInvitations } from "@/features/organizations/queries";
-import { ROLE_LABELS } from "@/lib/account/identity";
+import { ROLE_LABELS } from "@/lib/account/identity/identity";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Join your team – Quiz Night Drama" };

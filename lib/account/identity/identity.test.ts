@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { initialsFor } from "./identity";
+import { initialsFor } from "../identity/identity";
 
 describe("initialsFor", () => {
   it("takes the first letters of a name or an email's parts", () => {

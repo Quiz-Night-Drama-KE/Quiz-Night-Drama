@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canRemoveMember, deletionWarning, manageableRoles } from "./members";
+import { canRemoveMember, deletionWarning, manageableRoles } from "../members/members";
 
 describe("manageableRoles", () => {
   it("lets only the owner manage people", () => {

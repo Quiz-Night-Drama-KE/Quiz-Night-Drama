@@ -12,8 +12,8 @@ import { InviteForm } from "@/features/users/InviteForm";
 import { MemberList } from "@/features/users/MemberList";
 import { PendingInvitations } from "@/features/users/PendingInvitations";
 import { listInvitations, listMembers } from "@/features/users/queries";
-import { ROLE_LABELS, type Role } from "@/lib/account/identity";
-import { manageableRoles } from "@/lib/account/members";
+import { ROLE_LABELS, type Role } from "@/lib/account/identity/identity";
+import { manageableRoles } from "@/lib/account/members/members";
 import { getHost } from "@/lib/auth/host";
 
 export const metadata: Metadata = { title: "Team – Quiz Night Drama" };

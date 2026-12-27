@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasPassword, usesGoogle } from "./signInMethod";
+import { hasPassword, usesGoogle } from "../signInMethod/signInMethod";
 
 const identity = (provider: string) => ({ provider }) as never;
 

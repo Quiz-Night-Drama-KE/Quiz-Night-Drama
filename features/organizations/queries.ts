@@ -1,6 +1,6 @@
 import "server-only";
 
-import { isRole } from "@/lib/account/identity";
+import { isRole } from "@/lib/account/identity/identity";
 import type { Host } from "@/lib/auth/host";
 import type { OrganizationChoice, PendingInvitation } from "./types";
 

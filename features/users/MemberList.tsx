@@ -18,8 +18,8 @@ import {
   PaginationFor,
   usePagination,
 } from "@/components/ui/navigation/pagination";
-import { ROLE_LABELS, type Role } from "@/lib/account/identity";
-import { canRemoveMember, type Member } from "@/lib/account/members";
+import { ROLE_LABELS, type Role } from "@/lib/account/identity/identity";
+import { canRemoveMember, type Member } from "@/lib/account/members/members";
 import { removeMember } from "./actions";
 import { EditMemberDialog } from "./EditMemberDialog";
 
