@@ -73,9 +73,8 @@ test("a host runs a full quiz night with two team phones", async ({ page: host, 
 
   await test.step("plan a night with one round of two questions", async () => {
     await host.goto("/nights");
-    // New quiz night lives in the one Create menu (header button on wide screens).
-    await host.getByRole("button", { name: "Create" }).first().click();
-    await host.getByRole("menuitem", { name: "New quiz night" }).click();
+    // The nights page's own button: the header's Create menu is a phone-only button now.
+    await host.getByRole("button", { name: "New quiz night" }).filter({ visible: true }).first().click();
     const dialog = host.getByRole("dialog", { name: "New quiz night" });
     await dialog.getByLabel("Venue").fill(venue);
     // Close the venue suggestions, as a host would by moving on to the next field.

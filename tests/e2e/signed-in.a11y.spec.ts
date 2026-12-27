@@ -74,8 +74,8 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
 
     await test.step("new quiz night", async () => {
       await page.goto("/nights");
-      await page.getByRole("button", { name: "Create" }).first().click();
-      await page.getByRole("menuitem", { name: "New quiz night" }).click();
+      // The nights page's own button: the header's Create menu is a phone-only button now.
+      await page.getByRole("button", { name: "New quiz night" }).filter({ visible: true }).first().click();
       const dialog = page.getByRole("dialog", { name: "New quiz night" });
       await expect(dialog).toBeVisible();
       await expectNoAxeViolations(page, `New quiz night dialog at ${viewport.width}px`);
