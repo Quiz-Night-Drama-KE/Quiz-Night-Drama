@@ -19,7 +19,7 @@ export function PastQuizHeader({ quiz }: Readonly<{ quiz: PastQuiz }>) {
   const { summary } = quiz;
   const measured = summary.difficulty.easy + summary.difficulty.medium + summary.difficulty.hard;
   return (
-    <header className="mb-5 grid gap-4 rounded-lg border border-ink-200 bg-white p-4 min-[860px]:p-6">
+    <header className="mb-5 grid gap-4 rounded-xl surface-ink p-4 min-[860px]:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-start gap-4">
           <DateTile dateIso={quiz.nightDate} />

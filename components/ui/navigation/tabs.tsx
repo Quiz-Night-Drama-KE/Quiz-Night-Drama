@@ -27,8 +27,8 @@ const tabsListVariants = cva(
   {
     variants: {
       variant: {
-        /** Pill switcher, like the top navigation. */
-        default: "gap-0.5 rounded-pill bg-ink-100 p-1",
+        /** Pill switcher: outlined pills, the chosen one filled in ink. */
+        default: "gap-2",
         /** Underlined tabs across the top of a section. */
         line: "w-full gap-1 overflow-x-auto border-b border-(--color-border-subtle)",
       },
@@ -60,7 +60,7 @@ function TabsTrigger({ className, ...props }: Readonly<TabsPrimitive.Tab.Props>)
       data-slot="tabs-trigger"
       className={cn(
         "relative inline-flex cursor-pointer items-center justify-center gap-1.5 font-bold whitespace-nowrap text-ink-600 transition-colors duration-(--duration-fast) outline-none hover:text-ink-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring) disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5",
-        "group-data-[variant=default]/tabs-list:rounded-pill group-data-[variant=default]/tabs-list:px-4 group-data-[variant=default]/tabs-list:py-1.5 group-data-[variant=default]/tabs-list:data-active:bg-indigo-700 group-data-[variant=default]/tabs-list:data-active:text-white",
+        "group-data-[variant=default]/tabs-list:rounded-pill group-data-[variant=default]/tabs-list:border-2 group-data-[variant=default]/tabs-list:border-ink-200 group-data-[variant=default]/tabs-list:bg-white group-data-[variant=default]/tabs-list:px-4 group-data-[variant=default]/tabs-list:py-1.5 group-data-[variant=default]/tabs-list:text-ink-900 group-data-[variant=default]/tabs-list:hover:border-ink-900 group-data-[variant=default]/tabs-list:data-active:border-ink-900 group-data-[variant=default]/tabs-list:data-active:bg-ink-900 group-data-[variant=default]/tabs-list:data-active:text-white",
         "group-data-[variant=line]/tabs-list:-mb-px group-data-[variant=line]/tabs-list:border-b-3 group-data-[variant=line]/tabs-list:border-transparent group-data-[variant=line]/tabs-list:px-3.5 group-data-[variant=line]/tabs-list:py-2.5 group-data-[variant=line]/tabs-list:text-base group-data-[variant=line]/tabs-list:data-active:border-indigo-700 group-data-[variant=line]/tabs-list:data-active:text-indigo-700",
         className
       )}

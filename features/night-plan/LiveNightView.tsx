@@ -42,7 +42,7 @@ export function LiveNightView({ plan }: Readonly<{ plan: NightPlan }>) {
       </div>
       <div className="mt-5 grid gap-3">
         {plan.rounds.map((round) => (
-          <section key={round.id} aria-label={`Round ${round.number}: ${round.topic}`} className="rounded-md border border-ink-200 bg-white">
+          <section key={round.id} aria-label={`Round ${round.number}: ${round.topic}`} className="rounded-xl surface-ink">
             <header className="flex flex-wrap items-center gap-2 border-b border-ink-200 px-4 py-3">
               <LockIcon aria-hidden className="size-4 text-ink-600" />
               <h2 className="font-display text-lg font-extrabold">

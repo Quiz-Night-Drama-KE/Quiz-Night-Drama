@@ -84,7 +84,7 @@ export function CheckinsSection({ nightId, tone, rounds }: Readonly<CheckinsSect
             const checkin = planned[index];
             if (!checkin) return null;
             return (
-              <li key={round.id} className="grid gap-2 rounded-md border border-ink-200 bg-white px-4 py-3">
+              <li key={round.id} className="grid gap-2 rounded-xl surface-ink px-4 py-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="flex flex-wrap items-center gap-2 text-sm text-ink-600">
                     After round {round.number}: {round.topic}

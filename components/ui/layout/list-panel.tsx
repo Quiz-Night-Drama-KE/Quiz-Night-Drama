@@ -15,10 +15,10 @@ type ListPanelProps = {
   children: React.ReactNode
 }
 
-/** The frame every list of rows uses: a white bordered box, an optional header bar, and rows split by hairlines. Each row is an `<li>`. */
+/** The frame every list of rows uses: a white box with an ink border and offset shadow, an optional header bar, and rows split by hairlines. Each row is an `<li>`. */
 function ListPanel({ label, header, notice, className, children }: Readonly<ListPanelProps>) {
   return (
-    <div className={cn("overflow-hidden rounded-md border border-ink-200 bg-white", className)}>
+    <div className={cn("overflow-hidden rounded-xl surface-ink", className)}>
       {header}
       {notice}
       <ul aria-label={label} className="divide-y divide-ink-100">

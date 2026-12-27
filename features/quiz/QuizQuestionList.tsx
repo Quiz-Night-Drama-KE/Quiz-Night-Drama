@@ -70,7 +70,7 @@ function QuestionItem({ item }: Readonly<{ item: QuizQuestion }>) {
  */
 export function QuizQuestionList({ questions }: Readonly<{ questions: QuizQuestion[] }>) {
   return (
-    <ol aria-label="Questions" className="overflow-hidden rounded-lg border border-ink-200 bg-white">
+    <ol aria-label="Questions" className="overflow-hidden rounded-xl surface-ink">
       {questions.map((item) => (
         <QuestionItem key={item.id} item={item} />
       ))}

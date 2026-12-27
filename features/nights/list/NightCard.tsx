@@ -17,6 +17,7 @@ export function NightCard({ night, liveGameTitle, selection }: Readonly<NightCar
   const content = (
     <>
       <div className="flex items-start gap-3.5">
+        {selection && isSelectable(night) && <SelectNightBox night={night} selection={selection} className="relative mt-1 shrink-0" />}
         <DateTile dateIso={night.night_date} />
         {/* Same slots on every card: title, venue (or "No venue"), one status chip. */}
         <div className="grid min-w-0 flex-1 justify-items-start gap-1.5">
@@ -37,8 +38,7 @@ export function NightCard({ night, liveGameTitle, selection }: Readonly<NightCar
           <NightStatusChip night={night} />
         </div>
         {selection && isSelectable(night) && (
-          <div className="relative z-10 flex items-center gap-1">
-            <SelectNightBox night={night} selection={selection} />
+          <div className="relative z-10 flex items-center">
             <NightMenu night={night} />
           </div>
         )}
@@ -57,8 +57,8 @@ export function NightCard({ night, liveGameTitle, selection }: Readonly<NightCar
     <article
       aria-labelledby={titleId}
       className={cn(
-        "relative flex h-full min-w-0 flex-col gap-3.5 rounded-lg border border-ink-200 bg-white p-4.5",
-        href && "transition-[border-color,box-shadow,translate] duration-(--duration-fast) hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-raised",
+        "relative flex h-full min-w-0 flex-col gap-3.5 rounded-2xl surface-ink p-4.5",
+        href && "transition-[box-shadow,translate] duration-(--duration-fast) hover:-translate-y-0.5 hover:shadow-[0_6px_0_var(--ink-900)]",
       )}
     >
       {content}

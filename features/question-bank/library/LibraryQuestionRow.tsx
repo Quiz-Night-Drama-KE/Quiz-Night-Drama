@@ -1,6 +1,5 @@
 "use client";
 
-import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { ArchiveIcon, CircleCheckIcon, EllipsisIcon, InfoIcon, PencilIcon, RestoreIcon, Trash2Icon } from "@/components/icons";
@@ -57,7 +56,7 @@ export function LibraryQuestionRow({ item, isSelected, onSelectedChange, onEdit 
     });
   return (
     // A thin amber edge marks a question that may be out of date, so it's easy to spot while scrolling.
-    <li className={cn("grid gap-2 border-l-4 px-3 py-3 min-[860px]:px-4", item.outOfDate && !isArchived ? "border-l-warning" : "border-l-transparent")}>
+    <li className={"grid gap-2 px-3 py-3 min-[860px]:px-4"}>
       <div className="flex items-start gap-2">
         <Checkbox checked={isSelected} onCheckedChange={onSelectedChange} aria-label={`Select “${questionStart(item.text)}”`} className="mt-0.5" />
         <div className="grid min-w-0 flex-1 gap-1">

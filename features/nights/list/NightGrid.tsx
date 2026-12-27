@@ -38,7 +38,7 @@ export function NightGrid({
   isPagedOnServer = false,
 }: Readonly<NightGridProps>) {
   const pager = usePagination(nights, isPagedOnServer ? Math.max(nights.length, 1) : undefined);
-  const [view, setView] = useViewMode(viewKey);
+  const [view, setView] = useViewMode(viewKey, "cards");
   return (
     <div className="grid gap-3">
       {(heading || showViewToggle) && (

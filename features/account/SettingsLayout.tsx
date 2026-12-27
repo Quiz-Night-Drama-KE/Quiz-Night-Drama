@@ -45,7 +45,7 @@ export function CardForm({ action, state, isPending, isDirty, hint, submitLabel,
   const formRef = useRef<HTMLFormElement>(null);
   useUnsavedChanges(useFormDirty(formRef, { resetKey: state.savedCount ?? 0 }));
   return (
-    <form ref={formRef} action={action} noValidate className="overflow-hidden rounded-lg border border-ink-200 bg-white">
+    <form ref={formRef} action={action} noValidate className="overflow-hidden rounded-xl surface-ink">
       <div className="grid gap-4 p-4 min-[860px]:p-5">
         {children}
         {state.error && <FormMessage>{state.error}</FormMessage>}

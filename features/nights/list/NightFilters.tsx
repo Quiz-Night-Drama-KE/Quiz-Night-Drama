@@ -37,7 +37,7 @@ type Props = {
  * List / Cards switch sit behind one Filters button that shows how many filters are on.
  */
 export function NightFilters({ venueNames, years, filters, onChange, shownCount }: Readonly<Props>) {
-  const [view, setView] = useViewMode("plan");
+  const [view, setView] = useViewMode("plan", "cards");
   const venues: [string, string][] = [...[...venueNames].sort((a, b) => a.localeCompare(b)).map((name): [string, string] => [name, name]), [NO_VENUE, "No venue"]];
   const activeCount = [filters.venue, filters.dates.from || filters.dates.to].filter(Boolean).length;
   const isFiltered = activeCount > 0 || !!filters.query.trim();

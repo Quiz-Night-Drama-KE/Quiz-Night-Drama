@@ -9,13 +9,19 @@ import type { NightReadiness } from "@/lib/nights/readiness";
 import type { Night } from "../queries";
 import { plural } from "@/lib/format/plural";
 
+/** The pastel strip across the top of a date tile, by day of the month, so neighbouring nights differ. */
+const TILE_STRIPS = ["bg-pink-200", "bg-indigo-100", "bg-butter-200", "bg-mint-200"] as const;
+
+/** A night's date as a little calendar page: the weekday on a pastel strip, then the day and month. */
 export function DateTile({ dateIso }: Readonly<{ dateIso: string }>) {
   const date = new Date(`${dateIso}T12:00:00`);
   return (
-    <div aria-hidden className="w-16 shrink-0 rounded-md border border-pink-200 bg-pink-50 py-1.5 text-center leading-tight">
-      <div className="text-[0.8rem] font-bold text-magenta-700">{date.toLocaleDateString("en-GB", { weekday: "short" })}</div>
-      <div className="font-display text-[1.6rem] leading-none font-extrabold text-ink-900">{date.getDate()}</div>
-      <div className="text-xs text-ink-600">{date.toLocaleDateString("en-GB", { month: "short", year: "numeric" })}</div>
+    <div aria-hidden className="w-[4.5rem] shrink-0 overflow-hidden rounded-lg border-2 border-ink-900 bg-white text-center leading-tight">
+      <div className={cn("py-0.5 text-[0.8rem] font-bold text-ink-900", TILE_STRIPS[date.getDate() % TILE_STRIPS.length])}>
+        {date.toLocaleDateString("en-GB", { weekday: "short" })}
+      </div>
+      <div className="pt-1 font-display text-[1.6rem] leading-none font-extrabold text-ink-900">{date.getDate()}</div>
+      <div className="px-1 pb-1.5 text-[0.7rem] whitespace-nowrap text-ink-600">{date.toLocaleDateString("en-GB", { month: "short", year: "numeric" })}</div>
     </div>
   );
 }
