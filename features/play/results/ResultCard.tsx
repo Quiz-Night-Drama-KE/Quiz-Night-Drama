@@ -43,8 +43,8 @@ function FlagMark({ questionId }: Readonly<{ questionId: string }>) {
 }
 
 const TONES = {
-  right: { card: "bg-mint-400", badge: "bg-white text-mint-700" },
-  partial: { card: "bg-butter-400", badge: "bg-white text-butter-700" },
+  right: { card: "bg-mint-100", badge: "bg-white text-mint-700" },
+  partial: { card: "bg-butter-100", badge: "bg-white text-butter-700" },
   wrong: { card: "bg-red-50", badge: "bg-red-700 text-white" },
   none: { card: "bg-ink-100", badge: "bg-white text-ink-700" },
 } as const;
