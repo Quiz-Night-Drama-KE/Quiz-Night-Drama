@@ -80,7 +80,7 @@ function BulkActions({ ids, isArchivedView, onClear, onNotice }: Readonly<BulkBa
             </Button>
           </>
         )}
-        <Button size="sm" variant="outline" className="text-danger" disabled={!!working} onClick={() => setConfirmingDelete(true)}>
+        <Button size="sm" variant="destructive" disabled={!!working} onClick={() => setConfirmingDelete(true)}>
           <Trash2Icon aria-hidden />
           Delete
         </Button>

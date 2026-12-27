@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
  * Chunky pill buttons: a 3px ink outline and a solid drop in a lighter tone of
  * the fill (--btn-drop). Pressing moves the button down onto its drop.
  * default: the one main action of a view. accent: Go live / Start the night / Generate with AI only.
- * outline: every other labelled action (Cancel, Back, Edit...). ghost: icon-only and dense row toolbars.
+ * outline: every other labelled action (Cancel, Back, Edit...). ghost: icon-only and dense row toolbars; ghost-destructive is its red form, for ending or removing.
  * link: an action inside a sentence or single helper line. destructive opens a delete/archive/end
  * confirmation; destructive-solid is only the confirm button inside it.
  */
@@ -32,6 +32,8 @@ const buttonVariants = cva(
         "destructive-solid": "[--btn-drop:var(--shadow-red)] bg-danger text-white hover:brightness-90",
         ghost:
           "mb-0 border-transparent shadow-none active:not-disabled:translate-y-0 active:not-disabled:shadow-none bg-transparent text-ink-900 hover:bg-ink-100",
+        "ghost-destructive":
+          "mb-0 border-transparent shadow-none active:not-disabled:translate-y-0 active:not-disabled:shadow-none bg-transparent text-danger hover:bg-danger-bg",
         link: "mb-0 h-auto pointer-coarse:min-h-11 border-0 p-0 shadow-none active:not-disabled:translate-y-0 active:not-disabled:shadow-none text-link underline decoration-indigo-200 underline-offset-3 hover:decoration-2 hover:decoration-(--color-link)",
       },
       size: {

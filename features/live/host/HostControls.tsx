@@ -70,7 +70,7 @@ export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinU
             )}
             {/* A plain button, not a one-item menu; type-to-confirm guards it. */}
             {game.phase !== "closed" && (
-              <Button variant="ghost" size="sm" className="text-danger hover:text-danger" onClick={() => setIsEndDialogOpen(true)}>
+              <Button variant="ghost-destructive" size="sm" onClick={() => setIsEndDialogOpen(true)}>
                 End without saving
               </Button>
             )}
