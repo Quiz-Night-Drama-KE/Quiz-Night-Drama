@@ -53,6 +53,7 @@ Standing rules for errors, logging, SEO, dependencies and environment. Each has 
 - Restore to a new project (safer, and the drill): create a project in the same region, restore the backup into it (Supabase's "Restore to a new project" in Backups, or `pg_dump` from the old and `psql` into the new), re-apply settings, then point `NEXT_PUBLIC_SUPABASE_URL`, the keys and `SUPABASE_DB_URL` at it in Vercel and GitHub, and redeploy.
 - Monthly drill: restore the latest backup to a throwaway project, check row counts for `nights`, `rounds`, `questions` and `results` against production, sign in, open a played night, then delete the project. Write the date and result in the operations log. Why: an untested backup is a hope.
 - Never run a destructive migration without a fresh backup (or PITR timestamp) noted in the pull request.
+- Keep the `slide-images` Storage bucket and its `wordmark.png` at the bucket root: the auth email templates in `supabase/templates/` load the logo from it, and backups don't cover Storage. The bucket's name is from the removed info slides; the comment in `20261227100000_remove_info_slides.sql` saying it goes later is out of date. Why: deleting it breaks the logo in every sign-up, invite and reset email.
 
 ## Sentry
 
