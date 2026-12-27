@@ -11,17 +11,18 @@ function AnswerChips({ question, answer }: Readonly<Props>) {
   const parts = (Array.isArray(answer) ? answer : [answer]).filter((part) => part.trim() !== "");
   const options = question.type === "button" || question.type === "checkbox" ? (question.options ?? []) : [];
   return (
-    <ul aria-label="Your answer" className="flex flex-wrap justify-center gap-2">
+    <ul aria-label="Your answer" className="flex flex-wrap justify-center gap-2.5">
       {parts.map((part) => {
         const index = options.indexOf(part);
+        // A round letter badge sits evenly inside the round chip, with the same gap on every side.
         return (
-          <li key={part} className="flex min-w-0 items-center gap-2 rounded-pill border-2 border-ink-900 bg-white py-1 ps-1 pe-4 font-bold text-ink-900">
+          <li key={part} className="flex min-h-14 min-w-0 items-center gap-3 rounded-pill border-2 border-ink-900 bg-white py-1.5 ps-1.5 pe-5 text-lg font-bold text-ink-900">
             {index >= 0 ? (
-              <span aria-hidden className={cn("grid size-8 shrink-0 place-items-center rounded-[22%] font-display font-extrabold", optionTone(index).tile)}>
+              <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-full font-display text-lg leading-none font-extrabold", optionTone(index).tile)}>
                 {LETTERS[index]}
               </span>
             ) : (
-              <span aria-hidden className="ms-2" />
+              <span aria-hidden className="ms-3" />
             )}
             <span className="min-w-0 wrap-break-word">
               {index >= 0 && <span className="sr-only">{LETTERS[index]}. </span>}
