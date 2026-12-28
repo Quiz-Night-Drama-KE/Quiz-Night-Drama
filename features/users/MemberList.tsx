@@ -41,12 +41,12 @@ function MemberRow({
   const canEdit = viewer.role === "owner" && !isYou;
   const canRemove = canRemoveMember(viewer, member);
   return (
-    <li className="flex items-center gap-3 px-4 py-3">
+    <li className="flex items-center gap-x-3 gap-y-1.5 px-4 py-3 max-[420px]:flex-wrap">
       <TeamAvatar
         {...avatarFor(member.userId)}
         className="size-10 shrink-0 ring-2 ring-ink-900"
       />
-      <div className="grid min-w-0 flex-1 gap-0.5">
+      <div className="grid min-w-0 flex-1 gap-0.5 max-[420px]:basis-[calc(100%-7rem)]">
         <p className="font-bold wrap-anywhere">
           {name}
           {isYou && <span className="font-normal text-ink-600"> (you)</span>}
@@ -55,7 +55,7 @@ function MemberRow({
           <p className="text-sm text-ink-600 wrap-anywhere">{member.email}</p>
         )}
       </div>
-      <Chip variant="button">{ROLE_LABELS[member.role]}</Chip>
+      <Chip variant="button" className="max-[420px]:order-last max-[420px]:ms-13">{ROLE_LABELS[member.role]}</Chip>
       {(canEdit || canRemove) && (
         <DropdownMenu>
           <DropdownMenuTrigger

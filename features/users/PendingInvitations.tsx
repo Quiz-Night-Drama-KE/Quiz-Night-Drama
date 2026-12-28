@@ -34,12 +34,12 @@ function InvitationRow({ invitation, canManage, now }: Readonly<{ invitation: In
     });
   return (
     <li className="grid gap-1 px-4 py-3">
-      <div className="flex items-center gap-3">
-        <div className="grid min-w-0 flex-1 gap-0.5">
+      <div className="flex items-center gap-x-3 gap-y-1.5 max-[420px]:flex-wrap">
+        <div className="grid min-w-0 flex-1 gap-0.5 max-[420px]:basis-[calc(100%-4rem)]">
           <p className="font-bold wrap-anywhere">{invitation.email}</p>
           <p className="text-sm text-ink-600">{isExpired ? "This invitation has expired. Send it again to give them a new link." : `Link works until ${formatLongDate(invitation.expiresAt.slice(0, 10))}`}</p>
         </div>
-        {isExpired ? <Chip variant="warning">Expired</Chip> : <Chip variant={invitation.role === "admin" ? "button" : "default"}>{ROLE_LABELS[invitation.role]}</Chip>}
+        {isExpired ? <Chip variant="warning" className="max-[420px]:order-last">Expired</Chip> : <Chip variant={invitation.role === "admin" ? "button" : "default"} className="max-[420px]:order-last">{ROLE_LABELS[invitation.role]}</Chip>}
         {canManage && (
           <DropdownMenu>
             <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={`Actions for the invitation to ${invitation.email}`} disabled={isPending} />}>

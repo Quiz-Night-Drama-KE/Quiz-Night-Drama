@@ -131,3 +131,11 @@ describe("NightRow on phones", () => {
     expect(screen.getByRole("button", { name: "Actions for Friday quiz" })).toBeInTheDocument();
   });
 });
+
+describe("NightCard on small phones", () => {
+  it("moves the title under the date when the card is narrow, instead of squeezing it", () => {
+    render(<NightCard night={{ ...night, imported: false }} />);
+    expect(screen.getByRole("article")).toHaveClass("@container");
+    expect(screen.getByRole("heading", { name: /Friday quiz/ }).parentElement).toHaveClass("@max-[18rem]:basis-full");
+  });
+});

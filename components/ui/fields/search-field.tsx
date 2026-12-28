@@ -12,8 +12,8 @@ type SearchFieldProps = Omit<React.ComponentProps<typeof Input>, "type" | "id"> 
 
 function SearchField({ id, label, className, ...props }: Readonly<SearchFieldProps>) {
   return (
-    <div className={cn("grid min-w-0 gap-1", className)}>
-      <label htmlFor={id} className="text-sm font-bold">
+    <div className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1", className)}>
+      <label htmlFor={id} className="w-max text-sm font-bold">
         {label}
       </label>
       <div className="relative">

@@ -30,7 +30,7 @@ export function askedSummary(item: Pick<LibraryItem, "timesPlayed" | "percentCor
 export function QuestionMeta({ item }: Readonly<{ item: LibraryItem }>) {
   return (
     <>
-      <CorrectAnswer className="[&>span:last-child]:truncate">{item.answer}</CorrectAnswer>
+      <CorrectAnswer className="max-w-full [&>span:last-child]:truncate">{item.answer}</CorrectAnswer>
       <span className="inline-flex items-center gap-1">
         <TagIcon aria-hidden className="size-4 shrink-0" />
         {item.topic ?? "No topic"}

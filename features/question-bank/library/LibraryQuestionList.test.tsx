@@ -606,3 +606,14 @@ describe("deleting", () => {
     expect(refresh).not.toHaveBeenCalled();
   });
 });
+
+describe("LibraryQuestionList on small phones", () => {
+  it("lets long questions and answers shrink to the card, so the actions menu stays on screen", () => {
+    const longAnswer = "Soapstone (also Steatite, Soap stone, Kisii stone, Kisii soapstone)";
+    render(<LibraryQuestionList items={[item({ answer: longAnswer })]} topics={[]} />);
+    const row = screen.getByRole("listitem");
+    expect(row).toHaveClass("grid-cols-[minmax(0,1fr)]");
+    expect(within(row).getByText(longAnswer).parentElement).toHaveClass("min-w-0", "max-w-full");
+    expect(within(row).getByRole("button", { name: /^Actions for/ })).toBeInTheDocument();
+  });
+});

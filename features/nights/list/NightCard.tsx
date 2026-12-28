@@ -16,10 +16,10 @@ export function NightCard({ night, liveGameTitle, selection }: Readonly<NightCar
   const count = nightQuestionCount(night);
   const content = (
     <>
-      <div className="flex items-start gap-3.5">
+      <div className="flex items-start gap-3.5 @max-[18rem]:flex-wrap">
         {selection && isSelectable(night) && <SelectNightBox night={night} selection={selection} className="relative mt-1 shrink-0" />}
         <DateTile dateIso={night.night_date} />
-        <div className="grid min-w-0 flex-1 justify-items-start gap-1.5">
+        <div className="grid min-w-0 flex-1 justify-items-start gap-1.5 @max-[18rem]:order-last @max-[18rem]:basis-full">
           <h3 id={titleId} className="font-display text-lg leading-tight font-extrabold wrap-break-word">
             {href ? (
               <Link href={href} aria-label={label} className="outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-(--color-focus-ring)">
@@ -36,7 +36,7 @@ export function NightCard({ night, liveGameTitle, selection }: Readonly<NightCar
           <NightStatusChip night={night} />
         </div>
         {selection && isSelectable(night) && (
-          <div className="relative z-10 flex items-center">
+          <div className="relative z-10 ml-auto flex items-center">
             <NightMenu night={night} />
           </div>
         )}
@@ -54,7 +54,7 @@ export function NightCard({ night, liveGameTitle, selection }: Readonly<NightCar
     <article
       aria-labelledby={titleId}
       className={cn(
-        "relative flex h-full min-w-0 flex-col gap-3.5 rounded-2xl surface-ink p-4.5",
+        "@container relative flex h-full min-w-0 flex-col gap-3.5 rounded-2xl surface-ink p-4.5",
         href && "transition-[box-shadow,translate] duration-(--duration-fast) hover:-translate-y-0.5 hover:shadow-[0_6px_0_var(--ink-900)]",
       )}
     >

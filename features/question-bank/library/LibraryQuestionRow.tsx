@@ -49,10 +49,10 @@ export function LibraryQuestionRow({ item, isSelected, onSelectedChange, onEdit 
       router.refresh();
     });
   return (
-    <li className={"grid gap-2 px-3 py-3 min-[860px]:px-4"}>
+    <li className="grid grid-cols-[minmax(0,1fr)] gap-2 px-3 py-3 min-[860px]:px-4">
       <div className="flex items-start gap-2">
         <Checkbox checked={isSelected} onCheckedChange={onSelectedChange} aria-label={`Select “${questionStart(item.text)}”`} className="mt-0.5" />
-        <div className="grid min-w-0 flex-1 gap-1">
+        <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] justify-items-start gap-1">
           <button
             type="button"
             onClick={isArchived ? ask("details") : onEdit}
@@ -60,7 +60,7 @@ export function LibraryQuestionRow({ item, isSelected, onSelectedChange, onEdit 
           >
             {item.text}
           </button>
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-600">
+          <p className="flex max-w-full flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-600">
             <QuestionMeta item={item} />
             {isArchived && (
               <Chip>
