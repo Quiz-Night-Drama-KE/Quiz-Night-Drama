@@ -1,12 +1,15 @@
 import Image from "next/image";
 import { DIAMOND_PANELS } from "@/components/brand/DiamondMark";
-import { RevealWords } from "./story/RevealWords";
+import { RevealWords } from "../story/RevealWords";
+import answerScreen from "./answer.webp";
+import pinScreen from "./pin.webp";
+import teamScreen from "./team.webp";
 
 const STEPS = [
   {
     title: "Enter the PIN",
     body: "It's on the venue screen. Or scan the QR code next to it.",
-    src: "/landing/how-to-play-pin.webp",
+    src: pinScreen,
     alt: "A phone on the join page: the game PIN filled in and a team name typed.",
     stage: "#e0e0f3",
     panels: [0, 1],
@@ -14,7 +17,7 @@ const STEPS = [
   {
     title: "Name your team",
     body: "Type your team name and you get your own avatar and colour. One phone per team is all you need.",
-    src: "/landing/how-to-play-team.webp",
+    src: teamScreen,
     alt: "A team's phone after joining: its avatar, its name and a note that it's waiting for the host.",
     stage: "#ffd8fc",
     panels: [2, 3],
@@ -22,7 +25,7 @@ const STEPS = [
   {
     title: "Answer on your phone",
     body: "The host reads each question. Type or tap your answer before time runs out.",
-    src: "/landing/how-to-play-answer.webp",
+    src: answerScreen,
     alt: "A team's phone during a question: the question, a countdown and the answer typed in.",
     stage: "#ffffff",
     panels: [4, 5],
@@ -70,7 +73,7 @@ export function HowToPlay() {
           <div className="relative w-[min(15rem,42vw)] overflow-hidden rounded-[1.8rem] border-[6px] border-ink-900 bg-ink-900 shadow-[0_30px_80px_rgb(0_0_0/0.45)] max-[859px]:w-[min(11rem,40vw)]">
             {STEPS.map((step, index) => (
               <Image
-                key={step.src}
+                key={step.title}
                 src={step.src}
                 alt=""
                 width={780}

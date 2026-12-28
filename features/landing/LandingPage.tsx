@@ -5,7 +5,7 @@ import { Wordmark } from "@/components/brand/Wordmark";
 import { PRODUCT_NAME } from "@/lib/site/contact";
 import { SiteFooter } from "@/features/shell/SiteFooter";
 import { WhatsAppButton } from "@/features/shell/WhatsAppButton";
-import { HowToPlay } from "./HowToPlay";
+import { HowToPlay } from "./howToPlay/HowToPlay";
 import { CustomCursor } from "./story/CustomCursor";
 import { HostsCurtain } from "./story/HostsCurtain";
 import { LandingMotion } from "./story/LandingMotion";
