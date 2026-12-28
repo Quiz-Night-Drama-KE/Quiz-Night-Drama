@@ -59,8 +59,11 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
         </Suspense>
         {children}
       </main>
-      {/* On phones the fixed tab bar and Create button cover the bottom of the screen, so the footer clears them; laptops have neither. */}
-      <SiteFooter className="px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] min-[860px]:pb-2" />
+      {/* On phones the fixed tab bar, Create and help buttons cover the bottom of the screen, so the footer clears them; laptops have neither. */}
+      <SiteFooter
+        className="pb-[calc(4rem+env(safe-area-inset-bottom))] min-[860px]:pb-0"
+        contentClassName="max-w-(--page-width) px-4 min-[860px]:px-8"
+      />
       {/* The host controls are a focused mode: no help, Create or tabs while a night is running there. */}
       <HiddenOnLivePage>
         <Suspense fallback={null}>

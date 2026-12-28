@@ -100,7 +100,7 @@ export function LegalPage({
           </div>
         </section>
       </main>
-      <SiteFooter className="px-5 pb-[calc(9.5rem+env(safe-area-inset-bottom))] min-[860px]:pb-2" />
+      <SiteFooter className="pb-[calc(7rem+env(safe-area-inset-bottom))] min-[860px]:pb-0" contentClassName="max-w-[1100px] min-[860px]:pr-24 min-[1300px]:px-0" />
       <BackToTopButton />
       <WhatsAppButton />
     </div>

@@ -1,23 +1,32 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { SUPPORT_EMAIL, whatsAppSupportUrl } from "@/lib/site/contact";
+import { whatsAppSupportUrl } from "@/lib/site/contact";
 import { SiteFooter } from "./SiteFooter";
 
-describe("SiteFooter", () => {
-  it("links to the terms, privacy policy, support email and WhatsApp", () => {
-    render(<SiteFooter />);
+const LEGAL_LINKS = [
+  [/^Terms of Service/, "/terms"],
+  [/^Privacy Policy/, "/privacy"],
+  [/^Cookie Policy/, "/cookies"],
+] as const;
 
-    expect(
-      screen.getByRole("link", { name: "Terms of Service" }),
-    ).toHaveAttribute("href", "/terms");
-    expect(
-      screen.getByRole("link", { name: "Privacy Policy" }),
-    ).toHaveAttribute("href", "/privacy");
-    expect(screen.getByRole("link", { name: "Cookie Policy" })).toHaveAttribute("href", "/cookies");
-    expect(screen.getByRole("link", { name: "Email support" })).toHaveAttribute(
-      "href",
-      `mailto:${SUPPORT_EMAIL}`,
-    );
-    expect(screen.getByRole("link", { name: /WhatsApp us/ })).toHaveAttribute("href", whatsAppSupportUrl());
+describe("SiteFooter", () => {
+  it("links to the legal pages in the same tab, and to WhatsApp help", () => {
+    render(<SiteFooter />);
+    for (const [name, href] of LEGAL_LINKS) {
+      const link = screen.getByRole("link", { name });
+      expect(link).toHaveAttribute("href", href);
+      expect(link).not.toHaveAttribute("target");
+    }
+    expect(screen.getByRole("link", { name: /Help on WhatsApp/ })).toHaveAttribute("href", whatsAppSupportUrl());
+  });
+
+  it("opens the legal pages in a new tab for players, and says so", () => {
+    render(<SiteFooter opensInNewTab />);
+    for (const [name, href] of LEGAL_LINKS) {
+      const link = screen.getByRole("link", { name });
+      expect(link).toHaveAttribute("href", href);
+      expect(link).toHaveAttribute("target", "_blank");
+      expect(link).toHaveAccessibleName(/opens in a new tab/);
+    }
   });
 });

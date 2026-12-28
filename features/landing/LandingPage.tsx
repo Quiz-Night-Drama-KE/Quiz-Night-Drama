@@ -2,10 +2,8 @@ import Link from "next/link";
 import { DiamondMark } from "@/components/brand/DiamondMark";
 import { TeamCards } from "@/components/brand/TeamCards";
 import { Wordmark } from "@/components/brand/Wordmark";
-import {
-  PRODUCT_NAME,
-  whatsAppSupportUrl,
-} from "@/lib/site/contact";
+import { PRODUCT_NAME } from "@/lib/site/contact";
+import { SiteFooter } from "@/features/shell/SiteFooter";
 import { WhatsAppButton } from "@/features/shell/WhatsAppButton";
 import { HowToPlay } from "./HowToPlay";
 import { CustomCursor } from "./story/CustomCursor";
@@ -15,12 +13,8 @@ import { Splash } from "./story/Splash";
 import { JoinPinPanel } from "./JoinPinPanel";
 
 
-const footerLinkClass =
-  "inline-flex min-h-11 items-center underline-offset-4 hover:underline";
-
 /** The public front door for this first iteration: players join a game; hosts log in or book a demo. */
 export function LandingPage() {
-  const year = new Date().getFullYear();
   return (
     <div className="relative flex min-h-dvh flex-col bg-white text-ink-900 [--color-focus-ring:var(--pink-500)]">
       {/* Behind the hero is How to play's first stage colour, so leaving the hero (it shrinks into a card) flows into the story. */}
@@ -72,34 +66,7 @@ export function LandingPage() {
         <HostsCurtain />
       </main>
 
-      <footer className="bg-ink-900 text-ink-100">
-        <div className="landing-reveal mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-6 px-5 py-10 min-[860px]:px-10">
-          <Wordmark size="sm" tone="white" />
-          <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-1">
-            <Link href="/privacy" className={footerLinkClass}>
-              Privacy Policy
-            </Link>
-            <Link href="/terms" className={footerLinkClass}>
-              Terms of Service
-            </Link>
-            <Link href="/cookies" className={footerLinkClass}>
-              Cookie Policy
-            </Link>
-            <a
-              href={whatsAppSupportUrl()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={footerLinkClass}
-            >
-              Help on WhatsApp
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          </nav>
-          <p className="w-full text-sm text-ink-400">
-            © {year} {PRODUCT_NAME}
-          </p>
-        </div>
-      </footer>
+      <SiteFooter contentClassName="landing-reveal" />
       <WhatsAppButton />
       <Splash />
       <CustomCursor />

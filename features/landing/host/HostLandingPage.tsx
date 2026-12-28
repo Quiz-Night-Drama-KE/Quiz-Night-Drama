@@ -1,7 +1,8 @@
 /** Kept unrouted on purpose: the hosts and venues landing page for when the app is sold. `/` is the player join page for now. */
 import Link from "next/link";
 import { Wordmark } from "@/components/brand/Wordmark";
-import { PRODUCT_NAME, whatsAppSupportUrl } from "@/lib/site/contact";
+import { SiteFooter } from "@/features/shell/SiteFooter";
+import { PRODUCT_NAME } from "@/lib/site/contact";
 import { DemoButton } from "./DemoButton";
 import { HostFeatures } from "./HostFeatures";
 import { HostHero } from "./HostHero";
@@ -12,7 +13,6 @@ const navLinkClass =
 
 /** The hosts-and-venues landing page, kept for when the app is sold to other hosts. Not routed yet: / shows the player page. */
 export function HostLandingPage() {
-  const year = new Date().getFullYear();
   return (
     <div className="flex min-h-dvh flex-col bg-white text-ink-900">
       <header className="bg-indigo-50/50 text-ink-900">
@@ -61,43 +61,7 @@ export function HostLandingPage() {
         </section>
       </main>
 
-      <footer className="bg-ink-900 text-ink-100">
-        <div className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-6 px-5 py-10 min-[860px]:px-10">
-          <Wordmark size="sm" />
-          <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
-            <Link
-              href="/privacy"
-              className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
-            >
-              Privacy Policy
-            </Link>
-            <Link
-              href="/terms"
-              className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
-            >
-              Terms of Service
-            </Link>
-            <Link
-              href="/cookies"
-              className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
-            >
-              Cookie Policy
-            </Link>
-            <a
-              href={whatsAppSupportUrl()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
-            >
-              Help on WhatsApp
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          </nav>
-          <p className="w-full text-sm text-ink-300">
-            © {year} {PRODUCT_NAME}
-          </p>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

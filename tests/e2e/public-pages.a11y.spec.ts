@@ -44,7 +44,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
 
     const button = await page.getByRole("link", { name: "Chat with support on WhatsApp" }).boundingBox();
-    const footer = await page.getByRole("navigation", { name: "Legal and support" }).boundingBox();
+    const footer = await page.getByRole("navigation", { name: "Footer" }).boundingBox();
     expect(button).not.toBeNull();
     expect(footer).not.toBeNull();
     const position = await page.getByRole("link", { name: "Chat with support on WhatsApp" }).evaluate((element) => getComputedStyle(element).position);
@@ -62,7 +62,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 
     await expect(page.getByRole("button", { name: "Back to top" })).toBeVisible();
     const backToTop = await page.getByRole("button", { name: "Back to top" }).boundingBox();
     const whatsapp = await page.getByRole("link", { name: "Chat with support on WhatsApp" }).boundingBox();
-    const footer = await page.getByRole("navigation", { name: "Legal and support" }).boundingBox();
+    const footer = await page.getByRole("navigation", { name: "Footer" }).boundingBox();
     expect(backToTop).not.toBeNull();
     expect(whatsapp).not.toBeNull();
     expect(footer).not.toBeNull();
