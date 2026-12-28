@@ -129,7 +129,7 @@ test("only the page's own scripts run: each request gets a new nonce, and inject
   expect(injectedRan).toBe(false);
 });
 
-for (const width of [360, 390]) {
+for (const width of [320, 360, 390]) {
   test.describe(`on a phone (${width}px)`, () => {
     test.use({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true });
     for (const { path, heading } of PAGES) {

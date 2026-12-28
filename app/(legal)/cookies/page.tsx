@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/features/legal/LegalPage";
+import { LegalTable } from "@/features/legal/LegalTable";
 import { PRIVACY_EMAIL } from "@/lib/site/contact";
 import { publicPageMetadata } from "@/lib/site/seo";
 
@@ -24,28 +25,13 @@ const PREFERENCES: StoredItem[] = [
   { name: "qnd:setup-checklist-later", purpose: "Keeps the setup checklist closed after you close it.", duration: "A copy lasts for the browser tab, and a copy stays until you clear your browser data." },
 ];
 
-function StorageTable({ items }: Readonly<{ items: StoredItem[] }>) {
+function StorageTable({ label, items }: Readonly<{ label: string; items: StoredItem[] }>) {
   return (
-    <table>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>What for</th>
-          <th>How long</th>
-        </tr>
-      </thead>
-      <tbody>
-        {items.map((item) => (
-          <tr key={item.name}>
-            <td>
-              <code className="break-all">{item.name}</code>
-            </td>
-            <td>{item.purpose}</td>
-            <td>{item.duration}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <LegalTable
+      label={label}
+      columns={["Name", "What for", "How long"]}
+      rows={items.map((item) => ({ key: item.name, cells: [<code key="name" className="wrap-anywhere">{item.name}</code>, item.purpose, item.duration] }))}
+    />
   );
 }
 
@@ -59,14 +45,14 @@ export default function CookiesPage() {
 
       <h2>Strictly necessary cookies</h2>
       <p>The app can’t sign you in or keep your team in a game without these.</p>
-      <StorageTable items={NECESSARY_COOKIES} />
+      <StorageTable label="Strictly necessary cookies" items={NECESSARY_COOKIES} />
 
       <h2>Choices saved on your device</h2>
       <p>
         These are not cookies and are not strictly necessary. They sit in your browser’s local or session storage, remember
         choices you make, and are not sent to us.
       </p>
-      <StorageTable items={PREFERENCES} />
+      <StorageTable label="Choices saved on your device" items={PREFERENCES} />
 
       <h2>Offline files</h2>
       <p>

@@ -1,23 +1,47 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/features/legal/LegalPage";
+import { LegalTable } from "@/features/legal/LegalTable";
 import { OPERATOR_NAME, PRIVACY_EMAIL, SUPPORT_EMAIL, SUPPORT_WHATSAPP_DISPLAY, whatsAppSupportUrl } from "@/lib/site/contact";
 import { publicPageMetadata } from "@/lib/site/seo";
 
 export const metadata: Metadata = publicPageMetadata("Privacy Policy – Quiz Night Drama", "/privacy");
 
+const PROVIDERS = [
+  ["Supabase", "Database, sign-in, file storage", "Germany (Frankfurt)"],
+  ["Vercel", "Hosting the app", "Global edge network"],
+  ["Sentry", "Error and speed reports, without screen recording", "Germany"],
+  ["Cloudflare", "Turnstile bot check on sign-in, sign-up and password forms", "Global"],
+  ["Google", "Gemini AI, “Continue with Google” sign-in if you choose it, and YouTube clips and titles for music questions", "Global"],
+  ["Resend", "Sending invitation, confirmation and password emails", "United States (storage) and Ireland (sending)"],
+];
+
+const RETENTION = [
+  ["Team names, answers and scores", "Kept with the night’s results while the organization’s account is active. A team’s device token stops working when the night closes."],
+  ["Join attempts (IP address and device code)", "Deleted by the daily clean-up once a day old."],
+  ["Invitations", "Removed when accepted, declined or cancelled. An unanswered one stops working after 7 days and is deleted by the daily clean-up 30 days after that."],
+  ["AI use records", "Deleted automatically after 90 days."],
+  ["Questions, rounds and venue history", "While the organization’s account is active, so repeats can be avoided."],
+  ["Rejection feedback for the AI", "Deleted automatically after 2 years."],
+  ["Host accounts", "While active. Deleted straight away when removed from their only organization, or within 30 days of an account deletion request."],
+  ["Everything in an organization, and the accounts of members in no other organization, when the owner deletes it", "Deleted straight away. Copies in backups are overwritten within the backup cycle below."],
+  ["Security and error logs", "Up to 90 days, depending on the provider: error reports up to 90 days, server and database logs up to 30 days."],
+  ["Backups", "Copies in our database backups are deleted within 7 days."],
+  ["Billing records (once paid plans exist)", "7 years, as Kenyan tax law requires."],
+];
+
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="25 December 2026">
+    <LegalPage title="Privacy Policy" updated="28 December 2026">
       <p>
-        Quiz Night Drama (“we”, “us”) is run by {OPERATOR_NAME}, Kenya. This policy explains what personal data we handle when
+        {OPERATOR_NAME} (“we”, “us”) is based in Kenya. This policy explains what personal data we handle when
         hosts use Quiz Night Drama to plan and run quiz nights, and when teams play
         on their phones. We act under the Kenya Data Protection Act, 2019.
-        Quiz Night Drama is not a commercial service and currently serves a
-        single host, so we are not registered with the Office of the Data
-        Protection Commissioner.
       </p>
-      <p>[Legal business name, registration number, postal address and data protection contact]</p>
+      <p>
+        Legal business name: Quiz Night Drama. For anything about your personal data,
+        email <a href={`mailto:${PRIVACY_EMAIL}`}>{PRIVACY_EMAIL}</a>.
+      </p>
 
       <h2>Who this covers</h2>
       <ul>
@@ -102,135 +126,24 @@ export default function PrivacyPage() {
         notes, questions and answers (including ones being imported), questions
         already asked at the venue and recent rejection feedback. To check
         whether an answer is out of date, Gemini may also search Google. We don’t
-        send player data. Google handles this data under its Gemini API terms.
-        [Confirm the Gemini API is on a paid tier, where Google says it doesn’t
-        use this data to train its models.]
+        send player data. We use the paid Gemini API. Under{" "}
+        <a href="https://ai.google.dev/gemini-api/terms">Google’s terms</a> for
+        paid use, Google doesn’t use what we send, or the AI’s replies, to
+        improve its products, which includes training its models. It keeps them
+        for a limited time to detect misuse and meet legal duties, and for 30
+        days when Gemini searches Google.
       </p>
 
       <h2>Who we share it with</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Provider</th>
-            <th>What for</th>
-            <th>Where</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Supabase</td>
-            <td>Database, sign-in, sign-in emails, file storage</td>
-            <td>[Region, e.g. EU (Frankfurt)]</td>
-          </tr>
-          <tr>
-            <td>Vercel</td>
-            <td>Hosting the app</td>
-            <td>Global edge network</td>
-          </tr>
-          <tr>
-            <td>Sentry</td>
-            <td>Error and speed reports, without screen recording</td>
-            <td>Germany</td>
-          </tr>
-          <tr>
-            <td>Cloudflare</td>
-            <td>Turnstile bot check on sign-in, sign-up and password forms</td>
-            <td>Global</td>
-          </tr>
-          <tr>
-            <td>Google</td>
-            <td>
-              Gemini AI, “Continue with Google” sign-in if you choose it, and
-              YouTube clips and titles for music questions
-            </td>
-            <td>Global</td>
-          </tr>
-          <tr>
-            <td>[Email delivery provider, if not Supabase]</td>
-            <td>Invitation, confirmation and password emails</td>
-            <td>[Location]</td>
-          </tr>
-        </tbody>
-      </table>
+      <LegalTable label="Who we share data with" columns={["Provider", "What for", "Where"]} rows={PROVIDERS.map((cells) => ({ key: cells[0], cells }))} />
       <p>
         Some of these providers store data outside Kenya. We rely on their
-        contractual safeguards and [the appropriate safeguards required by
-        section 48–50 of the Act]. Your organization’s quiz data is never
+        contractual safeguards. Your organization’s quiz data is never
         visible to other organizations.
       </p>
 
       <h2 id="retention">How long we keep it</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Data</th>
-            <th>Kept for</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Team names, answers and scores</td>
-            <td>
-              Kept with the night’s results while the organization’s account
-              is active. A team’s device token stops working when the night
-              closes.
-            </td>
-          </tr>
-          <tr>
-            <td>Join attempts (IP address and device code)</td>
-            <td>Deleted by the daily clean-up once a day old.</td>
-          </tr>
-          <tr>
-            <td>Invitations</td>
-            <td>
-              Removed when accepted, declined or cancelled. An unanswered one
-              stops working after 7 days and is deleted by the daily clean-up
-              30 days after that.
-            </td>
-          </tr>
-          <tr>
-            <td>AI use records</td>
-            <td>Deleted automatically after 90 days.</td>
-          </tr>
-          <tr>
-            <td>Questions, rounds and venue history</td>
-            <td>
-              While the organization’s account is active, so repeats can be
-              avoided.
-            </td>
-          </tr>
-          <tr>
-            <td>Rejection feedback for the AI</td>
-            <td>Deleted automatically after 2 years.</td>
-          </tr>
-          <tr>
-            <td>Host accounts</td>
-            <td>
-              While active. Deleted straight away when removed from their only
-              organization, or within 30 days of an account deletion request.
-            </td>
-          </tr>
-          <tr>
-            <td>Everything in an organization, and the accounts of members in no other organization, when the owner deletes it</td>
-            <td>
-              Deleted straight away. Copies in backups are overwritten within
-              the backup cycle below.
-            </td>
-          </tr>
-          <tr>
-            <td>Security and error logs</td>
-            <td>[Up to 90 days: confirm against the Vercel, Supabase and Sentry plans].</td>
-          </tr>
-          <tr>
-            <td>Backups</td>
-            <td>Overwritten on a rolling cycle of up to [7–30] days.</td>
-          </tr>
-          <tr>
-            <td>Billing records (once paid plans exist)</td>
-            <td>7 years, as Kenyan tax law requires.</td>
-          </tr>
-        </tbody>
-      </table>
+      <LegalTable label="How long we keep data" columns={["Data", "Kept for"]} rows={RETENTION.map((cells) => ({ key: cells[0], cells }))} />
 
       <h2>Your rights</h2>
       <p>
@@ -238,8 +151,7 @@ export default function PrivacyPage() {
         to or restrict how we use it, and withdraw consent where we rely on it.
         Players can ask the host to rename or remove their team, or contact us
         with the game code and team name. Email{" "}
-        <a href={`mailto:${PRIVACY_EMAIL}`}>{PRIVACY_EMAIL}</a>; we reply within
-        [21] days. You can also complain to the Office of the Data Protection
+        <a href={`mailto:${PRIVACY_EMAIL}`}>{PRIVACY_EMAIL}</a>. You can also complain to the Office of the Data Protection
         Commissioner (odpc.go.ke).
       </p>
 

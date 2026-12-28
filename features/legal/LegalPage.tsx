@@ -19,7 +19,7 @@ const DOCUMENTS = [
 ] as const;
 
 const prose = cn(
-  "grid gap-4 leading-relaxed text-ink-700 [counter-reset:section]",
+  "grid grid-cols-[minmax(0,1fr)] gap-4 leading-relaxed text-ink-700 [counter-reset:section]",
   "[&_h2]:mt-6 [&_h2]:scroll-mt-6 [&_h2]:border-t [&_h2]:border-ink-100 [&_h2]:pt-6 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-extrabold [&_h2]:text-ink-900",
   "[&_h2]:[counter-increment:section] [&_h2]:before:mr-2 [&_h2]:before:text-indigo-700 [&_h2]:before:content-[counter(section)'.']",
   "[&>h2:first-of-type]:mt-2",
@@ -71,7 +71,7 @@ export function LegalPage({
         </div>
       </div>
 
-      <main className="mx-auto grid w-full max-w-[1100px] flex-1 content-start gap-6 px-5 pt-8 pb-16 min-[1024px]:grid-cols-[220px_minmax(0,1fr)] min-[1024px]:gap-12">
+      <main className="mx-auto grid w-full max-w-[1100px] flex-1 grid-cols-[minmax(0,1fr)] content-start gap-6 px-5 pt-8 pb-16 min-[1024px]:grid-cols-[220px_minmax(0,1fr)] min-[1024px]:gap-12">
         <aside className="min-[1024px]:row-span-2">
           <LegalContents articleId={ARTICLE_ID} />
         </aside>

@@ -8,9 +8,9 @@ export const metadata: Metadata = publicPageMetadata("Terms of Service – Quiz 
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of Service" updated="25 December 2026">
+    <LegalPage title="Terms of Service" updated="28 December 2026">
       <p>
-        These terms are an agreement between you and {OPERATOR_NAME} [legal business name and registration] (“we”, “us”) for using the Quiz Night Drama app. By creating an
+        These terms are an agreement between you and {OPERATOR_NAME} (“we”, “us”) for using the Quiz Night Drama app. By creating an
         account or joining a game you agree to them. If you use Quiz Night Drama for an organization, you confirm you can agree
         on its behalf.
       </p>
@@ -62,7 +62,7 @@ export default function TermsPage() {
         Our <Link href="/privacy">Privacy Policy</Link> explains how we handle
         personal data, including how long we keep it, and our{" "}
         <Link href="/cookies">Cookie Policy</Link> lists what we store in your browser. Where we process players’ data for your organization, we do so on your
-        instructions as your data processor, under [a data processing agreement].
+        instructions as your data processor.
       </p>
 
       <h2>Availability</h2>
@@ -81,13 +81,12 @@ export default function TermsPage() {
       <p>
         Quiz Night Drama is free to use during the pilot. Even so, a night can go wrong (an outage mid-game, a wrong AI answer
         decides a prize), so these limits apply whether or not you pay. To the extent the law allows, the service is
-        provided “as is”. Our total liability to you is limited to [the fees you paid in the 12 months before the claim or,
-        if you haven’t paid anything, KES 10,000]. We aren’t liable for indirect losses such as lost profits, prizes or a
+        provided “as is”. We aren’t liable for indirect losses such as lost profits, prizes or a
         cancelled event. Nothing here limits liability that the law, including the Consumer Protection Act, 2012, doesn’t allow us to limit.
       </p>
 
       <h2>Law and disputes</h2>
-      <p>These terms are governed by the laws of Kenya. We’ll first try to settle any dispute informally; if that fails, the courts of Kenya [or arbitration in Nairobi] will decide it.</p>
+      <p>These terms are governed by the laws of Kenya. We’ll first try to settle any dispute informally; if that fails, the courts of Kenya will decide it.</p>
 
       <h2>Changes and contact</h2>
       <p>
