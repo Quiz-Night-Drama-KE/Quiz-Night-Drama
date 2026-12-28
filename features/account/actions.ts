@@ -65,8 +65,9 @@ export async function updatePassword(previous: FormState, formData: FormData): P
   if (!current) return { error: "Enter your current password." };
   const { error: wrongCurrent } = await host.supabase.auth.signInWithPassword({ email: host.email, password: current, options: { captchaToken: captchaToken(formData) } });
   if (wrongCurrent?.code === CAPTCHA_FAILED) return { error: CAPTCHA_MESSAGE };
+  if (wrongCurrent?.code === "invalid_credentials") return { error: "Your current password isn’t right." };
   if (wrongCurrent) {
-    return { error: wrongCurrent.status === 429 ? "Too many attempts. Wait a few minutes, then try again." : "Your current password isn’t right." };
+    return { error: wrongCurrent.status === 429 ? "Too many attempts. Wait a few minutes, then try again." : "Your current password couldn’t be checked right now. Try again in a minute." };
   }
   if (current === password) return { error: "Choose a password you haven’t used for this account." };
   const { error } = await host.supabase.auth.updateUser({ password: parsed.data });

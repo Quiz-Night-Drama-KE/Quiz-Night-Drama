@@ -45,4 +45,16 @@ describe("updatePassword", () => {
     expect(await updatePassword({}, form({ password: "trivia2026", confirm: "trivia2026" }))).toEqual({ error: "Enter your current password." });
     expect(updateUser).not.toHaveBeenCalled();
   });
+
+  it.each([
+    [{ status: 400, code: "invalid_credentials" }, "isn’t right"],
+    [{ status: 429, code: "over_request_rate_limit" }, "Too many attempts"],
+    [{ status: 503 }, "couldn’t be checked right now"],
+  ])("blames the current password only when it's wrong: %o", async (error, message) => {
+    getUser.mockResolvedValue({ data: { user: withPassword } });
+    signInWithPassword.mockResolvedValue({ error });
+    const result = await updatePassword({}, form({ current_password: "old", password: "trivia2026", confirm: "trivia2026" }));
+    expect(result.error).toContain(message);
+    expect(updateUser).not.toHaveBeenCalled();
+  });
 });

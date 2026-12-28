@@ -8,6 +8,7 @@ import { SIGN_UP_OPEN } from "@/lib/auth/signUp";
 import { SESSION_ONLY_COOKIE } from "@/lib/supabase/sessionLifetime";
 import { createClient } from "@/lib/supabase/server";
 import { CAPTCHA_FAILED, CAPTCHA_MESSAGE, captchaToken } from "./form/captchaToken";
+import { isExpectedSignInError, signInErrorMessage } from "./signin/signInErrors";
 import { signUpErrorMessage } from "./signup/signUpErrors";
 import { HOME_PATH } from "@/lib/auth/routes";
 import {
@@ -50,13 +51,10 @@ export async function signIn(_previous: AuthFormState, formData: FormData): Prom
   const supabase = await createClient({ sessionOnly });
   const { error } = await supabase.auth.signInWithPassword({ ...parsed.data, options: { captchaToken: captchaToken(formData) } });
   if (error) {
-    const message =
-      error.code === CAPTCHA_FAILED
-        ? CAPTCHA_MESSAGE
-        : error.code === "email_not_confirmed"
-          ? "Confirm your email first. Check your inbox for the link we sent."
-          : "That email and password don’t match an account. Check them and try again.";
-    return { errors: { form: message }, email: parsed.data.email };
+    if (!isExpectedSignInError(error)) {
+      console.error("Sign-in failed", error.status, error.code);
+    }
+    return { errors: { form: signInErrorMessage(error) }, email: parsed.data.email };
   }
   redirect(HOME_PATH);
 }
