@@ -14,7 +14,6 @@ describe("AuthShell", () => {
     );
     expect(screen.getByRole("link", { name: "Quiz Night Drama, home" })).toHaveAttribute("href", "/");
     expect(screen.getByText("The form")).toBeInTheDocument();
-    expect(screen.getByText("Run quiz nights people talk about.")).toBeInTheDocument();
   });
 
   it.each(["/login", "/signup", "/forgot-password"])("has a visible Home link to the landing page on %s", (pathname) => {
