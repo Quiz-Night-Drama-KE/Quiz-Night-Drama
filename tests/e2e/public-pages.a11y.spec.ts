@@ -67,6 +67,22 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 
   });
 }
 
+test("Home on a sign-in page leads to the landing page", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("link", { name: "Home", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /Join tonight/ })).toBeVisible();
+});
+
+test("the join page has the footer, and its legal links open a new tab so a team never loses its place", async ({ page }) => {
+  await page.goto("/join");
+  const footer = page.getByRole("navigation", { name: "Footer" });
+  for (const [name, href] of [["Privacy Policy", "/privacy"], ["Terms of Service", "/terms"], ["Cookie Policy", "/cookies"]]) {
+    const link = footer.getByRole("link", { name });
+    await expect(link).toHaveAttribute("href", href);
+    await expect(link).toHaveAttribute("target", "_blank");
+  }
+});
+
 test("the app is installable", async ({ page, request }) => {
   const manifest = await (await request.get("/manifest.webmanifest")).json();
   expect(manifest).toMatchObject({ name: "Quiz Night Drama", display: "standalone", start_url: "/" });
