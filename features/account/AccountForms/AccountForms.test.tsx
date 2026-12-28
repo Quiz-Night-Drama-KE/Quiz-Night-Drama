@@ -22,6 +22,12 @@ vi.mock("../actions", () => ({
 const props = { displayName: "Imali", email: "host@example.com", organizationName: "Quiz Night Drama", role: "owner" as const, userId: "u1", hasPassword: true, usesGoogle: false };
 const section = (name: string) => screen.getByRole("region", { name });
 
+function expectLeavingToBeGuarded() {
+  const leaving = new Event("beforeunload", { cancelable: true });
+  window.dispatchEvent(leaving);
+  expect(leaving.defaultPrevented).toBe(true);
+}
+
 describe("AccountForms", () => {
   beforeEach(() => followed.mockReset());
   beforeEach(() => Object.values(actions).forEach((action) => action.mockReset().mockResolvedValue({ message: "Saved.", savedCount: 1 })));
@@ -224,6 +230,7 @@ describe("AccountForms", () => {
     );
     const name = screen.getByLabelText(/^Name/);
     await userEvent.type(name, "!");
+    await waitFor(expectLeavingToBeGuarded);
     await userEvent.click(screen.getByRole("link", { name: "Plan" }));
     expect(await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" }, { timeout: 10000 })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Keep editing" }));
@@ -231,6 +238,7 @@ describe("AccountForms", () => {
 
     await userEvent.type(name, "{Backspace}");
     await userEvent.type(screen.getByLabelText("New email"), "new@example.com");
+    await waitFor(expectLeavingToBeGuarded);
     await userEvent.click(screen.getByRole("link", { name: "Plan" }));
     await userEvent.click(await screen.findByRole("button", { name: "Discard and leave" }, { timeout: 10000 }));
     await waitFor(() => expect(followed).toHaveBeenCalledOnce(), { timeout: 10000 });
