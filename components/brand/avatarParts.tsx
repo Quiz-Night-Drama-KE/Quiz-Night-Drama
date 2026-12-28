@@ -1,4 +1,3 @@
-/** Two dot eyes and a small smile, shared by most characters. cx is the gap from the centre. */
 export function Eyes({ y = 34, gap = 8, size = 3.2 }: Readonly<{ y?: number; gap?: number; size?: number }>) {
   return (
     <>

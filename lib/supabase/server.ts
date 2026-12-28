@@ -4,13 +4,9 @@ import type { Database } from '@/lib/database.types'
 import { cookies } from 'next/headers'
 import { SESSION_ONLY_COOKIE, withSessionLifetime } from './sessionLifetime'
 
-/**
- * If using Fluid compute: Don't put this client in a global variable. Always create a new client within each
- * function when using it.
- */
+// fact: Fluid compute shares globals between requests, so the client must be created per call.
 export async function createClient({ sessionOnly }: { sessionOnly?: boolean } = {}) {
   const cookieStore = await cookies()
-  // At sign-in the choice comes from the form; afterwards from the marker cookie.
   const isSessionOnly = sessionOnly ?? cookieStore.has(SESSION_ONLY_COOKIE)
 
   return createServerClient<Database>(
@@ -27,9 +23,7 @@ export async function createClient({ sessionOnly }: { sessionOnly?: boolean } = 
               cookieStore.set(name, value, withSessionLifetime(options, isSessionOnly))
             )
           } catch {
-            // The `setAll` method was called from a Server Component.
-            // This can be ignored if you have middleware refreshing
-            // user sessions.
+            // fact: Next.js throws when a Server Component sets cookies; the proxy refreshes them instead.
           }
         },
       },

@@ -25,10 +25,6 @@ type ReviewStepProps = { review: Review; setReview: SetReview; onRestart: () => 
 
 type Stage = "details" | "review" | "done";
 
-/**
- * Steps 2–3, one job per screen: confirm the quiz title and date, review the questions (with
- * "Review all with AI": an out-of-date check, then AI fixes). Approving imports them.
- */
 export function ReviewStep({ review, setReview, onRestart, onImported, onClose }: Readonly<ReviewStepProps>) {
   const [stage, setStage] = useState<Stage>("details");
   const items = useMemo(() => effectiveItems(review), [review]);
@@ -43,11 +39,9 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
     onImported();
     setStage("done");
   } });
-  // "Review all with AI": one job, watched as a checklist, after which every question is filled in.
   const aiReview = useAiReview(review, setReview);
   const leftOut = items.filter((candidate) => decisionFor(candidate, review.decisions) !== "approve");
   const ai = aiReview.progress;
-  // Approving is importing: what's approved, plus every undecided question that can be kept.
   const cleanItems = cleanUndecided(attention, review);
   const toImport = [...approved, ...cleanItems];
   const importLabel = isPending ? "Importing…" : toImport.length ? `Approve and import ${plural(toImport.length, "question")}` : "Nothing to import";
@@ -73,7 +67,6 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
         <QuizDetails review={review} setReview={setReview} questionCount={items.length} />
         {!items.length && <Notice tone="warning">No questions were found in this sheet. Check the column matches above.</Notice>}
         <DialogFooter className="items-center">
-          {/* Why Continue is off, in words: phones have no hover to show a tooltip. */}
           {blocker && items.length > 0 && (
             <p id="import-details-blocker" className="me-auto text-sm text-ink-600">
               {blocker}
@@ -88,7 +81,6 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
     );
   }
 
-  // While AI works, only its checklist shows: nothing to decide until every question is done.
   if (stage === "review" && ai.isRunning) {
     return (
       <>
@@ -101,7 +93,6 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
     );
   }
 
-  // Nothing needs a look (yet): offer the AI review, or carry on.
   if (stage === "review" && !item) {
     return (
       <>
@@ -170,7 +161,6 @@ export function ReviewStep({ review, setReview, onRestart, onImported, onClose }
         {notice && <Notice tone="warning">{notice}</Notice>}
         <FormMessage>{error}</FormMessage>
         <DialogFooter className="items-center">
-          {/* Approving is importing: every question with an answer goes in; one without holds it up, and says so beside the button. */}
           {cleanCount < undecided && (
             <p id="import-review-blocker" className="me-auto text-sm font-bold text-warning">
               {plural(undecided - cleanCount, "question")} to check first

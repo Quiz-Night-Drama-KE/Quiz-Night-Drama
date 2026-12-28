@@ -7,7 +7,6 @@ import { getHost as signedInHost } from "@/lib/auth/host";
 import { fromQuestionColumns, toQuestionColumns } from "@/lib/questions/storage";
 import { id, SIGNED_OUT } from "./aiHelpers";
 
-/** Replaces a question's answer with the one AI suggested. Range keeps the width of its accepted range. */
 export async function applyAiSuggestion(nightId: string, questionId: string): Promise<{ error?: string }> {
   if (!id.safeParse(nightId).success || !id.safeParse(questionId).success) return { error: "That question couldn’t be found." };
   const host = await signedInHost();

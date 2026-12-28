@@ -13,7 +13,6 @@ function noteTitle(check: AiCheck, verdictTitle: string): string {
   return verdictTitle;
 }
 
-/** Shows what AI said about a question, with an optional action such as using its suggested answer. */
 export function AiNote({ check, children }: Readonly<{ check: AiCheck; children?: React.ReactNode }>) {
   const verdict = VERDICTS[check.verdict];
   const title = noteTitle(check, verdict.title);

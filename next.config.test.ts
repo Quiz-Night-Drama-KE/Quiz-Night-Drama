@@ -2,7 +2,6 @@ import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import nextConfig from "./next.config";
 
-/** Follows the redirect rules the way Next matches them: an exact path, or `:path*` for anything under it. */
 async function destinationOf(pathname: string): Promise<{ to: string; permanent: boolean } | null> {
   for (const rule of (await nextConfig.redirects?.()) ?? []) {
     if (rule.source.endsWith("/:path*")) {

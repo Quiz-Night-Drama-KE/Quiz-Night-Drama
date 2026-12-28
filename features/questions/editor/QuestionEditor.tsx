@@ -10,9 +10,7 @@ export type { EditorTarget } from "./editorTarget";
 
 type QuestionEditorProps = { target: EditorTarget | null; onClose: () => void };
 
-/** The question editor drawer. Open it by passing a target; close by setting it to null. */
 export function QuestionEditor({ target, onClose }: Readonly<QuestionEditorProps>) {
-  // New questions start with the kind the host used last.
   const [lastKind, setLastKind] = useState<QuestionKind>("button");
   return (
     <Dialog open={!!target} onOpenChange={(open) => !open && onClose()}>

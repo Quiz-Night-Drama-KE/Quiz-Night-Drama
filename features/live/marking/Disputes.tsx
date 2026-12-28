@@ -16,13 +16,7 @@ type DisputesProps = {
   onSettle: RunAction;
 };
 
-/**
- * Marks teams have flagged and the host hasn't settled yet, newest first. A settled flag slides away,
- * and once none are left the section goes too. Settled at the break, where the final scores wait for them:
- * mid-game they fold into one quiet line, so the host keeps their eyes on the next question.
- */
 export function Disputes({ game, disputes, teamName, answerOf, onSettle }: Readonly<DisputesProps>) {
-  // Flags the host has just settled leave at once; the server's refresh catches up behind them.
   const [settledIds, setSettledIds] = useState<ReadonlySet<string>>(new Set());
   const markSettled = (disputeId: string, isSettled: boolean) =>
     setSettledIds((current) => {
@@ -36,7 +30,6 @@ export function Disputes({ game, disputes, teamName, answerOf, onSettle }: Reado
   const isBreak = game.phase === "final";
   const questionOf = (questionId: string) => game.rounds.flatMap((round) => round.questions).find((item) => item.id === questionId)?.question;
   const teamOf = (teamId: string) => game.teams.find((team) => team.id === teamId) ?? { name: teamName(teamId), avatar: 0, colour: 0 };
-  /** "Round 1, question 2", as teams numbered them. */
   const whereOf = (questionId: string) => {
     for (const round of game.rounds) {
       const index = round.questions.findIndex((item) => item.id === questionId);

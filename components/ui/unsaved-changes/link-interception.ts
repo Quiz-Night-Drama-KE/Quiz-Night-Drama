@@ -1,10 +1,5 @@
 export type ClickLike = Pick<MouseEvent, "button" | "metaKey" | "ctrlKey" | "shiftKey" | "altKey" | "defaultPrevented">
 
-/**
- * The in-app address a link click would go to, or null when the click should be left alone:
- * modifier or middle clicks, new tabs, downloads, other sites (beforeunload covers those), same-page hash links,
- * links to the page you're on, and links marked `data-unsaved-changes-ignore`.
- */
 export function interceptedHref(event: ClickLike, anchor: HTMLAnchorElement | null, current: Pick<Location, "href" | "origin" | "pathname" | "search">): string | null {
   if (!anchor || event.defaultPrevented || event.button !== 0) return null
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return null

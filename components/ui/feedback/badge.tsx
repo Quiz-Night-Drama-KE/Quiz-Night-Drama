@@ -3,7 +3,6 @@ import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
-/** Chips: status labels and question types. Pair colour with text or an icon, never colour alone. */
 const badgeVariants = cva(
   "group/badge inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-pill px-2.5 py-0.5 text-[0.8125rem] leading-tight font-bold whitespace-nowrap [&>svg]:pointer-events-none [&>svg]:size-4!",
   {
@@ -51,7 +50,6 @@ function Badge({
   })
 }
 
-/** The design system calls these chips. */
 const Chip = Badge
 
 export { Badge, Chip, badgeVariants }

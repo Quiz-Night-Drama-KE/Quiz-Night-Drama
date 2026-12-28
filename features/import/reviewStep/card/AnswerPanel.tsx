@@ -20,7 +20,6 @@ type AnswerPanelProps = {
   isAiChecked: boolean;
 };
 
-/** The question's correct answer, with a hint for how to set it. */
 export function AnswerPanel({ item, onEdit, aiChange, isAiChecked }: Readonly<AnswerPanelProps>) {
   const answerId = useId();
   const { draft } = item;

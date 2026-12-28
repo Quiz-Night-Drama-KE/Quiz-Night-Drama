@@ -2,7 +2,6 @@
 
 import { attentionFor, attentionInputProps, type DraftFieldsProps, DraftInput, flaggedAt, QuestionPart, replaceAt } from "../editor/QuestionPart";
 
-/** Range questions: the correct number and the range that still counts as right. */
 export function RangeFields({ ids, draft, update, aiFor, attention }: Readonly<DraftFieldsProps>) {
   const valueNote = attentionFor(ids, attention, "value");
   const rangeNote = attentionFor(ids, attention, "range");
@@ -48,7 +47,6 @@ export function RangeFields({ ids, draft, update, aiFor, attention }: Readonly<D
   );
 }
 
-/** Reorder questions: up to four items, written in the correct order. */
 export function ReorderFields({ ids, draft, update, aiFor, attention }: Readonly<DraftFieldsProps>) {
   const note = attentionFor(ids, attention, "items");
   return (

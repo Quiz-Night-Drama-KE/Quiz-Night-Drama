@@ -10,7 +10,6 @@ import { questionsUsedAtVenue, type UsedQuestion } from "@/lib/nights/venueHisto
 import { type NewNightField, type NewNightState, newNightSchema } from "./schema";
 import { formatDay } from "@/lib/nights/dates";
 
-/** Questions with no round (common in imports) go into new rounds of this many, so the copy can go live. */
 const LOOSE_ROUND_SIZE = 20;
 
 const QUESTION_COLUMNS =
@@ -40,17 +39,11 @@ type SourceQuestion = {
 
 const FAILED = "The night couldn’t be copied. Try again.";
 
-/** The review note on a copy the new night's venue has already heard, so the host can swap it out. */
 function venueRepeatCheck(used: UsedQuestion) {
   const day = formatDay(used.usedOn.slice(0, 10));
   return { verdict: "unsure" as const, note: `Asked at this venue on ${day}. The regulars may remember it: keep it, or leave it out and add another.`, suggest: "", by: "checker" as const, promptVersion: "venue-repeat-1" };
 }
 
-/**
- * "Duplicate": a new draft night at the venue, date and title the host chose, with a copy of every round and
- * question of the original (played, imported or a draft). Copies point back to the original question, so the
- * Questions page still lists each question once and venue history still stops repeats.
- */
 export async function duplicateNight(sourceId: string, previous: NewNightState, formData: FormData): Promise<NewNightState> {
   const keep = { savedCount: previous.savedCount };
   if (!id.safeParse(sourceId).success) return { errors: { form: "That quiz night couldn’t be found." }, ...keep };
@@ -78,13 +71,11 @@ export async function duplicateNight(sourceId: string, previous: NewNightState, 
     return { errors, ...keep };
   }
 
-  // Anything that fails after the night exists removes it again, so there's never a half copy.
   const undo = async (): Promise<NewNightState> => {
     await host.supabase.from("nights").delete().eq("id", night.id).eq("org_id", host.orgId);
     return { errors: { form: FAILED }, ...keep };
   };
 
-  // What the new night's venue has heard: copies of those wait for review, flagged, instead of going in silently.
   const heard = await questionsUsedAtVenue(host.supabase, night.id);
   const heardAt = (text: string) => {
     const repeat = findDuplicate(text, heard.map((used) => used.text));
@@ -131,7 +122,6 @@ export async function duplicateNight(sourceId: string, previous: NewNightState, 
         topic: question.topic,
         times_played: question.times_played,
         times_correct: question.times_correct,
-        // A question that may be out of date waits for the host's review before the copy can go live.
         status: question.is_time_sensitive || heardHere ? "pending" : question.status,
         source: "library",
         copied_from: question.copied_from ?? question.id,

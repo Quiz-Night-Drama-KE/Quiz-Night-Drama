@@ -10,10 +10,8 @@ function audioContextConstructor(): AudioContextConstructor | null {
   return window.AudioContext ?? (window as unknown as { webkitAudioContext?: AudioContextConstructor }).webkitAudioContext ?? null;
 }
 
-/** Midi note number to frequency in Hz. */
 const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
 
-/** Lobby tune: four bars (C, Am, F, G), each a bass note and a rising arpeggio. */
 const CHORDS = [
   { bass: 36, notes: [60, 64, 67, 72] },
   { bass: 33, notes: [57, 60, 64, 69] },
@@ -25,7 +23,6 @@ const STEPS_PER_BAR = 8;
 const ARPEGGIO_ORDER = [0, 1, 2, 3, 2, 1, 2, 1];
 const LOBBY_VOLUME = 0.05;
 
-/** Web Audio sounds, made from oscillators and noise so there are no files to load. Volumes are modest. */
 export function createVenueSound(): VenueSoundEngine {
   let context: AudioContext | null = null;
   let master: GainNode | null = null;
@@ -61,7 +58,6 @@ export function createVenueSound(): VenueSoundEngine {
     oscillator.stop(start + length + 0.05);
   }
 
-  /** A burst of filtered noise: the body of a drum hit or a cymbal. */
   function burst(start: number, length: number, volume: number, filter: BiquadFilterType, frequency: number) {
     if (!context || !master) return;
     noise ??= (() => {

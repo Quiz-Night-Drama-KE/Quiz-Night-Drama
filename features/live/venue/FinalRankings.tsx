@@ -6,14 +6,11 @@ import { usePrefersReducedMotion } from "../results/usePrefersReducedMotion";
 import type { VenueRankingRow, VenueRankings } from "../venueView/venue";
 import { big, eyebrow } from "./venueStyles";
 
-/** How long the totals take to count up from zero. */
 export const TALLY_MS = 1500;
 const TALLY_STEPS = 30;
 
-/** Rows that still read comfortably at full size; past it the board tightens, and past two of it, splits in two. */
 const ROOMY_ROWS = 10;
 
-/** A number counting up from 0 to `value` over TALLY_MS; straight to the value with reduced motion. */
 function useTally(value: number): number {
   const isReduced = usePrefersReducedMotion();
   const [step, setStep] = useState(0);
@@ -79,7 +76,6 @@ function RankingTable({ rankings, rows, isCompact }: Readonly<{ rankings: VenueR
   );
 }
 
-/** The night's final rankings: every team in order, its score per round and the total, which counts up. */
 export function FinalRankings({ rankings }: Readonly<{ rankings: VenueRankings }>) {
   const { rows } = rankings;
   const isSplit = rows.length > ROOMY_ROWS * 2;

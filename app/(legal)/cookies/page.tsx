@@ -20,8 +20,6 @@ const NECESSARY_COOKIES: StoredItem[] = [
 const PREFERENCES: StoredItem[] = [
   { name: "view:<page>", purpose: "List or grid view on a host page.", duration: "Until you clear your browser data." },
   { name: "tn-venue-sound", purpose: "Whether sound is on for the venue screen.", duration: "Until you clear your browser data." },
-  // Lights down is switched off for now; nothing stores this.
-  // { name: "tn-lights-down", purpose: "Whether the venue screen is dimmed.", duration: "Until you clear your browser data." },
   { name: "qnd:welcome-tour-dismissed:<account id>", purpose: "Stops the welcome tour opening again.", duration: "Until you take the tour again or clear your browser data." },
   { name: "qnd:setup-checklist-later", purpose: "Keeps the setup checklist closed after you close it.", duration: "A copy lasts for the browser tab, and a copy stays until you clear your browser data." },
 ];

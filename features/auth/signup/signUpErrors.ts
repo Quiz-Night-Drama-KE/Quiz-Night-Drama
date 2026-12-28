@@ -1,6 +1,5 @@
 import { CAPTCHA_FAILED, CAPTCHA_MESSAGE } from "../form/captchaToken";
 
-/** What went wrong with a sign-up, in terms the person can act on. */
 export function signUpErrorMessage(error: { status?: number; code?: string; message: string }): string {
   if (error.code === CAPTCHA_FAILED) return CAPTCHA_MESSAGE;
   if (/sending.*email|email.*send/i.test(error.message)) {

@@ -2,7 +2,6 @@ import { CheckIcon, LoaderCircleIcon, SparklesIcon } from "@/components/icons"
 import { Progress } from "@/components/ui/feedback/progress"
 import { cn } from "@/lib/utils"
 
-/** One step of a long job. `detail` replaces the "3 of 10" count, e.g. "12 s" while AI writes. */
 export type ChecklistStep = { key: string; label: string; done: number; total: number; status: "waiting" | "running" | "done"; detail?: string }
 
 function stepCount(step: ChecklistStep): string {
@@ -11,7 +10,6 @@ function stepCount(step: ChecklistStep): string {
   return step.total ? `${Math.min(step.done, step.total)} of ${step.total}` : "Nothing to do"
 }
 
-/** The step to show on a phone: the running one, else the first not done, else the last (all done). */
 export function currentStepIndex(steps: ChecklistStep[]): number {
   const running = steps.findIndex((step) => step.status === "running")
   if (running >= 0) return running
@@ -19,7 +17,6 @@ export function currentStepIndex(steps: ChecklistStep[]): number {
   return next >= 0 ? next : Math.max(steps.length - 1, 0)
 }
 
-/** Phones: only the current step, "Step 2 of 4" above it, announced politely as it changes. */
 function CurrentStep({ steps }: Readonly<{ steps: ChecklistStep[] }>) {
   const step = steps[currentStepIndex(steps)]
   if (!step) return null
@@ -36,10 +33,6 @@ function CurrentStep({ steps }: Readonly<{ steps: ChecklistStep[] }>) {
   )
 }
 
-/**
- * A long AI job as a checklist: what it's doing, each step with its count, and one bar for the whole job.
- * The person watches; there's nothing to decide until it's done.
- */
 export function StepChecklist({ title, steps }: Readonly<{ title: string; steps: ChecklistStep[] }>) {
   const finished = steps.filter((step) => step.status === "done").length
   const running = steps.find((step) => step.status === "running")

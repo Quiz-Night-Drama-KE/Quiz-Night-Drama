@@ -6,7 +6,6 @@ import { refresh } from "@/lib/actions/revalidate";
 import { getHost } from "@/lib/auth/host";
 import { CHECKIN_TONES, checkinSchema, type Checkin } from "@/lib/live/checkins";
 
-/** The night's check-ins between rounds: the playful or workplace built-in set, or none at all. */
 export async function setCheckinTone(nightId: string, tone: string): Promise<ActionResult> {
   const parsed = z.object({ nightId: id, tone: z.enum(CHECKIN_TONES) }).safeParse({ nightId, tone });
   if (!parsed.success) return { error: "That choice isn’t valid." };
@@ -18,7 +17,6 @@ export async function setCheckinTone(nightId: string, tone: string): Promise<Act
   return {};
 }
 
-/** A round's own check-in, or null to go back to the built-in one. */
 export async function saveRoundCheckin(nightId: string, roundId: string, checkin: Checkin | null): Promise<ActionResult> {
   const ids = z.object({ nightId: id, roundId: id }).safeParse({ nightId, roundId });
   if (!ids.success) return { error: "That round couldn’t be found." };

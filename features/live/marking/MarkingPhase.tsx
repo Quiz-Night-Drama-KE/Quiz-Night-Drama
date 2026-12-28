@@ -29,19 +29,13 @@ type MarkingPhaseProps = {
   run: RunAction;
 };
 
-/**
- * A marked round: where teams stand, with each question's marks folded away for corrections. The venue
- * screen shows the check-in meanwhile; the host reveals the round's results when the marks are right.
- */
 export function MarkingPhase({ game, round, isPending, onStep, answerOf, run }: Readonly<MarkingPhaseProps>) {
   const isLastRound = game.currentRound >= game.rounds.length - 1;
   const results = game.roundResults.find((entry) => entry.roundNumber === round.number);
   const scored = round.questions;
   const toLookAt = scored.filter((item) => needsALook(item, game.teams, answerOf)).length;
-  // One question's marks open at a time, starting with the first.
   const [openQuestionId, setOpenQuestionId] = useState<string | null>(scored[0]?.id ?? null);
   const checkedIn = game.checkinCounts.reduce((sum, count) => sum + count, 0);
-  // While the poll is up, how many teams have answered, so the host can wait for stragglers or move on.
   const pollOnScreen = gameCheckin(game, round.number)
     ? `The check-in poll: ${checkedIn} of ${plural(game.teams.length, "team")} answered`
     : "No scores yet";
@@ -53,7 +47,6 @@ export function MarkingPhase({ game, round, isPending, onStep, answerOf, run }: 
         const right = game.teams.filter((team) => isMarkedCorrect(answerOf(team.id, item.id))).length;
         return (
           <li key={item.id}>
-            {/* Each question shows its tally; opening one closes the last, so only one team list shows at a time. */}
             <Collapsible
               open={openQuestionId === item.id}
               onOpenChange={(isOpen) => setOpenQuestionId(isOpen ? item.id : null)}

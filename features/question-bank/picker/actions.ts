@@ -6,7 +6,6 @@ import { bankFiltersSchema, type BankFilters } from "@/lib/bank/filters";
 import { searchBankQuestions } from "./bankData";
 import type { BankItem } from "../types";
 
-/** Past questions matching the filters that may go in this night (never asked at its venue). */
 export async function searchBank(
   nightId: string,
   filters: BankFilters,

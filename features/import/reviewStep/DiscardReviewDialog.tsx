@@ -6,14 +6,12 @@ import { Button } from "@/components/ui/button";
 import { plural } from "@/lib/format/plural";
 
 type DiscardReviewDialogProps = {
-  /** What's about to change, e.g. "Change the Answer column?"; null keeps the dialog closed. */
   title: string | null;
   workCount: number;
   onConfirm: () => void;
   onCancel: () => void;
 };
 
-/** Asks before a column or sheet change re-reads the file and drops the host's review decisions and edits. */
 export function DiscardReviewDialog({ title, workCount, onConfirm, onCancel }: Readonly<DiscardReviewDialogProps>) {
   const cancelRef = useRef<HTMLButtonElement>(null);
   return (

@@ -7,10 +7,6 @@ export type TeamCodeResult = { code: string } | { error: string };
 
 const NOT_FOUND = "That team’s code couldn’t be found. Refresh and try again.";
 
-/**
- * A team's rejoin code, for a host helping a team whose phone died: read on request, never sent
- * with the game, so it stays off screens the room can see.
- */
 export async function getTeamCode(teamId: string): Promise<TeamCodeResult> {
   if (!id.safeParse(teamId).success) return { error: NOT_FOUND };
   const host = await getHost();
@@ -20,7 +16,6 @@ export async function getTeamCode(teamId: string): Promise<TeamCodeResult> {
   return { code: data };
 }
 
-/** Swaps a team's code for a new one: the old code stops working, the team's phone keeps playing. */
 export async function newTeamCode(teamId: string): Promise<TeamCodeResult> {
   if (!id.safeParse(teamId).success) return { error: NOT_FOUND };
   const host = await getHost();

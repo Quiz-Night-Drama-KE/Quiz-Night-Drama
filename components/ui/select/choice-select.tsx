@@ -8,17 +8,13 @@ const ANY = "any"
 type Common<Value extends string> = {
   id: string
   label: string
-  /** [value, label] pairs, in order. The value type comes from these. */
   options: [Value, string][]
   className?: string
 }
 
-/** Always one of the options (Sort, Show). */
 type RequiredChoice<Value extends string> = Common<Value> & { value: NoInfer<Value>; onChange: (value: NoInfer<Value>) => void; allowAny?: false }
-/** A filter that can be off: an "Any …" choice first, which clears it. */
 type OptionalChoice<Value extends string> = Common<Value> & { value: NoInfer<Value> | undefined; onChange: (value: NoInfer<Value> | undefined) => void; allowAny: true }
 
-/** A labelled dropdown for filtering or sorting a list. With `allowAny`, it starts with "Any {label}", which clears the filter. */
 function ChoiceSelect<Value extends string>(props: Readonly<RequiredChoice<Value> | OptionalChoice<Value>>) {
   const { id, label, options, className } = props
   const labels = new Map<string, string>(options)

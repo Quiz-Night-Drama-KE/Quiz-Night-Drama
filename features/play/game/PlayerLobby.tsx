@@ -4,7 +4,6 @@ import { TeamHero } from "../join/TeamHero";
 
 type Props = { view: PlayerView; leaveGame: React.ReactNode };
 
-/** Before the first question: the team's card, then a calm wait for the host. */
 export function PlayerLobby({ view, leaveGame }: Readonly<Props>) {
   return (
     <div className="grid gap-5">

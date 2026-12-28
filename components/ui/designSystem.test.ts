@@ -17,7 +17,6 @@ function sourceFiles(dir: string): string[] {
 
 type Rule = { name: string; message: string; pattern: RegExp }
 
-/** Each pattern matches one design-system violation in a source file's text. */
 const RULES: Rule[] = [
   {
     name: "secondary button",

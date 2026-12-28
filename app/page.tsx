@@ -7,7 +7,6 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = publicPageMetadata("Join a game – Quiz Night Drama", "/");
 
-/** Signed-in hosts go straight to their nights; everyone else gets the landing page. */
 export default async function RootPage() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();

@@ -4,22 +4,14 @@ import { ApiError, GoogleGenAI, ThinkingLevel, type GroundingChunk } from "@goog
 import { z } from "zod";
 import { SYSTEM_PROMPT } from "./prompts";
 
-/** Set GEMINI_MODEL in .env to use a different model. */
 export const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 
-/**
- * Model tiers: "standard" writes whole rounds; "fast" handles short tasks (one field in the
- * editor, checking answers). Set GEMINI_FAST_MODEL to a cheaper model to cut costs; until
- * then both tiers use MODEL.
- */
 export type AiTier = "standard" | "fast";
 const TIERS: Record<AiTier, { model: string; thinkingLevel: ThinkingLevel }> = {
   standard: { model: MODEL, thinkingLevel: ThinkingLevel.MEDIUM },
   fast: { model: process.env.GEMINI_FAST_MODEL || MODEL, thinkingLevel: ThinkingLevel.LOW },
 };
 
-// The key comes from GEMINI_API_KEY on the server; it never reaches the browser. Created on
-// first use, so importing this module (e.g. during `next build`) doesn't need the key.
 let client: GoogleGenAI | undefined;
 function getClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -28,21 +20,16 @@ function getClient(): GoogleGenAI {
   return client;
 }
 
-/** What a request used, for the usage log. */
 export type AiUsage = { model: string; inputTokens: number; outputTokens: number };
 
-/** A web page AI cited after searching. */
 export type AiSource = { title: string; url: string };
 
-/** `limited` marks an error from the organization's AI allowance or rate limits, not from the AI itself. */
 export type AiResult<T> = ({ data: T } | { error: string; limited?: boolean }) & { usage?: AiUsage; sources?: AiSource[] };
 
 export type AskOptions = {
-  /** Let the model search the web first, for facts newer than its training (today's title holders, records). Slower, and each search costs extra. */
   webSearch?: boolean;
 };
 
-/** The pages a web-searching answer drew on, without duplicates. */
 function citedSources(chunks: GroundingChunk[] = []): AiSource[] {
   const sources = new Map<string, AiSource>();
   for (const { web } of chunks) {
@@ -53,10 +40,6 @@ function citedSources(chunks: GroundingChunk[] = []): AiSource[] {
 
 const BLOCKED = new Set(["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION"]);
 
-/**
- * Asks the model for JSON matching the schema (structured outputs), validated before
- * it's returned. Failures come back as a message the host can act on, never as a thrown error.
- */
 export async function askForJson<Schema extends z.ZodType>(
   schema: Schema,
   prompt: string,
@@ -99,7 +82,6 @@ export async function askForJson<Schema extends z.ZodType>(
     return { data: parsed.data, usage, ...(sources.length ? { sources } : {}) };
   } catch (error) {
     if (error instanceof ApiError && error.status === 429) {
-      // 429 also covers an exhausted quota or billing limit.
       console.error("Gemini rate limit or quota", error.message);
       return { error: "AI is busy right now. Wait a minute and try again." };
     }

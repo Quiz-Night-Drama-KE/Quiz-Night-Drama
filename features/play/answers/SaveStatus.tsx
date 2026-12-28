@@ -3,7 +3,6 @@ import { FormMessage } from "@/features/auth/form/FormMessage";
 
 export type Status = { state: "saving" } | { state: "saved" } | { state: "error"; message: string };
 
-/** Live save feedback under a question: spinner while saving, a tick once saved, or the error. */
 export function SaveStatus({ status }: Readonly<{ status?: Status }>) {
   if (!status) return null;
   if (status.state === "saving") {

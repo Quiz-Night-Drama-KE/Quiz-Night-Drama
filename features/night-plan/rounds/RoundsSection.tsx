@@ -19,7 +19,6 @@ import { plural } from "@/lib/format/plural";
 type RoundsSectionProps = {
   nightId: string;
   rounds: PlannedRound[];
-  /** Today's AI allowance, when it's low or used up. */
   aiNote?: AllowanceNote | null;
 };
 
@@ -33,9 +32,7 @@ export function RoundsSection({
   const router = useRouter();
   const [aiMessage, setAiMessage] = useState<AiFillMessage | null>(null);
 
-  // One round's questions open at a time: opening another closes the last.
   const [openQuestionsRoundId, setOpenQuestionsRoundId] = useState<string | null>(null);
-  // "With AI" first asks what AI should know; writing starts from the dialog.
   const [askingRound, setAskingRound] = useState<PlannedRound | null>(null);
   const fillWithAi = async (round: PlannedRound, notes: string) => {
     setAskingRound(null);
@@ -43,13 +40,11 @@ export function RoundsSection({
     setAiMessage(null);
     const result = await fillRoundWithProgress(nightId, round.id, "", notes);
     setFillingRoundId(null);
-    // Show the new questions straight away, and open the review on them.
     router.refresh();
     if (!result.error) requestReview(round.id);
     if (result.error) {
       setAiMessage({ roundId: round.id, text: result.error, isError: true });
     } else {
-      // Open the round AI just filled, so its new questions are right there to check.
       setOpenQuestionsRoundId(round.id);
       setAiMessage({
         roundId: round.id,

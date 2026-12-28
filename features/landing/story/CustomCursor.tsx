@@ -3,18 +3,12 @@
 import gsap from "gsap";
 import { useEffect, useRef, useState } from "react";
 
-/**
- * A small dot that trails the normal pointer on the landing page, inverting whatever it passes over so it shows on
- * light and dark sections alike. It appears on the first mouse move. Decorative, and for
- * computers only: phones, tablets (even with a stylus or trackpad) and reduced motion get no dot.
- */
 export function CustomCursor() {
   const dotRef = useRef<HTMLDivElement>(null);
   const [isOn, setIsOn] = useState(false);
 
   useEffect(() => {
     const query = window.matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)");
-    // Some phones and tablets with a stylus call themselves "fine", so any touch screen rules the dot out.
     const hasTouchScreen = window.matchMedia("(any-pointer: coarse)").matches;
     if (!query.matches || hasTouchScreen || !dotRef.current) return;
     const dot = dotRef.current;

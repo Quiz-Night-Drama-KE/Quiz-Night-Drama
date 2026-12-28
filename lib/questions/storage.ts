@@ -4,7 +4,6 @@ import { DEFAULT_CLIP_SECONDS } from "./music";
 import { questionSchema } from "./schema";
 import type { Question } from "./types";
 
-/** The columns a question's content is stored in. `answer` holds the type-specific part as JSON. */
 export type QuestionColumns = {
   type: Question["type"];
   text: string;
@@ -13,7 +12,6 @@ export type QuestionColumns = {
   answer: Json;
 };
 
-/** Splits a question into its table columns. */
 export function toQuestionColumns(question: Question): QuestionColumns {
   const base = { type: question.type, text: question.text, body: null, options: null };
   switch (question.type) {
@@ -34,7 +32,6 @@ export function toQuestionColumns(question: Question): QuestionColumns {
       return {
         ...base,
         answer: {
-          // No clip when the host plays the music themselves.
           ...(question.videoId ? { clip: { videoId: question.videoId, start: question.start, duration: question.duration } } : {}),
           ...(question.song ? { song: question.song } : {}),
           ...(question.artist ? { artist: question.artist } : {}),
@@ -45,10 +42,6 @@ export function toQuestionColumns(question: Question): QuestionColumns {
 
 const storedAnswer = z.record(z.string(), z.unknown());
 
-/**
- * Rebuilds a question from its columns, or returns null when the stored data
- * doesn't make a valid question (so a bad row can't crash a page).
- */
 export function fromQuestionColumns(columns: { type: string; text: string; body: string | null; options: Json | null; answer: Json }): Question | null {
   const answer = storedAnswer.safeParse(columns.answer);
   if (!answer.success) return null;
@@ -77,7 +70,6 @@ export function fromQuestionColumns(columns: { type: string; text: string; body:
   return parsed.success ? parsed.data : null;
 }
 
-/** The answer as the host reads it, e.g. "Kenyatta → Moi → Kibaki". */
 export function describeAnswer(question: Question): string {
   switch (question.type) {
     case "button":

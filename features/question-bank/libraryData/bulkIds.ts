@@ -8,7 +8,6 @@ export const ON_PLAYED_NIGHT = "Questions asked on a played night stay, because 
 
 export const NOT_FOUND = "This question couldn’t be found. Reload the page and try again.";
 
-/** Clears everything about an out-of-date flag, so the question isn't flagged again until it's edited. */
 export const CLEARED_FLAG = {
   is_time_sensitive: false,
   freshness_reason: null,
@@ -16,5 +15,4 @@ export const CLEARED_FLAG = {
   ai_check: null,
 } as const;
 
-/** A bulk action takes everything "Select all" can pick. */
 export const bulkIds = z.array(id).min(1).max(MAX_SELECT_ALL);

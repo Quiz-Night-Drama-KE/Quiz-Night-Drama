@@ -11,15 +11,13 @@ import { FormMessage } from "../form/FormMessage";
 import { SubmitButton } from "../form/SubmitButton";
 import { useAuthForm } from "../form/useAuthForm";
 
-/** Creates an organization and its owner's account. */
 export function SignUpForm() {
   const { state, formAction, isPending, formRef, errorFor, clearError } = useAuthForm(signUp);
   const captcha = useCaptchaReady();
 
   if (state.done) {
     return (
-      // Supabase answers the same way for an email that already has an account (so the form can't be used
-      // to find out who has one), so this covers both cases instead of promising an email that may not come.
+      // fact: Supabase answers the same way for an email that already has an account.
       <CheckEmail
         title="Check your email"
         footnote={

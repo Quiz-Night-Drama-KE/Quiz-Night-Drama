@@ -19,9 +19,7 @@ import {
   signUpSchema,
 } from "./schema";
 
-/** Where auth emails and OAuth providers send people back to. */
 async function siteOrigin(): Promise<string> {
-  // Production links always use the site's own address, never one taken from the request.
   if (process.env.VERCEL_ENV === "production") {
     return SITE_URL;
   }
@@ -42,7 +40,6 @@ export async function signIn(_previous: AuthFormState, formData: FormData): Prom
     return { errors: fieldErrors<AuthField | "form">(parsed.error.issues), email: text(formData, "email") };
   }
 
-  // "Keep me signed in" unticked: sign-in cookies end with the browser (shared venue laptops).
   const sessionOnly = formData.get("remember") !== "on";
   const cookieStore = await cookies();
   if (sessionOnly) {
@@ -79,7 +76,6 @@ export async function signUp(_previous: AuthFormState, formData: FormData): Prom
   }
 
   const supabase = await createClient();
-  // The sign-up trigger creates the organization from organization_name, with this person as owner.
   const { error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
@@ -90,7 +86,7 @@ export async function signUp(_previous: AuthFormState, formData: FormData): Prom
     },
   });
   if (error) {
-    // Not the message: Supabase can include the email address in it.
+    // fact: Supabase can include the email address in its error message.
     console.error("Sign-up failed", error.status, error.code);
     return { errors: { form: signUpErrorMessage(error) }, email: parsed.data.email };
   }
@@ -115,10 +111,8 @@ export async function requestPasswordReset(_previous: AuthFormState, formData: F
     return { errors: { form: "Too many emails were sent recently. Wait a few minutes, then try again." }, email: parsed.data.email };
   }
   if (error) {
-    // Never shown to the person (it could reveal whether an account exists), but logged so delivery problems are visible.
     console.error("Password reset email failed", error.code, error.message);
   }
-  // Show the same result whether or not an account exists, so the form can't be used to find accounts.
   return { done: true, email: parsed.data.email };
 }
 
@@ -144,15 +138,12 @@ export async function updatePassword(_previous: AuthFormState, formData: FormDat
 }
 
 export async function signInWithGoogle(): Promise<void> {
-  // Google sign-in has no checkbox, so it keeps the host signed in.
   (await cookies()).delete(SESSION_ONLY_COOKIE);
   const supabase = await createClient({ sessionOnly: false });
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
       redirectTo: `${await siteOrigin()}/auth/callback`,
-      // Always show Google's account chooser, so a browser already signed in to Google (say, as
-      // another person) doesn't silently log into that account.
       queryParams: { prompt: "select_account" },
     },
   });

@@ -8,7 +8,6 @@ import type { AskToDiscard } from "./types"
 export const DISCARD_TITLE = "Discard unsaved changes?"
 export const DISCARD_DESCRIPTION = "You’ve made changes that aren’t saved. If you leave now, they’ll be lost."
 
-/** "Discard unsaved changes?" with Keep editing focused. */
 function DiscardChangesDialog({ open, onKeep, onDiscard }: Readonly<{ open: boolean; onKeep: () => void; onDiscard: () => void }>) {
   const keepRef = React.useRef<HTMLButtonElement>(null)
   return (
@@ -33,7 +32,6 @@ function DiscardChangesDialog({ open, onKeep, onDiscard }: Readonly<{ open: bool
   )
 }
 
-/** Shows the discard dialog on demand and resolves with the answer; repeat asks share one dialog. */
 export function useDiscardPrompt() {
   const [resolve, setResolve] = React.useState<((discard: boolean) => void) | null>(null)
   const pending = React.useRef<Promise<boolean> | null>(null)

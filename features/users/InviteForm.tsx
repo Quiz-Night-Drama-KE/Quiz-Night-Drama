@@ -10,14 +10,9 @@ import { useFormDirty, useUnsavedChanges } from "@/components/ui/unsaved-changes
 import { FormMessage } from "@/features/auth/form/FormMessage";
 import { inviteMember, type InviteState } from "./inviteActions";
 
-/**
- * The email field and send button inside the invite dialog. A fresh form each time it opens. Once an invitation
- * goes out, onSent closes the dialog with its message; errors (an unsent email included) keep it open.
- */
 function InviteFields({ onSent }: Readonly<{ onSent: (message: string) => void }>) {
   const [state, formAction, isPending] = useActionState<InviteState, FormData>(inviteMember, {});
   const formRef = useRef<HTMLFormElement>(null);
-  // The email error belongs to one result: editing the field clears it, a new result brings the next.
   const [editedFor, setEditedFor] = useState<InviteState>();
   const emailError = editedFor === state ? undefined : state.errors?.email;
   useUnsavedChanges(useFormDirty(formRef, { resetKey: state.sentCount ?? 0 }));
@@ -25,7 +20,6 @@ function InviteFields({ onSent }: Readonly<{ onSent: (message: string) => void }
     if (state.message && !state.error) onSent(state.message);
   }, [state, onSent]);
   return (
-    // A new key after each send clears the field, ready for the next person.
     <form ref={formRef} key={state.sentCount ?? 0} action={formAction} noValidate className="grid gap-4">
       <TextField id="invite-email" name="email" label="Email address" type="email" inputMode="email" autoComplete="off" placeholder="name@example.com" autoFocus required error={emailError} onChange={() => setEditedFor(state)} />
       <FormMessage>{state.error}</FormMessage>
@@ -39,11 +33,9 @@ function InviteFields({ onSent }: Readonly<{ onSent: (message: string) => void }
 }
 
 type InviteFormProps = {
-  /** Replaces the default button, e.g. with a menu item; call `open` to start. */
   renderTrigger?: (open: () => void) => React.ReactNode;
 };
 
-/** "Invite someone" button that opens a dialog (a bottom sheet on phones). Invited people join as admins. */
 export function InviteForm({ renderTrigger }: Readonly<InviteFormProps> = {}) {
   const [isOpen, setIsOpen] = useState(false);
   const [formKey, setFormKey] = useState(0);
@@ -80,7 +72,6 @@ export function InviteForm({ renderTrigger }: Readonly<InviteFormProps> = {}) {
           <InviteFields key={formKey} onSent={sent} />
         </DialogContent>
       </Dialog>
-      {/* The dialog closes once an invitation goes out, so the confirmation shows here for a few seconds. */}
       <div aria-live="polite" className="pointer-events-none fixed inset-x-3 bottom-4 z-50 flex justify-center">
         {sentMessage && (
           <Notice tone="success" className="pointer-events-auto max-w-md bg-white shadow-lg motion-safe:animate-in motion-safe:slide-in-from-bottom-2">

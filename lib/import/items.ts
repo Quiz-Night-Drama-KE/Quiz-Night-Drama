@@ -12,17 +12,11 @@ export type ImportStatus = "ready" | "review" | "duplicate" | "missing";
 export type ImportItem = {
   index: number;
   draft: QuestionDraft;
-  /** From Quiz.com results: how many players answered, and how many got it right. */
   stats?: { played: number; correct: number };
   status: ImportStatus;
-  /** Why the item needs attention; "" when it's ready. */
   reason: string;
 };
 
-/**
- * Sorts each candidate into ready, to review, likely duplicate (of the host's
- * library or an earlier row) or missing (no question or no answer).
- */
 export function classifyCandidates(candidates: Candidate[], libraryTexts: string[]): ImportItem[] {
   const seen: string[] = [];
   return candidates.map(({ draft, stats, note = "", hasNoAnswer }, index) => {
@@ -43,7 +37,6 @@ export function classifyCandidates(candidates: Candidate[], libraryTexts: string
   });
 }
 
-/** A complete, valid question from an import draft, or null when something's still missing. */
 export function completeQuestion(draft: QuestionDraft): Question | null {
   if (findQuestionProblem(draft)) return null;
   const parsed = questionSchema.safeParse({
@@ -57,17 +50,11 @@ export function defaultQuizTitle(dateIso: string): string {
   return dateIso ? `Quiz on ${formatDay(dateIso)}` : "Imported quiz";
 }
 
-/**
- * Which option a new correct answer takes the place of when it isn't among the options:
- * a wrong option, keeping the old answer as a tempting distractor (the last wrong one), or the
- * old answer itself if every other option is needed. undefined when the answer is already an option.
- */
 export function optionToReplace(options: string[], newAnswer: string, oldAnswer = ""): string | undefined {
   if (options.includes(newAnswer)) return undefined;
   return options.findLast((option) => option !== oldAnswer) ?? options.at(-1);
 }
 
-/** Sets a multiple-choice question's answer, swapping it into the options if it isn't there yet. */
 export function withNewAnswer(draft: QuestionDraft, newAnswer: string): QuestionDraft {
   const answer = newAnswer.trim();
   if (draft.type !== "button") return { ...draft, answer };

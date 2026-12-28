@@ -2,7 +2,6 @@ import { TeamAvatar } from "@/components/brand/TeamAvatar";
 import { cn } from "@/lib/utils";
 import type { VenueTeam } from "../venueView/venue";
 
-/** Teams as avatar-and-name pills on the venue screen, newest last; past `limit`, a count of the rest. */
 export function VenueTeamChips({ teams, limit, className }: Readonly<{ teams: VenueTeam[]; limit: number; className?: string }>) {
   const shown = teams.slice(-limit);
   const hiddenCount = teams.length - shown.length;

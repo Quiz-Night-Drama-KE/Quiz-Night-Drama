@@ -27,11 +27,7 @@ declare global {
   }
 }
 
-/**
- * Turnstile codes 300xxx and 600xxx mean the check failed in the browser (for example it was reset
- * mid-challenge because someone pressed the button early). A fresh check usually passes. Other codes,
- * such as 110200 (address not allowed), are setup problems, so retrying would loop.
- */
+// fact: Turnstile 300xxx and 600xxx codes are failed checks worth retrying; others, like 110200, are setup errors.
 export function isRetryableTurnstileError(code: string): boolean {
   return /^[36]\d{5}$/.test(code);
 }
@@ -53,23 +49,12 @@ function loadTurnstile(): Promise<Turnstile> {
   return scriptLoad;
 }
 
-/**
- * Whether the form can be sent yet: true once the check passes, or straight away when there's no
- * check (no site key). Pass `setReady` to the Captcha and `ready` to the submit button.
- */
 export function useCaptchaReady() {
   const [ready, setReady] = useState(!SITE_KEY);
   const [failed, setFailed] = useState(false);
   return { ready, setReady, failed, setFailed };
 }
 
-/**
- * The Cloudflare Turnstile check for auth forms. It adds a `cf-turnstile-response` field to the
- * form, which the server action passes to Supabase as the captcha token. Tokens work once, so the
- * widget resets whenever `resetOn` changes (a new result from the action). Renders nothing when
- * NEXT_PUBLIC_TURNSTILE_SITE_KEY isn't set (local development and tests).
- */
-/** Cloudflare's flexible box is at least this wide; below it the compact box fits. */
 const TURNSTILE_FLEXIBLE_MIN_WIDTH = 300;
 
 export function Captcha({
@@ -79,12 +64,10 @@ export function Captcha({
 }: {
   resetOn: unknown;
   onReadyChange?: (ready: boolean) => void;
-  /** True when the check failed in a way it can't retry by itself; the form says so and offers Try again. */
   onFailedChange?: (failed: boolean) => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
-  /** Unknown until measured. The flexible box needs 300px, so narrower cards (320px phones) get the compact box. */
   const [isCompact, setIsCompact] = useState<boolean | null>(null);
   const onReadyChangeRef = useRef(onReadyChange);
   const onFailedChangeRef = useRef(onFailedChange);
@@ -101,7 +84,6 @@ export function Captcha({
     onFailedChangeRef.current?.(failed);
   };
 
-  // Follows the card's width, so turning a phone or resizing a window swaps the box size when it crosses 300px.
   useEffect(() => {
     const wrapper = wrapperRef.current;
     if (!SITE_KEY || !wrapper) return;
@@ -120,11 +102,9 @@ export function Captcha({
     loadTurnstile()
       .then((api) => {
         if (cancelled) return;
-        // Always light: the app has no dark mode, so a dark widget would clash on a dark-mode computer.
         const id = api.render(container, {
           sitekey: SITE_KEY,
           theme: "light",
-          // Invisible unless Cloudflare needs the person to tick a box; the submit button shows the wait.
           appearance: "interaction-only",
           size: isCompact ? "compact" : "flexible",
           callback: () => {
@@ -132,7 +112,7 @@ export function Captcha({
             onReadyChangeRef.current?.(true);
           },
           "expired-callback": () => onReadyChangeRef.current?.(false),
-          // Handling the error stops Turnstile throwing it; a fresh check replaces the failed one.
+          // fact: Turnstile throws the error unless this callback handles it.
           "error-callback": (code) => {
             onReadyChangeRef.current?.(false);
             if (!isRetryableTurnstileError(code)) {
@@ -147,14 +127,12 @@ export function Captcha({
       })
       .catch((error) => {
         console.error(error);
-        // Don't lock the form if Turnstile can't load (e.g. an ad blocker): the server explains instead.
         if (!cancelled) onReadyChangeRef.current?.(true);
       });
     return () => {
       cancelled = true;
       if (widgetRef.current) widgetRef.current.api.remove(widgetRef.current.id);
       widgetRef.current = null;
-      // A new box starts a new check, so the form waits for it.
       onReadyChangeRef.current?.(false);
     };
   }, [isCompact]);

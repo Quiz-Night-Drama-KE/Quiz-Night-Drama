@@ -7,7 +7,6 @@ import { ROLE_LABELS } from "@/lib/account/identity/identity";
 import { InvitationActions } from "./InvitationActions";
 import type { PendingInvitation } from "./types";
 
-/** Invitations waiting for someone who already has an account, as a pop-up. "Later" closes it until the next visit. */
 export function InvitationsDialog({ invitations }: Readonly<{ invitations: PendingInvitation[] }>) {
   const [isOpen, setIsOpen] = useState(true);
   return (

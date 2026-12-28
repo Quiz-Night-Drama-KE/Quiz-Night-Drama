@@ -18,23 +18,18 @@ const DOCUMENTS = [
   { href: "/cookies", label: "Cookie Policy" },
 ] as const;
 
-/** Typography for the document body, so the pages themselves stay plain h2/p/ul/table markup. */
 const prose = cn(
   "grid gap-4 leading-relaxed text-ink-700 [counter-reset:section]",
-  // Numbered section headings with a rule above each one.
   "[&_h2]:mt-6 [&_h2]:scroll-mt-6 [&_h2]:border-t [&_h2]:border-ink-100 [&_h2]:pt-6 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-extrabold [&_h2]:text-ink-900",
   "[&_h2]:[counter-increment:section] [&_h2]:before:mr-2 [&_h2]:before:text-indigo-700 [&_h2]:before:content-[counter(section)'.']",
   "[&>h2:first-of-type]:mt-2",
-  // Lists and links.
   "[&_ul]:grid [&_ul]:gap-1.5 [&_ul]:pl-5 [&_ul]:list-disc [&_li]:pl-1 [&_li]:marker:text-indigo-700",
   "[&_a]:font-bold [&_a]:text-link [&_a]:underline [&_a]:decoration-indigo-200 [&_a]:underline-offset-3 hover:[&_a]:decoration-2",
-  // Full-width tables with rounded corners (separate borders, so the corners can round).
   "[&_table]:w-full [&_table]:border-separate [&_table]:border-spacing-0 [&_table]:overflow-hidden [&_table]:rounded-md [&_table]:border [&_table]:border-ink-200 [&_table]:text-sm",
   "[&_th]:bg-ink-50 [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-bold [&_th]:whitespace-nowrap [&_th]:text-ink-900",
   "[&_td]:border-t [&_td]:border-ink-200 [&_td]:px-3 [&_td]:py-2.5 [&_td]:align-top",
 );
 
-/** Shared shell for the Terms of Service, Privacy Policy and Cookie Policy. */
 export function LegalPage({
   title,
   updated,

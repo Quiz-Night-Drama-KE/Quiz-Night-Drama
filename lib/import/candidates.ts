@@ -8,11 +8,9 @@ import { cellToIsoDate, cleanText } from "./text";
 export type Candidate = { draft: QuestionDraft; stats?: QuizComStats; note?: string; hasNoAnswer?: boolean; dateUsed?: string };
 type QuizComStats = { played: number; correct: number };
 
-/** Wording that suggests the answer may have changed since the quiz was played. */
 const TIME_SENSITIVE =
   /\b(current|currently|reigning|right now|latest|recent|recently|this year|today|nowadays|at the moment)\b|\bthe last (olympic|world|season|election|edition|year|tournament)/i;
 
-/** Quiz.com questions are Button (one right option) or Checkbox (several). */
 export function candidatesFromQuizCom(quiz: QuizComExport): Candidate[] {
   return quiz.questions.map((question) => {
     const isCheckbox = question.correct.length > 1;
@@ -40,14 +38,11 @@ function typeFromLabel(label: string): QuestionType | "" {
   return "";
 }
 
-/** Collapses whitespace first, so the punctuation pass only ever sees single spaces. */
-/** The type a row implies when the file has no type column: options mean Button or Checkbox. */
 function inferType(options: string[], answer: string): QuestionType {
   if (!options.length) return "typeanswer";
   return splitList(answer).length > 1 ? "checkbox" : "button";
 }
 
-/** A plain question table: one question per row, in the columns the host matched. */
 export function candidatesFromTable(rows: string[][], map: ColumnMap): Candidate[] {
   return rows.map((row) => {
     const cell = (field: keyof ColumnMap) => (map[field] === null ? "" : String(row[map[field]] ?? "").trim());
@@ -81,7 +76,6 @@ export function candidatesFromTable(rows: string[][], map: ColumnMap): Candidate
   });
 }
 
-/** The date most rows were used on, for a table without a quiz date of its own. */
 export function mostCommonDate(rows: string[][], map: ColumnMap): string {
   const counts = new Map<string, number>();
   for (const candidate of candidatesFromTable(rows, map)) {

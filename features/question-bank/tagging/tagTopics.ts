@@ -12,10 +12,6 @@ import { withAiAllowance } from "@/lib/ai/usage";
 import type { Host } from "@/lib/auth/host";
 import { COLUMNS, forAi, saveFreshness, type Row } from "./taggingShared";
 
-/**
- * Sorts up to TOPIC_BATCH questions with no topic into topics, optionally only one night's, and
- * in the same AI request flags ones that may be out of date. Returns how many it tagged and flagged.
- */
 export async function tagUntagged(
   host: Host,
   nightId?: string,
@@ -39,7 +35,6 @@ export async function tagUntagged(
   );
   if ("error" in result) return { error: result.error };
 
-  // One update per topic rather than per question.
   const byTopic = new Map<string, string[]>();
   for (const { n, topic } of result.data.results) {
     const row = n >= 1 ? untagged.at(n - 1) : undefined;
@@ -63,16 +58,8 @@ export async function tagUntagged(
   return { tagged: count, flagged };
 }
 
-/**
- * How many batches one import's background job tags before stopping. Each batch is one AI request
- * (up to 150 questions), so this clears up to 900 at a time and stays under the 10-a-minute AI cap.
- */
 export const MAX_TAGGING_BATCHES = 6;
 
-/**
- * Tags every untagged question in the organization, a batch at a time, so a backlog (say, from
- * imports made while tagging was failing) clears with the next import instead of 150 per import.
- */
 export async function tagAllUntagged(
   host: Host,
   tagBatch: (host: Host) => ReturnType<typeof tagUntagged> = tagUntagged,

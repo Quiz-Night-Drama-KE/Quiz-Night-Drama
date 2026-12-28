@@ -17,7 +17,6 @@ import { useNewQuestionCue } from "./useNewQuestionCue";
 import { usePlayerView } from "./usePlayerView";
 import type { PlayerView } from "@/lib/live/playerView";
 
-/** The page's pastel for each stage: white while waiting, lilac for questions, mint once a round is marked, white again while the winners are revealed and once the game ends. */
 const STAGE_TINT = { lobby: "bg-white", question: "bg-lilac-50", marking: "bg-mint-100", final: "bg-white" } as const;
 
 function StageTint({ stage }: Readonly<{ stage: keyof typeof STAGE_TINT }>) {
@@ -56,7 +55,6 @@ function GameEnded({ view }: Readonly<{ view: PlayerView | null }>) {
       </div>
     );
   }
-  // The last leaderboard the team saw is their final place.
   return (
     <div className="grid gap-5">
       <h1 className="text-center font-display text-[1.6rem] font-extrabold">This game has ended</h1>
@@ -111,7 +109,6 @@ function LeaveGameButton() {
   );
 }
 
-/** A team captain's phone: just the question being asked now, like the screen. */
 export function PlayerScreen() {
   const { status, view, isReconnecting, refresh } = usePlayerView();
   const { newestId } = useNewQuestionCue(view ? view.current.map((question) => question.id) : null);
@@ -133,7 +130,6 @@ export function PlayerScreen() {
       <p aria-live="polite" className="sr-only">
         {newestId ? `New question: ${view.current.find((question) => question.id === newestId)?.text ?? ""}` : ""}
       </p>
-      {/* Leaving is only offered in the lobby: once questions start, a stray tap would cost the team. */}
       {view.phase === "lobby" ? (
         <PlayerLobby view={view} leaveGame={<LeaveGameButton />} />
       ) : (

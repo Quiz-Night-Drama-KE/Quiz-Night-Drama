@@ -53,7 +53,6 @@ const rawSchema = z.object({
 
 export { rawSchema };
 
-/** isBonus: double points (the night's last question, when the host turned it on). */
 export type CurrentQuestion = OpenQuestion & { number: number; myAnswer: string | string[] | null; isBonus?: boolean };
 
 export type MarkedQuestion = {
@@ -62,7 +61,6 @@ export type MarkedQuestion = {
   text: string;
   myAnswer: string;
   isCorrect: boolean;
-  /** Points earned and what the question was worth: a music question naming song and artist is worth 2. */
   points: number;
   maxPoints: number;
   correctAnswer: string;
@@ -85,23 +83,15 @@ export type PlayerView = {
   title: string;
   venue: string;
   phase: GamePhase;
-  /** avatar (0–14) and colour (0–7), picked at random when the team joined; code lets the team rejoin on another phone. */
   team: { id: string; name: string; avatar: number; colour: number; code: string | null };
-  /** After the host shows the leaderboard: how the team did on the latest question, and its place. */
   result: PlayerResult | null;
-  /** Between rounds: the team's pick in the "How's it going?" check-in, or null. */
   checkinChoice: number | null;
-  /** Between rounds: the night's check-in for this break, or null when it has none. */
   checkin: Checkin | null;
   score: number;
   round: { number: number; topic: string; questionCount: number } | null;
-  /** The open round's revealed questions, while answers are being taken. Only the last (newest) takes answers. */
   current: CurrentQuestion[];
-  /** Seconds left to answer the newest question (null when no clock runs), out of the night's seconds per question. */
   secondsLeft: number | null;
   questionSeconds: number;
-  /** The current question is closed, including for teams that joined after its results were published. */
   leaderboardShown: boolean;
-  /** Marked rounds, newest first. */
   marked: { number: number; topic: string; score: number; total: number; questions: MarkedQuestion[] }[];
 };

@@ -21,7 +21,6 @@ vi.mock("@/lib/auth/host", () => ({ getHost: () => getHost() }));
 
 const UsersPage = (await import("./page")).default;
 
-/** Renders the async server component inside the page's Suspense boundary. */
 async function renderUsers() {
   const boundary = UsersPage() as ReactElement<{ children: ReactElement }>;
   const inner = boundary.props.children as ReactElement & { type: (props: unknown) => Promise<ReactElement> };
@@ -56,7 +55,6 @@ describe("Team page invitations", () => {
     await renderUsers();
     expect(screen.getByText(/invites or removes people/)).toBeInTheDocument();
     expect(screen.getByText(/can rename the organization/)).toBeInTheDocument();
-    // Everyone hosts nights, so there's no separate Host role in the key.
     const key = screen.getByLabelText("What each role can do");
     expect(within(key).getAllByRole("term").map((term) => term.textContent)).toEqual(["Owner", "Admin"]);
   });

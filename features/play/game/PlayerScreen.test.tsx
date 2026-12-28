@@ -127,7 +127,6 @@ describe("PlayerScreen", () => {
     await waitFor(() => expect(submitAnswer).toHaveBeenCalledWith("q3", "Nairobi"));
     const card = screen.getByRole("region", { name: "Question 1" });
     expect(await within(card).findByText("Locked in!")).toBeInTheDocument();
-    // One confirmation only.
     expect(within(card).queryByText("Saved")).not.toBeInTheDocument();
     expect(within(card).getByRole("list", { name: "Your answer" })).toHaveTextContent("B. Nairobi");
     expect(within(card).getByText("Waiting for the host…")).toBeInTheDocument();
@@ -176,7 +175,6 @@ describe("PlayerScreen", () => {
     expect(screen.getByText("Round 1: Music")).toBeInTheDocument();
 
     const round = screen.getByText("Round 1: Music").closest("details")!;
-    // A chevron shows the round opens; the shared name lets the browser keep one round open at a time.
     expect(round.querySelector("summary svg")).toBeInTheDocument();
     expect(round).toHaveAttribute("name", "final-results-round");
     await userEvent.click(screen.getByText("Round 1: Music"));
@@ -265,7 +263,6 @@ describe("PlayerScreen", () => {
   it("keeps a pending answer visible and disabled if the timer expires before saving completes", async () => {
     let resolveSave!: (result: { error?: string }) => void;
     submitAnswer.mockImplementation(() => new Promise((resolve) => { resolveSave = resolve; }));
-    // Fake timers that still follow real time, so the page can load before the clock is pushed on.
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     mockState({ ...view, current: [view.current[0]], secondsLeft: 1 });
@@ -294,7 +291,6 @@ describe("PlayerScreen", () => {
     mockState({ ...view, current: [checkbox] });
     render(<PlayerScreen />);
     const nakuru = await screen.findByRole("button", { name: "D. Nakuru" });
-    // Every row has a box to tick, so it's clear more than one can be picked; ticking fills it.
     expect(nakuru.querySelector("span.rounded-sm svg")).toBeNull();
     await userEvent.click(nakuru);
     expect(nakuru.querySelector("span.rounded-sm svg")).not.toBeNull();
@@ -317,13 +313,11 @@ describe("PlayerScreen", () => {
     const latest = view.current[1];
     mockState({ ...view, leaderboardShown: true, result: { questionId: latest.id, answered: true, points: 0, maxPoints: 1, answer: "Gidi Gidi Maji Maji", rank: 3, score: 5, teamCount: 8 } });
     render(<PlayerScreen />);
-    // No drumroll on phones: that's the venue screen's moment.
     const result = await screen.findByRole("region", { name: "Your result" });
     expect(result).not.toHaveTextContent(/point/);
     expect(result).toHaveTextContent("Not this time");
     expect(result).toHaveTextContent("Correct answerGidi Gidi Maji Maji");
     expect(result).not.toHaveTextContent("Your answer");
-    // Standings wait for the end of the round.
     expect(result).not.toHaveTextContent("3rd of 8");
     expect(screen.queryByLabelText("Answer to question 2")).not.toBeInTheDocument();
     await userEvent.click(within(result).getByRole("button", { name: "Flag this mark" }));
@@ -352,7 +346,6 @@ describe("PlayerScreen", () => {
     await userEvent.click(answers[1]);
     await waitFor(() => expect(submitCheckin).toHaveBeenCalledWith(1));
     expect(answers[1]).toHaveAttribute("aria-pressed", "true");
-    // Locked in, like any answer: the other choices can't be picked now.
     expect(await within(checkin).findByText("Locked in!")).toBeInTheDocument();
     expect(within(checkin).getByText("Locked in: 1")).toBeInTheDocument();
     answers.forEach((answer) => expect(answer).toBeDisabled());

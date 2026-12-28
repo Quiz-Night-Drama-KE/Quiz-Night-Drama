@@ -10,7 +10,6 @@ import { type AuthField, type AuthFormState, welcomeSchema } from "../schema";
 
 const text = (formData: FormData, key: string): string => String(formData.get(key) ?? "");
 
-/** An invited person sets their name and password, then joins the organization that invited them. */
 export async function completeInvitation(_previous: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const parsed = welcomeSchema.safeParse({ name: text(formData, "name"), password: text(formData, "password"), invitation: text(formData, "invitation") });
   if (!parsed.success) return { errors: fieldErrors<AuthField>(parsed.error.issues) };

@@ -23,18 +23,11 @@ export async function loadGame(host: Host, gameId: string) {
   return data;
 }
 
-/** Marks every answer in a round automatically. Returns an error message, or null. */
 export async function markRound(host: Host, gameId: string, round: number): Promise<string | null> {
   const { data: slots } = await host.supabase.from("game_questions").select("question_id, points_multiplier").eq("game_id", gameId).eq("round_number", round);
   return markQuestions(host, gameId, slots ?? []);
 }
 
-/**
- * Marks every answer to these questions automatically, clearing any host change. Each question is
- * marked for the leaderboard when its timer expires or the host closes it early, and the round
- * again when it ends.
- * A question with double points (the final bonus) scores twice what it would.
- */
 export async function markQuestions(host: Host, gameId: string, slots: { question_id: string; points_multiplier: number }[]): Promise<string | null> {
   const { supabase } = host;
   const ids = slots.map((slot) => slot.question_id);
@@ -58,18 +51,15 @@ export async function markQuestions(host: Host, gameId: string, slots: { questio
       team_id: answer.team_id,
       question_id: answer.question_id,
       auto_correct: correct,
-      // Only questions worth more than 1 need points; for the rest, right means 1.
       auto_points: maxPointsOf(question) * multiplier > 1 ? points * multiplier : null,
       is_close_match: isCloseMatch,
     });
   }
   if (!marks.length) return null;
-  // One call saves every mark, and clears any host change.
   const { error } = await supabase.rpc("host_mark_answers", { target_game_id: gameId, marks });
   return error ? "Some answers couldn’t be marked. Try again." : null;
 }
 
-/** Adds a team's typed answer to the question's accepted answers. */
 export async function acceptTypedAnswer(host: Host, teamId: string, questionId: string) {
   const { supabase } = host;
   const [{ data: answer }, { data: row }] = await Promise.all([

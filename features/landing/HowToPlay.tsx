@@ -2,14 +2,12 @@ import Image from "next/image";
 import { DIAMOND_PANELS } from "@/components/brand/DiamondMark";
 import { RevealWords } from "./story/RevealWords";
 
-/** Real phone screens from a test game (sample teams), 390×844 at 2x. */
 const STEPS = [
   {
     title: "Enter the PIN",
     body: "It's on the venue screen. Or scan the QR code next to it.",
     src: "/landing/how-to-play-pin.webp",
     alt: "A phone on the join page: the game PIN filled in and a team name typed.",
-    // The stage colour for this step (pastels: indigo-100, pink-200, white), and the two diamond panels it lights.
     stage: "#e0e0f3",
     panels: [0, 1],
   },
@@ -31,11 +29,6 @@ const STEPS = [
   },
 ];
 
-/**
- * How to play, told on one stage: the section pins while you scroll, the phone stays put and its screen moves
- * through the three steps, each step lights two panels of the diamond and gives the stage its own colour.
- * The markup is a plain list of the steps; LandingMotion turns it into the story (never with reduced motion).
- */
 export function HowToPlay() {
   return (
     <section
@@ -60,14 +53,12 @@ export function HowToPlay() {
                   {step.title}
                 </p>
                 <p className="max-w-[36ch] text-[1.1rem] leading-relaxed text-ink-700">{step.body}</p>
-                {/* The list without the story shows each step's own screen. */}
                 <Image src={step.src} alt={step.alt} width={780} height={1688} sizes="14rem" data-story-inline-shot className="mt-2 w-56 rounded-[1.6rem] border-[6px] border-ink-900" />
               </li>
             ))}
           </ol>
         </div>
 
-        {/* The story's stage: one phone inside the diamond; hidden until LandingMotion runs the story. */}
         <div data-story-stage aria-hidden className="relative hidden place-items-center">
           <svg viewBox="-22 -22 144 144" className="absolute h-[min(78vh,40rem)] w-auto max-[859px]:h-[min(56vh,26rem)]">
             <g transform="rotate(-45 50 50)" fill="white" fillOpacity="0" stroke="var(--ink-900)" strokeOpacity="0.3" strokeWidth="1.2">

@@ -3,10 +3,6 @@ import { Input } from "@/components/ui/inputs/input";
 import type { AnswerProps } from "./answerTypes";
 import { LockItIn } from "./LockItIn";
 
-/**
- * Music: the song, the artist, or both (1 point each), typed while the clip plays at the venue.
- * Locked in (final) together as [song, artist]; a part the question doesn't ask for stays "".
- */
 export function MusicAnswer({ question, onSave, disabled = false }: Readonly<AnswerProps>) {
   const asksSong = question.musicAsk !== "artist";
   const asksArtist = question.musicAsk !== "song";

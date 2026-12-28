@@ -110,7 +110,6 @@ describe("RoundQuestionRow out-of-date questions", () => {
         onEdit={vi.fn()}
       />,
     );
-    // The round counts questions to review, so the row itself has no chip.
     expect(screen.queryByText("To review")).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /Keep/ }),

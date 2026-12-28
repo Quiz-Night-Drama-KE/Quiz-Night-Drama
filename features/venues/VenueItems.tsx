@@ -15,7 +15,6 @@ import { VenueDialog } from "./VenueDialog";
 import { plural } from "@/lib/format/plural";
 
 
-/** What the played count beside it doesn't say: when the last night was, and any being planned. Empty when there's neither. */
 export function venueSummary(venue: VenueRow): string {
   const planned = venue.plannedCount ? `${plural(venue.plannedCount, "night")} planned` : "";
   const played = venue.playedCount ? `Last played ${formatLongDate(venue.lastPlayedOn)}` : "";
@@ -24,18 +23,12 @@ export function venueSummary(venue: VenueRow): string {
 
 type Props = { venue: VenueRow; isSelected: boolean; onSelectedChange: (isSelected: boolean) => void };
 
-/**
- * One venue as a row: a checkbox, its name (which opens Edit), what's happened there and how many nights
- * were played. The menu offers Edit (not while a night there is live) and Delete (only before any night
- * there is live or played, so results keep their venue). Deleting keeps the venue's name on planned nights.
- */
 export function VenueItem({ venue, isSelected, onSelectedChange }: Readonly<Props>) {
   const router = useRouter();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const canDelete = !venue.isLive && venue.playedCount === 0;
 
-  /** Focus returns to the menu button first, so closing the dialog doesn't land on an item that has gone. */
   const askDelete = () => {
     triggerRef.current?.focus();
     setIsConfirmingDelete(true);

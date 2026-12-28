@@ -26,7 +26,6 @@ describe("CheckinsSection", () => {
     expect(WORKPLACE_CHECKINS.some((checkin) => items[0].textContent?.includes(checkin.question))).toBe(true);
     expect(items[1]).toHaveTextContent("After round 2: MusicYour own");
     expect(items[1]).toHaveTextContent("Coffee count?");
-    // Answers are lettered A, B, C… in a plain list, not pills.
     const answers = within(items[1]).getByRole("list", { name: "Answers" });
     expect(answers.tagName).toBe("OL");
     expect(within(answers).getAllByRole("listitem")[0]).toHaveTextContent(/^A/);

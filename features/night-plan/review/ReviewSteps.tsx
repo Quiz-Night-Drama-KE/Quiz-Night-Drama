@@ -19,11 +19,6 @@ type ReviewStepsProps = {
 };
 
 
-/**
- * The window's contents: one question at a time for the host to read (AI wrote them, so the review is
- * the host's), with "Leave out this question" on each. Approving is moving on: the footer approves every
- * question still here and adds them to the night.
- */
 export function ReviewSteps({ nightId, pending, rounds, onDone }: Readonly<ReviewStepsProps>) {
   const [position, setPosition] = useState(0);
   const [reviewedCount, setReviewedCount] = useState(0);
@@ -34,7 +29,6 @@ export function ReviewSteps({ nightId, pending, rounds, onDone }: Readonly<Revie
   const item = pending[index];
   const topicOf = (roundId: string | null) => rounds.find((round) => round.id === roundId)?.topic ?? "";
 
-  // Each rejected question leaves the list; the next one slides into its place.
   const [lastCount, setLastCount] = useState(pending.length);
   if (pending.length !== lastCount) {
     if (pending.length < lastCount) setReviewedCount((count) => count + (lastCount - pending.length));

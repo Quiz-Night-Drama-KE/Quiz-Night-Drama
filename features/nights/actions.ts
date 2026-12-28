@@ -45,10 +45,6 @@ export async function createNight(previous: NewNightState, formData: FormData): 
 
 const nightIds = z.array(z.uuid()).min(1).max(500);
 
-/**
- * Deletes draft quiz nights and their rounds; approved questions stay in the library (database trigger).
- * Played and imported nights are the record of what happened and are never deleted, nor is the live one.
- */
 export async function deleteNights(ids: string[]): Promise<ActionResult> {
   const parsed = nightIds.safeParse(ids);
   if (!parsed.success) return { error: "Those nights couldn’t be found. Reload the page and try again." };

@@ -6,7 +6,6 @@ export const email = z
   .min(1, "Enter your email.")
   .pipe(z.email("Enter an email address like name@example.com."));
 
-/** Sign-in accepts any password; the rules only apply when one is created. */
 export const currentPassword = z.string().min(1, "Enter your password.");
 
 export const PASSWORD_RULES = [
@@ -31,11 +30,8 @@ export const resetPasswordSchema = z.object({ password: newPassword });
 export type AuthField = "email" | "password" | "name" | "organization";
 
 export type AuthFormState = {
-  /** One message per field, plus "form" for problems that aren't about one field. */
   errors?: Partial<Record<AuthField | "form", string>>;
-  /** The email the person typed, so the form keeps it after a failed attempt. */
   email?: string;
-  /** Set when the action finished and the page should show its next step. */
   done?: boolean;
 };
 

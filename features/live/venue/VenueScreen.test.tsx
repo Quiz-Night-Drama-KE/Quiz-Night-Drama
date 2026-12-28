@@ -30,7 +30,6 @@ describe("VenueScreen sound toggle", () => {
     });
     expect(engine.unlock).toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Sound off" })).toBeInTheDocument();
-    // Lights down (the dark theme) is switched off for now.
     expect(screen.queryByRole("button", { name: "Lights down" })).not.toBeInTheDocument();
   });
 
@@ -62,7 +61,6 @@ describe("VenueScreen ticket", () => {
     render(<VenueScreen />);
     expect(await screen.findByText("Quiz night")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Quiz Night Drama" })).toBeInTheDocument();
-    // The header sits on the ink around the ticket, so it takes the dark screen's colours.
     expect(screen.getByRole("banner")).toHaveAttribute("data-theme", "lights-down");
   });
 });

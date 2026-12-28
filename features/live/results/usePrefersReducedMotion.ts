@@ -10,7 +10,6 @@ function subscribe(onChange: () => void) {
   return () => media?.removeEventListener("change", onChange);
 }
 
-/** True when the viewer asked their device for less motion. */
 export function usePrefersReducedMotion(): boolean {
   return useSyncExternalStore(
     subscribe,

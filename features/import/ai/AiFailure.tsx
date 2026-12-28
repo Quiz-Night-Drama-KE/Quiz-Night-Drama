@@ -3,7 +3,6 @@ import { Notice } from "@/components/ui/feedback/notice";
 import { plural } from "@/lib/format/plural";
 import type { AiReviewProgress } from "./useAiReview";
 
-/** After "Review all with AI": what it couldn't do, with Try again (which only redoes the unfinished parts). */
 export function AiFailure({ ai, onRetry }: Readonly<{ ai: AiReviewProgress; onRetry: () => void }>) {
   if (ai.isRunning || !ai.failed) return null;
   return (

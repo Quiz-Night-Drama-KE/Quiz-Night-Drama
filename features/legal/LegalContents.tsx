@@ -12,10 +12,6 @@ function slugify(text: string): string {
     .replace(/^-|-$/g, "");
 }
 
-/**
- * "On this page" for a legal document: lists its h2 headings (giving each an id if it has none)
- * and highlights the section being read. On phones it folds into a disclosure above the text.
- */
 export function LegalContents({ articleId }: Readonly<{ articleId: string }>) {
   const [sections, setSections] = useState<Section[]>([]);
   const [activeId, setActiveId] = useState("");
@@ -25,10 +21,7 @@ export function LegalContents({ articleId }: Readonly<{ articleId: string }>) {
     headings.forEach((heading) => {
       if (!heading.id) heading.id = slugify(heading.textContent ?? "");
     });
-    // Reading the rendered headings is the point: the pages stay plain JSX with no section list to maintain.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSections(headings.map((heading) => ({ id: heading.id, title: heading.textContent ?? "" })));
-    // Highlight the first section on arrival, or the one the link pointed to (e.g. /privacy#retention).
     const linked = headings.find((heading) => `#${heading.id}` === window.location.hash);
     setActiveId((linked ?? headings[0])?.id ?? "");
 
@@ -41,7 +34,6 @@ export function LegalContents({ articleId }: Readonly<{ articleId: string }>) {
       { rootMargin: "0px 0px -70% 0px" },
     );
     headings.forEach((heading) => observer.observe(heading));
-    // The last sections can't scroll up to the top of the screen, so at the very bottom mark the last one.
     const markLastAtBottom = () => {
       const isAtBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
       const last = headings.at(-1);

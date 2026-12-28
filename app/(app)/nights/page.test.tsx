@@ -14,7 +14,6 @@ const NightsPage = (await import("./page")).default;
 
 const night = { id: "d1", title: "Friday", venue: "Kilimani", night_date: "2026-12-04", status: "draft" };
 
-/** Renders the page, running its async server component inside Suspense. */
 async function renderPage() {
   const suspense = NightsPage({ searchParams: Promise.resolve({}) }) as ReactElement<{ children: ReactElement & { type: (props: unknown) => Promise<ReactElement> } }>;
   expect(suspense.type).toBe(Suspense);

@@ -30,22 +30,17 @@ function addLabel(count: number, isAdding: boolean): string {
 export type BankPickerProps = {
   nightId: string;
   roundId: string;
-  /** The round's name; kept for the caller, but it no longer limits what can be picked. */
   topic: string;
   room: number;
 };
 
-/** The picker's contents; mounted fresh each time the dialog opens. */
 export function BankPicker({
   nightId,
   roundId,
   room,
   onDone,
 }: Readonly<BankPickerProps & { onDone: () => void }>) {
-  // Every past question, whatever its topic: topics aren't reliable enough to decide what a round can use.
-  // Search and the filters narrow it down.
   const [filters, setFilters] = useState<Filters>({});
-  // Set after a shuffle that couldn't fill the round, so the host knows why it picked fewer.
   const [shortBy, setShortBy] = useState(0);
   const changeFilters = (next: Filters) => {
     setFilters(next);
@@ -60,7 +55,6 @@ export function BankPicker({
   const router = useRouter();
   const items = results?.items ?? [];
   const chips = bankFilterChips(filters);
-  // Questions stay grouped by night (newest first); within that order, chosen ones come first so a shuffle is easy to review.
   const ordered = [...items].sort(
     (a, b) =>
       (b.fromDate ?? "").localeCompare(a.fromDate ?? "") ||

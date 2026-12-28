@@ -44,7 +44,6 @@ describe("searchBankQuestions", () => {
     const { items } = await searchBankQuestions(signedIn, NIGHT, {});
     expect(items.map((item) => item.id)).toEqual(["draft", "kept", "played-copy"]);
     expect(items[1]).toMatchObject({ nightId: null, fromTitle: "" });
-    // A question with no night must not be dropped by "not this night".
     const search = queries.find((query) => query.filters.some(([method]) => method === "or"));
     expect(search?.filters).toContainEqual(["or", `night_id.is.null,night_id.neq.${NIGHT}`]);
   });

@@ -12,11 +12,9 @@ type OptionProps = {
   isChosen: boolean;
   disabled: boolean;
   onToggle: () => void;
-  /** A checkbox question: every row shows a box to tick, so it's clear more than one can be picked. */
   isMulti?: boolean;
 };
 
-/** A box that's empty until ticked, in the row's own colour. */
 function TickBox({ isTicked }: Readonly<{ isTicked: boolean }>) {
   return (
     <span
@@ -31,7 +29,6 @@ function TickBox({ isTicked }: Readonly<{ isTicked: boolean }>) {
   );
 }
 
-/** One answer: its letter tile, the text, and a tick once picked (so the pick never rests on colour alone). */
 function Option({ index, option, isChosen, disabled, onToggle, isMulti = false }: Readonly<OptionProps>) {
   return (
     <Toggle
@@ -53,7 +50,6 @@ function Option({ index, option, isChosen, disabled, onToggle, isMulti = false }
   );
 }
 
-/** Single-choice (button) question: pick one option, then lock it in. */
 export function ButtonAnswer({ question, onSave, disabled = false }: Readonly<AnswerProps>) {
   const [chosen, setChosen] = useState<string | null>(null);
   return (
@@ -66,7 +62,6 @@ export function ButtonAnswer({ question, onSave, disabled = false }: Readonly<An
   );
 }
 
-/** Multi-choice (checkbox) question: tick every right option, then lock them in (final). */
 export function CheckboxAnswer({ question, onSave, disabled = false }: Readonly<AnswerProps>) {
   const [chosen, setChosen] = useState<string[]>([]);
   return (
@@ -91,7 +86,6 @@ export function CheckboxAnswer({ question, onSave, disabled = false }: Readonly<
   );
 }
 
-/** The ticked options in the order they're listed. */
 function options(chosen: string[], listed: string[] | null): string[] {
   return (listed ?? []).filter((option) => chosen.includes(option));
 }

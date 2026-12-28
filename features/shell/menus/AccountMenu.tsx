@@ -21,10 +21,7 @@ import { OrganizationSwitcher } from "./OrganizationSwitcher";
 
 const SIGN_OUT_FORM_ID = "sign-out-form";
 
-/**
- * The initials are drawn by CSS, not as text, so the account button's only text is its label
- * (axe "label-content-name-mismatch": visible text must be part of the accessible name).
- */
+// fact: axe's label-content-name-mismatch needs visible text to be in the accessible name, so CSS draws the initials.
 function Avatar({ label, size }: Readonly<{ label: string; size: "sm" | "md" }>) {
   return (
     <span
@@ -42,11 +39,6 @@ function Avatar({ label, size }: Readonly<{ label: string; size: "sm" | "md" }>)
 
 type AccountMenuProps = { email: string; name?: string; role?: Role; organizations?: OrganizationChoice[]; activeOrgId?: string };
 
-/**
- * The avatar opens who's signed in and their role (the organization's name is in the header, beside the diamond), account settings, Team, (the tour replays from the help button; WhatsApp support is in the footer)
- * and Sign out. Sign out submits a real form, so its server action's redirect to /login
- * runs as a form submission; the form sits outside the menu, which unmounts on choosing.
- */
 export function AccountMenu({ email, name, role, organizations = [], activeOrgId = "" }: Readonly<AccountMenuProps>) {
   const label = name || email;
   const confirmLeave = useConfirmLeave();
@@ -58,7 +50,6 @@ export function AccountMenu({ email, name, role, organizations = [], activeOrgId
         action={signOut}
         hidden
         onSubmit={(event) => {
-          // With unsaved changes somewhere, ask first; then submit for real.
           if (isConfirmed.current) {
             isConfirmed.current = false;
             return;
@@ -81,7 +72,7 @@ export function AccountMenu({ email, name, role, organizations = [], activeOrgId
           <ChevronDownIcon aria-hidden className="size-3.5 text-ink-600 transition-transform group-data-popup-open:rotate-180" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" sideOffset={8} className="w-72 p-0">
-          {/* Base UI requires a menu label to sit inside a group. */}
+          {/* fact: Base UI requires a menu label to sit inside a group. */}
           <DropdownMenuGroup>
             <DropdownMenuLabel className="flex items-center gap-3 px-4 pt-4 pb-3">
               <Avatar label={label} size="md" />

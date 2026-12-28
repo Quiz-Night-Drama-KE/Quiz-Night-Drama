@@ -5,18 +5,14 @@ import { Progress } from "@/components/ui/feedback/progress";
 import type { AiReviewProgress } from "./useAiReview";
 
 type QuestionProgressProps = {
-  /** Questions that need the host: everything except those left out automatically. */
   total: number;
   reviewed: number;
-  /** Questions left out by default, which the host hasn't touched. */
   autoLeftOut?: { duplicates: number; missing: number };
-  /** Undecided questions with an open issue. */
   needLook: number;
   ai: AiReviewProgress;
   onReviewWithAi: () => void;
 };
 
-/** Progress and "Review all with AI" until it has run; then only a line saying it's done. */
 export function QuestionProgress(props: Readonly<QuestionProgressProps>) {
   const { total, reviewed, autoLeftOut = { duplicates: 0, missing: 0 }, needLook, ai, onReviewWithAi } = props;
   const isDone = reviewed >= total;
@@ -26,7 +22,6 @@ export function QuestionProgress(props: Readonly<QuestionProgressProps>) {
     autoLeftOut.missing > 0 && `${autoLeftOut.missing} with no answer`,
   ].filter(Boolean);
   const isAllAuto = total === 0 && autoCount > 0;
-  // After the AI review, a "reviewed" count and bar read as if AI were still going: just say it's done.
   if (ai.hasRun && !ai.isRunning && !ai.error) {
     return (
       <Notice role="status" tone="success">

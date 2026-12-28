@@ -7,7 +7,6 @@ import { SubmitButton } from "../form/SubmitButton";
 import { useAuthForm } from "../form/useAuthForm";
 import { completeInvitation } from "./welcomeActions";
 
-/** Name and password for someone joining by invitation. */
 export function WelcomeForm({
   invitationId,
   organizationName,

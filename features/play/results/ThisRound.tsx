@@ -28,7 +28,6 @@ function OpenQuestions({ view, newestId, refresh }: Readonly<Props>) {
   };
   const question = view.current.at(-1);
   const result = question && view.result?.questionId === question.id ? view.result : null;
-  // The same drumroll as the venue screen before the answer shows, so phones never give it away early.
   const reveal = useAnswerReveal(question?.id ?? null, !!result || view.leaderboardShown);
   return (
     <div className="grid gap-3">
@@ -51,7 +50,6 @@ function OpenQuestions({ view, newestId, refresh }: Readonly<Props>) {
             aria-valuetext={`Question ${question.number} of ${view.round.questionCount}`}
             className="flex gap-1"
           >
-            {/* One segment per question: done in ink, this one in magenta, the rest to come. */}
             {Array.from({ length: view.round.questionCount }, (_, index) => (
               <span
                 key={index}
@@ -64,8 +62,6 @@ function OpenQuestions({ view, newestId, refresh }: Readonly<Props>) {
           </div>
         )}
       </div>
-      {/* Once the answer is shown: how the team did. Otherwise only the question being asked, like the venue screen. */}
-      {/* The drumroll is the venue screen's moment; phones go straight to right or wrong. */}
       {reveal === "revealing" ? (
         <AnswerDrumroll className="justify-center justify-self-stretch px-4 py-5 text-[1.6rem]" />
       ) : result ? (
@@ -88,7 +84,6 @@ function OpenQuestions({ view, newestId, refresh }: Readonly<Props>) {
   );
 }
 
-/** The team's locked answer as words, a choice with its option letter ("B. Nairobi"), or null. */
 export function answerText(question: CurrentQuestion): string | null {
   const parts = (Array.isArray(question.myAnswer) ? question.myAnswer : [question.myAnswer ?? ""]).filter((part) => part.trim() !== "");
   if (!parts.length) return null;
@@ -96,7 +91,6 @@ export function answerText(question: CurrentQuestion): string | null {
   return parts.map((part) => (options.includes(part) ? `${LETTERS[options.indexOf(part)]}. ${part}` : part)).join(", ");
 }
 
-/** The phone's main view between the lobby and the end: the question being asked, or what happens next. */
 export function ThisRound(props: Readonly<Props>) {
   const { view, refresh } = props;
   if (view.phase === "question") return <OpenQuestions {...props} />;

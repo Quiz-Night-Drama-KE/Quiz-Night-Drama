@@ -3,7 +3,6 @@ import { loadPlayerState, PlayerThrottledError } from "@/features/play/join/sess
 
 const NO_STORE = { "Cache-Control": "no-store" };
 
-/** Where this phone's team stands in its game. Phones poll it and refetch on game events. */
 export async function GET() {
   try {
     return NextResponse.json(await loadPlayerState(), { headers: NO_STORE });

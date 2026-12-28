@@ -4,17 +4,12 @@ import type { VenuePodiumPlace } from "../venueView/venueTypes";
 import type { PodiumPlace } from "@/lib/live/scoring";
 import { cn } from "@/lib/utils";
 
-/** The podium's steps, runner-ups either side of the winner. */
 const PODIUM_STEPS = [
   { place: 2, height: "h-[clamp(3.5rem,min(8vw,11vh),7rem)]", delay: "motion-safe:delay-150" },
   { place: 1, height: "h-[clamp(5rem,min(11vw,16vh),10rem)]", delay: "" },
   { place: 3, height: "h-[clamp(2.75rem,min(6vw,8.5vh),5.25rem)]", delay: "motion-safe:delay-300" },
 ] as const;
 
-/**
- * The venue podium. Empty at the break, with the trophy waiting over the top step; during the reveal
- * each place's teams stand on their step once revealed, and the place being drummed shows a question mark.
- */
 export function Podium({
   revealed = [],
   pending = null,

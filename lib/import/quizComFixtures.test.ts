@@ -6,7 +6,6 @@ import { candidatesFromQuizCom, classifyCandidates } from "./items";
 import { parseQuizComExport } from "./quizCom";
 import { readSpreadsheet } from "./spreadsheet";
 
-/** Sample Quiz.com exports for trying the import by hand; this keeps them importable. They're git-ignored, so skipped when absent. */
 const dir = path.join(process.cwd(), "tests/fixtures/quiz-com");
 const files = existsSync(dir) ? readdirSync(dir).filter((file) => file.endsWith(".csv")) : [];
 
@@ -28,7 +27,6 @@ describe.skipIf(!files.length)("Quiz.com sample exports", () => {
     expect(quiz!.questions.length).toBeGreaterThanOrEqual(12);
     expect(quiz!.players).toBeGreaterThanOrEqual(5);
     for (const question of quiz!.questions) expect(question.options).toHaveLength(4);
-    // No player names or emails ever come through.
     expect(JSON.stringify(quiz)).not.toMatch(/Wanjiku|Otieno|Roses|@/);
   });
 

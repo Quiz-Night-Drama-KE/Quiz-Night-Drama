@@ -5,11 +5,6 @@ import { getRunningGame } from "../queries";
 import { questionResults } from "../results/questionResults";
 import { id, loadGame, markQuestions, refresh, SIGNED_OUT, type ActionResult } from "./liveActionHelpers";
 
-/**
- * After time runs out, or when every team has answered and the host chooses to close early,
- * marks the question and shows its answer on the venue screen and each team's result on its phone.
- * (The column and action keep the name "leaderboard": standings themselves only show after each round.)
- */
 export async function showLeaderboard(gameId: string): Promise<ActionResult> {
   if (!id.safeParse(gameId).success) return { error: "That game isn’t running." };
   const host = await getHost();
@@ -43,7 +38,6 @@ export async function showLeaderboard(gameId: string): Promise<ActionResult> {
 
   const markError = await markQuestions(host, gameId, slot ? [slot] : []);
   if (markError) return { error: markError };
-  // Each team's result, for its phone: right or wrong, the points, the answer, and where it now stands.
   const running = slot ? await getRunningGame() : null;
   const question_results = running && slot ? questionResults(running, slot.question_id) : {};
 
@@ -68,10 +62,6 @@ export async function showLeaderboard(gameId: string): Promise<ActionResult> {
   return {};
 }
 
-/**
- * After a round, once the host has checked the marks: swaps the check-in on the venue screen for the
- * round's results. The host chooses the moment, so the scores land as a surprise.
- */
 export async function showRoundResults(gameId: string): Promise<ActionResult> {
   if (!id.safeParse(gameId).success) return { error: "That game isn’t running." };
   const host = await getHost();
@@ -85,10 +75,8 @@ export async function showRoundResults(gameId: string): Promise<ActionResult> {
   return {};
 }
 
-/** Most extra time a host can give one question, in steps of 15 seconds. */
 const MAX_EXTRA_SECONDS = 120;
 
-/** +15s for the open question, when the room asks for more time. Not once its answer is shown. */
 export async function addTime(gameId: string): Promise<ActionResult> {
   if (!id.safeParse(gameId).success) return { error: "That game isn’t running." };
   const host = await getHost();

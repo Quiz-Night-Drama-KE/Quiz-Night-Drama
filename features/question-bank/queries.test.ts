@@ -32,7 +32,6 @@ const row = (id: string, over: Record<string, unknown> = {}) => ({
 const has = (query: FakeQuery, method: string, ...args: unknown[]) =>
   query.filters.some(([name, ...rest]) => name === method && args.every((arg, index) => JSON.stringify(rest[index]) === JSON.stringify(arg)));
 
-/** Count queries have no ordering, range or id list; the difficulty scan reads a range of light rows; everything else loads rows. */
 function signIn(options: { count?: number; rows?: unknown[]; light?: unknown[]; uses?: unknown[] }) {
   const fake = fakeSupabase((query) => {
     if (query.table === "question_uses") return { data: options.uses ?? [] };
@@ -58,9 +57,7 @@ describe("listLibraryQuestions", () => {
     const [count] = queries;
     expect(has(count, "eq", "org_id", ORG)).toBe(true);
     expect(has(count, "eq", "status", "approved")).toBe(true);
-    // Each question once: reused copies are left out.
     expect(has(count, "is", "copied_from", null)).toBe(true);
-    // Approved questions written in nights still being planned, or kept after leaving their round, count too.
     expect(count.filters.some(([, , options]) => (options as { referencedTable?: string } | undefined)?.referencedTable === "nights")).toBe(false);
   });
 

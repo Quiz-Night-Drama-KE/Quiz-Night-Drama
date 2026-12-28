@@ -3,19 +3,14 @@ import { normalizeAnswer, parseNumber } from "@/lib/questions/normalize";
 import type { QuestionDraft } from "@/lib/questions/types";
 import { withNewAnswer } from "./items";
 
-/** Questions per AI request when reviewing an import: small enough to stay quick, big enough to keep calls few. */
 export const AI_REVIEW_BATCH = 15;
 
-/** What AI can find wrong with an imported question. */
 export type AiFindingKind = "answer" | "spelling" | "ambiguous" | "dated";
 
-/** One thing AI found, with an optional one-click fix: corrected wording and/or a corrected answer. */
 export type AiFinding = { kind: AiFindingKind; note: string; fix?: { text?: string; answer?: string } };
 
-/** AI's review of one question: no findings means it looks fine ("AI checked"). */
 export type AiReviewResult = { findings: AiFinding[] };
 
-/** One imported question as it's sent for review. */
 export const aiReviewQuestionSchema = z.object({
   type: z.enum(["button", "checkbox", "range", "typeanswer", "reorder"]),
   text: z.string().trim().min(1).max(500),
@@ -30,7 +25,6 @@ export const aiReviewInputSchema = z.object({
   playedOn: z.string().max(10),
 });
 
-/** Structured output: every field required, "" for none, so it works with strict JSON schemas. */
 export const aiReviewOutputSchema = z.object({
   results: z.array(
     z.object({
@@ -68,7 +62,6 @@ ${JSON.stringify(numbered)}`;
 
 const clean = (value: string, max: number) => value.replaceAll(/\s+/g, " ").trim().slice(0, max);
 
-/** AI's findings per question, in order; null where AI skipped a question, so it can be checked again. */
 export function readAiReview(questions: AiReviewQuestion[], output: AiReviewOutput): (AiReviewResult | null)[] {
   return questions.map((question, index) => {
     const result = output.results.find((entry) => entry.n === index + 1);
@@ -85,7 +78,6 @@ export function readAiReview(questions: AiReviewQuestion[], output: AiReviewOutp
   });
 }
 
-/** The question as it's sent to AI, or null for ones AI can't review (no text, music). */
 export function toAiReviewQuestion(draft: QuestionDraft): AiReviewQuestion | null {
   const text = draft.text?.trim();
   if (!text || draft.type === "music") return null;
@@ -103,7 +95,6 @@ export function toAiReviewQuestion(draft: QuestionDraft): AiReviewQuestion | nul
   return { type: draft.type, text: text.slice(0, 500), answer: answer.slice(0, 300), options: options.slice(0, 8).map((option) => option.slice(0, 200)) };
 }
 
-/** The draft with AI's fix applied, or null when the fix doesn't fit the question (e.g. an answer that isn't one of the options). */
 export function withAiFix(draft: QuestionDraft, fix: NonNullable<AiFinding["fix"]>): QuestionDraft | null {
   let next: QuestionDraft = fix.text ? { ...draft, text: fix.text } : draft;
   if (fix.answer) {
@@ -118,7 +109,6 @@ function withAnswer(draft: QuestionDraft, answer: string): QuestionDraft | null 
   switch (draft.type) {
     case "button": {
       const option = (draft.options ?? []).find((candidate) => normalizeAnswer(candidate) === normalizeAnswer(answer));
-      // No option is right any more: the correct answer goes in as a choice, the old answer stays as a distractor.
       return option ? { ...draft, answer: option } : withNewAnswer(draft, answer);
     }
     case "typeanswer":
@@ -134,14 +124,8 @@ function withAnswer(draft: QuestionDraft, answer: string): QuestionDraft | null 
   }
 }
 
-/** Whether a fix can be applied in one click. */
 export const canApplyFix = (draft: QuestionDraft, finding: AiFinding): boolean => !!finding.fix && withAiFix(draft, finding.fix) !== null;
 
-/**
- * Applies every fix AI could make to a question, in order, and says what changed: "update" when an
- * out-of-date answer was replaced, "answer" when the answer was filled or corrected, null when it only
- * changed wording or nothing.
- */
 export function withAllAiFixes(draft: QuestionDraft, findings: AiFinding[]): { draft: QuestionDraft; change: "answer" | "update" | null } {
   let next = draft;
   let change: "answer" | "update" | null = null;

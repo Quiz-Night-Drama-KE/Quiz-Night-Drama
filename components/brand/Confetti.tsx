@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 
-/** The brand colours, read from the design tokens at run time: the canvas needs real colours, not var(). */
 const TOKENS = ["--pink-500", "--indigo-700", "--butter-400", "--mint-400", "--cyan-500"];
 const FALLBACK = ["#ff7ef6", "#1f20aa", "#f7c948", "#6fd3a6", "#00a4dd"];
 const BURST_MS = 2200;
@@ -12,11 +11,6 @@ function brandColours(): string[] {
   return TOKENS.map((token, index) => style.getPropertyValue(token).trim() || FALLBACK[index]);
 }
 
-/**
- * Confetti for the winners, on a full-window canvas: a burst from the middle, then two side cannons
- * for a couple of seconds. The pieces spin, slow and drift like paper. Nothing for people who prefer
- * less motion. The library loads only when a winner is shown.
- */
 export function Confetti() {
   useEffect(() => {
     let isActive = true;
@@ -40,7 +34,6 @@ export function Confetti() {
     return () => {
       isActive = false;
       cancelAnimationFrame(frame);
-      // Decoration only: where there's no canvas to draw on (tests, some old browsers) clearing up throws, and that mustn't break the screen.
       try {
         fire.reset?.();
       } catch {}

@@ -4,10 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronLeftIcon } from "@/components/icons";
 
-/** Their email link has already signed the person in, so home would skip the password or account they came to set up. */
 const UNFINISHED_PATHS = ["/reset-password", "/welcome"];
 
-/** The visible way back to the landing page from the sign-in pages. */
 export function HomeLink() {
   if (UNFINISHED_PATHS.includes(usePathname() ?? "")) return null;
   return (

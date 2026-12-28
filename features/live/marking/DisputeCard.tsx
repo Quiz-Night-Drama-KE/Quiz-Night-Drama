@@ -20,12 +20,10 @@ import type { GameDispute, GameTeam } from "../hostGameTypes";
 type DisputeCardProps = {
   dispute: GameDispute;
   team: Pick<GameTeam, "name" | "avatar" | "colour">;
-  /** Where the question sat, such as "Round 1, question 2". */
   where: string | null;
   question: Question | undefined;
   theirAnswer: string;
   onSettle: RunAction;
-  /** Called with true once the card has slid away, and with false if settling failed and it should come back. */
   onSettled?: (isSettled: boolean) => void;
 };
 
@@ -35,11 +33,9 @@ function DisputeStatusChip({ status }: Readonly<{ status: GameDispute["status"] 
   return <Chip>Mark kept</Chip>;
 }
 
-/** One flagged mark: the team, their answer beside the right one, their note, and the host's reply and decision. */
 export function DisputeCard({ dispute, team, where, question, theirAnswer, onSettle, onSettled }: Readonly<DisputeCardProps>) {
   const [reply, setReply] = useState("");
   const [acceptInFuture, setAcceptInFuture] = useState(false);
-  // Once settled, the card slides out straight away and is dropped when the slide ends, without waiting for the server.
   const [isLeaving, setIsLeaving] = useState(false);
   const isOpen = dispute.status === "open";
   useUnsavedChanges(isOpen && !isLeaving && (reply.trim() !== "" || acceptInFuture));
@@ -74,7 +70,6 @@ export function DisputeCard({ dispute, team, where, question, theirAnswer, onSet
         <DisputeStatusChip status={dispute.status} />
       </header>
       {question && <p className="text-sm text-ink-600">{question.text}</p>}
-      {/* Their answer beside the right one: the comparison is the decision. */}
       <dl className="grid gap-2 min-[560px]:grid-cols-2">
         <div className="grid gap-0.5 rounded-md bg-danger-bg px-3 py-2">
           <dt className="text-sm font-bold text-ink-700">Their answer</dt>

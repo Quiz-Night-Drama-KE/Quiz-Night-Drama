@@ -33,7 +33,6 @@ beforeEach(() => {
   deleteVenue.mockResolvedValue({});
 });
 
-/** Opens a venue's ⋯ menu and picks an item. */
 async function chooseAction(name: string, item: string) {
   await userEvent.click(screen.getByRole("button", { name: `Actions for ${name}` }));
   await userEvent.click(await screen.findByRole("menuitem", { name: item }));
@@ -62,7 +61,6 @@ describe("VenueList", () => {
     expect(first).toHaveTextContent("Last played Wednesday 21 October 2026, 1 night planned");
     expect(first).toHaveTextContent("3played");
     expect(screen.getByRole("heading", { name: "Westlands Pub" }).closest("li")).toHaveTextContent("2 nights planned");
-    // Nothing yet: the 0 played says it all, so there's no second line.
     expect(screen.getByRole("heading", { name: "Rooftop Bar" }).closest("li")).toHaveTextContent(/^Rooftop Bar0played$/);
   });
 

@@ -1,7 +1,6 @@
 import { cn } from "@/lib/utils";
 import { big } from "./venueStyles";
 
-/** A centred message on the venue screen. */
 export function Centered({
   title,
   children,

@@ -36,13 +36,11 @@ describe("convertDraft", () => {
         const result = convertDraft(SOURCES[from], to);
         expect(result.draft.type).toBe(to);
         expect(result.draft.text).toBe(SOURCES[from].text);
-        // Nothing is invented: every part named is one of the editor's parts.
         const parts: AttentionField[] = ["correct", "wrong", "options", "value", "range", "items"];
         for (const entry of result.attention) {
           expect(parts).toContain(entry.field);
           expect(entry.message).not.toBe("");
         }
-        // One note per part.
         expect(new Set(result.attention.map((entry) => entry.field)).size).toBe(result.attention.length);
       });
     }

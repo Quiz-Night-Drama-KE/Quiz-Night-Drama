@@ -8,28 +8,19 @@ import { Input } from "@/components/ui/inputs/input"
 import { Notice } from "@/components/ui/feedback/notice"
 
 type ConfirmDialogProps = {
-  /** The button that opens the dialog. Leave out when opening it from elsewhere (e.g. a menu item) with open/onOpenChange. */
   trigger?: React.ReactElement
-  /** Controlled open state, for dialogs opened from a menu (whose popup unmounts when it closes). */
   open?: boolean
   onOpenChange?: (open: boolean) => void
-  /** Extra content under the description, e.g. a way to export data first. */
   extra?: React.ReactNode
-  /** Shown on the confirm button while working. Default: "Deleting…". */
   pendingLabel?: string
   title: string
-  /** Name the thing and the consequence, e.g. "This removes the round and its 8 questions. You can’t undo this." */
   description: string
   confirmLabel: string
-  /** Return an error message to keep the dialog open and show it. */
   onConfirm: () => Promise<{ error?: string } | void>
-  /** For the most destructive actions: the confirm button stays disabled until this exact text is typed. */
   typeToConfirm?: string
-  /** Keeps the confirm button disabled, e.g. while `extra` explains why this can't be done. */
   confirmDisabled?: boolean
 }
 
-/** Copies the confirmation text, so it can be pasted instead of selected by hand. */
 function CopyButton({ text }: Readonly<{ text: string }>) {
   const [isCopied, setIsCopied] = React.useState(false)
   const copy = async () => {
@@ -38,7 +29,6 @@ function CopyButton({ text }: Readonly<{ text: string }>) {
       setIsCopied(true)
       setTimeout(() => setIsCopied(false), 2000)
     } catch {
-      // Clipboard blocked (e.g. an insecure page): the text can still be typed.
     }
   }
   return (
@@ -49,7 +39,6 @@ function CopyButton({ text }: Readonly<{ text: string }>) {
   )
 }
 
-/** Every delete asks first (design.md, section 5). Cancel has focus when it opens. */
 function ConfirmDialog({ trigger, open, onOpenChange, extra, pendingLabel = "Deleting…", title, description, confirmLabel, onConfirm, typeToConfirm, confirmDisabled = false }: Readonly<ConfirmDialogProps>) {
   const [internalOpen, setInternalOpen] = React.useState(false)
   const isOpen = open ?? internalOpen

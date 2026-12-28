@@ -23,7 +23,7 @@ describe("DisputeCard", () => {
     settleDispute.mockReturnValue(new Promise((resolve) => (finishSaving = resolve)));
     const onSettled = renderCard();
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Award mark" })));
-    // jsdom has no AnimationEvent, so React listens for the prefixed name.
+    // fact: jsdom has no AnimationEvent, so React listens for the prefixed name.
     const card = screen.getByRole("article");
     fireEvent.animationEnd(card);
     fireEvent(card, new Event("webkitAnimationEnd", { bubbles: true }));

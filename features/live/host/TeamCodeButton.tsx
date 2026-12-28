@@ -6,10 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popovers/popover";
 import { getTeamCode, newTeamCode, type TeamCodeResult } from "../actions";
 
-/**
- * For a team whose phone died: the host looks up its rejoin code (fetched only when opened, so it never
- * sits on screen) to read out, or makes a new one if the old code got around. The team's phone keeps playing.
- */
 export function TeamCodeButton({ teamId, teamName }: Readonly<{ teamId: string; teamName: string }>) {
   const [result, setResult] = useState<TeamCodeResult | null>(null);
   const [isConfirmingNew, setIsConfirmingNew] = useState(false);

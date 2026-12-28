@@ -15,10 +15,7 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-/**
- * Next.js refuses to build a "use server" file that exports anything but async functions
- * (re-exports included), and only the build checks it. Types are fine: they vanish on compile.
- */
+// fact: Only the Next.js build rejects a "use server" file that exports anything but async functions.
 const FORBIDDEN_EXPORT = /^export\s+(?!async\s+function\b|type\b|interface\b)(\{|\*|const\b|let\b|var\b|function\b|class\b|default\b)/m;
 
 describe('"use server" files', () => {

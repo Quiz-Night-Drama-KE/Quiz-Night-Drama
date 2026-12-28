@@ -15,7 +15,6 @@ import { VenueDialog } from "./VenueDialog";
 import { VenueItem } from "./VenueItems";
 import { plural } from "@/lib/format/plural";
 
-/** "Add venue", shown in the page header like every other page's main action. */
 export function AddVenueButton() {
   return (
     <VenueDialog
@@ -29,16 +28,13 @@ export function AddVenueButton() {
   );
 }
 
-/** The page header's actions: Add venue. Venues are short rows, so there's no List / Cards switch. */
 export function VenueHeaderActions() {
   return <AddVenueButton />;
 }
 
-/** From this many venues, the list shows search, filters and Select all; below it, ticking a row brings the bar up. */
 const SELECT_ALL_FROM = 6;
 
 
-/** Delete (after one confirmation) for the selected venues, then Clear. */
 function BulkActions({ venues, onClear }: Readonly<{ venues: VenueRow[]; onClear: () => void }>) {
   const router = useRouter();
   const [isConfirming, setIsConfirming] = useState(false);
@@ -76,10 +72,8 @@ function BulkActions({ venues, onClear }: Readonly<{ venues: VenueRow[]; onClear
   );
 }
 
-/** Venues in one bordered list, like the Questions list: a header to select them all and act on them, then a row each. */
 function VenueTable({ venues, label }: Readonly<{ venues: VenueRow[]; label: string }>) {
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
-  // Only venues still listed count, so a refresh never leaves hidden selections.
   const selected = venues.filter((venue) => selectedIds.has(venue.id));
   const areAllSelected = selected.length === venues.length;
   const toggle = (venueId: string, isSelected: boolean) =>
@@ -116,13 +110,10 @@ function VenueTable({ venues, label }: Readonly<{ venues: VenueRow[]; label: str
   );
 }
 
-/** The organization's saved venues: add, edit and delete. */
 export function VenueList({ venues }: Readonly<{ venues: VenueRow[] }>) {
   const [filters, setFilters] = useState(NO_VENUE_FILTERS);
-  // A new array only when the venues or filters change, so the pager keeps its page between renders.
   const shown = useMemo(() => filterVenues(venues, filters), [venues, filters]);
   if (!venues.length) {
-    // With nothing saved yet, the page header leaves Add venue out, so this is the only one.
     return (
       <EmptyState title="No venues yet" icon={MapPinIcon} teammates={[{ avatar: 0, colour: 2 }, { avatar: 6, colour: 5 }]} action={<AddVenueButton />} note="Setup step 1 of 4">
         Save the places you host once, so questions don’t repeat there.

@@ -10,15 +10,10 @@ import { chunks } from "@/lib/supabase/chunks";
 import { bulkIds, NOT_FOUND } from "../libraryData/bulkIds";
 import { COLUMNS, forAi, saveFreshness, type Row } from "./taggingShared";
 
-/** Most questions one "Check with AI" looks at (two AI requests), so a big selection can't run for minutes. */
 const MAX_RECHECK = FRESHNESS_BATCH * 2;
 
 export type RecheckResult = { checked: number; flagged: number; leftOver: number } | { error: string };
 
-/**
- * "Check with AI": asks AI again whether the chosen questions' answers may have changed since they
- * were asked, even ones checked before, and flags or clears each. Takes the first {@link MAX_RECHECK}.
- */
 export async function recheckLibraryQuestions(questionIds: string[]): Promise<RecheckResult> {
   const parsed = bulkIds.safeParse(questionIds);
   if (!parsed.success) return { error: NOT_FOUND };

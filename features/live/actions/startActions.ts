@@ -6,10 +6,6 @@ import { generatePin } from "@/lib/live/pin";
 import { teamLimitsSchema } from "@/lib/live/teamLimits";
 import { id, loadGame, refresh, SIGNED_OUT, UNIQUE_VIOLATION, type ActionResult } from "./liveActionHelpers";
 
-/**
- * Starts a draft night: freezes its approved questions into a new game with a fresh PIN.
- * The optional team limits cap how many teams can join and tell teams how many players to bring.
- */
 export async function startGame(nightId: string, limits: { maxTeams?: string | number | null; playersPerTeam?: string | number | null; questionSeconds?: string | number | null } = {}): Promise<ActionResult> {
   if (!id.safeParse(nightId).success) return { error: "That quiz night couldn’t be found." };
   const parsedLimits = teamLimitsSchema.safeParse(limits);
@@ -28,7 +24,6 @@ export async function startGame(nightId: string, limits: { maxTeams?: string | n
   if (night.questions.some((question) => question.status === "pending")) return { error: "Review every question before making the night live." };
 
   const rounds = [...night.rounds].sort((a, b) => a.position - b.position);
-  // The check-in after each round, as the night page previews it, kept for the rounds that are played.
   const tone = isCheckinTone(night.checkin_tone) ? night.checkin_tone : "playful";
   const planned = nightCheckins(night.id, tone, rounds.map((round) => readCheckin(round.checkin)));
   const checkinOf = new Map(rounds.map((round, index) => [round.id, planned[index]]));
@@ -43,7 +38,6 @@ export async function startGame(nightId: string, limits: { maxTeams?: string | n
   if (!slots.length) return { error: "Add questions to the night before making it live." };
   const checkins = slots.map((roundSlots) => checkinOf.get(roundSlots[0].round.id) ?? null);
 
-  // Retry with a new PIN in the rare case another running game already has it.
   let gameId: string | null = null;
   for (let attempt = 0; attempt < 5 && !gameId; attempt++) {
     const { data, error } = await supabase.from("games").insert({ org_id: night.org_id, night_id: night.id, pin: generatePin(), max_teams: maxTeams, players_per_team: playersPerTeam, question_seconds: questionSeconds ?? night.question_seconds, final_bonus: night.final_bonus, checkins }).select("id").single();
@@ -53,7 +47,6 @@ export async function startGame(nightId: string, limits: { maxTeams?: string | n
   }
   if (!gameId) return { error: "The game couldn’t be started. Try again." };
 
-  // Double points, when the host turned it on, go to the night's last question.
   const bonusId = night.final_bonus ? slots.flat().at(-1)?.question.id : undefined;
   const { error: slotError } = await supabase.from("game_questions").insert(
     slots.flatMap((roundSlots, roundNumber) =>

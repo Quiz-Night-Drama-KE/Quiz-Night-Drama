@@ -1,6 +1,5 @@
 type AuthHeadingProps = {
   title: React.ReactNode;
-  /** A short line above the title, in the accent colour. */
   eyebrow?: string;
   children?: React.ReactNode;
 };

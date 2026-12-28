@@ -13,14 +13,8 @@ import { type GameAnswer, type GameDispute, type GameTeam, type HostGame, type R
 
 export * from "./hostGameTypes";
 
-/** How long the venue screen keeps showing the winner of a night that has just ended. */
 const WINNER_ON_SCREEN_HOURS = 3;
 
-/**
- * The organization's running game, with everything the host and venue screen show. With
- * `recentWinner`, a night that ended on its winner's reveal in the last few hours counts too,
- * so the venue screen keeps the winner up after the quiz closes.
- */
 export async function getRunningGame({ recentWinner = false }: { recentWinner?: boolean } = {}): Promise<HostGame | null> {
   await connection();
   const host = await getHost();
@@ -48,7 +42,6 @@ export async function getRunningGame({ recentWinner = false }: { recentWinner?: 
   const [{ data: slots }, { data: teams }, answers, { data: disputes }, { data: votes }] = await Promise.all([
     supabase.from("game_questions").select("question_id, round_number, round_topic, position, points_multiplier").eq("game_id", game.id).order("round_number").order("position"),
     supabase.from("teams").select("id, name, avatar, colour").eq("game_id", game.id).order("joined_at"),
-    // A busy night has more than the 1000 answers one request returns.
     selectAllPages((from, to) =>
       supabase.from("answers").select("team_id, question_id, payload, auto_correct, auto_points, override, override_points, is_close_match, answer_ms").eq("game_id", game.id).order("team_id").order("question_id").range(from, to),
     ),
@@ -73,7 +66,6 @@ export async function getRunningGame({ recentWinner = false }: { recentWinner?: 
     round.questions.push({ id: slot.question_id, round: slot.round_number, position: slot.position, question, multiplier: slot.points_multiplier });
   }
 
-  // Scores count every question asked so far: each is marked when its time is up (unmarked answers score 0).
   const asked = rounds
     .flatMap((round) => round.questions)
     .filter((item) => item.round < game.marked_rounds || (item.round === game.current_round && game.phase === "question" && item.position < game.shown));
@@ -94,7 +86,6 @@ export async function getRunningGame({ recentWinner = false }: { recentWinner?: 
     answerMs: answer.answer_ms,
   }));
   const gameTeams: GameTeam[] = (teams ?? []).map((team) => ({ id: team.id, name: team.name, avatar: team.avatar ?? 0, colour: team.colour ?? 0 }));
-  // The database sums the running scores; here they're only ranked and named.
   const { data: totals, error: standingsError } = await supabase.rpc("game_standings", {
     standings_game_id: game.id,
     scored_question_ids: [...scored],
@@ -114,7 +105,6 @@ export async function getRunningGame({ recentWinner = false }: { recentWinner?: 
     shown: game.shown,
     markedRounds: game.marked_rounds,
     revealStep: (game.reveal_step ?? null) as RevealStep,
-    // The host's +15s count as part of this question's time.
     questionSeconds: game.question_seconds + game.extra_seconds,
     secondsLeft: secondsLeft(game.phase, game.revealed_at, game.question_seconds + game.extra_seconds),
     title: night?.title ?? "Quiz night",
@@ -147,10 +137,6 @@ export async function getRunningGame({ recentWinner = false }: { recentWinner?: 
 }
 
 
-/**
- * The title of the night the host's organization is running now, or null when nothing is live.
- * Only one game runs at a time. Cached per request: the header asks from more than one place.
- */
 export const runningGameTitle = cache(async (): Promise<RunningGameSummary | null> => {
   await connection();
   const host = await getHost();

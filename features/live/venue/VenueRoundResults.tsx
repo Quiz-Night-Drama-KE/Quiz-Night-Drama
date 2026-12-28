@@ -5,10 +5,6 @@ import { AnswerDrumroll } from "../venueQuestion/AnswerDrumroll";
 import type { RevealStage } from "../venueQuestion/useAnswerReveal";
 import { big, eyebrow } from "./venueStyles";
 
-/**
- * The venue screen once the host reveals a marked round: a drumroll, then that round's results
- * with the whole screen to themselves, so every team's row reads from the back of the room.
- */
 export function VenueRoundResults({ results, stage = "revealed" }: Readonly<{ results: RoundResults; stage?: RevealStage }>) {
   const label = `Round ${results.roundNumber + 1}${results.topic ? `, ${results.topic}` : ""} results`;
   if (stage !== "revealed") {

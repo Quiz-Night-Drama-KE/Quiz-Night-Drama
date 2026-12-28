@@ -6,7 +6,6 @@ import { suggestMissingAnswers } from "./suggestions";
 
 const withFileOptions = (draft: QuestionDraft) => (draft.options?.length ? { options: draft.options } : {});
 
-/** Asks AI for the answers these items lack (up to 30), keeping each file's own question and options. */
 export async function fillMissingAnswers(needsAnswer: ImportItem[]): Promise<{ filled: Record<number, QuestionDraft>; error?: string }> {
   const filled: Record<number, QuestionDraft> = {};
   const result = await suggestMissingAnswers(

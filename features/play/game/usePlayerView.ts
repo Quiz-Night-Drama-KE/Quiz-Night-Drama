@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 import { useGameEvents } from "@/features/live/useGameEvents";
 import type { PlayerView } from "@/lib/live/playerView";
 
-/** Where this phone stands, as /api/play/state reports it. */
 export type PlayerStatus = "loading" | "error" | "not_joined" | "ended" | "playing";
 
 const RETRY_MS = 5000;
@@ -18,11 +17,6 @@ function isOnline(): boolean {
   return typeof navigator === "undefined" || navigator.onLine !== false;
 }
 
-/**
- * Loads this phone's view of the game and reloads it whenever the game changes elsewhere.
- * A failed load keeps the last good view on screen and sets isReconnecting, so a phone that
- * drops Wi-Fi mid-round still shows its questions. Coming back online or back to the tab reloads at once.
- */
 export function usePlayerView() {
   const [status, setStatus] = useState<PlayerStatus>("loading");
   const [view, setView] = useState<PlayerView | null>(null);
@@ -43,8 +37,6 @@ export function usePlayerView() {
   }, []);
 
   useEffect(() => {
-    // Fetching on mount is the point here: the phone follows a game happening elsewhere.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
     const goneOffline = () => setIsReconnecting(true);
     const reloadWhenVisible = () => {
@@ -62,15 +54,12 @@ export function usePlayerView() {
     };
   }, [load]);
 
-  // Before the first successful load there's no game to poll, so keep retrying on our own.
   useEffect(() => {
     if (status !== "error") return;
     const timer = setInterval(() => void load(), RETRY_MS);
     return () => clearInterval(timer);
   }, [status, load]);
 
-  // Phones only listen, and only to the game moving on: other teams' answers don't concern them.
-  // Polls every 4 s, or every 15 s while realtime is connected (about 50 phones at a venue).
   useGameEvents(status === "playing" ? (view?.gameId ?? null) : null, load, { pollMs: 4000, connectedPollMs: 15000 });
 
   return { status, view, isReconnecting, refresh: load };

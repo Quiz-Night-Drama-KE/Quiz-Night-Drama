@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button"
 import { Chip } from "@/components/ui/feedback/badge"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popovers/popover"
 
-/** The "Filters" button beside a list's search, with how many filters are on, opening the filter fields. */
 function FiltersPopover({ activeCount, children }: Readonly<{ activeCount: number; children: React.ReactNode }>) {
   return (
     <Popover>
@@ -28,7 +27,6 @@ function FiltersPopover({ activeCount, children }: Readonly<{ activeCount: numbe
 
 type FilterChip = { key: string; label: string }
 
-/** The filters that are on, each a chip that turns it off, then "Clear all". Sits beside the result count. */
 function FilterChips({ chips, onRemove, onClearAll }: Readonly<{ chips: FilterChip[]; onRemove: (key: string) => void; onClearAll?: () => void }>) {
   return (
     <>

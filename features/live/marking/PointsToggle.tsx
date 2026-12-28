@@ -11,7 +11,6 @@ type PointsToggleProps = {
   onChange: (points: number) => void;
 };
 
-/** A team's mark on a question worth more than 1 point: how many of its points they earned. */
 export function PointsToggle({ teamName, points, maxPoints, disabled, onChange }: Readonly<PointsToggleProps>) {
   const choices = Array.from({ length: maxPoints + 1 }, (_, index) => index);
   return (

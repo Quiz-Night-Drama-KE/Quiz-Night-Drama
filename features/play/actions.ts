@@ -28,7 +28,6 @@ export async function joinGame(_previous: JoinState, formData: FormData): Promis
   if (pin.length !== 6) return { error: "Enter all 6 digits of the game PIN.", field: "pin", pin, name };
   if (!name) return { error: "Enter a team name.", field: "name", pin, name };
   if (name.length > 30) return { error: "Keep the team name to 30 characters.", field: "name", pin, name };
-  // Names are compared on their letters and numbers only, so a name needs some.
   if (!/[\p{L}\p{N}]/u.test(name)) return { error: "Use some letters or numbers in your team name.", field: "name", pin, name };
 
   if (isOffensiveTeamName(name)) return { error: OFFENSIVE_TEAM_NAME_MESSAGE, field: "name", pin, name };
@@ -40,7 +39,6 @@ export async function joinGame(_previous: JoinState, formData: FormData): Promis
     cookieStore.set(DEVICE_COOKIE, deviceKey, { ...cookieOptions, maxAge: 60 * 60 * 24 * 365 });
   }
 
-  // join_game is server-only: the secret-key client passes the real IP for PIN-guessing limits.
   const clientIp = clientIpFrom(await headers());
   const { data, error } = await createAdminClient().rpc("join_game", { game_pin: pin, team_name: name, device_key: deviceKey, client_ip: clientIp });
   const row = data?.[0];
@@ -51,15 +49,10 @@ export async function joinGame(_previous: JoinState, formData: FormData): Promis
     return { error: known?.message ?? "You couldn’t join right now. Try again.", field: known?.field, pin, name };
   }
 
-  // A night lasts a few hours; the token stops working when the game closes anyway.
   cookieStore.set(TEAM_COOKIE, row.team_token, { ...cookieOptions, maxAge: 60 * 60 * 12 });
   redirect("/play");
 }
 
-/**
- * Moves a team onto this phone with the game PIN and the team's code (shown on its old phone).
- * The old phone stops working; the team keeps its name, answers and score.
- */
 export async function rejoinTeam(_previous: JoinState, formData: FormData): Promise<JoinState> {
   const pin = String(formData.get("pin") ?? "").replace(/\D/g, "");
   const code = String(formData.get("code") ?? "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
@@ -89,7 +82,6 @@ export async function rejoinTeam(_previous: JoinState, formData: FormData): Prom
 
 export type PlayResult = ActionResult;
 
-/** Locks in the team's answer to the open question. The first answer is final (check-ins excepted). */
 export async function submitAnswer(questionId: string, value: unknown): Promise<PlayResult> {
   const token = await teamToken();
   const view = await loadPlayerView();
@@ -110,7 +102,6 @@ export async function submitAnswer(questionId: string, value: unknown): Promise<
   return {};
 }
 
-/** Flags a mark the team thinks is wrong. The host settles it before the final scores. */
 export async function flagMark(questionId: string, note: string): Promise<PlayResult> {
   const token = await teamToken();
   if (!token || !z.uuid().safeParse(questionId).success) return { error: "This game has ended." };
@@ -121,19 +112,16 @@ export async function flagMark(questionId: string, note: string): Promise<PlayRe
   return {};
 }
 
-/** Leaves the game: the team is removed (so its name leaves the venue screen), then this phone forgets it. */
 export async function leaveGame(): Promise<void> {
   const token = await teamToken();
   if (token) {
     const supabase = await createClient();
-    // Best effort: even if removing the team fails, this phone still leaves.
     await supabase.rpc("leave_game", { team_token: token });
   }
   (await cookies()).delete(TEAM_COOKIE);
   redirect("/join");
 }
 
-/** The team's pick in the between-rounds "How's it going?" check-in (0–3). It can change until the next round. */
 export async function submitCheckin(choice: number): Promise<PlayResult> {
   const token = await teamToken();
   if (!token) return { error: "This game has ended." };

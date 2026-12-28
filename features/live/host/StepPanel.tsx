@@ -5,23 +5,14 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { StepActions } from "./StepActions";
 
 type StepPanelProps = {
-  /** The section's accessible name, such as "Current question". */
   label: string;
-  /** What the room sees right now, in a few words: the host's check without looking at the TV. */
   onScreen: string;
   children: React.ReactNode;
-  /** What the host is waiting on, beside the button. */
   status?: React.ReactNode;
-  /** The one thing to do next. */
   action: React.ReactNode;
-  /** Corrections and extra detail, folded away until needed. */
   details?: { label: string; content: React.ReactNode; defaultOpen?: boolean };
 };
 
-/**
- * Every live step has the same shape: what the venue screen shows, the one thing the host needs to read,
- * optional details folded away, then a status line and one main button in the same place each time.
- */
 export function StepPanel({ label, onScreen, children, status, action, details }: Readonly<StepPanelProps>) {
   return (
     <section aria-label={label} className="grid gap-4 rounded-xl surface-ink p-4 min-[860px]:p-5">

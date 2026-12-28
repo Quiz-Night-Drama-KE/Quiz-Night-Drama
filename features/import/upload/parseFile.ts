@@ -1,7 +1,6 @@
 import type { Sheet } from "@/lib/import/spreadsheet";
 import type { ParseResponse } from "./parse.worker";
 
-/** Parses a spreadsheet in a Web Worker. The file never leaves the browser. */
 export async function parseFile(file: File): Promise<Sheet[]> {
   const data = await file.arrayBuffer();
   const worker = new Worker(new URL("./parse.worker", import.meta.url), { type: "module" });

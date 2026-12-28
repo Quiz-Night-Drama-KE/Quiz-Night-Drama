@@ -12,7 +12,6 @@ import { NO_NIGHT_FILTERS, NO_VENUE, type NightFilterState } from "./nightsParam
 
 export { NO_NIGHT_FILTERS, NO_VENUE, type NightFilterState } from "./nightsParams";
 
-/** Whether a night passes the search (title or venue), venue and date filters. Coming up or past is the tab's job. */
 export function matchesNightFilters(night: Night, { query, venue, dates }: NightFilterState): boolean {
   const search = query.trim().toLowerCase();
   if (search && !`${night.title} ${night.venue ?? ""}`.toLowerCase().includes(search)) return false;
@@ -23,19 +22,13 @@ export function matchesNightFilters(night: Night, { query, venue, dates }: Night
 }
 
 type Props = {
-  /** Saved venue names, for the venue filter. */
   venueNames: string[];
-  /** Years with past nights, newest first, for the date filter. */
   years: string[];
   filters: NightFilterState;
   onChange: (filters: NightFilterState) => void;
   shownCount: number;
 };
 
-/**
- * Search and filters for Nights, laid out like Questions: search stays in view; venue, dates and the
- * List / Cards switch sit behind one Filters button that shows how many filters are on.
- */
 export function NightFilters({ venueNames, years, filters, onChange, shownCount }: Readonly<Props>) {
   const [view, setView] = useViewMode("plan", "cards");
   const venues: [string, string][] = [...[...venueNames].sort((a, b) => a.localeCompare(b)).map((name): [string, string] => [name, name]), [NO_VENUE, "No venue"]];

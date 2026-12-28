@@ -9,24 +9,17 @@ import { duplicateNight } from "../duplicateAction";
 import type { Night } from "../queries";
 import { NightDetailsForm } from "./NightDetailsForm";
 
-/** Opens the Duplicate dialog for a night; null where the list offers no Duplicate. */
 type DuplicateSource = Pick<Night, "id" | "title" | "venue" | "night_date">;
 const DuplicateContext = createContext<((night: DuplicateSource) => void) | null>(null);
 
-/** "Copy of Friday trivia": a copy never starts with the original's name, so two nights aren't called the same. */
 export function copyTitle(title: string): string {
   return `Copy of ${title.trim() || "quiz night"}`;
 }
 
-/** The night menu's way to start a copy. */
 export function useDuplicateNight() {
   return useContext(DuplicateContext);
 }
 
-/**
- * One Duplicate dialog for a whole list of nights: the host picks the new night's venue, date and title
- * (the same venue, the next quiz date and "Copy of <title>" to start), then lands on the copy to adjust it.
- */
 export function DuplicateNightProvider({ venues, children }: Readonly<{ venues: VenueOption[]; children: ReactNode }>) {
   const router = useRouter();
   const [source, setSource] = useState<DuplicateSource | null>(null);
@@ -35,7 +28,6 @@ export function DuplicateNightProvider({ venues, children }: Readonly<{ venues: 
     setFormKey((key) => key + 1);
     setSource(night);
   };
-  // A copy is for another night: never suggest the original's own date.
   const date = dateForCopy(source?.night_date ?? null);
   return (
     <DuplicateContext.Provider value={open}>

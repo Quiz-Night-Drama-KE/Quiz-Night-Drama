@@ -6,11 +6,6 @@ import { getHost } from "@/lib/auth/host";
 import { chunks } from "@/lib/supabase/chunks";
 import { bulkIds, IN_LIVE_NIGHT, NOT_FOUND, ON_PLAYED_NIGHT } from "./bulkIds";
 
-/**
- * Permanently deletes questions and every copy of them on planned nights. The confirmation lists those
- * nights first (questionNights). Refused while any copy is in the night that's live, and for good when
- * any was asked on a played or imported night: those results stay (the database refuses it too).
- */
 export async function deleteLibraryQuestions(questionIds: string[]): Promise<ActionResult> {
   const parsed = bulkIds.safeParse(questionIds);
   if (!parsed.success) return { error: NOT_FOUND };
@@ -59,7 +54,6 @@ export async function deleteLibraryQuestions(questionIds: string[]): Promise<Act
   return {};
 }
 
-/** Deletes one question for good, as {@link deleteLibraryQuestions} does. */
 export async function deleteLibraryQuestion(questionId: string): Promise<ActionResult> {
   if (!id.safeParse(questionId).success) return { error: NOT_FOUND };
   return deleteLibraryQuestions([questionId]);

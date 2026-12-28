@@ -5,7 +5,6 @@ import { formatDay } from "@/lib/nights/dates";
 
 type VenueRepeatNoticeProps = { venueRepeat: VenueRepeat; isPending: boolean; onSaveAnyway: () => void };
 
-/** Warns that the venue's regulars have heard this question before. */
 export function VenueRepeatNotice({ venueRepeat, isPending, onSaveAnyway }: Readonly<VenueRepeatNoticeProps>) {
   const usedOn = formatDay(venueRepeat.usedOn);
   return (

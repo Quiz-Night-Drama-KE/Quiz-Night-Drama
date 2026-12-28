@@ -10,12 +10,10 @@ import { QUESTION_TYPES, type QuestionType } from "@/lib/questions/types";
 import { QUESTION_TYPE_INFO } from "@/features/questions/questionTypes";
 import type { BankOverview } from "../types";
 
-/** The types a host can narrow to, by the names the question editor uses. */
 const TYPE_OPTIONS = QUESTION_TYPES.map((type): [QuestionType, string] => [type, QUESTION_TYPE_INFO[type].label]);
 
 export const DIFFICULTIES = { easy: "Easy", medium: "Medium", hard: "Hard", unmeasured: "Not measured yet" } as const;
 
-/** The filters that are on, as chips: each one's key is what to clear. */
 export function bankFilterChips(filters: Filters): (FilterChip & { key: "type" | "venue" | "dates" | "difficulty" })[] {
   const dates = [filters.from, filters.to].map((date) => (date ? formatShortDate(date) : "")).join(" to ");
   return [
@@ -26,7 +24,6 @@ export function bankFilterChips(filters: Filters): (FilterChip & { key: "type" |
   ];
 }
 
-/** Turns one chip's filter off. */
 export function withoutChip(filters: Filters, key: string): Filters {
   if (key === "dates") return { ...filters, from: undefined, to: undefined };
   return { ...filters, [key]: undefined };
@@ -38,7 +35,6 @@ type BankFiltersProps = {
   onChange: (filters: Filters) => void;
 };
 
-/** Search, with type, venue, dates and difficulty behind the shared Filters button, as on the Questions page. */
 export function BankFilters({ filters, overview, onChange }: Readonly<BankFiltersProps>) {
   const venues: [string, string][] = [
     ...(overview?.venues ?? []).map((venue): [string, string] => [venue, venue]),

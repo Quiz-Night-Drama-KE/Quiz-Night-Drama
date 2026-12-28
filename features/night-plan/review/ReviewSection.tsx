@@ -21,26 +21,18 @@ type ReviewSectionProps = {
   rounds: PlannedRound[];
 };
 
-/**
- * AI-written and imported questions wait for the host's approval. Each round shows how many of its
- * questions are waiting, with a Review button; the review happens in this window, one question at a
- * time, like approving an import. It opens by itself on a round right after AI fills it.
- */
 export function ReviewSection({
   nightId,
   pending,
   rounds,
 }: Readonly<ReviewSectionProps>) {
   const [isOpen, setIsOpen] = useState(false);
-  // Which round's questions the window is on; null for every question waiting.
   const [scope, setScope] = useState<string | null>(null);
   const request = useReviewRequest();
-  // While AI writes, the window shows what it's doing; closing it only hides that fill's progress.
   const fill = useFillProgress();
   const [hiddenFill, setHiddenFill] = useState<number | null>(null);
   const showFill = !!fill && fill.id !== hiddenFill;
   const [seenRequest, setSeenRequest] = useState(request.id);
-  // A round asked for review (its Review button, or AI just filled it): open on that round.
   if (request.id !== seenRequest) {
     setSeenRequest(request.id);
     setScope(request.roundId);
@@ -49,7 +41,6 @@ export function ReviewSection({
   const shown = scope
     ? pending.filter((item) => item.roundId === scope)
     : pending;
-  // Questions in no round (rare) have no round to show their count, so they keep a line here.
   const outsideRounds = pending.filter(
     (item) =>
       !item.roundId || !rounds.some((round) => round.id === item.roundId),

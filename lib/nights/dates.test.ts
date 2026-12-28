@@ -29,7 +29,6 @@ describe("formatLongDate", () => {
 });
 
 describe("dateForCopy", () => {
-  // Fri 27 Nov 2026; quiz nights fall on the next quiz weekday from today.
   const today = new Date(2026, 10, 27);
 
   it("suggests the next quiz date for a copy of another night", () => {

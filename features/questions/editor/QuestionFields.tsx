@@ -27,7 +27,6 @@ const ANSWER_FIELDS: Record<QuestionType, (props: Readonly<DraftFieldsProps>) =>
 
 type SuggestOptions = { task: Extract<FieldTask, "wrong" | "options">; isBusy: boolean; isDisabled: boolean; onSuggest: () => void };
 
-/** What changed when the type was switched, with Undo and, where AI can help, a suggestion for the empty options. */
 function SwitchNotice({ editor, suggest }: Readonly<{ editor: ConvertibleDraft; suggest?: SuggestOptions }>) {
   const { switchedFrom, draft, attention } = editor;
   if (!switchedFrom) return null;
@@ -64,27 +63,20 @@ type QuestionFieldsProps = {
   ids: string;
   editor: ConvertibleDraft;
   aiFor: (task: FieldTask) => AiHelp | undefined;
-  /** Kinds the host can choose between; all of them by default. */
   types?: readonly QuestionKind[];
   onTypeChosen?: (kind: QuestionKind) => void;
   suggest?: SuggestOptions;
-  /** Shown right under the question box, e.g. "Round 1 already asks this". */
   belowQuestion?: React.ReactNode;
-  /** Called when the host leaves the question box, e.g. to check for repeats early. */
   onQuestionBlur?: () => void;
-  /** Shown under the answers, for questions that have answers: where AI can fill the rest in. */
   afterAnswers?: React.ReactNode;
-  /** A field to sit next to the type picker (stacked under it on phones), e.g. Topic. */
   besideType?: React.ReactNode;
 };
 
-/** The parts every question editor shares: type, question, answers and what changed on a type switch. */
 export function QuestionFields({ ids, editor, aiFor, types = QUESTION_KINDS, onTypeChosen, suggest, belowQuestion, onQuestionBlur, afterAnswers, besideType }: Readonly<QuestionFieldsProps>) {
   const { draft, update, attention } = editor;
   const type = draft.type;
   const kind = kindOfDraft(draft);
   const AnswerFields = kind === "truefalse" ? TrueFalseFields : ANSWER_FIELDS[type];
-  // The question comes first: it's what the host came to write. The type sits under it, quietly: most stay Button.
   return (
     <>
       <QuestionPart tone="question" label="Question" labelFor={`${ids}-text`} ai={aiFor("question")}>

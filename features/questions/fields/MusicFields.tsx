@@ -11,15 +11,10 @@ const ASK_LABELS: Record<MusicAsk, string> = { song: "The song", artist: "The ar
 const PILL =
   "min-h-8 rounded-pill border-[1.5px] border-ink-200 bg-white px-3 text-ink-900 hover:bg-white hover:text-ink-900 data-pressed:border-indigo-700 data-pressed:bg-indigo-50 data-pressed:text-indigo-700";
 
-/**
- * A music question: what teams name and the accepted answers. The host plays the song themselves,
- * usually from YouTube on their own device; a clip the app plays instead is optional, folded away below.
- */
 export function MusicFields({ ids, draft, update, attention }: Readonly<DraftFieldsProps>) {
   const answerNote = attentionFor(ids, attention, "correct");
 
   const changeAsk = (musicAsk: MusicAsk) => {
-    // Keep the host's own wording; swap the prompt only while it's still one of ours.
     const isOurPrompt = !draft.text.trim() || Object.values(MUSIC_PROMPTS).includes(draft.text.trim());
     update({ musicAsk, ...(isOurPrompt ? { text: MUSIC_PROMPTS[musicAsk] } : {}) });
   };

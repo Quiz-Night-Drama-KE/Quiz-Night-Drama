@@ -8,10 +8,6 @@ import { formatLongDate } from "@/lib/nights/dates";
 import type { NightPlan } from "./queries";
 import { plural } from "@/lib/format/plural";
 
-/**
- * A night that's live: its plan, read-only. The running game reads these questions, so nothing can
- * change until the game ends (the database refuses it too); run the night from the host controls.
- */
 export function LiveNightView({ plan }: Readonly<{ plan: NightPlan }>) {
   return (
     <>
@@ -19,7 +15,6 @@ export function LiveNightView({ plan }: Readonly<{ plan: NightPlan }>) {
         <ChevronLeftIcon aria-hidden className="size-4" />
         Nights
       </Link>
-      {/* Live status sits in the header, not a banner: a chip, the way to the host controls, one quiet line. */}
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div className="grid gap-1">
           <div className="flex flex-wrap items-center gap-2">

@@ -13,7 +13,6 @@ const DIFFICULTY_CHIP = { easy: "success", medium: "warning", hard: "destructive
 
 type AnswerSummaryProps = { question: Question };
 
-/** The correct answer as it was played. A played night is the record, so it can't be edited here. */
 function AnswerSummary({ question }: Readonly<AnswerSummaryProps>) {
   return (
     <div className="flex">
@@ -64,10 +63,6 @@ function QuestionItem({ item }: Readonly<{ item: QuizQuestion }>) {
   );
 }
 
-/**
- * Every question of a played or imported night in order, read only: the night is the record of what was asked.
- * Imports don't record the original rounds, so none are guessed.
- */
 export function QuizQuestionList({ questions }: Readonly<{ questions: QuizQuestion[] }>) {
   return (
     <ol aria-label="Questions" className="overflow-hidden rounded-xl surface-ink">

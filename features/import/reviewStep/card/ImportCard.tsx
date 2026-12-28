@@ -15,11 +15,8 @@ type ImportCardProps = {
   position: number;
   total: number;
   decision: Decision | undefined;
-  /** Left out automatically (not by the host): no chip, its issue line says why. */
   isLeftOutByDefault?: boolean;
-  /** What's open on this question: shown as quiet lines under it. */
   issues: Issue[];
-  /** AI reviewed it and found nothing. */
   isAiChecked: boolean;
   onMove: (step: number) => void;
   onEdit: (draft: QuestionDraft) => void;
@@ -28,7 +25,6 @@ type ImportCardProps = {
   ai?: ImportCardAi;
 };
 
-/** One question to review: its text, anything open on it, its answer, and keep or leave out. */
 export function ImportCard(props: Readonly<ImportCardProps>) {
   const {
     item,
@@ -48,7 +44,6 @@ export function ImportCard(props: Readonly<ImportCardProps>) {
   const { draft } = item;
   const hasAnswerField = !!draft.text;
 
-  // An answer problem (none chosen, or one that doesn't fit) isn't spelled out: Keep is simply disabled until it's fixed.
   const isAnswerIssue = (issue: Issue) =>
     issue.kind === "problem" || (issue.kind === "missing" && !!draft.text);
   const answerProblem = issues.find(isAnswerIssue);
@@ -57,7 +52,6 @@ export function ImportCard(props: Readonly<ImportCardProps>) {
 
   useImportShortcuts({ onDecide, isPaused: isAiFixing, cannotKeep });
 
-  // Once AI has changed the answer, there's nothing left for it to do here.
   const canAiFix =
     !!aiFix && !aiChange && decision !== "approve" && !!onFixAndApprove;
   const fixButton =
@@ -110,7 +104,6 @@ export function ImportCard(props: Readonly<ImportCardProps>) {
         aria-label="Decision"
         className="flex flex-wrap justify-end gap-2 border-t border-ink-200 pt-3"
       >
-        {/* No Keep: "Approve N and continue" keeps every question. A left-out one can be put back. */}
         {isLeftOut ? (
           <Button
             variant="link"

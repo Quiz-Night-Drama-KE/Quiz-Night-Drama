@@ -15,7 +15,6 @@ type ImportCardHeaderProps = {
   onMove: (step: number) => void;
 };
 
-/** The top of a question card: its place in the import, what happened to it, and previous/next. */
 export function ImportCardHeader({ draft, position, total, decision, isLeftOutByDefault, isAiChecked, onMove }: Readonly<ImportCardHeaderProps>) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -36,7 +35,6 @@ export function ImportCardHeader({ draft, position, total, decision, isLeftOutBy
             Kept
           </Chip>
         )}
-        {/* Left out automatically: the line under the question already says why, so no chip. */}
         {decision === "reject" && !isLeftOutByDefault && (
           <Chip>
             <XIcon aria-hidden />

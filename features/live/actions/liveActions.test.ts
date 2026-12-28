@@ -28,7 +28,6 @@ const ROUND = "00000000-0000-4000-8000-000000000007";
 type Respond = Parameters<typeof fakeSupabase>[0];
 
 function signIn(respond?: Respond) {
-  // By default a guarded game update finds its row, as when no other tab got there first.
   const fake = fakeSupabase((query) => respond?.(query) ?? (query.table === "games" && query.action === "update" ? { data: [{ id: GAME }] } : undefined));
   vi.mocked(getHost).mockResolvedValue({ supabase: fake.supabase, orgId: ORG, userId: "user-1", role: "owner", email: "host@example.com" } as never);
   return fake;
@@ -319,7 +318,6 @@ describe("advance", () => {
     const { queries, rpc } = signIn((query) => {
       if (isGameLoad(query)) return { data: runningGame() };
       if (query.table === "game_questions") return { data: [{ question_id: QUESTION, round_number: 0, position: 0 }] };
-      // The other tab moved the game on first, so the guarded update matches no row.
       if (query.table === "games" && query.action === "update") return { data: [] };
     });
     expect(await advance(GAME, "endRound")).toEqual({ error: "The game has already moved on, maybe from another tab." });

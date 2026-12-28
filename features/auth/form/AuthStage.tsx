@@ -11,9 +11,6 @@ const PLACED: { doodle: DoodleName; left: string; top: string; size: string; til
   { doodle: "bubble", left: "60%", top: "82%", size: "3.3rem", tilt: -6, colour: "text-pink-200" },
 ];
 
-/**
- * The night-stage backdrop of the sign-in panel: a soft spotlight, pastel doodles glowing like neon signs, and a scalloped edge that spills onto the form side. Decorative only.
- */
 export function AuthStage() {
   return (
     <>

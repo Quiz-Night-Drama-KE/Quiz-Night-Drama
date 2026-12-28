@@ -8,17 +8,11 @@ import { plural } from "@/lib/format/plural";
 import type { PlannedRound } from "../queries";
 
 type FillRoundDialogProps = {
-  /** The round to write questions for; null when closed. */
   round: PlannedRound | null;
   onClose: () => void;
-  /** Starts writing with what the host told AI. */
   onWrite: (notes: string) => void;
 };
 
-/**
- * Asked when the host writes a round's questions with AI: anything AI should know, starting from the notes
- * saved last time. Writing saves them on the round, so later fills and the editor's AI help use them too.
- */
 export function FillRoundDialog({ round, onClose, onWrite }: Readonly<FillRoundDialogProps>) {
   const needed = round ? Math.max(0, round.plannedCount - round.questions.length) : 0;
   return (
@@ -28,7 +22,6 @@ export function FillRoundDialog({ round, onClose, onWrite }: Readonly<FillRoundD
         <DialogDescription className="-mt-2 text-ink-600">
           {round && `AI will write ${plural(needed, "question")} for ${round.topic}. You check each one before the night can go live.`}
         </DialogDescription>
-        {/* Said only here, where it matters: AI writes every type but music. */}
         <p className="-mt-1 text-sm text-ink-600">AI doesn’t write music questions. Add those yourself with Create myself.</p>
         {round && (
           <form

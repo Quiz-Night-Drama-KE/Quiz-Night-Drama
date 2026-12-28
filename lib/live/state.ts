@@ -3,11 +3,8 @@ export type GamePhase = (typeof GAME_PHASES)[number];
 
 export type GameState = {
   phase: GamePhase;
-  /** Zero-based round being played or marked. */
   currentRound: number;
-  /** Questions revealed so far in the current round. */
   shown: number;
-  /** Rounds marked so far. */
   markedRounds: number;
 };
 
@@ -48,11 +45,6 @@ function finish(state: GameState, isLastRound: boolean): StepResult {
   return { state: { ...state, phase: "final" } };
 }
 
-/**
- * The game's state machine. Only these steps move a game forward, so the host
- * can't skip marking or reveal past the end of a round. roundSizes is the number
- * of questions in each round.
- */
 export function advanceGame(state: GameState, step: HostStep, roundSizes: number[]): StepResult {
   const size = roundSizes[state.currentRound] ?? 0;
   const isLastRound = state.currentRound >= roundSizes.length - 1;
@@ -70,13 +62,8 @@ export function advanceGame(state: GameState, step: HostStep, roundSizes: number
   }
 }
 
-/** Which podium place the venue screen shows during the break: 3, then 2, then 1 (the winner). Null: the break screen. */
 export type RevealStep = 1 | 2 | 3 | null;
 
-/**
- * Checks a podium reveal during the break. Places go from the lowest on the podium up to the
- * winner, one at a time, and only once every flagged mark is settled.
- */
 export function revealError(phase: GamePhase, current: RevealStep, place: number, openDisputes: number): string | null {
   if (phase !== "final") return "Finish the quiz before revealing the winners.";
   if (openDisputes) return "Settle every flagged mark before revealing the winners.";

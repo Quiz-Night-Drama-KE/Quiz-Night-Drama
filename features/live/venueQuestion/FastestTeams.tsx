@@ -1,10 +1,6 @@
 import { TeamAvatar } from "@/components/brand/TeamAvatar";
 import type { VenueFastTeam } from "../venueView/venue";
 
-/**
- * While a question is open: the first four teams to lock in, in order. No times, points or whether
- * they're right, so standings stay a surprise until the round is marked.
- */
 export function FastestTeams({ teams }: Readonly<{ teams: VenueFastTeam[] }>) {
   if (!teams.length) return null;
   return (

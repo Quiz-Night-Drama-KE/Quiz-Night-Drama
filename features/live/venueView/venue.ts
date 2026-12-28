@@ -18,7 +18,6 @@ export * from "./venueTypes";
 export * from "./venueJoin";
 export * from "./venueRows";
 
-/** The break's check-in with its tally, or null when the night has none this break. */
 function checkinTallyFor(game: HostGame) {
   const checkin = gameCheckin(game, game.currentRound);
   return checkin ? checkinTally(checkin, game.checkinCounts ?? []) : null;

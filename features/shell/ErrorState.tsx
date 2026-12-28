@@ -9,15 +9,12 @@ type ErrorStateProps = {
   error: unknown;
   retry: () => void;
   title?: string;
-  /** What's safe and what to do, in the reader's terms, e.g. "Your answers are saved." */
   message: string;
   home?: { href: string; label: string };
 };
 
-/** Shown when a page fails to load: what happened, that their work is safe, and a way to try again. */
 export function ErrorState({ error, retry, title = "Something went wrong", message, home }: Readonly<ErrorStateProps>) {
   useEffect(() => {
-    // Picked up by error monitoring (Sentry) once it's set up; the digest links to the server log.
     console.error("Page error", error);
   }, [error]);
   const digest = typeof error === "object" && error && "digest" in error ? String((error as { digest?: unknown }).digest ?? "") : "";

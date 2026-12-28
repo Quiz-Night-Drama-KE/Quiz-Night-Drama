@@ -29,8 +29,6 @@ export function NightHeader({ plan, venues }: Readonly<NightHeaderProps>) {
   const questionTotal = plan.rounds.reduce((sum, round) => sum + round.questions.length, 0);
 
   return (
-    // Phones: back link and ⋮ share the top row, then the title, then Go live across the width.
-    // Wider: title on the left, ⋮ and Go live together on the right, level with its last line.
     <div className="mb-2 grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1.5 min-[641px]:grid-cols-[1fr_auto_auto] min-[641px]:items-end">
       <Link
         href="/nights"
@@ -50,11 +48,9 @@ export function NightHeader({ plan, venues }: Readonly<NightHeaderProps>) {
             <MapPinIcon aria-hidden className="size-4" />
             {plan.venue}
           </span>
-          {/* With no rounds, the empty state below says so; the chip would only repeat it. */}
           {plan.rounds.length > 0 && <ReadinessChip readiness={readiness} />}
         </p>
       </div>
-      {/* One main action, Go live; editing, duplicating and deleting wait behind the ⋮ menu. */}
       <div className="col-start-2 row-start-1 justify-self-end min-[641px]:row-start-2">
         <DropdownMenu>
           <DropdownMenuTrigger render={<Button ref={menuRef} variant="ghost" size="icon" aria-label="More actions for this night" />}>
@@ -104,7 +100,6 @@ export function NightHeader({ plan, venues }: Readonly<NightHeaderProps>) {
           confirmLabel="Delete quiz night"
           onConfirm={() => deleteNight(plan.id)}
         />
-        {/* Hover (or focus) the disabled button to see what's still needed. */}
         <StartNightButton nightId={plan.id} blocker={readiness.blocker} showReason="tooltip" size="default" questionSeconds={plan.questionSeconds} className="max-[640px]:w-full" />
       </div>
       <Dialog open={isEditing} onOpenChange={setIsEditing}>

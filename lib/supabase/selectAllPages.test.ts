@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { PAGE_SIZE, selectAllPages } from "./selectAllPages";
 
-/** A table of `total` rows that, like Supabase, returns at most PAGE_SIZE a request. */
 const table = (total: number) =>
   vi.fn(async (from: number, to: number) => ({
     data: Array.from({ length: Math.max(0, Math.min(to + 1, total, from + PAGE_SIZE) - from) }, (_, index) => from + index),

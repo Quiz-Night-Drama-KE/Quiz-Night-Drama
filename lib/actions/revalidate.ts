@@ -2,7 +2,6 @@ import "server-only";
 import { randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
 
-/** Refreshes the pages that show a night's plan. */
 export function refresh(nightId: string) {
   revalidatePath(`/nights/${nightId}`);
   revalidatePath("/nights");

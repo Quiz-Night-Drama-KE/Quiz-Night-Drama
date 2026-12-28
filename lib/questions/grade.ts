@@ -1,14 +1,9 @@
 import { normalizeAnswer, parseNumber } from "./normalize";
 import type { MusicQuestion, Question, SubmittedAnswer } from "./types";
 
-/**
- * isCloseMatch is kept for answers marked
- * before marking became strict (typos accepted); new answers never set it.
- */
 export type GradeResult = {
   ok: boolean;
   isCloseMatch?: boolean;
-  /** Questions worth more than 1 (music asking for song and artist): points earned, 1 per right part. */
   points?: number;
 };
 
@@ -17,7 +12,6 @@ export function gradeAnswer(submitted: SubmittedAnswer, question: Question): Gra
     case "button":
       return { ok: typeof submitted === "string" && submitted !== "" && submitted === question.answer };
     case "checkbox": {
-      // All-or-nothing: the chosen set must equal the correct set exactly.
       const chosen = new Set(Array.isArray(submitted) ? submitted : []);
       return {
         ok: chosen.size === question.answers.length && question.answers.every((answer) => chosen.has(answer)),
@@ -41,7 +35,6 @@ export function gradeAnswer(submitted: SubmittedAnswer, question: Question): Gra
   }
 }
 
-/** A music answer is [song, artist] as typed; each part asked earns 1 point. Right only when every part is. */
 function gradeMusic(submitted: SubmittedAnswer, question: MusicQuestion): GradeResult {
   const [song, artist] = Array.isArray(submitted) ? submitted : [submitted, undefined];
   const parts = [
@@ -52,23 +45,17 @@ function gradeMusic(submitted: SubmittedAnswer, question: MusicQuestion): GradeR
   return { ok: points === parts.length, points, isCloseMatch: parts.some((part) => part.ok && part.isCloseMatch) };
 }
 
-/**
- * Strict, as quizzing is: the spelling must match one of the accepted answers. Capitals, spacing,
- * punctuation, accents and a leading "the" are ignored; typos are not ("Nairobbi" is wrong).
- */
 function gradeTypedAnswer(submitted: SubmittedAnswer, accepted: string[]): GradeResult {
   const answer = normalizeAnswer(submitted);
   if (!answer) {
     return { ok: false };
   }
-  // Normalizing drops punctuation, which would turn "-42" into "42", so a leading minus is compared separately.
   const isNegative = (text: unknown) => /^\s*[-\u2212]\s*\d/.test(String(text ?? ""));
   const submittedNegative = isNegative(submitted);
   const matches = accepted.some((target) => normalizeAnswer(target) === answer && isNegative(target) === submittedNegative);
   if (matches) {
     return { ok: true };
   }
-  // A number answer ("3", "47") also accepts the number with words around it: "3 counties", "three".
   const submittedNumber = parseNumber(submitted);
   if (submittedNumber !== null && accepted.some((target) => /^\s*-?[\d,]+(\.\d+)?\s*$/.test(target) && parseNumber(target) === submittedNumber)) {
     return { ok: true };

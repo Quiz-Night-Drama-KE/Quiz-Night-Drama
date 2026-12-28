@@ -5,12 +5,6 @@ import { AuthCrowd } from "./AuthCrowd";
 import { AuthStage } from "./AuthStage";
 import { HomeLink } from "./HomeLink";
 
-/**
- * The frame round every sign-in page, on soft lilac. Phones: the ink logo above the form. Wider screens: a night
- * stage beside the form, with the white logo, three teams that just joined and glowing quiz doodles, ending in a
- * scalloped edge. The form still fits without scrolling.
- * The form sits on a card with a crowd of team avatars peeking over it.
- */
 export function AuthShell({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <div className="relative grid min-h-dvh grid-rows-[auto_1fr] bg-lilac-50 min-[860px]:grid-cols-[44%_1fr] min-[860px]:grid-rows-1">

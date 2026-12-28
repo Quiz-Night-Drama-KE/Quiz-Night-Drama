@@ -10,11 +10,6 @@ import { DialogGuardHost, DialogGuardProvider, useDialogGuard } from "@/componen
 
 const DialogConfirmContext = React.createContext<React.ReactNode>(null)
 
-/**
- * A dialog that asks "Discard unsaved changes?" before an accidental close (Escape or a click outside)
- * while an editor inside it has registered unsaved changes. Cancel and the X are a deliberate choice to
- * throw the changes away, so they close straight away, as does closing from code (e.g. after a save).
- */
 function Dialog({ onOpenChange, actionsRef, ...props }: Readonly<DialogPrimitive.Root.Props>) {
   const guard = useDialogGuard()
   const ownActions = React.useRef<DialogPrimitive.Root.Actions>(null)
@@ -85,7 +80,6 @@ function DialogContent({
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(
-          // A bottom sheet on phones; a centred dialog from 860px.
           "fixed inset-x-0 bottom-0 z-50 grid max-h-[94dvh] w-full gap-4 overflow-y-auto rounded-t-lg bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-ink-900 shadow-overlay duration-200 outline-none data-open:animate-in data-open:slide-in-from-bottom data-closed:animate-out data-closed:slide-out-to-bottom",
           "min-[860px]:inset-auto min-[860px]:top-1/2 min-[860px]:left-1/2 min-[860px]:max-h-[calc(100dvh-2rem)] min-[860px]:w-[min(720px,calc(100vw-1.5rem))] min-[860px]:-translate-x-1/2 min-[860px]:-translate-y-1/2 min-[860px]:rounded-lg min-[860px]:p-6 min-[860px]:data-open:slide-in-from-bottom-0 min-[860px]:data-open:zoom-in-95 min-[860px]:data-closed:slide-out-to-bottom-0 min-[860px]:data-closed:zoom-out-95",
           className

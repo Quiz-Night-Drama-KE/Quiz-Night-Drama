@@ -1,10 +1,6 @@
 import { cn } from "@/lib/utils";
 import { AVATARS } from "./avatarCharacters";
 
-/**
- * The 8 team colours, from the brand palette. Characters are white with dark features, so they read on every colour.
- * Teams get one at random with an avatar (never the same pair twice in a game).
- */
 export const TEAM_COLOURS = [
   { name: "pink", fill: "var(--pink-500)" },
   { name: "mint", fill: "var(--mint-400)" },
@@ -18,20 +14,16 @@ export const TEAM_COLOURS = [
 
 export const AVATAR_COUNT = AVATARS.length;
 
-/** A team colour's fill; out-of-range numbers wrap round. */
 export function teamColourFill(colour = 0): string {
   return TEAM_COLOURS[((colour % TEAM_COLOURS.length) + TEAM_COLOURS.length) % TEAM_COLOURS.length].fill;
 }
 
 type TeamAvatarProps = {
-  /** 0–14; out-of-range numbers wrap round. */
   avatar?: number;
-  /** 0–7; out-of-range numbers wrap round. */
   colour?: number;
   className?: string;
 };
 
-/** A team's avatar: one of 15 characters on one of 8 colours. Decorative: the team name says who it is. */
 export function TeamAvatar({ avatar = 0, colour = 0, className }: Readonly<TeamAvatarProps>) {
   const character = AVATARS[((avatar % AVATAR_COUNT) + AVATAR_COUNT) % AVATAR_COUNT];
   return (

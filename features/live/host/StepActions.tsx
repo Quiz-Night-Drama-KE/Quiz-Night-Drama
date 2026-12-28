@@ -1,9 +1,5 @@
 import { cn } from "@/lib/utils";
 
-/**
- * A step's main action. On phones it stays pinned to the bottom (the tab bar steps aside on the live page), so the host never scrolls past a
- * long list to find it mid-quiz; on laptops it closes the step's card, on the right, after what the host reads first.
- */
 export function StepActions({ children, className }: Readonly<{ children: React.ReactNode; className?: string }>) {
   return (
     <div

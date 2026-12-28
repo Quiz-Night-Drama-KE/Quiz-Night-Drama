@@ -18,7 +18,6 @@ const NightPage = (await import("./nights/[nightId]/page")).default;
 
 const VALID_ID = "7f1c2a4e-3b5d-4c6e-8f90-1a2b3c4d5e6f";
 
-/** Runs the async server component inside a page's Suspense boundary. */
 async function renderInner(page: ReactElement<{ children: ReactElement }>) {
   const inner = page.props.children as ReactElement<Record<string, unknown>> & { type: (props: unknown) => Promise<unknown> };
   return inner.type(inner.props);

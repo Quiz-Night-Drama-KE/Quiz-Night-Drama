@@ -1,9 +1,5 @@
 import { SplashLogo } from "@/components/brand/SplashLogo";
 
-/**
- * The phone while it finds the team's game: the splash logo in the middle of the screen, then a quiet line with
- * three dots that keep bouncing until the game arrives.
- */
 export function PlayerLoading() {
   return (
     <div role="status" className="grid min-h-[72dvh] place-content-center justify-items-center gap-8 text-center">

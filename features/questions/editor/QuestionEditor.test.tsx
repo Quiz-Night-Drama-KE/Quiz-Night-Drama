@@ -37,7 +37,6 @@ const NIGHT = "11111111-1111-4111-8111-111111111111";
 const ROUND = "22222222-2222-4222-8222-222222222222";
 const target: EditorTarget = { nightId: NIGHT, roundId: ROUND, roundNumber: 2, topic: "Geography", plannedCount: 3, questionCount: 1 };
 
-/** Picks a question type from the editor's type dropdown. */
 async function chooseType(name: string, scope: { getByRole: typeof screen.getByRole } = screen) {
   await userEvent.click(scope.getByRole("combobox", { name: "Question type" }));
   await userEvent.click(await screen.findByRole("option", { name }));
@@ -183,7 +182,6 @@ describe("QuestionEditor", () => {
     expect(screen.getByLabelText("Correct answer")).toHaveValue("Nairobi");
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
 
-    // Picking the old type again from the tiles restores it too.
     await chooseType("Range");
     await chooseType("Button");
     expect(screen.getByLabelText("Wrong answer 2")).toHaveValue("Kisumu");
@@ -206,7 +204,6 @@ describe("QuestionEditor", () => {
 
   it("makes no fuss when a question with no answers yet changes type", async () => {
     render(<QuestionEditor target={target} onClose={() => {}} />);
-    // Only the question is written: switching loses nothing, so there's no "Changed from…" note.
     await userEvent.type(await screen.findByLabelText("Question"), "Capital of Kenya?");
     await chooseType("Checkbox");
     expect(screen.queryByText(/Changed from/)).not.toBeInTheDocument();
@@ -314,9 +311,7 @@ describe("QuestionEditor", () => {
     const typePicker = screen.getByRole("combobox", { name: "Question type" });
     expect(typePicker).toHaveTextContent("Button");
     expect(questionBox.compareDocumentPosition(typePicker) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    // No sparkle on each part: one AI button for the whole question.
     expect(screen.queryByRole("button", { name: /^Generate .* with AI$/ })).not.toBeInTheDocument();
-    // Each part keeps its coloured boundary: green for the correct answer, red for wrong ones.
     expect(screen.getByLabelText("Correct answer").closest("section")).toHaveClass("border", "border-mint-400");
     expect(screen.getByLabelText("Wrong answer 1").closest("section")).toHaveClass("border", "border-danger/30");
     const fill = screen.getByRole("button", { name: "Fill the rest with AI" });
@@ -337,7 +332,6 @@ describe("QuestionEditor", () => {
     await waitFor(() =>
       expect(saveQuestion.mock.calls[0]?.[0].question).toEqual({ type: "button", text: "Nairobi is in Kenya?", options: ["True", "False"], answer: "True" }),
     );
-    // The next question starts as true or false again.
     expect(screen.getByRole("combobox", { name: "Question type" })).toHaveTextContent("True or false");
   });
 
@@ -390,7 +384,6 @@ describe("QuestionEditor", () => {
   });
 
   describe("music questions", () => {
-    // The in-app clip is optional, folded away under the answers.
     const openClip = () => userEvent.click(screen.getByRole("button", { name: "Play a clip from the app instead (optional)" }));
 
     it("saves without a link, for the host to play from YouTube themselves", async () => {
@@ -410,7 +403,6 @@ describe("QuestionEditor", () => {
     it("fills the song from the pasted link, reads its start time, and saves the clip", async () => {
       render(<QuestionEditor target={target} onClose={() => {}} />);
       await chooseType("Music");
-      // Music gets no AI help, as the host asked.
       expect(screen.queryByRole("button", { name: /Autofill/ })).not.toBeInTheDocument();
       await openClip();
       await userEvent.click(screen.getByLabelText("YouTube clip"));
@@ -419,7 +411,6 @@ describe("QuestionEditor", () => {
       expect(await screen.findByText("Found “Gidi Gidi Maji Maji – Unbwogable (Official Video)”. It can play on the night. Check the song and artist below.")).toBeInTheDocument();
       expect(screen.getByLabelText("Song title")).toHaveValue("Unbwogable");
       expect(screen.getByLabelText("Starts at")).toHaveValue("1:23");
-      // The snippet plays right here, so there's no need to open YouTube.
       expect(screen.getByRole("button", { name: "Preview the snippet" })).toBeInTheDocument();
 
       await userEvent.click(screen.getByRole("button", { name: "Save and next question" }));

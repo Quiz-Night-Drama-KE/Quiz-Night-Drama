@@ -2,7 +2,6 @@ import { fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CustomCursor } from "./CustomCursor";
 
-/** Answers matchMedia for a device: whether its main pointer is fine, and whether it has a touch screen. */
 function stubDevice({ fine, touch }: { fine: boolean; touch: boolean }) {
   vi.stubGlobal("matchMedia", (query: string) => ({
     matches: query.includes("any-pointer: coarse") ? touch : fine,

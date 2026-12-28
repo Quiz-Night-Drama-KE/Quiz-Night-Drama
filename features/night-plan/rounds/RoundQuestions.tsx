@@ -14,12 +14,10 @@ type RoundQuestionsProps = {
   nightId: string;
   round: PlannedRound;
   onEdit: (item: PlannedQuestion) => void;
-  /** Whether this round's list is the one open: the night plan opens one round's questions at a time. */
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
 };
 
-/** A round's questions, collapsed until the host opens them, in the order they'll be asked. */
 export function RoundQuestions({
   nightId,
   round,

@@ -14,7 +14,6 @@ export const metadata: Metadata = publicPageMetadata(
   "/login",
 );
 
-/** Fully static: the only URL-dependent part (the ?error= notice) reads the URL in the browser. */
 export default function LoginPage() {
   return (
     <>

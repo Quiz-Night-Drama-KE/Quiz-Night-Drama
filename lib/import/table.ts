@@ -11,10 +11,8 @@ export const IMPORT_FIELDS = [
 
 export type ImportField = (typeof IMPORT_FIELDS)[number]["key"];
 
-/** Which column holds each field; null when the file doesn't have it. */
 export type ColumnMap = Record<ImportField, number | null>;
 
-/** Guesses columns from their headers, e.g. "Correct answer" → answer, "Choices" → options. */
 export function guessColumnMap(headers: string[]): ColumnMap {
   const normalized = headers.map(normalizeText);
   const find = (test: (header: string, index: number) => boolean) => {
@@ -32,7 +30,6 @@ export function guessColumnMap(headers: string[]): ColumnMap {
   };
 }
 
-/** Finds the header row among the first 10, so titles above the table don't confuse the import. */
 export function findHeaderRow(rows: string[][]): number {
   for (let index = 0; index < Math.min(rows.length, 10); index++) {
     const map = guessColumnMap(rows[index]);
@@ -41,7 +38,6 @@ export function findHeaderRow(rows: string[][]): number {
   return 0;
 }
 
-/** Splits "Moi | Daniel Moi" or "Moi; Daniel Moi" into separate answers. */
 export function splitList(value: string): string[] {
   return value
     .split(/[|;]/)

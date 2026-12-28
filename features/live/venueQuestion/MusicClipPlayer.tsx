@@ -7,11 +7,6 @@ import { clipEmbedUrl, formatClipTime } from "@/lib/questions/music";
 
 type MusicClipPlayerProps = { videoId: string; start: number; duration: number };
 
-/**
- * The clip, on the host's device only: play it through the venue speakers. YouTube stops it at
- * the end time itself. Each Play reloads the embed with autoplay, which the click allows with sound.
- * The venue screen and the phones never get the video, since it usually names the artist.
- */
 export function MusicClipPlayer(clip: Readonly<MusicClipPlayerProps>) {
   const [plays, setPlays] = useState(0);
   return (
@@ -25,7 +20,6 @@ export function MusicClipPlayer(clip: Readonly<MusicClipPlayerProps>) {
           {plays ? "Replay clip" : "Play clip"}
         </Button>
       </div>
-      {/* Remounting on each play restarts the clip from its start. */}
       <iframe
         key={plays}
         title="Music clip"

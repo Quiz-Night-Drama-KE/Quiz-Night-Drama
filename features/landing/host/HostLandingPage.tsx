@@ -1,4 +1,3 @@
-/** Kept unrouted on purpose: the hosts and venues landing page for when the app is sold. `/` is the player join page for now. */
 import Link from "next/link";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { SiteFooter } from "@/features/shell/SiteFooter";
@@ -11,7 +10,6 @@ import { HostSteps } from "./HostSteps";
 const navLinkClass =
   "inline-flex min-h-11 items-center rounded-sm px-2 font-bold text-ink-900 underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-indigo-700";
 
-/** The hosts-and-venues landing page, kept for when the app is sold to other hosts. Not routed yet: / shows the player page. */
 export function HostLandingPage() {
   return (
     <div className="flex min-h-dvh flex-col bg-white text-ink-900">

@@ -35,7 +35,6 @@ export async function updateEmail(previous: FormState, formData: FormData): Prom
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };
-  // Read the email fresh: the session's copy keeps the old address until it refreshes after a change.
   const { data } = await host.supabase.auth.getUser();
   const currentEmail = data.user?.email ?? host.email;
   if (parsed.data.toLowerCase() === currentEmail?.toLowerCase()) return { error: "That’s already your email address." };
@@ -44,7 +43,7 @@ export async function updateEmail(previous: FormState, formData: FormData): Prom
   if (error) {
     return { error: error.status === 429 ? "Too many emails were sent recently. Wait a few minutes, then try again." : "Your email couldn’t be changed. Try a different address." };
   }
-  // With "Secure email change" on, both addresses get a link and both must be clicked.
+  // fact: With Supabase's "Secure email change" on, both addresses get a link and both must be clicked.
   return saved(previous, `Confirm the change from both your current email and ${parsed.data}. Until then, keep signing in with your current email.`);
 }
 
@@ -64,7 +63,6 @@ export async function updatePassword(previous: FormState, formData: FormData): P
   if (!hasPassword(account.user)) return setFirstPassword(host, account.user!.id, parsed.data, previous);
   const current = String(formData.get("current_password") ?? "");
   if (!current) return { error: "Enter your current password." };
-  // Confirm it's really you before changing the password, as banks and most apps do.
   const { error: wrongCurrent } = await host.supabase.auth.signInWithPassword({ email: host.email, password: current, options: { captchaToken: captchaToken(formData) } });
   if (wrongCurrent?.code === CAPTCHA_FAILED) return { error: CAPTCHA_MESSAGE };
   if (wrongCurrent) {
@@ -78,10 +76,6 @@ export async function updatePassword(previous: FormState, formData: FormData): P
   return saved(previous, "Password changed.");
 }
 
-/**
- * Someone who signed in with Google sets their first password. Being signed in is the proof (there's no current
- * password to check); the server then records that the account has one, so later changes ask for it.
- */
 async function setFirstPassword(host: NonNullable<Awaited<ReturnType<typeof getHost>>>, userId: string, password: string, previous: FormState): Promise<FormState> {
   const { error } = await host.supabase.auth.updateUser({ password });
   if (error) return { error: PASSWORD_ERRORS[error.code ?? ""] ?? "Your password couldn’t be set. Try again." };
@@ -96,22 +90,16 @@ export async function updateOrganizationName(previous: FormState, formData: Form
   if (!parsed.success) return { errors: { name: parsed.error.issues[0].message } };
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };
-  // RLS also allows this only for owners and admins.
   const { data, error } = await host.supabase.from("organizations").update({ name: parsed.data }).eq("id", host.orgId).select("id");
   if (error || !data?.length) return { error: "The name couldn’t be saved. Try again." };
   revalidatePath("/", "layout");
   return saved(previous, "Organization name saved.");
 }
 
-/**
- * The owner deletes the organization and everything in it. Members whose only organization
- * it was (the owner included) have their accounts deleted; the owner is then signed out.
- */
 export async function deleteOrganization(confirmName: string): Promise<{ error?: string }> {
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };
   if (host.role !== "owner") return { error: "Only the owner can delete the organization." };
-  // Check the typed name before removing anything (the database checks it again).
   const { data: organization } = await host.supabase.from("organizations").select("name").eq("id", host.orgId).maybeSingle();
   if (!organization || confirmName.trim().toLowerCase() !== organization.name.trim().toLowerCase()) {
     return { error: "The name you typed doesn’t match the organization." };

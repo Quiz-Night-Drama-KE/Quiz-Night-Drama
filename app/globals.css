@@ -173,10 +173,8 @@
   }
   html {
     @apply font-sans;
-    /* Behind overscroll and Safari's floating toolbar: a soft grey. The body paints the page white. */
     background-color: var(--secondary);
   }
-  /* Pages with the ink footer: the same ink behind it, so no pale strip shows under it. */
   html:has([data-site-footer]) {
     background-color: var(--ink-900);
   }

@@ -34,7 +34,6 @@ describe("LiveNightView", () => {
     expect(screen.getByText(/locked until the game ends/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open host controls" })).toHaveAttribute("href", "/live/game");
     expect(screen.getByRole("region", { name: "Round 1: Geography" })).toHaveTextContent("Capital of Kenya?");
-    // Nothing to edit: no buttons at all besides the links.
     expect(screen.queryAllByRole("button")).toHaveLength(0);
   });
 });

@@ -14,7 +14,6 @@ import { formatDay } from "@/lib/nights/dates";
 
 type QuizDetailsProps = { review: Review; setReview: SetReview; questionCount: number };
 
-/** The quiz being created: its title, date, sheet and (for tables) column matches. */
 export function QuizDetails({ review, setReview, questionCount }: Readonly<QuizDetailsProps>) {
   const ids = useId();
   const sheet = readSheet(review.sheets[review.sheetIndex]);
@@ -23,7 +22,6 @@ export function QuizDetails({ review, setReview, questionCount }: Readonly<QuizD
   const [pendingSheet, setPendingSheet] = useState<number | null>(null);
   const workCount = reviewWorkCount(review);
   const switchSheet = (index: number) => setReview((current) => startReview(current.fileName, current.sheets, index, current.library));
-  /** Another sheet starts the review over, so ask first when there are decisions or edits to lose. */
   const chooseSheet = (index: number) => {
     if (index === review.sheetIndex) return;
     if (workCount) return setPendingSheet(index);

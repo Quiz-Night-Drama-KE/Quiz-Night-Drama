@@ -39,19 +39,16 @@ export function emptyDraft(type: QuestionType = "button"): QuestionDraft {
   };
 }
 
-/** A new draft of a kind: "true or false" is a button question set to True/False. */
 export function draftForKind(kind: QuestionKind): QuestionDraft {
   return withKind(emptyDraft(typeOfKind(kind)), kind);
 }
 
-/** The draft turned into another kind of the same type (button and true or false). */
 export function withKind(draft: QuestionDraft, kind: QuestionKind): QuestionDraft {
   if (kind === "truefalse") return { ...draft, trueFalse: true };
   if (kind === "button") return { ...draft, trueFalse: false };
   return draft;
 }
 
-/** Opens an existing question in the editor. */
 export function draftFromQuestion(question: Question): QuestionDraft {
   const draft = { ...emptyDraft(question.type), text: question.text };
   switch (question.type) {
@@ -88,10 +85,6 @@ export function draftFromQuestion(question: Question): QuestionDraft {
   }
 }
 
-/**
- * Turns the draft into a question, or explains what's missing.
- * Button options keep the correct answer first; the server shuffles them when saving.
- */
 export function questionFromDraft(draft: QuestionDraft): { question: Question } | { problem: string } {
   const text = draft.text.trim();
   const buttonProblem = findButtonDraftProblem(draft, text);

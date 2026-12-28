@@ -10,23 +10,15 @@ import type { Night } from "../queries";
 
 type NightGridProps = {
   nights: Night[];
-  /** On Plan: drafts get Go live. */
   liveGameTitle?: string | null;
-  /** The page whose Cards / List choice this follows, e.g. "plan" or "library". */
   viewKey: string;
-  /** Show the switch here; other lists on the same page follow it without their own. */
   showViewToggle?: boolean;
-  /** The list's heading, shown with its count on the left of the switch, e.g. "Drafts (3)". */
   heading?: string;
-  /** Tick boxes on past nights, for export. */
   selection?: NightSelection;
-  /** The list's header bar (select all and bulk actions), inside the list's border like the Questions list's. */
   header?: React.ReactNode;
-  /** The list is already one page from the server: show it whole and leave the pager to the page. */
   isPagedOnServer?: boolean;
 };
 
-/** Quiz nights as cards or a compact list, 10 at a time. */
 export function NightGrid({
   nights,
   liveGameTitle,

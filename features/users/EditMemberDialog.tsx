@@ -10,7 +10,6 @@ import { updateMemberName } from "./actions";
 
 type EditMemberDialogProps = { userId: string; email: string; name: string; open: boolean; onOpenChange: (open: boolean) => void };
 
-/** The owner edits a member's name. Their email is shown but only they can change it. */
 export function EditMemberDialog({ userId, email, name, open: isOpen, onOpenChange: setIsOpen }: Readonly<EditMemberDialogProps>) {
   const [value, setValue] = useState(name);
   const [fieldError, setFieldError] = useState("");

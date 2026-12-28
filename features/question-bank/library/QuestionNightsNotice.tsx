@@ -8,7 +8,6 @@ import { formatShortDate } from "@/lib/nights/title";
 import { type QuestionNight, questionNights } from "../libraryData/questionNights";
 import { plural } from "@/lib/format/plural";
 
-/** Nights listed by name before the rest are counted. */
 const SHOWN = 6;
 
 const STATUS: Record<string, { label: string; variant: "success" | "warning" | "outline" }> = {
@@ -23,12 +22,10 @@ function statusOf(night: QuestionNight) {
   return STATUS[night.imported ? "imported" : night.status];
 }
 
-/** Whether these nights stop a delete: one is live, or played (or imported) and needs its questions. */
 export function isDeleteBlocked(nights: QuestionNight[] | null | undefined): boolean {
   return !!nights?.some((night) => night.status === "played" || night.status === "live");
 }
 
-/** What a delete would do, in words, given the nights the questions are in. */
 export function nightsWarning(nights: QuestionNight[], isBulk: boolean): { title: string; body: string; isBlocked: boolean } {
   const live = nights.some((night) => night.status === "live");
   if (live) return { title: "In the night that’s live", body: `Delete ${isBulk ? "them" : "it"} once that night ends.`, isBlocked: true };
@@ -47,10 +44,6 @@ export function nightsWarning(nights: QuestionNight[], isBulk: boolean): { title
   };
 }
 
-/**
- * The nights that use the questions (or copies of them), looked up while `isActive`. Undefined while
- * checking, null when the lookup failed.
- */
 export function useQuestionNights(questionIds: string[], isActive: boolean): QuestionNight[] | null | undefined {
   const [found, setFound] = useState<{ key: string; nights: QuestionNight[] | null } | null>(null);
   const key = questionIds.join(",");
@@ -70,10 +63,6 @@ export function useQuestionNights(questionIds: string[], isActive: boolean): Que
   return found?.key === key ? found.nights : undefined;
 }
 
-/**
- * Shown in the delete confirmation: the nights that use the questions, each with its status and a
- * link. Played nights block the delete; planned ones only need confirming. Nothing when they're unused.
- */
 export function QuestionNightsNotice({ nights, count }: Readonly<{ nights: QuestionNight[] | null | undefined; count: number }>) {
   const them = count === 1 ? "it" : "them";
   if (nights === undefined) return <p className="text-sm text-ink-600">Checking which nights use {them}…</p>;

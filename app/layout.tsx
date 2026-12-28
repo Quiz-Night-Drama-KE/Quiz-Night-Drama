@@ -18,7 +18,6 @@ const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
 });
 
-// The client logo's lettering: "Quiz" semibold, "Night" extra light, "DRAMA" medium.
 const montserrat = Montserrat({
   variable: "--font-montserrat",
   weight: ["200", "500", "600"],
@@ -39,7 +38,6 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#1f20aa", viewportFit: "cover" };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  // Every page renders per request, so its scripts carry that request's CSP nonce.
   await connection();
   return (
     <html
@@ -49,7 +47,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-dvh flex flex-col">
         <script
           type="application/ld+json"
-          // JSON-LD is data, not code: built from constants, with "<" escaped so it can't close the tag.
           dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd()).replace(/</g, "\\u003c") }}
         />
         {children}

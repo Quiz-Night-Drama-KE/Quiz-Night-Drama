@@ -1,7 +1,3 @@
-/**
- * The broad categories AI sorts every question into. Few and wide on purpose, so near-duplicates
- * ("Kenyan History" vs "Kenyan Politics") can't creep in. Rounds can still have any name.
- */
 export const QUESTION_CATEGORIES = [
   "History & Politics",
   "Geography",
@@ -15,7 +11,6 @@ export const QUESTION_CATEGORIES = [
 
 export type QuestionCategory = (typeof QUESTION_CATEGORIES)[number];
 
-/** Words in a round's name that place it in a category, checked in this order. */
 const CATEGORY_WORDS: [QuestionCategory, RegExp][] = [
   ["Sports", /sport|football|soccer|athlet|rugby|cricket|olympic|marathon|boxing|tennis|f1|formula/i],
   ["Entertainment", /music|song|film|movie|cinema|tv|television|celeb|pop culture|showbiz|entertain|gossip|nollywood|bongo|art|book|literature|theatre/i],
@@ -27,7 +22,6 @@ const CATEGORY_WORDS: [QuestionCategory, RegExp][] = [
   ["Business", /business|brand|compan|money|econom|finance|advert|market/i],
 ];
 
-/** The category a topic or round name belongs to, or null when it doesn't suggest one (e.g. "General Knowledge"). */
 export function categoryFor(topic: string): QuestionCategory | null {
   const name = topic.trim();
   const exact = QUESTION_CATEGORIES.find((category) => category.toLowerCase() === name.toLowerCase());

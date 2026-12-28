@@ -6,7 +6,6 @@ import { ConfirmDialog } from "@/components/ui/dialogs/confirm-dialog";
 import { FormMessage } from "@/features/auth/form/FormMessage";
 import { respondToInvitation } from "./actions";
 
-/** Accept (joins and switches to the organization) or Decline. */
 export function InvitationActions({ invitationId, organizationName }: Readonly<{ invitationId: string; organizationName: string }>) {
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();

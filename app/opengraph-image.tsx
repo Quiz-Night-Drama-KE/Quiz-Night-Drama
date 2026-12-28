@@ -10,11 +10,9 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 const INDIGO = "#1f20aa";
-/** butter-100: a soft, warm page so the pink wordmark and its ink outline carry the colour. */
 const BACKGROUND = "#fff2c2";
 const INK = "#1c1a2b";
 const PINK = "#ff7ef6";
-/** Five of the real team colours and characters, as teams see them on the venue screen. */
 const TEAMS = [
   { avatar: 0, fill: PINK },
   { avatar: 1, fill: "#6fd3a6" },
@@ -23,12 +21,11 @@ const TEAMS = [
   { avatar: 4, fill: "#a80080" },
 ];
 
-/** The brand fonts as TTF (ImageResponse can't read woff2), kept in the repo so building the image needs no network. */
+// fact: ImageResponse can't read woff2, so these are TTF.
 function brandFont(file: string): Promise<Buffer> {
   return readFile(join(process.cwd(), "lib/og", file));
 }
 
-/** Expands the avatar's helper components into plain SVG elements, the only kind ImageResponse draws inside <svg>. */
 function plainSvg(node: ReactNode): ReactNode {
   return Children.map(node, (child) => {
     if (!isValidElement(child)) {
@@ -45,7 +42,6 @@ function plainSvg(node: ReactNode): ReactNode {
 const TAGLINE = "Run quiz nights from one app.";
 const SUBLINE = "Teams join with a PIN and answer on their phones.";
 
-/** The share preview for links on WhatsApp, LinkedIn and Slack: the wordmark as the app draws it, and real team avatars. */
 export default async function OpenGraphImage() {
   const [bagel, atkinson] = await Promise.all([
     brandFont("BagelFatOne-Regular.ttf"),

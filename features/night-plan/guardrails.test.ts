@@ -22,7 +22,6 @@ const PAST = "00000000-0000-4000-8000-000000000005";
 const IN_ROUND_1 = "00000000-0000-4000-8000-000000000006";
 const CAPITAL = "What is the capital of Kenya?";
 
-/** A night whose round 1 ("Art") already asks the capital of Kenya; round 2 is empty. */
 function signIn(extra: Parameters<typeof fakeSupabase>[0] = () => undefined) {
   const fake = fakeSupabase((query) => {
     const answer = extra(query);

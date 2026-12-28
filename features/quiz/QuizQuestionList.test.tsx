@@ -14,11 +14,9 @@ describe("QuizQuestionList", () => {
     render(<QuizQuestionList questions={questions} />);
     expect(screen.queryByRole("button", { expanded: false })).not.toBeInTheDocument();
     const list = screen.getByRole("list", { name: "Questions" });
-    // The questions themselves, not the numbered items inside an order answer.
     const items = within(list).getAllByRole("listitem").filter((item) => item.parentElement === list);
     expect(items[0]).toHaveTextContent("Question 11: Capital of Kenya?");
     expect(items[0]).toHaveTextContent("Answer: Mombasa");
-    // An order shows as a numbered list, not "Kenyatta → Moi".
     expect(items[1]).toHaveTextContent("Answer: 1Kenyatta2Moi");
     expect(items[2]).toHaveTextContent("This question couldn’t be read.");
   });

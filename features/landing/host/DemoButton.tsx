@@ -4,7 +4,6 @@ import { buttonVariants } from "@/components/ui/button";
 import { whatsAppDemoUrl } from "@/lib/site/contact";
 import { cn } from "@/lib/utils";
 
-/** Book a demo: opens WhatsApp in a new tab with the request already typed. */
 export function DemoButton({
   id,
   className,

@@ -13,7 +13,6 @@ import { getHost } from "@/lib/auth/host";
 import { selectAllPages } from "@/lib/supabase/selectAllPages";
 import type { ImportInput } from "./importTypes";
 
-/** Question texts already in the host's library, for spotting duplicates. RLS limits them to the host's own. */
 export async function listLibraryQuestionTexts(): Promise<string[]> {
   const host = await getHost();
   if (!host) return [];
@@ -65,7 +64,6 @@ export async function importQuiz(
   if (!host)
     return { error: "You’ve been signed out. Log in again to import." };
 
-  // The quiz and its questions are created in one transaction by the database function.
   const { error } = await host.supabase.rpc("import_quiz", {
     quiz_org_id: host.orgId,
     quiz_title: parsed.data.title,
@@ -77,9 +75,6 @@ export async function importQuiz(
     })),
   });
   if (error) return { error: "The quiz couldn’t be imported. Try again." };
-  // Sort the new questions into topics after responding, so the question bank can find them.
-  // The same request flags out-of-date ones; then one backfill batch checks older questions.
-  // Sorts this import and any older leftovers into topics, then checks them for out-of-date answers.
   after(() => catchUpQuestions(host));
 
   revalidatePath("/nights");

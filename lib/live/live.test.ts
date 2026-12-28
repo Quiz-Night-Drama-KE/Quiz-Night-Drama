@@ -87,7 +87,6 @@ describe("scoring", () => {
     const marks = [
       { teamId: "a", questionId: "q1", mark: right, answerMs: 9000 },
       { teamId: "b", questionId: "q1", mark: right, answerMs: 4000 },
-      // A fast wrong answer adds no time: guessing quickly never helps.
       { teamId: "b", questionId: "q2", mark: wrong, answerMs: 500 },
       { teamId: "a", questionId: "q2", mark: wrong, answerMs: 20000 },
     ];
@@ -172,7 +171,6 @@ describe("revealError", () => {
     expect(revealError("final", null, 3, 1)).toBe("Settle every flagged mark before revealing the winners.");
     expect(revealError("final", null, 4, 0)).toBe("That place isn’t on the podium.");
     expect(revealError("final", null, 3, 0)).toBeNull();
-    // With only two places on the podium, the reveal starts at the 1st runner-up.
     expect(revealError("final", null, 2, 0)).toBeNull();
     expect(revealError("final", 3, 2, 0)).toBeNull();
     expect(revealError("final", 3, 1, 0)).toBe("Reveal the places in order, ending with the winner.");

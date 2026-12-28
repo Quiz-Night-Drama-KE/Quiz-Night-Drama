@@ -14,7 +14,6 @@ function Stat({ label, value }: Readonly<{ label: string; value: string }>) {
   );
 }
 
-/** A past quiz's title, date and venue, with its results summary. */
 export function PastQuizHeader({ quiz }: Readonly<{ quiz: PastQuiz }>) {
   const { summary } = quiz;
   const measured = summary.difficulty.easy + summary.difficulty.medium + summary.difficulty.hard;

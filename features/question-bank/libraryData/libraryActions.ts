@@ -19,7 +19,6 @@ const updateInput = z.object({
   questionId: id,
   question: questionSchema,
   topic: z.string().trim().max(80),
-  /** The host has seen the out-of-date flag and is fixing it by editing. */
   resolvesFlag: z.boolean().optional(),
 });
 
@@ -30,7 +29,6 @@ export type UpdateLibraryQuestionInput = {
   resolvesFlag?: boolean;
 };
 
-/** Saves an edited past question, which may have changed type: its text, answer or options, and topic. */
 export async function updateLibraryQuestion(input: UpdateLibraryQuestionInput): Promise<ActionResult> {
   const parsed = updateInput.safeParse(input);
   if (!parsed.success) return { error: "Something in this question isn’t valid. Check each part and try again." };
@@ -40,7 +38,6 @@ export async function updateLibraryQuestion(input: UpdateLibraryQuestionInput): 
   const host = await getHost();
   if (!host) return { error: SIGNED_OUT };
 
-  // The editor lists the correct option first; shuffle so it isn't always option A.
   if (question.type === "button") question = { ...question, options: shuffled(question.options) };
   const { data, error } = await host.supabase
     .from("questions")
@@ -58,7 +55,6 @@ export async function updateLibraryQuestion(input: UpdateLibraryQuestionInput): 
   return {};
 }
 
-/** "Keep": the host checked a possibly out-of-date question and it's still right, so the flag is cleared. */
 export async function keepLibraryQuestion(questionId: string): Promise<ActionResult> {
   const parsed = id.safeParse(questionId);
   if (!parsed.success) return { error: NOT_FOUND };
@@ -76,7 +72,6 @@ export async function keepLibraryQuestion(questionId: string): Promise<ActionRes
   return {};
 }
 
-/** "Mark as up to date" for several questions at once: each was checked and is still right. */
 export async function keepLibraryQuestions(questionIds: string[]): Promise<ActionResult> {
   const parsed = bulkIds.safeParse(questionIds);
   if (!parsed.success) return { error: NOT_FOUND };
@@ -96,7 +91,6 @@ export async function keepLibraryQuestions(questionIds: string[]): Promise<Actio
   return {};
 }
 
-/** "Select all": every question matching the Questions page's filters, across all its pages. */
 export async function selectAllLibraryQuestions(filters: BankFilters): Promise<{ ids?: string[]; error?: string }> {
   const parsed = bankFiltersSchema.safeParse(filters);
   if (!parsed.success) return { error: "Those filters couldn’t be read. Reload the page and try again." };
@@ -109,12 +103,10 @@ export async function selectAllLibraryQuestions(filters: BankFilters): Promise<{
   }
 }
 
-/** Restores an archived question, so it is offered when picking questions for new nights again. */
 export async function restoreLibraryQuestion(questionId: string): Promise<ActionResult> {
   return setArchived([questionId], null, false);
 }
 
-/** Restores several archived questions at once. */
 export async function restoreLibraryQuestions(questionIds: string[]): Promise<ActionResult> {
   return setArchived(questionIds, null, true);
 }

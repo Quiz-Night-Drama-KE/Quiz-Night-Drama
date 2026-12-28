@@ -14,7 +14,6 @@ async function openDialog() {
   return screen.findByRole("dialog", { name: "New quiz night" });
 }
 
-/** Types a venue into the combobox and confirms it, as a host would. */
 async function chooseVenue(name: string) {
   const input = screen.getByRole("combobox", { name: /Venue/ });
   await userEvent.clear(input);
@@ -22,7 +21,6 @@ async function chooseVenue(name: string) {
   await userEvent.click(await screen.findByRole("option", { name: `Add new venue “${name}”` }));
 }
 
-/** Picks the 28th of the month the calendar opens on. */
 async function pickThe28th(): Promise<string> {
   await userEvent.click(screen.getByRole("button", { name: /Date/ }));
   const calendar = await screen.findByRole("grid");
@@ -95,7 +93,6 @@ describe("NewNightDialog", () => {
     expect(screen.getByRole("dialog", { name: "New quiz night" })).toBeInTheDocument();
     expect(screen.getByLabelText(/Title/)).toHaveDisplayValue(/ extra$/);
 
-    // Cancel is a deliberate choice: it discards without asking.
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();

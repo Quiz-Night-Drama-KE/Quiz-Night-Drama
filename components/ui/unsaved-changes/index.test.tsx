@@ -9,7 +9,6 @@ import { interceptedHref, UnsavedChangesProvider, useFormDirty, useGuardedRouter
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: vi.fn() }), usePathname: () => "/plan" }));
 
-/** A name field whose saves bump the reset key, so what's saved becomes the new baseline. */
 function NameEditor() {
   const [name, setName] = useState("Quiz");
   const [savedCount, setSavedCount] = useState(0);
@@ -33,8 +32,6 @@ function Page({ children = <NameEditor /> }: Readonly<{ children?: React.ReactNo
   return (
     <UnsavedChangesProvider>
       {children}
-      {/* A plain anchor: the guard handles next/link and <a> the same way, before either's click handler. */}
-      { }
       <a
         href="/past-quizzes"
         onClick={(event) => {
@@ -51,7 +48,7 @@ function Page({ children = <NameEditor /> }: Readonly<{ children?: React.ReactNo
 const nameField = () => screen.getByLabelText("Name");
 
 beforeEach(() => {
-  // jsdom would really traverse history (asynchronously) when a saved editor steps off its extra entry.
+  // fact: jsdom traverses history asynchronously.
   vi.spyOn(window.history, "back").mockImplementation(() => {});
   push.mockReset();
   followed.mockReset();
@@ -143,7 +140,6 @@ describe("UnsavedChangesProvider", () => {
     expect(screen.getByText("clean")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("link", { name: "Past quizzes" }));
     expect(followed).toHaveBeenCalledOnce();
-    // Changing it again after the save is unsaved again.
     await userEvent.type(nameField(), "?");
     expect(screen.getByText("dirty")).toBeInTheDocument();
   });
@@ -170,7 +166,6 @@ describe("UnsavedChangesProvider", () => {
     expect(window.history.length).toBe(before + 1);
     expect(window.history.state).toMatchObject({ __unsavedChangesSentinel: true });
 
-    // Back lands on this page's original entry.
     act(() => window.dispatchEvent(new PopStateEvent("popstate", { state: null })));
     await userEvent.click(await screen.findByRole("button", { name: "Discard and leave" }));
     await waitFor(() => expect(back).toHaveBeenCalledWith(-2));
@@ -323,7 +318,6 @@ describe("useFormDirty", () => {
     await screen.findByText("dirty");
     await userEvent.click(screen.getByRole("button", { name: "Toggle colour" }));
     await screen.findByText("clean");
-    // Ignored fields (e.g. a captcha token) never count.
     await userEvent.click(screen.getByRole("button", { name: "New token" }));
     await new Promise((resolve) => setTimeout(resolve, 10));
     expect(screen.getByText("clean")).toBeInTheDocument();

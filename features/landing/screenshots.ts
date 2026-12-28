@@ -1,7 +1,3 @@
-/**
- * The landing page's product screenshots, captured from a test game with sample teams.
- * `src` stays null until the capture exists in public/landing/; the frame then shows its caption only.
- */
 export type Screenshot = { src: string | null; alt: string; width: number; height: number };
 
 export const SCREENSHOTS = {

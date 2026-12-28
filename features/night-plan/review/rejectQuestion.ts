@@ -10,10 +10,6 @@ import { describeAnswer, fromQuestionColumns } from "@/lib/questions/storage";
 import { type ActionResult, id, SIGNED_OUT } from "@/lib/actions/common";
 import { refresh } from "@/lib/actions/revalidate";
 
-/**
- * Rejects a question waiting for review, keeping the host's reasons so AI can
- * avoid the same problems next time, then removes the question.
- */
 export async function rejectQuestion(
   nightId: string,
   questionId: string,
@@ -65,7 +61,6 @@ export async function rejectQuestion(
     });
     if (error) return { error: "Your feedback couldn’t be saved. Try again." };
   }
-  // A rejected draft never joins the library, so it is deleted outright.
   const { error } = await host.supabase
     .from("questions")
     .delete()
@@ -76,10 +71,6 @@ export async function rejectQuestion(
   return {};
 }
 
-/**
- * Takes a question out of its night. An approved original is in the question library, so it is
- * only detached from the night and stays there; pending questions and copies are deleted.
- */
 export async function deleteQuestion(
   nightId: string,
   questionId: string,

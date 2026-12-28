@@ -206,7 +206,6 @@ describe.each([
   });
 });
 
-/** A question lookup, its uses count and the delete itself. */
 describe("keepLibraryQuestions", () => {
   it("validates the ids and the session", async () => {
     expect((await keepLibraryQuestions([])).error).toMatch(/couldn’t be found/);

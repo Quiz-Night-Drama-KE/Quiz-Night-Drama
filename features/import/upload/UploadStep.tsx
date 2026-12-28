@@ -21,7 +21,6 @@ function UploadPrompt({ upload }: Readonly<{ upload: Upload }>) {
   if (upload.state === "reading") return `Reading ${upload.fileName}…`;
   return (
     <>
-      {/* Phones can't drag files, so touch screens just get "Choose a file". */}
       <span className="pointer-coarse:hidden">{upload.state === "error" ? "Drop another file, or " : "Drag your file here, or "}</span>
       <u className="text-indigo-700 decoration-2 underline-offset-3">
         <span className="pointer-coarse:hidden">browse</span>
@@ -31,7 +30,6 @@ function UploadPrompt({ upload }: Readonly<{ upload: Upload }>) {
   );
 }
 
-/** Step 1: pick or drop a spreadsheet. */
 export function UploadStep({ upload, onFile }: Readonly<{ upload: Upload; onFile: (file: File) => void }>) {
   const [isDragging, setIsDragging] = useState(false);
   const isReading = upload.state === "reading";

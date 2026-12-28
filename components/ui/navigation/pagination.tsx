@@ -8,10 +8,8 @@ import { cn } from "@/lib/utils"
 
 export const PAGE_SIZE = 10
 
-/** One page of a list at a time. Goes back to the first page when the list itself changes (a new search or filter). */
 function usePagination<Item>(items: Item[], pageSize = PAGE_SIZE) {
   const [state, setState] = React.useState({ page: 1, items })
-  // A different list (e.g. new search results) starts again at page 1.
   const page = state.items === items ? state.page : 1
   const pageCount = Math.max(1, Math.ceil(items.length / pageSize))
   const current = Math.min(page, pageCount)
@@ -33,17 +31,14 @@ type PaginationProps = {
   first: number
   last: number
   total: number
-  /** What the list holds, for screen readers, e.g. "quiz nights". */
   label: string
 } & (
   | { onPageChange: (page: number) => void; hrefs?: never }
-  /** Pages paged on the server: real links, so each page has an address and Back works. Null at either end. */
   | { hrefs: { previous: string | null; next: string | null }; onPageChange?: never }
 )
 
 const STEP = buttonVariants({ variant: "outline", size: "sm" })
 
-/** Previous or Next: a link to the page when paging by address, otherwise a button. */
 function Step({ href, isDisabled, onClick, rel, children }: Readonly<{ href?: string | null; isDisabled: boolean; onClick?: () => void; rel: string; children: React.ReactNode }>) {
   if (href === undefined) {
     return (
@@ -66,7 +61,6 @@ function Step({ href, isDisabled, onClick, rel, children }: Readonly<{ href?: st
   )
 }
 
-/** "11–20 of 34" with Previous and Next, as buttons or (paged on the server) links. Hidden when everything fits on one page. */
 function Pagination({ page, pageCount, first, last, total, label, onPageChange, hrefs }: Readonly<PaginationProps>) {
   if (pageCount <= 1) return null
   return (
@@ -88,7 +82,6 @@ function Pagination({ page, pageCount, first, last, total, label, onPageChange, 
   )
 }
 
-/** The usual pairing: a list's current page plus its controls. */
 function PaginationFor({ pager, label }: Readonly<{ pager: ReturnType<typeof usePagination>; label: string }>) {
   return <Pagination {...pager} label={label} onPageChange={pager.setPage} />
 }

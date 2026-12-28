@@ -1,10 +1,8 @@
-/// <reference lib="webworker" />
 import { readSpreadsheet } from "@/lib/import/spreadsheet";
 
 export type ParseRequest = { data: ArrayBuffer; fileName: string };
 export type ParseResponse = { sheets: ReturnType<typeof readSpreadsheet> } | { error: string };
 
-/** Reads spreadsheets off the main thread, so a big file doesn't freeze the page. */
 self.onmessage = (event: MessageEvent<ParseRequest>) => {
   const { data, fileName } = event.data;
   let response: ParseResponse;

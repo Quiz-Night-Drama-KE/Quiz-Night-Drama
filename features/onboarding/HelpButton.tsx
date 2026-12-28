@@ -13,14 +13,12 @@ import { SetupChecklist, type SetupChecklistProps } from "./SetupChecklist";
 import { doneCount, isSetupComplete, SETUP_STEP_COUNT } from "./setup";
 import { replayTour, tourDismissedKey } from "./WelcomeTour";
 
-/** Closed this visit: the panel stays folded into its button until the next visit (this browser tab's session). */
 export const SETUP_LATER_KEY = "qnd:setup-checklist-later";
 
 function closeForSession() {
   try {
     sessionStorage.setItem(SETUP_LATER_KEY, "1");
   } catch {
-    // Blocked storage: it just stays closed for this page view.
   }
   dismiss(SETUP_LATER_KEY);
 }
@@ -35,21 +33,14 @@ function wasClosedThisSession(): boolean {
 
 type HelpButtonProps = {
   userId: string;
-  /** The organization's setup, while its checklist is still showing; null once it's hidden. */
   setup: SetupChecklistProps | null;
   className?: string;
 };
 
-/**
- * The one floating button in the host app, bottom right: help when the host wants it.
- * It holds the setup checklist (a carousel of steps, with a progress badge) and "Take the tour".
- * While setup is unfinished it opens by itself once the welcome tour closes, once per visit.
- */
 export function HelpButton({ userId, setup, className }: Readonly<HelpButtonProps>) {
   const isTourOpen = !useIsDismissed(tourDismissedKey(userId));
   const wasClosed = useIsDismissed(SETUP_LATER_KEY) || (typeof window !== "undefined" && wasClosedThisSession());
   const [choice, setChoice] = useState<boolean | null>(null);
-  // Finishing the last step hides the checklist on the server; keep "You're all set" up until it's closed.
   const [finished, setFinished] = useState<SetupChecklistProps | null>(null);
   if (setup && isSetupComplete(setup.state) && finished !== setup) setFinished(setup);
   const shownSetup = setup ?? finished;
@@ -58,7 +49,6 @@ export function HelpButton({ userId, setup, className }: Readonly<HelpButtonProp
   const router = useRouter();
   const [restoreError, setRestoreError] = useState<string>();
   const [isRestoring, startRestoring] = useTransition();
-  // Hidden checklists come back for the whole team; the refresh brings this organization's steps.
   const showChecklist = () =>
     startRestoring(async () => {
       const result = await restoreSetupChecklist();
@@ -66,7 +56,6 @@ export function HelpButton({ userId, setup, className }: Readonly<HelpButtonProp
       setRestoreError(undefined);
       router.refresh();
     });
-  // The badge shows progress on the closed button only; open, the panel says it.
   const hasBadge = !!shownSetup && done < SETUP_STEP_COUNT && !isOpen;
 
   const close = () => {

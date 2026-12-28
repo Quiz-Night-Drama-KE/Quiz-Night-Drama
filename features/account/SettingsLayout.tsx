@@ -9,7 +9,6 @@ import type { FormState } from "./actions";
 
 type Action = (previous: FormState, formData: FormData) => Promise<FormState>;
 
-/** One settings section: what it is on the left, the form on the right (stacked on phones). */
 export function SettingsSection({ id, icon: Icon, title, description, children }: Readonly<{ id: string; icon: AppIcon; title: string; description: string; children: React.ReactNode }>) {
   return (
     <section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-24 grid gap-4 border-t border-ink-200 py-8 first:border-t-0 first:pt-2 min-[860px]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] min-[860px]:gap-10">
@@ -20,7 +19,6 @@ export function SettingsSection({ id, icon: Icon, title, description, children }
         </h3>
         <p className="max-w-[40ch] text-[0.92rem] text-ink-600">{description}</p>
       </div>
-      {/* One right-hand column, so a note above a card (e.g. an email change in progress) stacks with it instead of taking a grid cell. */}
       <div className="grid min-w-0 content-start gap-3">{children}</div>
     </section>
   );
@@ -37,10 +35,6 @@ type CardFormProps = {
   children: React.ReactNode;
 };
 
-/**
- * A form card with a footer hint and a save button that stays disabled until something changes.
- * Leaving with values that differ from the last save asks first.
- */
 export function CardForm({ action, state, isPending, isDirty, hint, submitLabel, pendingLabel, children }: Readonly<CardFormProps>) {
   const formRef = useRef<HTMLFormElement>(null);
   useUnsavedChanges(useFormDirty(formRef, { resetKey: state.savedCount ?? 0 }));
@@ -67,15 +61,12 @@ export function CardForm({ action, state, isPending, isDirty, hint, submitLabel,
   );
 }
 
-/** Tracks whether a form differs from what was last saved. A successful save resets it. */
 export function useDirtyForm(action: Action) {
   const [state, formAction, isPending] = useActionState<FormState, FormData>(action, {});
   const [dirtyFor, setDirtyFor] = useState<number | null>(null);
-  // Fields edited since this result came back: their errors are stale, so they're hidden until the next submit.
   const [editedFor, setEditedFor] = useState<{ result: FormState; fields: ReadonlySet<string> }>({ result: state, fields: new Set() });
   const isDirty = dirtyFor === (state.savedCount ?? 0);
   const edited = editedFor.result === state ? editedFor.fields : new Set<string>();
-  /** Marks the form changed and clears the error on the field that was edited. */
   const markDirty = (field?: string) => {
     setDirtyFor(state.savedCount ?? 0);
     if (field && state.errors?.[field] && !edited.has(field)) setEditedFor({ result: state, fields: new Set(edited).add(field) });

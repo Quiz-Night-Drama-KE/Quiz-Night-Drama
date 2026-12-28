@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseQuizComExport } from "./quizCom";
 
-// The shape of a Quiz.com results export: question text above "Answer n" headers,
-// option texts below them, one row per player, then a summary row.
 const exportRows = [
   ["Quiz.com results"],
   ["", "", "", "Capital of Kenya ?", "", "", "", "", "Which are lakes?", "", "", "", ""],

@@ -6,7 +6,6 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/compon
 import { ExportChoices } from "@/features/nights/export/ExportChoices";
 import { useResultsExport } from "@/features/nights/export/useResultsExport";
 
-/** Download this night's results as Excel or CSV; a night with no teams (an import) says so instead. */
 export function DownloadResults({ nightId, hasTeamResults }: Readonly<{ nightId: string; hasTeamResults: boolean }>) {
   const { busy, error, exportAs } = useResultsExport([nightId]);
   if (!hasTeamResults) return <p className="text-sm text-ink-600">No team results to download.</p>;

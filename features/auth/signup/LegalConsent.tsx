@@ -1,9 +1,7 @@
 import Link from "next/link";
 
-/** Legal links: blue so they read as links in the fine print, with a faint underline that firms up on hover. */
 const legalLinkClass = "text-link underline decoration-link/25 underline-offset-3 hover:decoration-link";
 
-/** The consent line under the sign-in and sign-up forms. */
 export function LegalConsent() {
   return (
     <p className="text-center text-xs text-ink-600">

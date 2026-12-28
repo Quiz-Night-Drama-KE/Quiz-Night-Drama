@@ -33,7 +33,6 @@ function matchesActivity(venue: VenueRow, activity: VenueActivity): boolean {
   return true;
 }
 
-/** The venues that match the search and filter, in the chosen order. Venues arrive newest first. */
 export function filterVenues(venues: VenueRow[], { query, activity, sort }: VenueFilterState): VenueRow[] {
   const search = query.trim().toLowerCase();
   const shown = venues.filter((venue) => (!search || venue.name.toLowerCase().includes(search)) && matchesActivity(venue, activity));
@@ -43,7 +42,6 @@ export function filterVenues(venues: VenueRow[], { query, activity, sort }: Venu
   return shown;
 }
 
-/** Search by name stays in view; what's happened at each venue and the order sit behind one Filters button. */
 export function VenueFilters({ filters, onChange }: Readonly<{ filters: VenueFilterState; onChange: (filters: VenueFilterState) => void }>) {
   const activeCount = [filters.activity !== NO_VENUE_FILTERS.activity, filters.sort !== NO_VENUE_FILTERS.sort].filter(Boolean).length;
   return (

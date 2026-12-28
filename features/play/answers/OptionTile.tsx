@@ -1,12 +1,7 @@
 import { cn } from "@/lib/utils";
 import { LETTERS, optionTone } from "./answerTypes";
 
-/**
- * The option's letter in its colour tile. On a picked row (filled with the same colour) the tile turns white,
- * so the letter still stands out. The row takes its name from what it shows: the letter, a full stop only
- * screen readers hear, then the option, so "B. Nairobi" (voice control matches the visible words).
- */
-export function OptionTile({ index, size = "md" }: Readonly<{ index: number; /** sm: the host's preview of a check-in. */ size?: "sm" | "md" }>) {
+export function OptionTile({ index, size = "md" }: Readonly<{ index: number; size?: "sm" | "md" }>) {
   return (
     <>
     <span
@@ -19,7 +14,6 @@ export function OptionTile({ index, size = "md" }: Readonly<{ index: number; /**
         {LETTERS[index]}
         <span className="sr-only">.</span>
     </span>
-    {/* A space between the letter and the option text, so the name reads "B. Nairobi". */}
     {" "}
     </>
   );

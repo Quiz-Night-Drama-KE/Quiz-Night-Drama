@@ -6,7 +6,6 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth/host", () => ({ getHost: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/nights/venueHistory", () => ({ questionsUsedAtVenue: vi.fn(async () => []) }));
-// Stop before calling AI: these tests are about the notes, not the writing.
 vi.mock("@/lib/ai/usage", () => ({ withAiAllowance: vi.fn(async () => ({ error: "Stopped before AI." })) }));
 
 const { fillRoundWithAi } = await import("./actions");

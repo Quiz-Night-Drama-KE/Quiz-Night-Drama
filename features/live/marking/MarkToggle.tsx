@@ -10,7 +10,6 @@ type MarkToggleProps = {
   onChange: (nextIsRight: boolean) => void;
 };
 
-/** A team's right/wrong mark on one question. */
 export function MarkToggle({ teamName, isRight, disabled, onChange }: Readonly<MarkToggleProps>) {
   return (
     <Toggle

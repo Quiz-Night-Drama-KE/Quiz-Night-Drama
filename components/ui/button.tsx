@@ -2,14 +2,6 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
-/**
- * Chunky pill buttons: a 3px ink outline and a solid drop in a lighter tone of
- * the fill (--btn-drop). Pressing moves the button down onto its drop.
- * default: the one main action of a view. accent: Go live / Start the night / Generate with AI only.
- * outline: every other labelled action (Cancel, Back, Edit...). ghost: icon-only and dense row toolbars; ghost-destructive is its red form, for ending or removing.
- * link: an action inside a sentence or single helper line. destructive opens a delete/archive/end
- * confirmation; destructive-solid is only the confirm button inside it.
- */
 const buttonVariants = cva(
   [
     "group/button inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-pill font-bold whitespace-nowrap select-none outline-none",

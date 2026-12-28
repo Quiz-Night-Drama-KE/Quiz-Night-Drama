@@ -2,11 +2,6 @@
 
 import { useEffect, useState } from "react";
 
-/**
- * A local countdown from the seconds the server said were left. The server's number is the truth
- * (a phone's clock may be off); this only ticks down once a second between updates.
- * `key` restarts it per question.
- */
 export function useCountdown(secondsLeft: number | null, key: string | null): number | null {
   const sourceKey = `${key}:${secondsLeft}`;
   const [source, setSource] = useState(sourceKey);

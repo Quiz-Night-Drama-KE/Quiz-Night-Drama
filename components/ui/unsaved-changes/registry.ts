@@ -3,7 +3,6 @@
 import * as React from "react"
 import type { Registry } from "./types"
 
-/** A set of dirty editor ids; `onChange` hears whether any are dirty. */
 export function useRegistry(onChange?: (isAnyDirty: boolean) => void): Registry {
   const dirtyIds = React.useRef(new Set<string>())
   const onChangeRef = React.useRef(onChange)

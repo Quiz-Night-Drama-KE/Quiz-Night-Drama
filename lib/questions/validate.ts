@@ -55,7 +55,6 @@ const problemFinders: Partial<Record<QuestionDraft["type"], (question: QuestionD
   typeanswer: findTypeAnswerProblem,
 };
 
-/** Returns what the host must fix before the question can be used, or "" when it's complete. */
 export function findQuestionProblem(question: QuestionDraft): string {
   if (!String(question.text ?? "").trim()) {
     return "Write the question.";

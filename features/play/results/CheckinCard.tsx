@@ -12,10 +12,6 @@ import { buzz, phasePill, stageCard } from "../playStyles";
 
 type Props = { checkin: Checkin; choice: number | null; refresh: () => Promise<void> };
 
-/**
- * Between rounds: "How's it going?" with 4 answers. Just for fun, not scored; the venue screen shows the tally.
- * The first tap locks in, like any other answer: the pick pops and fills, the rest step back.
- */
 export function CheckinCard({ checkin, choice, refresh }: Readonly<Props>) {
   const [picked, setPicked] = useState<number | null>(choice);
   const [isSaving, setIsSaving] = useState(false);
@@ -30,7 +26,6 @@ export function CheckinCard({ checkin, choice, refresh }: Readonly<Props>) {
     const result = await submitCheckin(index);
     setIsSaving(false);
     setError(result.error ?? "");
-    // A pick that didn't send can be tried again; one the team already made stays.
     if (result.error && result.error !== "Your team has already answered.") setPicked(null);
     await refresh();
   };

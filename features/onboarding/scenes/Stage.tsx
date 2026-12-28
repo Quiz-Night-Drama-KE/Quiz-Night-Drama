@@ -1,11 +1,6 @@
 import { CalendarIcon, MapPinIcon, PlayIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
-/**
- * The frame every onboarding picture sits in. Pictures are drawn from the app's own parts, so they stay
- * sharp at any size and match the real screens. Sizes are relative, so they fit a narrow phone sheet
- * as well as the laptop pop-up. Decorative: the step's text says the same thing.
- */
 export function Stage({ children, tint, className }: Readonly<{ children: React.ReactNode; tint: string; className?: string }>) {
   return (
     <div
@@ -17,7 +12,6 @@ export function Stage({ children, tint, className }: Readonly<{ children: React.
   );
 }
 
-/** A night's card in miniature. */
 export function MiniNightCard({ title, venue, date, canGoLive }: Readonly<{ title: string; venue: string; date: string; canGoLive?: boolean }>) {
   return (
     <div className="grid w-full min-w-0 gap-1 rounded-lg border-2 border-ink-900 bg-white p-2 shadow-[0_3px_0_var(--ink-900)]">

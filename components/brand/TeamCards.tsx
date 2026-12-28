@@ -1,17 +1,12 @@
 import { cn } from "@/lib/utils";
 import { TeamAvatar } from "./TeamAvatar";
 
-/** Sample teams, each named for its mascot. */
 const TEAMS = [
   { name: "Know-It-Owls", avatar: 1, colour: 1, tilt: -7, lift: "0.75rem" },
   { name: "Frog Squad", avatar: 4, colour: 4, tilt: 0, lift: "-1rem" },
   { name: "Quizzly Bears", avatar: 3, colour: 3, tilt: 7, lift: "0.75rem" },
 ];
 
-/**
- * Three teams that just joined, as cards in a fanned hand. They overlap only at their edges,
- * so every mascot and name shows. On the landing page, LandingMotion deals them in and tilts them toward the pointer. Decorative.
- */
 export function TeamCards({ className }: Readonly<{ className?: string }>) {
   return (
     <ul aria-hidden className={cn("flex items-center justify-center", className)}>

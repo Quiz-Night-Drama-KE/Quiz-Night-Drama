@@ -6,18 +6,13 @@ import { createVenueSound, type VenueCue, type VenueSoundEngine } from "./venueS
 import { useCountdown } from "../timing/useCountdown";
 
 const SOUND_KEY = "tn-venue-sound";
-/** The clock ticks in the last this many seconds. */
 const TICK_SECONDS = 5;
 
-/** The parts of the venue view that make a sound when they change. */
 export type SoundSnapshot = {
   gameId: string;
   teamCount: number;
-  /** Which question is on screen, or null. */
   questionKey: string | null;
-  /** The host has revealed the open question's answer, or a marked round's results: both get the drumroll. */
   isAnswerShown: boolean;
-  /** The podium place revealed (1 to 3), or null. */
   revealPlace: number | null;
 };
 
@@ -32,10 +27,6 @@ export function soundSnapshot(view: VenueView | null | undefined): SoundSnapshot
   };
 }
 
-/**
- * Which sounds a change in the view calls for. The first view (or a different game) is a baseline, not news:
- * a screen opened mid-question stays quiet until something changes.
- */
 export function cuesForChange(previous: SoundSnapshot | null, next: SoundSnapshot | null): VenueCue[] {
   if (!previous || !next || previous.gameId !== next.gameId) return [];
   const cues: VenueCue[] = [];
@@ -46,11 +37,6 @@ export function cuesForChange(previous: SoundSnapshot | null, next: SoundSnapsho
   return cues;
 }
 
-/**
- * Sound for the venue screen: a lobby tune, a pop for each new team, a ticking clock, and cues for
- * questions, answers and the podium. Browsers only allow sound after a tap, so it starts off and
- * the toggle's tap unlocks it. `createEngine` is for tests.
- */
 export function useVenueSound(view: VenueView | null | undefined, createEngine: () => VenueSoundEngine = createVenueSound) {
   const engine = useRef<VenueSoundEngine | null>(null);
   const [isSoundOn, setIsSoundOn] = useState(false);
@@ -61,9 +47,8 @@ export function useVenueSound(view: VenueView | null | undefined, createEngine: 
     try {
       wasOn = localStorage.getItem(SOUND_KEY) === "1";
     } catch {
-      // Storage unavailable: sound stays off until the toggle is tapped.
     }
-    // The choice is remembered, but the browser decides whether sound may start: the first tap anywhere unlocks it.
+    // fact: Browsers only allow sound to start after a tap or key press.
     const unlockOnTap = () => {
       void getEngine()
         .unlock()
@@ -79,7 +64,6 @@ export function useVenueSound(view: VenueView | null | undefined, createEngine: 
       engine.current?.dispose();
       engine.current = null;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const toggleSound = async () => {
@@ -116,7 +100,6 @@ export function useVenueSound(view: VenueView | null | undefined, createEngine: 
     return () => engine.current?.stopLobbyTune();
   }, [isSoundOn, isLobby]);
 
-  // The same local clock the ring uses; the last 5 seconds tick and zero sounds the sting.
   const remaining = useCountdown(view?.secondsLeft ?? null, questionKey);
   const lastRemaining = useRef<number | null>(null);
   useEffect(() => {
@@ -134,6 +117,5 @@ function remember(isOn: boolean) {
   try {
     localStorage.setItem(SOUND_KEY, isOn ? "1" : "0");
   } catch {
-    // Not remembered, but still switched for this session.
   }
 }

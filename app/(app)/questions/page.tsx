@@ -14,12 +14,10 @@ import { PageHeader } from "@/features/shell/PageHeader";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 
-/** AI drafting and checks (with web search) can take minutes; Vercel allows up to 300 seconds. */
 export const maxDuration = 300;
 
 export const metadata: Metadata = { title: "Questions – Quiz Night Drama" };
 
-/** Whether search or a Filters choice narrows the view (the tab alone doesn't). */
 const isNarrowed = (filters: { keyword?: string; topic?: string; type?: string; difficulty?: string }) => !!(filters.keyword || filters.topic || filters.type || filters.difficulty);
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -30,7 +28,6 @@ async function Questions({ searchParams }: Readonly<{ searchParams: SearchParams
     console.error("Couldn't load the Questions page", error);
     return null;
   });
-  // A failed load shows a calm empty state with a retry, not the error page: nothing is lost.
   if (!loaded || "error" in loaded[1]) {
     return (
       <>
@@ -52,9 +49,7 @@ async function Questions({ searchParams }: Readonly<{ searchParams: SearchParams
   const [library, overview, counts] = loaded;
   const archivedCount = counts.archived;
 
-  // With every question archived, the page still shows its tabs, so Archived can bring them back.
   if (!counts.all && !archivedCount) {
-    // The empty state's own Import button is the only one, so the header leaves it out.
     return (
       <>
         <QuestionsHeader />

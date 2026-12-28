@@ -4,7 +4,6 @@ import type { CurrentQuestion } from "@/lib/live/playerView";
 import { ReorderAnswer } from "../answers/ReorderAnswer";
 import { TextAnswer } from "../answers/TextAnswer";
 
-/** Phone layout guarantees for the answer controls: nothing overflows a 320px screen. */
 describe("answer controls on small phones", () => {
   it("stacks the typed answer above a full-width Lock it in, so the box keeps its width", () => {
     const question = { number: 1, type: "typeanswer", text: "Capital?" } as unknown as CurrentQuestion;

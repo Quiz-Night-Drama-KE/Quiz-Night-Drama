@@ -39,7 +39,6 @@ describe("archived questions are not offered for new nights", () => {
   it("the bank counts and topic coverage skip archived questions", async () => {
     const { queries } = signIn();
     await getBankOverview();
-    // The topic counts come from question_topic_counts, which skips archived questions in the database.
     const counted = queries.filter((query) => query.table === "questions");
     expect(counted).toHaveLength(1);
     expect(counted.every(archivedIsNull)).toBe(true);

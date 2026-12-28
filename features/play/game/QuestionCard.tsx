@@ -13,19 +13,15 @@ import { LockedIn, TimeUp } from "./LockedIn";
 type Props = {
   question: CurrentQuestion;
   isNewest: boolean;
-  /** The question being asked now (the last one shown): the only one teams can still answer. */
   isOpen: boolean;
-  /** Its clock: the answer locks when it runs out. */
   clock?: { secondsLeft: number | null; total: number };
   status?: Status;
   onSave: (value: string | string[]) => void;
-  /** The team, whose character confirms the answer. */
   team: { avatar: number; colour: number };
 };
 
 type Answer = CurrentQuestion["myAnswer"];
 
-/** Whether there's an answer at all: a music answer is ["song", "artist"] with either part maybe "". */
 function hasAnswer(answer: Answer): answer is string | string[] {
   if (answer === null) return false;
   return Array.isArray(answer) ? answer.some((part) => part.trim() !== "") : answer.trim() !== "";
@@ -39,11 +35,8 @@ function DoublePoints() {
   );
 }
 
-/** One open question on the phone, with its answer control and save feedback. */
 export function QuestionCard({ question, isNewest, isOpen, clock, status, onSave, team }: Readonly<Props>) {
-  // Ticks on the phone, so the answer locks the moment the clock shows 0 (the server allows 2s of grace).
   const remaining = useCountdown(clock?.secondsLeft ?? null, question.id);
-  // Keep the draft controls mounted while saving; lock only once the server confirms.
   const [sent, setSent] = useState<Answer>(null);
   const answer = hasAnswer(question.myAnswer) ? question.myAnswer : status?.state === "saved" ? sent : null;
   const isLockedIn = hasAnswer(answer);
@@ -59,7 +52,6 @@ export function QuestionCard({ question, isNewest, isOpen, clock, status, onSave
       aria-label={`Question ${question.number}`}
       className={cn(stageCard, "relative mt-10 grid gap-4 px-4 pt-14 pb-5", isNewest && "motion-safe:animate-in motion-safe:slide-in-from-bottom-4 motion-safe:fade-in-0 motion-safe:duration-500")}
     >
-      {/* The clock sits on the card's top edge, like a stopwatch on the question. */}
       {isOpen && (
         <CountdownRing
           remaining={remaining}

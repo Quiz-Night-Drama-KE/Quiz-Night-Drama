@@ -1,7 +1,6 @@
 import { DRUM_ROLL_MS } from "../venue/PlaceReveal";
 import type { VenueCue } from "./venueSoundTypes";
 
-/** What the cues need from the engine: the live audio nodes (they change as it unlocks and disposes) and its two building blocks. */
 export type Synth = {
   readonly context: AudioContext | null;
   readonly master: GainNode | null;
@@ -11,7 +10,6 @@ export type Synth = {
 
 export function createCues(synth: Synth): Record<VenueCue, (now: number) => void> {
   const { tone, burst } = synth;
-  /** A drum roll that swells for as long as the screen's roll, then a crash as the name appears; the winner's ends in a fanfare. */
   const rollThenCrash = (now: number, rollSeconds: number, isWinner: boolean) => {
     const hits = Math.round(rollSeconds * 16);
     for (let hit = 0; hit < hits; hit++) {

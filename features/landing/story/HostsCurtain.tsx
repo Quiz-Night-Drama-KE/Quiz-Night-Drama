@@ -5,7 +5,6 @@ import { cn } from "@/lib/utils";
 import { RevealWords } from "./RevealWords";
 import { VenueCard } from "./VenueCard";
 
-/** The curtain call, for hosts: the lights come up (a circle of light magenta opens over the stage) and the pitch arrives word by word beside a sample of the venue screen. */
 export function HostsCurtain() {
   return (
     <section aria-labelledby="hosts-title" data-curtain className="relative bg-magenta-100 text-ink-900">

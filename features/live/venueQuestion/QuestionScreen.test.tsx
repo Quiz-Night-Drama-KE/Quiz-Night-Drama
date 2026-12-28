@@ -70,7 +70,7 @@ describe("QuestionScreen", () => {
     rerender(<QuestionScreen view={{ ...view, secondsLeft: 0 }} question={{ ...order, answerOrder: ["Kenyatta", "Moi", "Kibaki"] }} />);
     act(() => vi.advanceTimersByTime(3000));
     const list = screen.getByRole("list", { name: "The right order" });
-    expect([...list.querySelectorAll("li")].map((item) => item.textContent)).toEqual(["11. Kenyatta", "22. Moi", "33. Kibaki"]); // badge number, then "1. " for screen readers
+    expect([...list.querySelectorAll("li")].map((item) => item.textContent)).toEqual(["11. Kenyatta", "22. Moi", "33. Kibaki"]);
   });
 
   it("shows how the room answered once time is up, with the right option ticked", () => {
@@ -83,7 +83,6 @@ describe("QuestionScreen", () => {
     const bars = screen.getByRole("list", { name: "How the room answered" });
     expect(bars).toHaveTextContent("A. Mombasa2 teams");
     expect(bars).toHaveTextContent("B. Nairobi (right answer)5 teams");
-    // Two per row on a TV, so four options fit without scrolling.
     expect(bars).toHaveClass("min-[700px]:grid-cols-2");
   });
 });

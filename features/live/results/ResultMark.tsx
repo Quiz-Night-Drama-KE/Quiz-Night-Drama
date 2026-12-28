@@ -2,7 +2,6 @@ import { CheckIcon, XIcon } from "@/components/icons";
 import type { QuestionOutcome } from "@/lib/live/scoring";
 import { cn } from "@/lib/utils";
 
-/** How a team did on one question: a tick, a cross, a half or a dash. */
 export function ResultMark({ result, isScreen }: Readonly<{ result: QuestionOutcome; isScreen: boolean }>) {
   const size = isScreen ? "size-[clamp(1.6rem,min(2.4vw,3.84vh),2.2rem)]" : "size-6";
   const icon = isScreen ? "size-[60%]" : "size-3.5";

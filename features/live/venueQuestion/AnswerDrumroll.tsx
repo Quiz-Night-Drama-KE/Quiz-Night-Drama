@@ -3,10 +3,6 @@ import { cn } from "@/lib/utils";
 
 const DOT_DELAYS = ["0ms", "150ms", "300ms"];
 
-/**
- * The playful wait between the host revealing an answer and it appearing: "Drumroll, please…" with bouncing dots.
- * The venue screen and the phones both play it, so everyone sees the answer at the same moment.
- */
 export function AnswerDrumroll({ className }: Readonly<{ className?: string }>) {
   return (
     <div

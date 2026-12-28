@@ -3,7 +3,6 @@ import { Eyes } from "./avatarParts";
 
 const FACE = "#fff";
 
-/** Characters 1–8, drawn on a 64×64 grid over the team colour. Index = the team's avatar number. */
 export const AVATARS_1: { name: string; draw: ReactNode }[] = [
   {
     name: "Cat",

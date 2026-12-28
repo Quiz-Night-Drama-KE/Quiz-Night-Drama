@@ -3,14 +3,12 @@ import { cellToIsoDate, cleanText } from "./text";
 export type QuizComQuestion = {
   text: string;
   options: string[];
-  /** Options at least one player picked and scored on. Empty when nobody got it right. */
   correct: string[];
   stats: { played: number; correct: number };
 };
 
 export type QuizComExport = {
   questions: QuizComQuestion[];
-  /** The date the quiz was played, as "YYYY-MM-DD", or "" when the export has none. */
   date: string;
   players: number;
 };
@@ -21,14 +19,12 @@ const cell = (value: Cell): string => String(value ?? "").trim();
 
 const isScoreColumn = (value: Cell) => /^score$/i.test(cell(value));
 
-/** The first "Score" column at or after start, or the row's end. */
 function blockEnd(optionRow: Cell[], start: number): number {
   let end = start;
   while (end < optionRow.length && !isScoreColumn(optionRow[end])) end++;
   return end;
 }
 
-/** Columns in [start, end) that hold an option text. */
 function optionColumns(optionRow: Cell[], start: number, end: number): number[] {
   const columns: number[] = [];
   for (let column = start; column < end; column++) {
@@ -37,7 +33,6 @@ function optionColumns(optionRow: Cell[], start: number, end: number): number[] 
   return columns;
 }
 
-/** One question from its option columns, with the correct options worked out from what scored. */
 function readQuestion(questionRow: Cell[], optionRow: Cell[], players: Cell[][], columns: number[]): QuizComQuestion | null {
   if (!columns.length) return null;
   const text =
@@ -59,13 +54,6 @@ function readQuestion(questionRow: Cell[], optionRow: Cell[], players: Cell[][],
   };
 }
 
-/**
- * Reads a Quiz.com results export. Its layout: a row of "Answer 1..n" headers, the
- * question text in the row above it, the option texts in the row below it, then one
- * row per player where 1 means picked and right, 0 means picked and wrong.
- * The correct answers are worked out from which options scored. Player names and
- * emails are never returned. Returns null when the rows aren't a Quiz.com export.
- */
 export function parseQuizComExport(rows: Cell[][]): QuizComExport | null {
   const isFirstAnswerHeader = (value: Cell) => /^answer\s*1$/i.test(cell(value));
   const answerRowIndex = rows.findIndex((row) => row.some(isFirstAnswerHeader));
@@ -86,8 +74,6 @@ export function parseQuizComExport(rows: Cell[][]): QuizComExport | null {
   const date =
     dateColumn >= 0 ? cellToIsoDate(players.map((player) => player[dateColumn]).find((value) => cell(value))) : "";
 
-  // Each question's options run from after "Date" (or the previous "Score") up to the next "Score" column.
-  // Read the blocks from the options row: some CSV exports shift the "Answer n" row by a cell.
   let start =
     dateColumn >= 0
       ? dateColumn + 1

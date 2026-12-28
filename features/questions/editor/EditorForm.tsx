@@ -12,7 +12,6 @@ import { QuestionFields } from "./QuestionFields";
 import { useQuestionEditor } from "./useQuestionEditor";
 import { VenueRepeatNotice } from "./VenueRepeatNotice";
 
-/** The editor asks AI for the whole question at once, so no part gets its own sparkle. */
 const noFieldAi = () => undefined;
 
 function saveLabel(isPending: boolean, isEditing: boolean, isLastInRound: boolean): string {
@@ -23,7 +22,6 @@ function saveLabel(isPending: boolean, isEditing: boolean, isLastInRound: boolea
 
 type EditorFormProps = { target: EditorTarget; lastKind: QuestionKind; onTypeChosen: (kind: QuestionKind) => void; onDone: () => void };
 
-/** The editor's contents for one question: type, question, answers and saving. */
 export function EditorForm({ target, lastKind, onTypeChosen, onDone }: Readonly<EditorFormProps>) {
   const question = useQuestionEditor(target, lastKind, onDone);
   const { ids, editor, aiTask, isPending } = question;
@@ -48,7 +46,6 @@ export function EditorForm({ target, lastKind, onTypeChosen, onDone }: Readonly<
       <QuestionFields
         ids={ids}
         editor={editor}
-        // One AI button for the whole question, under the answers, instead of a sparkle on every part.
         aiFor={noFieldAi}
         onTypeChosen={onTypeChosen}
         suggest={{ task: suggestTask, isBusy: aiTask === suggestTask, isDisabled: !!aiTask || isPending || !!aiNote?.isUsedUp, onSuggest: () => question.askAi(suggestTask) }}
@@ -78,7 +75,6 @@ export function EditorForm({ target, lastKind, onTypeChosen, onDone }: Readonly<
 
       <DialogFooter>
         <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
-        {/* A new question can also be saved on its own, without starting the next one. */}
         {!question.isEditing && !question.isLastInRound && (
           <Button variant="outline" onClick={() => question.save(false, true)} disabled={blocked}>
             Save and close

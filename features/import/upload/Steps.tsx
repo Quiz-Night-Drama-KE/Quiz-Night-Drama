@@ -4,7 +4,6 @@ import { cn } from "@/lib/utils";
 
 const STEP_LABELS = ["Upload", "Details", "Review"];
 
-/** Where the host is in the import: upload, quiz details, then review, where approving imports. */
 export function Steps({ step }: Readonly<{ step: 1 | 2 | 3 }>) {
   return (
     <ol aria-label="Import progress" className="flex flex-wrap items-center gap-2 text-[0.85rem] font-bold text-ink-600">

@@ -40,7 +40,6 @@ describe("the venue screen at the end of the night", () => {
     expect(screen.getByRole("heading", { name: "The break" })).toBeInTheDocument();
     expect(screen.getByText("Winners announced after the break")).toBeInTheDocument();
     expect(screen.getByText(/3 teams played tonight/)).toBeInTheDocument();
-    // Every team that played, in the order they joined: names only, never a score or a place.
     expect(screen.getByText("Brainiacs")).toBeInTheDocument();
     expect(screen.queryByText(/points?\b|1st|2nd|3rd|runner-up/i)).not.toBeInTheDocument();
   });
@@ -97,7 +96,6 @@ describe("the venue screen at the end of the night", () => {
     for (const name of ["R1", "R2", "Total"]) expect(screen.getByRole("columnheader", { name })).toBeInTheDocument();
     act(() => vi.advanceTimersByTime(TALLY_MS));
     const row = screen.getByRole("row", { name: /Cheetahs/ });
-    // The total cell holds the counted-up number and, for screen readers, the final one: both 7 once the tally ends.
     expect(within(row).getAllByRole("cell").map((cell) => cell.textContent)).toEqual(["2", "4", "3", "77"]);
   });
 

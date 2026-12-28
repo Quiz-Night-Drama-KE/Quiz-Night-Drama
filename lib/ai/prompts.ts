@@ -1,6 +1,5 @@
 import type { AiQuestionType } from "./questionSpec";
 
-/** Bump when a prompt changes meaningfully, so stored AI output can be traced to the prompt that wrote it. */
 export const PROMPT_VERSION = "2026-12-22";
 
 export const SYSTEM_PROMPT = `You help quiz hosts in Nairobi, Kenya prepare quiz nights. The host reads the questions aloud and teams answer on their phones, so questions must be clear when heard once, have one defensible answer, and suit a mixed crowd.
@@ -22,11 +21,8 @@ export type GenerateRequest = {
   count: number;
   type: AiQuestionType | "mixed";
   notes: string;
-  /** Questions to avoid repeating or closely rephrasing. */
   existing: string[];
-  /** Questions already asked at this night's venue: never repeat these. */
   usedAtVenue?: string[];
-  /** What the host has rejected before (see lib/ai/rejections.ts). */
   feedback?: string;
   today: Date;
 };
@@ -66,7 +62,6 @@ export type FieldRequest = {
   notes: string;
   type: AiQuestionType;
   task: FieldTask;
-  /** What the host has written so far, as JSON-friendly values. */
   draft: Record<string, unknown>;
   existing: string[];
   today: Date;
@@ -87,7 +82,6 @@ Don't repeat or closely rephrase these existing questions:
 ${listOrNone(request.existing)}`;
 }
 
-/** Asks for the correct answer to imported questions whose answer is missing. */
 export function fillAnswersPrompt(questions: Record<string, unknown>[], today: Date): string {
   return `Today is ${formatToday(today)}. These quiz questions were imported without a known correct answer. Give the correct answer to each, in the question's own type.
 ${TYPE_RULES}

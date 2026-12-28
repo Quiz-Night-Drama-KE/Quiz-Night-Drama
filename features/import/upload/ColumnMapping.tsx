@@ -13,7 +13,6 @@ type ColumnMappingProps = { idPrefix: string; headers: string[]; review: Review;
 
 const columnLabel = (headers: string[], index: number) => headers[index] || `Column ${index + 1}`;
 
-/** Lets the host say which column holds what in a plain table. */
 export function ColumnMapping({ idPrefix, headers, review, setReview }: Readonly<ColumnMappingProps>) {
   const needsMapping = review.map.question === null || review.map.answer === null;
   const [pending, setPending] = useState<{ title: string; apply: () => void } | null>(null);
@@ -21,7 +20,6 @@ export function ColumnMapping({ idPrefix, headers, review, setReview }: Readonly
 
   const remap = (key: (typeof IMPORT_FIELDS)[number]["key"], column: number | null) =>
     setReview((current) => ({ ...current, map: { ...current.map, [key]: column }, decisions: {}, edits: {}, aiFilled: {}, aiSources: {}, aiReview: {}, current: 0 }));
-  /** A new match re-reads every row, so ask first when there are review decisions or edits to lose. */
   const changeColumn = (field: (typeof IMPORT_FIELDS)[number], value: string | null) => {
     const column = value === "none" || value === null ? null : Number(value);
     if (column === review.map[field.key]) return;

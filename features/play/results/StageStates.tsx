@@ -17,7 +17,6 @@ function OutlinedAvatar({ team, className }: Readonly<{ team: Team; className?: 
   );
 }
 
-/** After the last round: the winners are the venue screen's moment, so the phone builds the wait. */
 export function FinalWait({ team }: Readonly<{ team: Team }>) {
   return (
     <section aria-labelledby="final-wait-heading" className="grid justify-items-center gap-4 py-2 text-center">
@@ -37,7 +36,6 @@ export function FinalWait({ team }: Readonly<{ team: Team }>) {
   );
 }
 
-/** A round has been marked: a small celebration, then the scores on the venue screen. */
 export function RoundMarked({ roundNumber }: Readonly<{ roundNumber: number | null }>) {
   return (
     <section aria-label="Round marked" className={cn(stageCard, "grid justify-items-center gap-2 px-4 py-5 text-center")}>
@@ -52,7 +50,6 @@ export function RoundMarked({ roundNumber }: Readonly<{ roundNumber: number | nu
   );
 }
 
-/** The question has closed: the leaderboard is up at the venue, and the team's answer stays in view. */
 export function QuestionClosed({ team, myAnswer }: Readonly<{ team: Team; myAnswer: string | null }>) {
   return (
     <section aria-label="Question closed" className={cn(stageCard, "grid justify-items-center gap-3 px-4 py-5 text-center")}>

@@ -22,23 +22,16 @@ import { ExportChoices } from "./ExportChoices";
 import { useResultsExport } from "./useResultsExport";
 import { plural } from "@/lib/format/plural";
 
-/** The most nights one export takes; the server action checks the same limit. */
 export const MAX_EXPORT_NIGHTS = 50;
 
 type NightExportBarProps = {
-  /** Nights matching the search and filters, on every page: what "Select all" ticks. */
   selectableIds: string[];
   selectedIds: string[];
-  /** The ticked nights that are past, and so have results to export. */
   exportableIds: string[];
   onSelectAll: (selected: boolean) => void;
   onClear: () => void;
 };
 
-/**
- * The header of the nights list, like the Questions list's: "Select all" ticks every past night that matches
- * (on every page), then, once one is ticked, how many are chosen with Export and Clear.
- */
 export function NightExportBar({
   selectableIds,
   selectedIds,
@@ -49,7 +42,6 @@ export function NightExportBar({
   const router = useRouter();
   const { busy, error, exportAs } = useResultsExport(exportableIds);
   const count = selectedIds.length;
-  // Only drafts can be deleted: played and imported nights are the record of what happened.
   const deletableIds = selectedIds.filter((nightId) => !exportableIds.includes(nightId));
   const deleteCount = deletableIds.length;
   const exportCount = exportableIds.length;

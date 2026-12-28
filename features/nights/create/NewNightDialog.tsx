@@ -12,13 +12,11 @@ export { type NightDetails, NightDetailsForm } from "./NightDetailsForm";
 
 type NewNightDialogProps = {
   venues: VenueOption[];
-  /** Replaces the default button, e.g. with a card; call `open` to start. */
   renderTrigger?: (open: () => void) => React.ReactNode;
 };
 
 export function NewNightDialog({ venues, renderTrigger }: Readonly<NewNightDialogProps>) {
   const [isOpen, setIsOpen] = useState(false);
-  // A new key each time the dialog opens gives the form fresh values and no old errors.
   const [formKey, setFormKey] = useState(0);
   const open = () => {
     setFormKey((key) => key + 1);

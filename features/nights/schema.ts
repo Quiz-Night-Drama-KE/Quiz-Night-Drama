@@ -10,8 +10,6 @@ export type NewNightField = keyof z.infer<typeof newNightSchema>;
 
 export type NewNightState = {
   errors?: Partial<Record<NewNightField | "form", string>>;
-  /** Increases on each successful save, so the dialog knows to close. */
   savedCount?: number;
-  /** The night just made, when the page should open it (after Duplicate). */
   nightId?: string;
 };

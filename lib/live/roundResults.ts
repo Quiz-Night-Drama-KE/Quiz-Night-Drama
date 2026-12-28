@@ -1,26 +1,20 @@
 import { isMarkedCorrect, type Mark, pointsFor } from "./marks";
 
-/** Ranks entries by score, highest first; ties share a rank and are listed by name. */
 export function rankByScore<T extends { name: string }>(entries: T[], scoreOf: (entry: T) => number): (T & { rank: number })[] {
   const sorted = [...entries].sort((a, b) => scoreOf(b) - scoreOf(a) || a.name.localeCompare(b.name));
   return sorted.map((entry) => ({ ...entry, rank: sorted.findIndex((other) => scoreOf(other) === scoreOf(entry)) + 1 }));
 }
 
-/** How a team did on one question: right, partly right (some of its points), wrong, or no answer at all. */
 export type QuestionOutcome = "correct" | "partial" | "wrong" | "none";
 
 export type RoundResultRow = {
   teamId: string;
   name: string;
-  /** The team's character and colour, for the venue screen. */
   avatar?: number;
   colour?: number;
-  /** Rank by this round's score alone. */
   rank: number;
-  /** One per scored question in the round, in order. */
   results: QuestionOutcome[];
   roundScore: number;
-  /** Running total after this round, or null after the final round so the winner stays a surprise. */
   total: number | null;
 };
 
@@ -34,10 +28,6 @@ export type RoundResults = {
 
 type ResultRound = { number: number; topic: string; questions: { id: string }[] };
 
-/**
- * Each marked round's results: every team's mark per question, ranked by that
- * round's score, with the running total (hidden after the final round).
- */
 export function roundResults(
   teams: { id: string; name: string; avatar?: number | null; colour?: number | null }[],
   rounds: ResultRound[],

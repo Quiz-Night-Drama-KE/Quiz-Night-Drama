@@ -2,11 +2,6 @@ import { cn } from "@/lib/utils";
 import { DiamondMark } from "./DiamondMark";
 import { LogoName } from "./LogoName";
 
-/**
- * The full logo, played in as on the landing page's splash: the diamond spins in with its panels popping in pastel
- * flashes, "QuizNight" rises beneath, then the rules draw out either side of "DRAMA". It settles as the still logo;
- * reduced motion shows it still from the start. Size it with a text size (the name's height). Decorative.
- */
 export function SplashLogo({ className }: Readonly<{ className?: string }>) {
   return (
     <span aria-hidden className={cn("grid justify-items-center gap-[0.3em] text-ink-900", className)}>

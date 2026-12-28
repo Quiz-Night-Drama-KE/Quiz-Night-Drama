@@ -16,7 +16,6 @@ type PartFieldsProps = {
   attention?: ReturnType<typeof attentionFor>;
 };
 
-/** The song or the artist: the answer, plus other spellings teams might type. */
 export function PartFields({ ids, name, label, placeholder, answer, alts, onAnswer, onAlts, attention }: Readonly<PartFieldsProps>) {
   return (
     <QuestionPart tone="correct" label={label} labelFor={`${ids}-${name}`} hint="Spelling must match exactly" attention={attention}>

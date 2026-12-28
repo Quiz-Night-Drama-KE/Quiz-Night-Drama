@@ -10,21 +10,12 @@ import { type ResultsAnswer, type ResultsDispute, type ResultsQuestion, type She
 import { maxPointsOf } from "@/lib/questions/music";
 import { fromQuestionColumns } from "@/lib/questions/storage";
 
-/** The most nights one export takes. */
 const MAX_NIGHTS = 50;
 
 const nightIdsSchema = z.array(id).min(1).max(MAX_NIGHTS);
 
-/**
- * One night's reports, ready for the browser to save: rows is the results (the CSV, and the Results sheet in
- * a workbook) and questionRows the per-question stats (the Questions sheet).
- */
 export type NightSheet = { id: string; title: string; nightDate: string; rows: SheetCell[][]; questionRows: SheetCell[][] };
 
-/**
- * The results reports of each chosen past night (played in the app or imported): the Quiz.com
- * results and question stats. Team names only: no emails, IPs or device details. Only the host's own organization's nights; drafts and live nights are left out.
- */
 export async function exportNightResults(nightIds: string[]): Promise<{ error?: string; sheets?: NightSheet[] }> {
   const parsed = nightIdsSchema.safeParse(nightIds);
   if (!parsed.success) return { error: `Choose between 1 and ${MAX_NIGHTS} past nights to export.` };
@@ -53,13 +44,11 @@ export async function exportNightResults(nightIds: string[]): Promise<{ error?: 
       nights.map((night) => night.id),
     )
     .order("created_at", { ascending: false });
-  // A night run twice keeps its latest closed game.
   const gameOf = new Map<string, string>();
   for (const game of games ?? []) if (!gameOf.has(game.night_id)) gameOf.set(game.night_id, game.id);
   const gameIds = [...gameOf.values()];
   const importedIds = nights.filter((night) => !gameOf.has(night.id)).map((night) => night.id);
 
-  // Fifty nights hold more rows than one request returns, so every list here is read a page at a time.
   const [slots, teams, answerPages, importedQuestions, rounds, disputes] = await Promise.all([
     gameIds.length
       ? selectAllPages((from, to) => supabase.from("game_questions").select("game_id, question_id, round_number, round_topic, position, points_multiplier").eq("org_id", orgId).in("game_id", gameIds).order("round_number").order("position").order("game_id").range(from, to))
@@ -79,12 +68,10 @@ export async function exportNightResults(nightIds: string[]): Promise<{ error?: 
       : [],
   ]);
 
-  // In chunks: thousands of ids don't fit in one request's URL.
   const slotIds = [...new Set((slots ?? []).map((slot) => slot.question_id))];
   const slotPages = await Promise.all(
     chunks(slotIds).map((chunk) => supabase.from("questions").select("id, type, text, body, options, answer").eq("org_id", orgId).in("id", chunk)),
   );
-  // A sheet with rows missing would look complete, so any failed read stops the export.
   if (!slots || !teams || !importedQuestions || !rounds || !disputes || answerPages.includes(null) || slotPages.some((page) => page.error))
     return { error: "The results couldn’t be loaded. Try again." };
   const answers = answerPages.flatMap((page) => page ?? []);
@@ -147,7 +134,6 @@ export async function exportNightResults(nightIds: string[]): Promise<{ error?: 
   return { sheets };
 }
 
-/** Every answer of one game. */
 function loadAnswers(supabase: Host["supabase"], orgId: string, gameId: string) {
   return selectAllPages((from, to) =>
     supabase

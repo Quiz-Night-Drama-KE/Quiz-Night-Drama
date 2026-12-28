@@ -12,7 +12,6 @@ import { rejectQuestion } from "../questionActions";
 
 type RejectDialogProps = { nightId: string; questionId: string; questionText: string; topic: string };
 
-/** Leaves a question out (deletes it from the night), asking why so AI writes better questions on this topic next time. */
 export function RejectDialog({ nightId, questionId, questionText, topic }: Readonly<RejectDialogProps>) {
   const [isOpen, setIsOpen] = useState(false);
   const [reasons, setReasons] = useState<RejectionReason[]>([]);

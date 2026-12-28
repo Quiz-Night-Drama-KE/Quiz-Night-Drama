@@ -4,7 +4,6 @@ import { display } from "../playStyles";
 import { Confetti } from "@/components/brand/Confetti";
 import { plural } from "@/lib/format/plural";
 
-/** "1st", "2nd", "3rd", "11th", "22nd"… */
 export function ordinal(rank: number): string {
   const tens = rank % 100;
   const suffix = tens >= 11 && tens <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[rank % 10] ?? "th";
@@ -19,7 +18,6 @@ const LINES: Record<number, string> = {
   3: "On the podium. Well played!",
 };
 
-/** The team's finish, tiered by place: the winners get the trophy and confetti, the podium a medal, everyone a warm word. */
 export function FinalPlace({ rank, teamCount, score }: Readonly<Props>) {
   const scoreLine = (
     <p className="font-display text-xl font-extrabold tabular-nums">

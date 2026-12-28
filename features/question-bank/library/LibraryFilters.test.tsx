@@ -13,7 +13,6 @@ const topics = [
 
 beforeEach(() => vi.clearAllMocks());
 
-/** Opens the Filters popover. */
 async function openFilters() {
   await userEvent.click(screen.getByRole("button", { name: /^Filters/ }));
 }

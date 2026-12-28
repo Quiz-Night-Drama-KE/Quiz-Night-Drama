@@ -1,6 +1,3 @@
-/**
- * Topic tagging and freshness checking, grouped by concern. Import from here.
- */
 export { forAi } from "./taggingShared";
 export {
   tagUntagged,

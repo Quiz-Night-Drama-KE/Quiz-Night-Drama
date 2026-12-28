@@ -1,4 +1,3 @@
-/** Why a host can reject an AI-written question. Keys match the rejections table's check constraint. */
 export const REJECTION_REASONS = {
   too_hard: "Too hard",
   too_easy: "Too easy",
@@ -15,7 +14,6 @@ export const REJECTION_REASON_KEYS = Object.keys(REJECTION_REASONS) as Rejection
 
 export type Rejection = { question: string; answer: string; reasons: RejectionReason[]; note: string };
 
-/** The organization's most common reasons, most frequent first, from its recent rejections. */
 export function commonReasons(rejections: { reasons: string[] }[], limit = 5): { label: string; count: number }[] {
   const counts = new Map<RejectionReason, number>();
   for (const { reasons } of rejections) {
@@ -29,7 +27,6 @@ export function commonReasons(rejections: { reasons: string[] }[], limit = 5): {
     .map(([reason, count]) => ({ label: REJECTION_REASONS[reason], count }));
 }
 
-/** The prompt section that tells AI what this host has rejected before, or "" when there's nothing yet. */
 export function feedbackSection(topicRejections: Rejection[], reasons: { label: string; count: number }[]): string {
   if (!topicRejections.length && !reasons.length) return "";
   const lines = ["The host has rejected earlier questions. Learn from their feedback and avoid the same problems."];

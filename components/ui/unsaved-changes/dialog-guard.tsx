@@ -6,10 +6,6 @@ import { useDiscardPrompt } from "./discard-dialog"
 import { useRegistry } from "./registry"
 import type { DialogGuard } from "./types"
 
-/**
- * For components/ui/dialog: closing (Escape, outside click, Cancel, X) asks first while an editor inside is dirty.
- * Returns the context to provide, a close check, and the nested confirm to render inside the popup.
- */
 export function useDialogGuard() {
   const app = React.useContext(AppGuardContext)
   const registry = useRegistry()
@@ -29,7 +25,6 @@ export function DialogGuardProvider({ value, children }: Readonly<{ value: Dialo
   return <DialogGuardContext.Provider value={value}>{children}</DialogGuardContext.Provider>
 }
 
-/** Rendered inside the dialog popup: while it's open, leaving the page asks here, inside the dialog. */
 export function DialogGuardHost({ children }: Readonly<{ children: React.ReactNode }>) {
   const dialog = React.useContext(DialogGuardContext)
   React.useEffect(() => dialog?.registerHost(), [dialog])

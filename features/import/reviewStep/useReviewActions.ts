@@ -14,11 +14,9 @@ import { type AiChange, type Decision, decisionFor, isOutOfDate, type Review, ty
 
 type ReviewActionsInput = { review: Review; setReview: SetReview; attention: ImportItem[]; approved: ImportItem[]; onImported: () => void };
 
-/** Deciding questions, approving the clean ones in bulk, applying AI fixes and running the import. */
 export function useReviewActions({ review, setReview, attention, approved, onImported }: ReviewActionsInput) {
   const [error, setError] = useState("");
   const [fixingIndex, setFixingIndex] = useState<number | null>(null);
-  /** Not an error: AI couldn't confirm today's answer, so it's the host's call. */
   const [notice, setNotice] = useState("");
   const [isPending, startTransition] = useTransition();
 
@@ -31,17 +29,14 @@ export function useReviewActions({ review, setReview, attention, approved, onImp
     }
     setReview((current) => {
       const decisions = { ...current.decisions, [target.index]: decision };
-      // Move on to the next question still to decide, wrapping around.
       const here = attention.findIndex((candidate) => candidate.index === target.index);
       const next = [...attention.slice(here + 1), ...attention.slice(0, here)].find((candidate) => !decisionFor(candidate, decisions));
       return { ...current, decisions, current: next ? attention.indexOf(next) : current.current };
     });
   };
 
-  /** The last "Approve all": what it approved, so it can be undone, and what's left needing a look. */
   const [bulk, setBulk] = useState<{ approved: number[]; needLook: number } | null>(null);
 
-  /** Approves every undecided question with nothing open; the ones that need a look stay for the host. */
   const approveAll = () => {
     setError("");
     const clean = cleanUndecided(attention, review).map((candidate) => candidate.index);
@@ -54,7 +49,6 @@ export function useReviewActions({ review, setReview, attention, approved, onImp
     setBulk({ approved: clean, needLook });
   };
 
-  /** Takes back the last "Approve all", leaving decisions made since untouched. */
   const undoApproveAll = () => {
     if (!bulk) return;
     setReview((current) => {
@@ -67,7 +61,6 @@ export function useReviewActions({ review, setReview, attention, approved, onImp
     setBulk(null);
   };
 
-  /** Applies AI's suggested fix to a question and drops that finding; the host still decides. */
   const applyAiFix = (target: ImportItem, position: number) => {
     const finding = review.aiReview[target.index]?.findings[position];
     const draft = finding?.fix && withAiFix(target.draft, finding.fix);
@@ -79,14 +72,12 @@ export function useReviewActions({ review, setReview, attention, approved, onImp
     });
   };
 
-  /** Which one-click AI fix this question gets, if any: fill its missing answer, or update an out-of-date one to today's. */
   const aiFixFor = (target: ImportItem): AiChange | null => {
     if (!target.draft.text) return null;
     if (hasNoAnswer(target.draft)) return "answer";
     return isOutOfDate(target) && (target.draft.type === "button" || target.draft.type === "typeanswer") ? "update" : null;
   };
 
-  /** Lets AI fix one question. It isn't approved: the host keeps it, or approves it when moving on. */
   const aiFixAndApprove = async (target: ImportItem) => {
     const fix = aiFixFor(target);
     if (!fix) return;
@@ -104,12 +95,10 @@ export function useReviewActions({ review, setReview, attention, approved, onImp
       edits: { ...current.edits, [target.index]: draft.draft },
       aiFilled: { ...current.aiFilled, [target.index]: fix },
       aiSources: source ? { ...current.aiSources, [target.index]: source } : current.aiSources,
-      // Reviewed: the out-of-date flag is dealt with.
       aiReview: { ...current.aiReview, [target.index]: { findings: [] } },
     }));
   };
 
-  /** Imports the given questions (by default, the approved ones) into the quiz. */
   const runImport = (toImport: ImportItem[] = approved) =>
     startTransition(async () => {
       const questions = toImport.flatMap((candidate) => {
@@ -132,7 +121,6 @@ async function filledDraft(target: ImportItem): Promise<{ draft: QuestionDraft }
 
 type UpdateResult = { draft: QuestionDraft; source?: { title: string; url: string } } | { error: string } | { unsure: string };
 
-/** Today's answer, which AI looks up on the web, swapped into the options if the quiz never offered it. */
 async function updatedDraft(target: ImportItem, playedOn: string): Promise<UpdateResult> {
   const { draft } = target;
   const result = await suggestCurrentAnswer({ text: draft.text ?? "", answer: currentAnswer(draft), options: draft.options ?? [], playedOn });

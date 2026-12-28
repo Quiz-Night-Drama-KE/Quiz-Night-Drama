@@ -41,7 +41,6 @@ const pending: PlannedQuestion[] = [
 ];
 const rounds = [{ id: "r1", number: 1, topic: "Geography", plannedCount: 10, aiNotes: "", checkin: null, questions: pending }];
 
-/** Opens the review window the way a round's Review button does. */
 async function openReview(roundId: string | null = "r1") {
   const { requestReview } = await import("./reviewRequest");
   act(() => requestReview(roundId));
@@ -64,7 +63,6 @@ describe("ReviewSection", () => {
     expect(card).toHaveTextContent("Political capital of Burundi?");
     expect(card).toHaveTextContent("AI thinks this answer is wrong");
     expect(card).toHaveTextContent("Gitega became the political capital in 2019.");
-    // Approving is moving on: no per-question Approve, no counter, no jump dots.
     expect(within(card).queryByRole("button", { name: "Approve" })).not.toBeInTheDocument();
     expect(within(dialog).queryByText(/approved/)).not.toBeInTheDocument();
     expect(within(dialog).queryByRole("navigation", { name: "Jump to a question" })).not.toBeInTheDocument();
@@ -92,7 +90,6 @@ describe("ReviewSection", () => {
   it("moves on to the next question after one is left out, and approves only what's left", async () => {
     const { rerender } = render(<ReviewSection nightId={NIGHT} pending={pending} rounds={rounds} />);
     const dialog = await openReview();
-    // The question was left out (its window) and the page refreshed without it.
     rerender(<ReviewSection nightId={NIGHT} pending={[pending[1]]} rounds={rounds} />);
     expect(within(dialog).getByRole("article", { name: "Question 1 of 1" })).toHaveTextContent("Kenya's counties?");
     await userEvent.click(within(dialog).getByRole("button", { name: "Approve and add 1 question" }));
@@ -157,10 +154,8 @@ describe("ReviewSection while AI writes", () => {
     });
     const dialog = await screen.findByRole("dialog", { name: "Writing questions with AI" });
     expect(await within(dialog).findByText("AI is writing questions for Geography")).toBeInTheDocument();
-    // The phone view repeats the current step above the full list.
     expect(within(dialog).getAllByText("Looking at the round: 8 questions to write").length).toBeGreaterThan(0);
     expect(within(dialog).getByText("120")).toBeInTheDocument();
-    // The phone view repeats the current step above the full list.
     expect(within(dialog).getAllByText("Writing and checking 8 questions").length).toBeGreaterThan(0);
     await act(async () => {
       finishFill({ added: 8 });

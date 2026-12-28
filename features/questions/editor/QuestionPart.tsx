@@ -9,8 +9,6 @@ import type { AttentionField } from "@/lib/questions/convert";
 import { cn } from "@/lib/utils";
 import type { AttentionMap } from "./useConvertibleDraft";
 
-/** Each part keeps its colour as a small dot by its label: indigo question, green correct, red wrong, cyan other accepted answers. */
-/** The coloured boundary each part had originally, kept as a thin outline around the plain-label layout. */
 const BORDERS = {
   question: "border-indigo-200",
   correct: "border-mint-400",
@@ -29,17 +27,14 @@ const DOTS = {
 
 export type AiHelp = { onGenerate: () => void; isBusy: boolean; isDisabled: boolean };
 
-/** What every type's answer fields get from the editor form. */
 export type DraftFieldsProps = {
   ids: string;
   draft: QuestionDraft;
   update: (change: Partial<QuestionDraft>) => void;
   aiFor: (task: FieldTask) => AiHelp | undefined;
-  /** Parts that need a look after the type changed. */
   attention?: AttentionMap;
 };
 
-/** The note shown above a part that needs a look, in words, with the id its inputs point to. */
 export type PartAttention = { id: string; message: string };
 
 export const attentionFor = (ids: string, attention: AttentionMap | undefined, field: AttentionField): PartAttention | undefined => {
@@ -47,28 +42,23 @@ export const attentionFor = (ids: string, attention: AttentionMap | undefined, f
   return message ? { id: `${ids}-attention-${field}`, message } : undefined;
 };
 
-/** aria-invalid and aria-describedby for an input in a part that needs a look (empty when it doesn't). */
 export const attentionInputProps = (flag: PartAttention | undefined, isFlagged = true) =>
   flag && isFlagged ? { "aria-invalid": true as const, "aria-describedby": flag.id } : {};
 
-/** Inputs to flag: the empty ones when some are empty, otherwise all of them. */
 export const flaggedAt = (values: readonly string[], index: number): boolean => !values.some((value) => !value.trim()) || !values[index].trim();
 
-/** Replaces one entry of a fixed-length list, keeping its tuple type. */
 export function replaceAt<T extends readonly unknown[]>(list: T, index: number, value: T[number]): T {
   return list.map((item, at) => (at === index ? value : item)) as unknown as T;
 }
 
 type DraftInputProps = Omit<React.ComponentProps<typeof Input>, "onChange"> & { onValueChange: (value: string) => void };
 
-/** A text input that reports its new value rather than the change event. */
 export function DraftInput({ onValueChange, ...props }: Readonly<DraftInputProps>) {
   return <Input {...props} onChange={(event) => onValueChange(event.target.value)} />;
 }
 
 type PartProps = { tone: keyof typeof DOTS; label: string; hint?: string; labelFor?: string; ai?: AiHelp; attention?: PartAttention; children: React.ReactNode };
 
-/** One labelled part of the question: a plain label with its colour dot and a small sparkle for AI help. */
 export function QuestionPart({ tone, label, hint, labelFor, ai, attention, children }: Readonly<PartProps>) {
   const Label = labelFor ? "label" : "span";
   return (

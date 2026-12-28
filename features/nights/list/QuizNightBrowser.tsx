@@ -16,41 +16,28 @@ import type { Night, PastNightsPage } from "../queries";
 
 type NightTab = "upcoming" | "past";
 
-/** The live night first, then the soonest. */
 const soonestFirst = (a: Night, b: Night) => Number(b.status === "live") - Number(a.status === "live") || a.night_date.localeCompare(b.night_date);
 
 const EMPTY_PAST: PastNightsPage = { items: [], total: 0, page: 1, pageCount: 1 };
 
 type Props = {
-  /** Drafts and the live night: few enough to filter here. */
   nights: Night[];
-  /** One page of played nights, already filtered and counted by the database. */
   past?: PastNightsPage;
-  /** The search and filters the page was loaded with (they live in the address). */
   initialFilters?: NightFilterState;
-  /** Open on Past, e.g. when the address asks for a later page of it. */
   startOnPast?: boolean;
   liveGameTitle: string | null;
   venues?: VenueOption[];
-  /** Years with past nights, for the date filter. */
   years?: string[];
 };
 
-/**
- * Every quiz night, in two tabs: Coming up (the live one, then soonest first) and Past (newest first),
- * narrowed by a title or venue search and the Filters button. Coming up is filtered here; Past is one
- * page at a time from the database, so the filters go into the address and the server returns the matching page.
- */
 export function QuizNightBrowser({ nights, past = EMPTY_PAST, initialFilters = NO_NIGHT_FILTERS, startOnPast = false, liveGameTitle, venues = [], years = [] }: Readonly<Props>) {
   const router = useRouter();
   const [, startTransition] = useTransition();
   const [filters, setFilters] = useState<NightFilterState>(initialFilters);
   const [tab, setTab] = useState<NightTab>(startOnPast ? "past" : "upcoming");
-  // Nights ticked to delete or export, kept across filters and pages.
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const loadedHref = nightsHref(initialFilters);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  // Typing and filter changes show at once for Coming up; Past follows once the address changes.
   useEffect(() => {
     const href = nightsHref(filters);
     if (href === loadedHref) return;
@@ -62,9 +49,7 @@ export function QuizNightBrowser({ nights, past = EMPTY_PAST, initialFilters = N
   const shownCount = tab === "upcoming" ? upcoming.length : past.total;
   const isFiltered = !!filters.query.trim() || !!filters.venue || !!(filters.dates.from || filters.dates.to);
   const emptyMessage = isFiltered ? "No nights match. Try other words or fewer filters." : tab === "upcoming" ? "Nothing coming up. Plan the next night with New quiz night." : "No past nights yet.";
-  // Select all picks every night on this page that can be ticked.
   const selectableIds = shown.filter(isSelectable).map((night) => night.id);
-  // Anything ticked that isn't a draft is a past night, on this page or another.
   const draftIds = new Set(nights.map((night) => night.id));
   const exportableIds = selectedIds.filter((nightId) => !draftIds.has(nightId));
   const selection: NightSelection = {

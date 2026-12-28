@@ -37,7 +37,6 @@ export async function approveQuestions(
 
 const datedQuestionInput = z.object({ nightId: id, questionId: id });
 
-/** "Keep": the host checked a possibly out-of-date question and it's still right, so it's approved as it is. */
 export async function keepDatedQuestion(
   nightId: string,
   questionId: string,
@@ -60,7 +59,6 @@ export async function keepDatedQuestion(
   return {};
 }
 
-/** The question reworded as AI suggested; an empty answer keeps the original answer. Null if the answer can't be applied. */
 function withRewrite(
   question: Question,
   rewrite: TimelessRewrite,
@@ -72,7 +70,6 @@ function withRewrite(
   return withSuggestedAnswer(reworded, rewrite.answer);
 }
 
-/** "Use suggested rewording": replaces the question and answer with AI's timeless version, then approves it. */
 export async function applyTimelessRewrite(
   nightId: string,
   questionId: string,

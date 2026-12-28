@@ -11,7 +11,6 @@ type OutOfDate = NonNullable<
   NonNullable<PlannedQuestion["aiCheck"]>["outOfDate"]
 >;
 
-/** A reused question AI thinks may be out of date: why, and Keep / Use suggested rewording / Edit. */
 export function OutOfDateReview({
   nightId,
   questionId,

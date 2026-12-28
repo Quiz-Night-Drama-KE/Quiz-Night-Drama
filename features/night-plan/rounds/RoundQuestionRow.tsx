@@ -18,11 +18,9 @@ type RoundQuestionRowProps = {
   onEdit: () => void;
 };
 
-/** Shown on hover or focus with a mouse; always visible on touch screens. */
 const REVEAL =
   "pointer-fine:opacity-0 pointer-fine:transition-opacity pointer-fine:group-hover/row:opacity-100 pointer-fine:group-focus-within/row:opacity-100";
 
-/** One question in a round's list. The question opens the editor; delete appears on hover. */
 export function RoundQuestionRow({
   nightId,
   item,
@@ -52,7 +50,6 @@ export function RoundQuestionRow({
               {question.text}
             </span>
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-600">
-              {/* The answer leads, as in the question library; the round says how many wait for review. */}
               {answer && (
                 <CorrectAnswer>{answer}</CorrectAnswer>
               )}

@@ -13,7 +13,6 @@ const STEPS = [
   },
 ];
 
-/** How a night works: plan, play, score. */
 export function HostSteps() {
   return (
       <section

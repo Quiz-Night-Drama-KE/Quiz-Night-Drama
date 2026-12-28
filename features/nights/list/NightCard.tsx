@@ -19,11 +19,9 @@ export function NightCard({ night, liveGameTitle, selection }: Readonly<NightCar
       <div className="flex items-start gap-3.5">
         {selection && isSelectable(night) && <SelectNightBox night={night} selection={selection} className="relative mt-1 shrink-0" />}
         <DateTile dateIso={night.night_date} />
-        {/* Same slots on every card: title, venue (or "No venue"), one status chip. */}
         <div className="grid min-w-0 flex-1 justify-items-start gap-1.5">
           <h3 id={titleId} className="font-display text-lg leading-tight font-extrabold wrap-break-word">
             {href ? (
-              // Covers the whole card, so the card opens on a click anywhere except its buttons.
               <Link href={href} aria-label={label} className="outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-(--color-focus-ring)">
                 {night.title}
               </Link>
@@ -43,7 +41,6 @@ export function NightCard({ night, liveGameTitle, selection }: Readonly<NightCar
           </div>
         )}
       </div>
-      {/* Pinned to the bottom, so cards in a row end level: the question count, then Go live on drafts or % right on past nights. */}
       <div className="relative z-10 mt-auto flex min-h-14 flex-wrap items-center justify-between gap-2 border-t border-ink-100 pt-3">
         <p className="text-sm text-ink-600 tabular-nums">
           {questionCountLabel(count)}

@@ -4,7 +4,6 @@ type RawParams = Record<string, string | string[] | undefined>;
 
 const first = (value: string | string[] | undefined): string | undefined => (Array.isArray(value) ? value[0] : value);
 
-/** The Questions page's filters and page number from its address. Anything unreadable is ignored. */
 export function parseLibraryParams(params: RawParams): { filters: BankFilters; page: number } {
   const candidate = {
     keyword: first(params.q) || undefined,
@@ -21,7 +20,6 @@ export function parseLibraryParams(params: RawParams): { filters: BankFilters; p
   return { filters, page: Number.isFinite(page) && page > 0 ? page : 1 };
 }
 
-/** The address of a filtered page of questions; defaults are left out so the URL stays short. */
 export function libraryHref(filters: BankFilters, page = 1): string {
   const query = new URLSearchParams();
   if (filters.keyword) query.set("q", filters.keyword);

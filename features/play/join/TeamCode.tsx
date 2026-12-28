@@ -7,10 +7,6 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 
 type Props = { code: string; compact?: boolean };
 
-/**
- * The code a team types on a new phone to rejoin, with Copy. It stays folded under "Switching phones?",
- * so a team that just joined isn't handed a second code with no reason to use it. Compact sits in the in-game header.
- */
 export function TeamCode({ code, compact = false }: Readonly<Props>) {
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
 
@@ -63,11 +59,9 @@ export function TeamCode({ code, compact = false }: Readonly<Props>) {
         <p className="text-sm font-bold text-ink-700">Team code</p>
         <div className="flex items-center justify-between gap-3">
           <code className="flex gap-1">
-            {/* Spelled out so a screen reader reads letters, not a made-up word. */}
             <span className="sr-only">{code.split("").join(" ")}</span>
             {code.split("").map((letter, index) => (
               <span
-                // A code can repeat letters, so the position is the key.
                 key={index}
                 aria-hidden
                 className="grid h-11 w-9 place-items-center rounded-md border-2 border-ink-900 bg-white font-display text-xl font-extrabold text-ink-900"
@@ -96,17 +90,13 @@ function SwitchingPhonesTrigger() {
   );
 }
 
-/**
- * Copies with the Clipboard API where the page allows it. Browsers only offer it on https,
- * so a phone testing over the local network (http) falls back to the older copy command.
- */
+// fact: Browsers only offer the Clipboard API on https.
 async function copyText(text: string): Promise<void> {
   if (navigator.clipboard?.writeText) {
     try {
       await navigator.clipboard.writeText(text);
       return;
     } catch {
-      // Denied or blocked: try the older way below.
     }
   }
   const field = document.createElement("textarea");

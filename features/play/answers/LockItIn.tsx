@@ -4,7 +4,6 @@ import { cn } from "@/lib/utils";
 
 type Props = { disabled?: boolean; onClick?: () => void; type?: "button" | "submit"; className?: string };
 
-/** The one way to send an answer, with its warning right beside it. */
 export function LockItIn({ disabled = false, onClick, type = "button", className }: Readonly<Props>) {
   return (
     <div className={cn("grid gap-1.5", className)}>

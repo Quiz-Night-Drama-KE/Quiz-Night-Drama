@@ -11,7 +11,6 @@ describe("phone waiting states", () => {
     expect(screen.getByText("Winners on the big screen")).toBeInTheDocument();
     expect(screen.getByText(/Open this page again any time/)).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("The winners are about to be announced on the big screen.");
-    // The avatar stays still: no bounce on the live screens.
     expect(container.querySelector("svg[data-avatar]")).not.toHaveClass("motion-safe:animate-bounce");
   });
 

@@ -2,12 +2,6 @@ import { expect, type Page, test } from "@playwright/test";
 import { expectNoAxeViolations } from "./axe";
 import { dismissFirstVisitDialogs } from "./firstVisit";
 
-/**
- * The signed-in pages a host uses between quiz nights, checked with axe and for sideways scrolling on a
- * laptop and a phone, plus the dialogs that create things. Runs as the test host (CI: the test project).
- * The night plan, question editor and live screens are checked inside the full quiz night.
- */
-
 const email = process.env.E2E_HOST_EMAIL;
 const password = process.env.E2E_HOST_PASSWORD;
 
@@ -74,7 +68,6 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
 
     await test.step("new quiz night", async () => {
       await page.goto("/nights");
-      // The nights page's own button: the header's Create menu is a phone-only button now.
       await page.getByRole("button", { name: "New quiz night" }).filter({ visible: true }).first().click();
       const dialog = page.getByRole("dialog", { name: "New quiz night" });
       await expect(dialog).toBeVisible();

@@ -13,14 +13,12 @@ type EditCheckinDialogProps = {
   nightId: string;
   roundId: string;
   roundNumber: number;
-  /** What's planned now: the round's own check-in or the built-in one. */
   checkin: Checkin;
   isCustom: boolean;
   open: boolean;
   onClose: () => void;
 };
 
-/** Write the check-in after a round: a question and 4 answers. Teams pick one; it isn't scored. */
 export function EditCheckinDialog({ nightId, roundId, roundNumber, checkin, isCustom, open, onClose }: Readonly<EditCheckinDialogProps>) {
   const router = useRouter();
   const [question, setQuestion] = useState(checkin.question);
@@ -51,7 +49,6 @@ export function EditCheckinDialog({ nightId, roundId, roundNumber, checkin, isCu
           <TextField id={`checkin-question-${roundId}`} label="Question" value={question} maxLength={200} required onChange={(event) => setQuestion(event.target.value)} />
           {answers.map((answer, index) => (
             <TextField
-              // Four fixed slots, never reordered.
               key={index}
               id={`checkin-answer-${roundId}-${index}`}
               label={`Answer ${index + 1}`}

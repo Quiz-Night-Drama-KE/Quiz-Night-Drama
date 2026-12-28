@@ -18,10 +18,6 @@ import { getHost } from "@/lib/auth/host";
 
 export const metadata: Metadata = { title: "Team – Quiz Night Drama" };
 
-/**
- * What each role can do, in a few words each; the chips match the ones on member rows. Everyone hosts quiz
- * nights, so there's no separate Host role: the owner, and admins.
- */
 const ROLE_KEY: [Role, string][] = [
   ["owner", "Hosts nights, runs everything, and invites or removes people"],
   ["admin", "Hosts nights, plans them, and can rename the organization"],
@@ -49,7 +45,6 @@ async function Team() {
   await connection();
   const host = await getHost();
   if (!host) redirect("/login");
-  // Only the owner invites, so only the owner sees who's still to join.
   const roles = manageableRoles(host.role);
   const canInvite = roles.length > 0;
   const [members, invitations, { data: organization }] = await Promise.all([
@@ -65,7 +60,6 @@ async function Team() {
       </>
     );
   }
-  // The owner on their own, with nobody invited yet: the empty state's Invite is the only one.
   const isAlone = canInvite && members.length === 1 && !invitations.length;
   const owner = members.find((member) => member.role === "owner");
   const ownerName = owner ? owner.displayName || owner.email : "the owner";

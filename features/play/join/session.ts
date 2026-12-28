@@ -6,9 +6,7 @@ import { type Checkin, readCheckin } from "@/lib/live/checkins";
 import { buildPlayerView, type PlayerView } from "@/lib/live/playerView";
 import { createClient } from "@/lib/supabase/server";
 
-/** The team's token, kept in an httpOnly cookie so page scripts can't read it. */
 export const TEAM_COOKIE = "tn_team";
-/** A random per-device key, so PIN-guessing limits apply per phone. */
 export const DEVICE_COOKIE = "tn_device";
 
 export const cookieOptions = {
@@ -22,26 +20,20 @@ export async function teamToken(): Promise<string | null> {
   return (await cookies()).get(TEAM_COOKIE)?.value ?? null;
 }
 
-/**
- * Where this phone stands: never joined (or lost its team cookie), its game has finished,
- * or playing. Throws when the database can't be reached, so callers can show a retry.
- */
 export type PlayerState =
   | { status: "not_joined" }
   | { status: "ended"; view?: PlayerView }
   | { status: "playing"; view: PlayerView };
 
-/** The database refused a read because this phone asked too often (error TNP12). It passes on by itself. */
+// fact: The database raises TNP12 when a phone asks too often.
 export class PlayerThrottledError extends Error {
   constructor() {
     super("Slow down a moment, then try again.");
   }
 }
 
-/** This break's check-in from the game's frozen list; an older game keeps the built-in one. */
 async function nightCheckin(supabase: Awaited<ReturnType<typeof createClient>>, token: string, builtIn: Checkin | null): Promise<Checkin | null> {
   const { data, error } = await supabase.rpc("player_checkin", { team_token: token });
-  // Don't fall back to the built-in check-in on an error: it could differ from what the host froze.
   if (error) throw error.code === "TNP12" ? new PlayerThrottledError() : new Error("Couldn't load the check-in");
   const parsed = z.object({ isFrozen: z.boolean(), checkin: z.unknown() }).safeParse(data);
   if (!parsed.success || !parsed.data.isFrozen) return builtIn;
@@ -64,7 +56,6 @@ export async function loadPlayerState(): Promise<PlayerState> {
   return view.phase === "closed" ? { status: "ended", view } : { status: "playing", view };
 }
 
-/** What this phone's team sees, or null when it isn't in a running game or the game can't be read. */
 export async function loadPlayerView(): Promise<PlayerView | null> {
   try {
     const state = await loadPlayerState();

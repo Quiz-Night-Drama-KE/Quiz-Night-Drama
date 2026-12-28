@@ -9,14 +9,11 @@ import type { Issue } from "../../issues";
 type ImportCardIssuesProps = {
   issues: Issue[];
   draft: QuestionDraft;
-  /** The one-click AI fix, when this question can have one; null otherwise. */
   fixButton: ReactNode;
-  /** Which issue the AI fix sits beside: the first one it fixes, or -1 for after the list. */
   firstFixableIssue: number;
   onApplyFix: (position: number) => void;
 };
 
-/** What's open on a question: quiet lines with their suggested fixes. Shows nothing when there are none. */
 export function ImportCardIssues({ issues, draft, fixButton, firstFixableIssue, onApplyFix }: Readonly<ImportCardIssuesProps>) {
   return (
     <>
@@ -58,7 +55,6 @@ export function ImportCardIssues({ issues, draft, fixButton, firstFixableIssue, 
                         <> Suggested answer: “{issue.finding.fix.answer}”.</>
                       )}
                     </p>
-                    {/* The one-click AI fix sits on the line of the first issue it fixes. */}
                     {issueIndex === firstFixableIssue && fixButton}
                   </div>
                 )}

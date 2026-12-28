@@ -4,7 +4,6 @@ import { manageableRoles } from "@/lib/account/members/members";
 import { getHost } from "@/lib/auth/host";
 import { CreateMenu } from "./CreateMenu";
 
-/** The signed-in host's Create menu: their venues for the night form, and Invite only for the owner. */
 export async function CurrentCreateMenu({ variant }: Readonly<{ variant: "button" | "fab" }>) {
   await connection();
   const host = await getHost();

@@ -55,7 +55,6 @@ describe("StartNightButton", () => {
     expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
     finish({});
     await waitFor(() => expect(push).toHaveBeenCalledWith("/live/game"));
-    // Still open while the live page loads; the navigation replaces it.
     expect(screen.getByRole("dialog", { name: "Before you go live" })).toBeInTheDocument();
     expect(startGame).toHaveBeenCalledTimes(1);
   });
@@ -90,9 +89,7 @@ describe("StartNightButton reason in a tooltip", () => {
     const button = screen.getByRole("button", { name: "Go live" });
     expect(button).toBeDisabled();
     expect(button).toHaveAccessibleDescription("Review 7 questions before making it live.");
-    // No reason printed under the button: it's in the tooltip.
     expect(screen.getAllByText("Review 7 questions before making it live.")).toHaveLength(1);
-    // Hovering the wrapper (a disabled button gets no hover) shows the reason in a tooltip.
     await userEvent.hover(button.parentElement as HTMLElement);
     await waitFor(() => expect(screen.getAllByText("Review 7 questions before making it live.")).toHaveLength(2));
   });

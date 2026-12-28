@@ -4,7 +4,6 @@ vi.mock("@/lib/supabase/proxy", () => ({ updateSession: vi.fn() }));
 
 const { config } = await import("./proxy");
 
-/** Whether the proxy runs for a path, the way Next matches the config's pattern. */
 const runsFor = (path: string) => config.matcher.some((pattern) => new RegExp(`^${pattern}$`).test(path));
 
 describe("proxy matcher", () => {

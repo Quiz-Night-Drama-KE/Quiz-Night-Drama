@@ -13,7 +13,6 @@ function Page({ page }: Readonly<{ page: string }>) {
   )
 }
 
-/** A second list on the same page, following the same switch without its own. */
 function Follower({ page }: Readonly<{ page: string }>) {
   const [view] = useViewMode(page)
   return <p>Follower {view}</p>

@@ -1,9 +1,7 @@
 import type { GameAnswer, HostGame } from "../queries";
 
-/** A team's stored answer as text, or "(blank)". */
 export function answerText(payload: unknown): string {
   const value = (payload as { value?: unknown } | null)?.value;
-  // Music answers are [song, artist] with "" for a part left blank or not asked.
   if (Array.isArray(value)) return value.some(Boolean) ? value.filter(Boolean).join(", ") : "(blank)";
   return typeof value === "string" && value ? value : "(blank)";
 }
@@ -13,7 +11,6 @@ export type RunAction = (action: () => Promise<{ error?: string }>) => void;
 
 type ProgressGame = Pick<HostGame, "phase" | "currentRound" | "shown" | "rounds">;
 
-/** Where the night is, for the line under the title: "Round 2 of 4: Music, question 3 of 10", and how far through. */
 export function nightProgress(game: ProgressGame): { label: string; value: number; max: number } | null {
   const total = game.rounds.length;
   if (game.phase === "lobby" || !total) return null;

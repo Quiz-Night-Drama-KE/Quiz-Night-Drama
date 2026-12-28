@@ -7,11 +7,8 @@ export type Registry = {
 }
 
 export type AppGuard = Registry & {
-  /** Resolves true straight away when nothing is unsaved; otherwise asks. */
   confirmDiscard: AskToDiscard
-  /** confirmDiscard for leaving the page: once confirmed, the browser's own prompt stays quiet. */
   confirmLeave: AskToDiscard
-  /** An open dialog asks inside itself, so its focus trap and Escape keep working. */
   pushConfirmHost: (ask: AskToDiscard) => () => void
 }
 

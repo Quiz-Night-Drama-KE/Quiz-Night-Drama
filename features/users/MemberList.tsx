@@ -88,7 +88,6 @@ function MemberRow({
           </DropdownMenuContent>
         </DropdownMenu>
       )}
-      {/* Mounted only while open, so it starts with their current name each time. */}
       {dialog === "edit" && (
         <EditMemberDialog
           userId={member.userId}
@@ -110,7 +109,6 @@ function MemberRow({
   );
 }
 
-/** Everyone in the organization: avatar, name and email, role on the right, and a menu for what the viewer may do. */
 export function MemberList({
   members,
   viewer,

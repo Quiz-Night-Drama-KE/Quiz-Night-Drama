@@ -24,7 +24,6 @@ async function Venues() {
       </>
     );
   }
-  // With no venues yet, the empty state's own Add venue is the only one, so the header leaves it out.
   return (
     <>
       <VenuesHeader actions={venues.length ? <VenueHeaderActions /> : undefined} />

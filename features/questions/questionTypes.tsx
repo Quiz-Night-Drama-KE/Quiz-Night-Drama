@@ -22,7 +22,6 @@ export const QUESTION_TYPE_INFO: Record<QuestionKind, { label: string; hint: str
   truefalse: { label: "True or false", hint: "Teams pick True or False; you say which is right", icon: TrueFalseIcon, chip: "button" },
 };
 
-/** The type's chip; pass `kind` (from kindOfQuestion) to show "True or false" for what it really is. */
 export function QuestionTypeChip({ type, kind }: Readonly<{ type: QuestionType; kind?: QuestionKind }>) {
   const { label, icon: Icon, chip } = QUESTION_TYPE_INFO[kind ?? type];
   return (

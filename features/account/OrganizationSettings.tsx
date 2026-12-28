@@ -11,7 +11,6 @@ import { CardForm, SettingsSection, useDirtyForm } from "./SettingsLayout";
 
 type OrganizationSettingsProps = { organizationName: string };
 
-/** The organization's name, which owners and admins can rename. */
 export function OrganizationSettings({ organizationName }: Readonly<OrganizationSettingsProps>) {
   const organization = useDirtyForm(updateOrganizationName);
   return (
@@ -31,7 +30,6 @@ export function OrganizationSettings({ organizationName }: Readonly<Organization
   );
 }
 
-/** The owner's Danger zone, last on the page: delete the organization and everything in it. */
 export function DeleteOrganization({ organizationName, deletionImpact }: Readonly<{ organizationName: string; deletionImpact?: DeletionImpact }>) {
   return (
         <SettingsSection id="delete-organization" icon={WarningIcon} title="Delete organization" description="Permanently removes the organization, everything in it, and its members.">

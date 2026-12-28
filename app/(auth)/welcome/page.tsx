@@ -12,7 +12,6 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Join your team – Quiz Night Drama" };
 
-/** Reached from an invitation email through /auth/confirm, which signs the person in first. */
 async function Welcome() {
   await connection();
   const supabase = await createClient();

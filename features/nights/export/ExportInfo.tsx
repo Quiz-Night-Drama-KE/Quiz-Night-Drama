@@ -7,7 +7,6 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popovers/popover";
 
-/** What exporting covers, behind an info icon so the bar stays one line. Opens on hover on laptops, and on tap or Enter elsewhere. */
 export function ExportInfo() {
   return (
     <Popover>

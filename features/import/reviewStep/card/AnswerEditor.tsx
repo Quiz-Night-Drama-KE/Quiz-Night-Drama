@@ -14,11 +14,9 @@ type AnswerEditorProps = {
   draft: QuestionDraft;
   onChange: (draft: QuestionDraft) => void;
   id: string;
-  /** Out-of-date questions only: today's answer may not be one of the options, so the host can type it. */
   canTypeNewAnswer?: boolean;
 };
 
-/** Edits only the answer of an imported question, in the way that fits its type. */
 export function AnswerEditor({ draft, onChange, id, canTypeNewAnswer = false }: Readonly<AnswerEditorProps>) {
   const options = draft.options ?? [];
 
@@ -93,10 +91,6 @@ export function AnswerEditor({ draft, onChange, id, canTypeNewAnswer = false }: 
   }
 }
 
-/**
- * For answers that have changed since the quiz was played: the right answer may not be one of the
- * options, so the host can type it and it takes a wrong option's place.
- */
 function NewAnswerField({ draft, onChange }: Readonly<{ draft: QuestionDraft; onChange: (draft: QuestionDraft) => void }>) {
   const inputId = useId();
   const [isOpen, setIsOpen] = useState(false);

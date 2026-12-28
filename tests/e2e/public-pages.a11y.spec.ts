@@ -1,10 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { expectNoAxeViolations } from "./axe";
 
-/** Pages anyone can open, checked with axe on desktop and phone sizes. */
 const PAGES = [
   { path: "/login", heading: "Ready for tonight’s round?" },
-  // Sign-up is by invitation for now; the page says so (and shows the form again once sign-ups reopen).
   { path: "/signup", heading: /Accounts are by invitation|Create your organization/ },
   { path: "/forgot-password", heading: /password/i },
   { path: "/privacy", heading: "Privacy Policy" },
@@ -38,9 +36,7 @@ test("sign-in links to the legal pages", async ({ page }) => {
 for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 }]) {
   test(`the floating WhatsApp button clears footer links at ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport);
-    // Players joining a game get no WhatsApp button; the legal pages keep it.
     await page.goto("/privacy");
-    // A legal page is long: check the button at the very bottom, where the footer links are.
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
 
     const button = await page.getByRole("link", { name: "Chat with support on WhatsApp" }).boundingBox();
@@ -104,7 +100,6 @@ test("only the page's own scripts run: each request gets a new nonce, and inject
   expect(first).not.toContain("'unsafe-inline' 'strict-dynamic'");
   expect(first.match(/'nonce-([^']+)'/)![1]).not.toBe(second.match(/'nonce-([^']+)'/)![1]);
 
-  // The page still works (React is running), but script an attacker slips into its HTML doesn't.
   await page.getByLabel("Email").fill("host@example.com");
   await expect(page.getByLabel("Email")).toHaveValue("host@example.com");
   const injectedRan = await page.evaluate(async () => {

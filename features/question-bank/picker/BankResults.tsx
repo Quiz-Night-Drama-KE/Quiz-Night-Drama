@@ -22,7 +22,6 @@ type BankResultsProps = {
   onToggle: (id: string) => void;
 };
 
-/** "Wed 21 Oct 2026, The Arc": when and where a past night was played. */
 function nightLine(item: BankItem): string {
   return [
     item.fromDate ? formatShortDate(item.fromDate.slice(0, 10)) : "",
@@ -32,7 +31,6 @@ function nightLine(item: BankItem): string {
     .join(", ");
 }
 
-/** This page's questions, grouped under the past night each came from, in order. */
 function groupByNight(
   items: BankItem[],
 ): { nightId: string | null; title: string; line: string; items: BankItem[] }[] {
@@ -48,7 +46,6 @@ function groupByNight(
     else
       groups.push({
         nightId: item.nightId,
-        // Questions taken out of their night only live in the library.
         title: item.nightId ? item.fromTitle : "Saved in your library",
         line: nightLine(item),
         items: [item],
@@ -80,7 +77,6 @@ function ResultRow({
         <span className="grid min-w-0 flex-1 gap-1">
           <span className="font-semibold">{item.text}</span>
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-600">
-            {/* The answer leads, as in the question library; chips go last. */}
             <CorrectAnswer>{item.answer}</CorrectAnswer>
             {item.difficulty && (
               <Chip>{DIFFICULTY_LABELS[item.difficulty]}</Chip>
@@ -93,7 +89,6 @@ function ResultRow({
   );
 }
 
-/** Matching past questions under the night they came from, each with a checkbox. Once the round is full, the rest can't be ticked. */
 export function BankResults({
   items,
   selected,

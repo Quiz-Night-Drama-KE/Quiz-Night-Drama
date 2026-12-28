@@ -24,15 +24,10 @@ type Props = {
 
 const MENU_LABEL_LENGTH = 40;
 
-/** The first few words of a question, for naming its menu. */
 function questionStart(text: string): string {
   return text.length > MENU_LABEL_LENGTH ? `${text.slice(0, MENU_LABEL_LENGTH).trimEnd()}…` : text;
 }
 
-/**
- * One past question as a compact row: a checkbox to select it, its text, then a quiet line with its type,
- * topic and answer. Details, Edit, Mark as up to date, Restore (for questions archived before) and Delete live in the row's menu.
- */
 export function LibraryQuestionRow({ item, isSelected, onSelectedChange, onEdit }: Readonly<Props>) {
   const router = useRouter();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -42,7 +37,6 @@ export function LibraryQuestionRow({ item, isSelected, onSelectedChange, onEdit 
   const [isWorking, startWork] = useTransition();
   const isArchived = !!item.archivedAt;
 
-  /** Focus returns to the menu button first, so closing a dialog doesn't land on an item that has gone. */
   const ask = (which: "delete" | "details") => () => {
     triggerRef.current?.focus();
     setConfirming(which);
@@ -55,12 +49,10 @@ export function LibraryQuestionRow({ item, isSelected, onSelectedChange, onEdit 
       router.refresh();
     });
   return (
-    // A thin amber edge marks a question that may be out of date, so it's easy to spot while scrolling.
     <li className={"grid gap-2 px-3 py-3 min-[860px]:px-4"}>
       <div className="flex items-start gap-2">
         <Checkbox checked={isSelected} onCheckedChange={onSelectedChange} aria-label={`Select “${questionStart(item.text)}”`} className="mt-0.5" />
         <div className="grid min-w-0 flex-1 gap-1">
-          {/* The question opens Edit (or Details, once archived): one tap instead of two. */}
           <button
             type="button"
             onClick={isArchived ? ask("details") : onEdit}
@@ -69,7 +61,6 @@ export function LibraryQuestionRow({ item, isSelected, onSelectedChange, onEdit 
             {item.text}
           </button>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-600">
-            {/* Chips go last, so answer, topic and play record line up from row to row. */}
             <QuestionMeta item={item} />
             {isArchived && (
               <Chip>

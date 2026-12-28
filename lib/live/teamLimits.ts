@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-/** The most teams a game allows, and the cap when the host sets no limit. */
 export const MAX_TEAMS = 100;
 export const MAX_PLAYERS_PER_TEAM = 20;
 
@@ -11,10 +10,8 @@ function optionalWholeNumber(max: number, message: string) {
   );
 }
 
-/** Seconds per question when the host doesn't change it (also the database default). */
 export const DEFAULT_QUESTION_SECONDS = 30;
 
-/** How long teams get per question, chosen when going live. Blank keeps the night's own setting. */
 const questionSeconds = z.preprocess(
   (value) => (value === "" || value === null || value === undefined ? null : Number(value)),
   z
@@ -25,7 +22,6 @@ const questionSeconds = z.preprocess(
     .nullable(),
 );
 
-/** Limits a host may set before going live. Both are optional: blank means no limit. */
 export const teamLimitsSchema = z.object({
   maxTeams: optionalWholeNumber(MAX_TEAMS, `Enter a number of teams from 1 to ${MAX_TEAMS}, or leave it blank.`),
   playersPerTeam: optionalWholeNumber(MAX_PLAYERS_PER_TEAM, `Enter players per team from 1 to ${MAX_PLAYERS_PER_TEAM}, or leave it blank.`),

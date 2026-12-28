@@ -5,7 +5,6 @@ import type { QuestionSpec } from "./questionSpec";
 
 const isBlank = (value: string) => !value.trim();
 
-/** The editor draft as the model sees it: only the current type's parts. */
 export function describeEditorDraft(draft: QuestionDraft): Record<string, unknown> {
   const base = { question: draft.text };
   switch (draft.type) {
@@ -76,15 +75,9 @@ const mergers: Record<QuestionDraft["type"], (merge: Merge) => void> = {
   reorder: mergeReorder,
   range: mergeRange,
   typeanswer: mergeTypeAnswer,
-  // Music gets no AI help: the host writes it.
   music: () => {},
 };
 
-/**
- * Merges AI's suggestion into the editor draft for one task. A task fills its own
- * part; "question" and "all" also fill parts the host left empty. Nothing the host
- * wrote is replaced, except the part the task is about.
- */
 export function mergeSuggestion(draft: QuestionDraft, spec: QuestionSpec, task: FieldTask): QuestionDraft {
   const next: QuestionDraft = structuredClone(draft);
   const text = spec.question.trim();

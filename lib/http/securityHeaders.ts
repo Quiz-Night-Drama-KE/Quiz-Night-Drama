@@ -1,20 +1,10 @@
-/** Site-wide security headers: the rest in next.config.ts, the CSP per request in proxy.ts. */
-
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const supabaseSocket = supabaseUrl.replace(/^http/, "ws");
 const isDev = process.env.NODE_ENV !== "production";
 const TURNSTILE = "https://challenges.cloudflare.com";
-/** Music questions play their clip in YouTube's privacy-enhanced player, on the host's screen only. */
 const YOUTUBE_EMBED = "https://www.youtube-nocookie.com";
 
-/**
- * Scripts: only those carrying this request's nonce (Next stamps it on its own scripts), plus
- * scripts they load ('strict-dynamic', e.g. Cloudflare Turnstile). An injected <script> has no nonce, so it
- * never runs. Set per request in proxy.ts, so every page renders per request.
- * Styles keep 'unsafe-inline': components set style attributes, which nonces can't cover, and
- * CSS can't run code.
- * Forms: logging in with Google redirects through Supabase to Google, so both are allowed.
- */
+// fact: CSP nonces can't cover style attributes, so styles need 'unsafe-inline'.
 export function contentSecurityPolicy(nonce: string): string {
   return [
     "default-src 'self'",
@@ -30,12 +20,10 @@ export function contentSecurityPolicy(nonce: string): string {
     "base-uri 'self'",
     `form-action 'self' ${supabaseUrl} https://accounts.google.com`,
     "frame-ancestors 'none'",
-    // Production only: on the dev server it would push phones on the local network to https, which isn't served.
     ...(isDev ? [] : ["upgrade-insecure-requests"]),
   ].join("; ");
 }
 
-/** A fresh, unguessable nonce for one request. */
 export function createNonce(): string {
   return btoa(crypto.randomUUID());
 }

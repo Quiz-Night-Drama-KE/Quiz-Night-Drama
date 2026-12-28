@@ -15,16 +15,12 @@ import type { QuestionDraft } from "@/lib/questions/draft";
 import { toQuestionColumns } from "@/lib/questions/storage";
 import { capFields, hostFeedback, id, SIGNED_OUT, textsToAvoid } from "./aiHelpers";
 
-// ---------- fill a round ----------
-
-/** What the host tells AI about a round, asked for when they write questions with AI. */
 const aiNotesSchema = z.string().trim().max(500);
 
 const generatedSchema = z.object({
   questions: z.array(questionSpecSchema.extend({ confidence: z.enum(["high", "low"]), check: z.string() })),
 });
 
-/** What filling a round with AI will involve, for the progress window: how many to write and how many past questions it steers clear of. */
 export async function prepareRoundFill(
   nightId: string,
   roundId: string,
@@ -46,10 +42,6 @@ export async function prepareRoundFill(
   return { topic: round.topic, needed, avoiding };
 }
 
-/**
- * Writes the questions a round still needs. `notes` is what the host just told AI about the round: saved on the
- * round (so later fills and the editor's AI help use it too) and used for this fill. Left out, the saved notes are used.
- */
 export async function fillRoundWithAi(nightId: string, roundId: string, notes?: string): Promise<{ error?: string; added?: number }> {
   if (!id.safeParse(nightId).success || !id.safeParse(roundId).success) return { error: "That round couldn’t be found." };
   const parsedNotes = notes === undefined ? null : aiNotesSchema.safeParse(notes);
@@ -95,7 +87,6 @@ export async function fillRoundWithAi(nightId: string, roundId: string, notes?: 
 
   const written = result.data.questions.flatMap((spec) => {
     const question = questionFromSpec(spec);
-    // Never put a question back in front of a venue's regulars, even if AI rephrased it.
     if (!question || findDuplicate(question.text, venueTexts)) return [];
     return [{ question, spec }];
   });
@@ -121,13 +112,10 @@ export async function fillRoundWithAi(nightId: string, roundId: string, notes?: 
   return { added: rows.length };
 }
 
-// ---------- help in the question editor ----------
-
 const FIELD_TASKS = ["question", "correct", "wrong", "options", "alternatives", "items", "all"] as const;
 
 export type EditorHelpInput = { nightId: string; roundId: string; task: FieldTask; draft: QuestionDraft };
 
-/** Suggests one part of a question, or all empty parts. The editor merges it in; nothing is saved here. */
 export async function suggestForEditor(input: EditorHelpInput): Promise<{ error?: string; spec?: QuestionSpec }> {
   const parsed = z
     .object({ nightId: id, roundId: id, task: z.enum(FIELD_TASKS), type: z.enum(AI_QUESTION_TYPES) })
@@ -144,7 +132,6 @@ export async function suggestForEditor(input: EditorHelpInput): Promise<{ error?
     .maybeSingle();
   if (!round) return { error: "That round couldn’t be found." };
 
-  // Cap what the browser sends, so a huge draft can't run up the bill.
   const draft = capFields(describeEditorDraft(input.draft));
   const existing = await textsToAvoid(host.supabase, parsed.data.nightId, round.org_id);
   const prompt = fieldPrompt({

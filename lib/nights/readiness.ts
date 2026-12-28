@@ -6,16 +6,12 @@ export type NightReadiness = {
   plannedCount: number;
   questionCount: number;
   pendingCount: number;
-  /** Rounds with fewer questions than planned. */
   shortRoundCount: number;
-  /** Why the night can't go live yet, or "" when it can. */
   blocker: string;
-  /** A short label for night cards. */
   label: string;
   labelTone: "neutral" | "warning" | "success";
 };
 
-/** Whether a draft night is ready to go live, and what to do next if not. */
 export function nightReadiness(rounds: RoundProgress[], pendingCount: number): NightReadiness {
   const plannedCount = rounds.reduce((sum, round) => sum + round.plannedCount, 0);
   const questionCount = rounds.reduce((sum, round) => sum + round.questionCount, 0);

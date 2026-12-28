@@ -12,7 +12,6 @@ import { Captcha } from "@/features/auth/form/Captcha";
 import { updateEmail, updatePassword } from "./actions";
 import { CardForm, SettingsSection, useDirtyForm } from "./SettingsLayout";
 
-/** Changing the sign-in email and password. */
 export function SecuritySettings({
   email,
   pendingEmail,
@@ -21,7 +20,6 @@ export function SecuritySettings({
   usesGoogle,
 }: Readonly<{ email: string; pendingEmail?: string; emailChangeStep?: "half" | "done"; hasPassword: boolean; usesGoogle: boolean }>) {
   const emailForm = useDirtyForm(updateEmail);
-  // While a change waits for its links, asking again only hits the email limit, so the form stays tucked away.
   const [isChoosingAnother, setIsChoosingAnother] = useState(false);
   const showForm = !pendingEmail || isChoosingAnother;
   const password = useDirtyForm(updatePassword);
@@ -84,7 +82,6 @@ export function SecuritySettings({
         title="Password"
         description={hasPassword ? "Use a password you don’t use anywhere else. You’ll need your current one to change it." : "You sign in with Google. Set a password if you’d also like to sign in with your email."}
       >
-        {/* A new key after each save clears the password fields. */}
         <div key={password.state.savedCount ?? 0} className="contents">
           <CardForm
             action={password.formAction}

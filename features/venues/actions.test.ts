@@ -32,7 +32,6 @@ beforeEach(() => {
   vi.mocked(getHost).mockResolvedValue(null);
 });
 
-/** The venue exists in the organization and no night is live. */
 const existingVenueNothingLive: Respond = (query) => {
   if (query.table === "nights") return { data: [] };
   return query.action === "select" ? { data: { id: VENUE } } : undefined;

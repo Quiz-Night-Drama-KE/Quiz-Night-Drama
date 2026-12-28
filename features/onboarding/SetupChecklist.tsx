@@ -16,11 +16,9 @@ import { doneCount, isSetupComplete, SETUP_STEP_COUNT, type SetupState } from ".
 export type SetupChecklistProps = {
   state: SetupState;
   venues: VenueOption[];
-  /** Only the owner invites people; everyone else is told who to ask. */
   canInvite: boolean;
 };
 
-/** A step's button, which opens that step's dialog: primary for the next step to do, a quiet link for the rest. */
 function triggerButton(label: string, isNext: boolean) {
   return function StepTrigger(open: () => void) {
     return (
@@ -31,10 +29,6 @@ function triggerButton(label: string, isNext: boolean) {
   };
 }
 
-/**
- * The setup checklist inside the help panel: the four steps, each ticked and struck through when done,
- * otherwise with its own button. Once all four are done it says "You're all set" and is remembered as finished.
- */
 export function SetupChecklist({ state, venues, canInvite, footer }: Readonly<SetupChecklistProps & { footer?: React.ReactNode }>) {
   const next = [state.hasVenue, state.hasImport, state.hasTeam, state.hasNight].indexOf(false);
   const steps = [
@@ -52,7 +46,6 @@ export function SetupChecklist({ state, venues, canInvite, footer }: Readonly<Se
   const [isPending, startTransition] = useTransition();
   const hasRemembered = useRef(false);
 
-  // All four done: remember it once, so "You're all set" shows until closed and never comes back.
   useEffect(() => {
     if (!isAllSet || hasRemembered.current) return;
     hasRemembered.current = true;

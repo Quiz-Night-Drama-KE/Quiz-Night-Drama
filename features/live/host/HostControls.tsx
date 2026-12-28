@@ -21,10 +21,8 @@ import { useGameEvents } from "../useGameEvents";
 import { formatPin } from "@/lib/format/pin";
 import { pluralSuffix } from "@/lib/format/plural";
 
-/** The host's controls for the running game. Every change also tells the venue screen and phones to refresh. */
 export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinUrl: string }>) {
   const router = useRouter();
-  // Team activity (answers, joins, flags) refreshes too, so the answered count keeps up.
   const notify = useGameEvents(game.id, () => router.refresh(), { onActivity: true });
   const [error, setError] = useState("");
   const [isEndDialogOpen, setIsEndDialogOpen] = useState(false);
@@ -50,7 +48,6 @@ export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinU
 
   return (
     <div className="grid gap-4">
-      {/* A slim strip: which night, how to join, how far through. The step below is where the work happens. */}
       <header className="grid gap-3">
         <div className="flex items-start justify-between gap-3">
           <div className="grid min-w-0 gap-0.5">
@@ -60,7 +57,6 @@ export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinU
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
-            {/* The lobby has its own step 1 for this. */}
             {game.phase !== "lobby" && (
               <a href="/screen" target="_blank" rel="noopener" className={buttonVariants({ variant: "outline", size: "sm" })}>
                 <MonitorIcon aria-hidden className="size-4" />
@@ -68,7 +64,6 @@ export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinU
                 <span className="sr-only">(opens in a new tab)</span>
               </a>
             )}
-            {/* A plain button, not a one-item menu; type-to-confirm guards it. */}
             {game.phase !== "closed" && (
               <Button variant="ghost-destructive" size="sm" onClick={() => setIsEndDialogOpen(true)}>
                 End without saving
@@ -101,10 +96,8 @@ export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinU
 
       {game.phase === "marking" && round && <MarkingPhase game={game} round={round} isPending={isPending} onStep={step} answerOf={answerOf} run={run} />}
 
-      {/* A team whose phone died needs its code: one quiet line until then. Rejoining closes at the break. */}
       {(game.phase === "question" || game.phase === "marking") && <TeamsFold teams={game.teams} />}
 
-      {/* Folded away under the game mid-play; first thing at the break, where they unlock the final scores. */}
       {game.phase !== "lobby" && game.disputes.length > 0 && <Disputes game={game} disputes={game.disputes} teamName={teamName} answerOf={answerOf} onSettle={run} />}
 
       {(game.phase === "final" || game.phase === "closed") && <FinalPhase game={game} isPending={isPending} run={run} />}

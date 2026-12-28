@@ -17,19 +17,15 @@ type QuestionScreenProps = {
   question: NonNullable<VenueView["question"]>;
 };
 
-/** The question being asked, with its choices and a hint on how to answer. */
 export function QuestionScreen({
   view,
   question,
 }: Readonly<QuestionScreenProps>) {
-  // Once the question closes, a short drumroll plays before the answer appears.
   const stage = useAnswerReveal(`${question.number}:${question.text}`, !!(question.answer || question.answerOrder));
   const isRevealed = stage === "revealed";
   const answerOrder = isRevealed ? question.answerOrder : null;
   const tiles = question.options ?? answerOrder ?? question.items;
-  // When the answer shows on a put-in-order question, the tiles sort into the right order, numbered.
   const isOrderRevealed = !!answerOrder;
-  // A choice question's tally only shows with its answer.
   const optionCounts = isRevealed ? question.optionCounts : null;
   return (
     <div className="grid gap-[clamp(0.6rem,2.2vh,1.6rem)]">
@@ -48,7 +44,6 @@ export function QuestionScreen({
         )}
         <QuestionClock secondsLeft={view.secondsLeft} questionId={`${question.number}:${question.text}`} total={view.questionSeconds} size="lg" className="ms-auto" />
       </div>
-      {/* Long questions step down a size, so the question and its choices fit a laptop as well as a venue TV. */}
       <h1
         className={cn(
           big,
@@ -74,7 +69,6 @@ export function QuestionScreen({
               style={isOrderRevealed ? { animationDelay: `${index * 120}ms` } : undefined}
               className={cn(
                 "flex items-center gap-4 rounded-lg border-2 border-(--color-screen-line) bg-(--color-screen-surface) px-[clamp(0.9rem,min(1.5vw,2.4vh),1.4rem)] py-[clamp(0.5rem,1.1vh,1rem)] text-[clamp(1.1rem,min(2vw,3.2vh),1.85rem)] font-bold",
-                // The right order slides in one by one, numbered in mint.
                 isOrderRevealed &&
                   "border-mint-400 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-left-4 motion-safe:fill-mode-both motion-safe:duration-500",
               )}
@@ -116,7 +110,6 @@ export function QuestionScreen({
         </div>
       )}
       {question.type === "typeanswer" && !isRevealed && <AnswerField placeholder="Type your answer on your phone" />}
-      {/* Time's up stops the answers (the clock says so); the fastest teams stay up until the host reveals the answer. */}
       {stage === "revealing" && <AnswerDrumroll />}
       {question.answer && isRevealed && (
         <div

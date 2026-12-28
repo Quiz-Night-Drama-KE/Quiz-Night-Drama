@@ -1,4 +1,3 @@
-/** Google's standard four-colour "G", as its sign-in branding guidelines specify. */
 export function GoogleLogo({ className }: Readonly<{ className?: string }>) {
   return (
     <svg aria-hidden viewBox="0 0 48 48" className={className}>

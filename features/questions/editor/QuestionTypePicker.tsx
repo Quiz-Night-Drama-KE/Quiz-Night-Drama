@@ -28,9 +28,8 @@ function TypeOption({ type }: Readonly<{ type: QuestionKind }>) {
   );
 }
 
-type QuestionTypePickerProps = { labelId: string; value: QuestionKind; onChange: (type: QuestionKind) => void; types?: readonly QuestionKind[]; /** Label above a full-width dropdown, to sit in a grid beside another field. */ stacked?: boolean };
+type QuestionTypePickerProps = { labelId: string; value: QuestionKind; onChange: (type: QuestionKind) => void; types?: readonly QuestionKind[]; stacked?: boolean };
 
-/** One compact dropdown for the question type: most questions stay "Button", so the tiles were mostly noise. */
 export function QuestionTypePicker({ labelId, value, onChange, types = QUESTION_KINDS, stacked = false }: Readonly<QuestionTypePickerProps>) {
   return (
     <div className={stacked ? "grid gap-1" : "flex items-center gap-3"}>

@@ -37,7 +37,6 @@ function form(values: Record<string, string>) {
   return data;
 }
 
-// These actions log unexpected errors on purpose; the shared setup fails tests that leave console.error calls behind.
 afterEach(() => vi.mocked(console.error).mockClear());
 
 beforeEach(() => {
@@ -53,7 +52,6 @@ beforeEach(() => {
   mocks.auth.signInWithOAuth.mockResolvedValue({ data: { url: "https://google.example/auth" }, error: null });
 });
 
-// Expected failures are logged on purpose; the global setup fails on any other console.error.
 afterEach(() => {
   vi.mocked(console.error).mockClear();
 });

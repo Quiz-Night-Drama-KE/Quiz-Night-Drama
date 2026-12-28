@@ -3,25 +3,16 @@ import { DiamondMark } from "./DiamondMark";
 import { LogoName, type LogoTone } from "./LogoName";
 
 const SIZES = {
-  /** Signed-in app header: a little quieter, so the navigation leads. */
   sm: "text-[1.3rem] min-[860px]:text-[1.5rem]",
-  /** App header. */
   md: "text-[1.5rem] min-[860px]:text-[1.8rem]",
 };
 
 type WordmarkProps = {
   size?: keyof typeof SIZES;
-  /** "colour" on light backgrounds; "white" on dark ones (such as the venue screen's ink), where the gradient doesn't read. */
   tone?: LogoTone;
   className?: string;
 };
 
-/**
- * The client's logo on one line, for headers: the diamond, "QuizNight", a thin rule, then "DRAMA".
- * In the full logo "DRAMA" sits small under the name, too small to read at header size, so here it's
- * set beside it. Where there's room, use StackedLogo. Vector and traced, with live text, so it's sharp at any size.
- * Size it with a text size (or `size`): everything scales with the font size.
- */
 export function Wordmark({ size = "md", tone = "colour", className }: Readonly<WordmarkProps>) {
   const isWhite = tone === "white";
   const isInk = tone === "ink";

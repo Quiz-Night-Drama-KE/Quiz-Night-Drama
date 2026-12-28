@@ -15,12 +15,10 @@ const TYPE_LABELS: Record<string, string> = {
 
 const seconds = (ms: number, digits = 1): number => Number((ms / 1000).toFixed(digits));
 
-/** The questions, each with its round's label, like "Round 2: Geography". */
 function scoredQuestions(night: NightResults): (ResultsQuestion & { roundLabel: string })[] {
   return night.questions.map((item) => ({ ...item, roundLabel: item.round ? `Round ${item.round.number}: ${item.round.topic}` : "Round 1" }));
 }
 
-/** What a team gave, as text: the option, the ticked options, their order, or what they typed. */
 export function answerText(question: Question, payload: unknown): string {
   const value = payload && typeof payload === "object" && "value" in payload ? (payload as { value: unknown }).value : undefined;
   const plain = (entry: unknown) => (typeof entry === "string" || typeof entry === "number" ? String(entry).trim() : "");
@@ -38,14 +36,6 @@ export function answerText(question: Question, payload: unknown): string {
   }
 }
 
-/**
- * One night's results, building on the MyQuiz report: three header rows across the question columns
- * (round and number, the question, the correct answer and its points), then one row per team by place.
- * Each team row starts with Place, Team, one column per round, Total, Correct answers, Answers given,
- * Time on correct answers (s), Flags raised and Flags upheld, then each question's Answer and Points
- * ("-" when the team didn't answer). A last row says how many teams got each question right.
- * Team names only: no emails, cities or consent columns. A night without teams gets the header rows.
- */
 export function buildResultsSheet(night: NightResults): SheetCell[][] {
   const questions = scoredQuestions(night);
   const rounds = [...new Set(questions.map((item) => item.roundLabel))];
@@ -112,11 +102,6 @@ export function buildResultsSheet(night: NightResults): SheetCell[][] {
   return rows;
 }
 
-/**
- * One row per scored question: Round, #, Question, Type, Correct answer, Points available (the
- * double-points bonus included), Teams answered, Teams right, % right, Average answer time (s),
- * Fastest right team, Flags. Result columns stay blank for a night without teams.
- */
 export function buildQuestionsSheet(night: NightResults): SheetCell[][] {
   const rows: SheetCell[][] = [
     [

@@ -9,13 +9,7 @@ export type AiFeature = "fill_round" | "editor_help" | "check_answers" | "tag_to
 
 const EXPECTED_LIMIT_CODES: string[] = Object.values(AI_LIMIT_CODES);
 
-/**
- * Runs one AI request within the organization's limits: claims it first (the
- * database checks the daily allowance and per-minute rate), then records the
- * tokens it used. Failed requests still count, because they still cost.
- */
 export async function withAiAllowance<T>(host: Host, orgId: string, feature: AiFeature, run: () => Promise<AiResult<T>>): Promise<AiResult<T>> {
-  // With the secret key: only the app server may claim allowance, so browsers can't use it up without an AI request.
   const { data: requestId, error } = await createAdminClient().rpc("start_ai_request", {
     request_user_id: host.userId,
     request_org_id: orgId,
@@ -27,7 +21,6 @@ export async function withAiAllowance<T>(host: Host, orgId: string, feature: AiF
   }
 
   const result = await run();
-  // With the secret key: browsers may not record usage themselves.
   const { error: finishError } = await createAdminClient().rpc("finish_ai_request", {
     request_id: requestId,
     request_model: result.usage?.model ?? MODEL,
@@ -39,7 +32,6 @@ export async function withAiAllowance<T>(host: Host, orgId: string, feature: AiF
   return result;
 }
 
-/** Units used in the last 24 hours and the organization's allowance, or null if unavailable. */
 export async function aiAllowance(host: Host): Promise<{ used: number; limit: number } | null> {
   const { data, error } = await host.supabase.rpc("ai_allowance", { target_org_id: host.orgId });
   const row = data?.[0];

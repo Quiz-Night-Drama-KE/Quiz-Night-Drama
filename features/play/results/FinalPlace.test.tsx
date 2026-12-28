@@ -16,7 +16,6 @@ describe("FinalPlace", () => {
     expect(screen.getByText("Winners! The night is yours.")).toBeInTheDocument();
     expect(screen.getByText("1st")).toHaveClass("text-[3.5rem]");
     expect(screen.getByText("24 points")).toBeInTheDocument();
-    // Brand colours, and nothing for people who prefer less motion.
     await waitFor(() => expect(confetti).toHaveBeenCalledWith(expect.objectContaining({ disableForReducedMotion: true, colors: expect.any(Array) })));
   });
 

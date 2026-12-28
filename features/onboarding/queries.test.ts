@@ -8,7 +8,6 @@ let counts: Counts;
 let dismissedAt: string | null;
 const rpc = vi.fn();
 
-/** A query builder that resolves to a count chosen by the table and the filters applied. */
 function countQuery(table: string) {
   const filters: string[] = [];
   const builder: Record<string, unknown> = {

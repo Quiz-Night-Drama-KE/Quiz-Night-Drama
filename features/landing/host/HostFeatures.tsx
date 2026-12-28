@@ -62,7 +62,6 @@ function FeatureShot({ feature }: Readonly<{ feature: Feature }>) {
   );
 }
 
-/** What you get: five features, each with a screenshot in the right device frame. */
 export function HostFeatures() {
   return (
       <section

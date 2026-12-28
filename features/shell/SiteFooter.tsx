@@ -14,13 +14,10 @@ const LEGAL_LINKS = [
 
 type SiteFooterProps = Readonly<{
   className?: string;
-  /** The row inside the full-width ink band, to line it up with the page's own content. */
   contentClassName?: string;
-  /** Players mid-game: a stray tap opens a new tab, so the question and a half-typed answer stay put. */
   opensInNewTab?: boolean;
 }>;
 
-/** The ink footer on the landing, host, player and legal pages: logo, legal links and WhatsApp help. */
 export function SiteFooter({ className, contentClassName, opensInNewTab = false }: SiteFooterProps) {
   const newTab = { target: "_blank", rel: "noopener noreferrer" };
   const newTabHint = <span className="sr-only"> (opens in a new tab)</span>;

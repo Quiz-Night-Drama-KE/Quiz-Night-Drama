@@ -3,11 +3,7 @@
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"
 import { cn } from "@/lib/utils"
 
-/**
- * A short note shown on hover or keyboard focus, e.g. why a button is disabled. The trigger is a
- * wrapper span, because browsers send no hover or focus to a disabled button itself. Screen readers
- * get the same text through the content's aria-describedby (pass `describedById`).
- */
+// fact: Browsers send no hover or focus to a disabled button, so the trigger is a wrapper span.
 function Tooltip({ content, children, className }: Readonly<{ content: React.ReactNode; children: React.ReactNode; className?: string }>) {
   return (
     <TooltipPrimitive.Provider delay={150}>

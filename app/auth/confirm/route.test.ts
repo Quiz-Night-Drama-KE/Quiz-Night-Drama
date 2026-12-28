@@ -27,7 +27,6 @@ describe("GET /auth/confirm", () => {
     verifyOtp.mockResolvedValue({ data: { user: { email: "new@example.com" } }, error: null });
     const response = await confirm("token_hash=abc&type=email_change&next=/account");
     expect(response.headers.get("location")).toBe("http://localhost:3000/account?email_change=done");
-    // So the menu and the Change email check see the new address straight away.
     expect(refreshSession).toHaveBeenCalled();
   });
 

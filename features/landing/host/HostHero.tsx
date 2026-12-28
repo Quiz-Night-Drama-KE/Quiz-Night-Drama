@@ -4,7 +4,6 @@ import { SCREENSHOTS } from "../screenshots";
 import type { ReactNode } from "react";
 import { DemoButton } from "./DemoButton";
 
-/** One of the three screens in the hero, with what it's for underneath. Settles into place once on load. */
 function HeroDevice({
   label,
   delayMs,
@@ -32,7 +31,6 @@ function HeroDevice({
   );
 }
 
-/** The hero: the pitch, the book-a-demo button and the three screens of a night. */
 export function HostHero() {
   return (
       <section

@@ -29,7 +29,7 @@ function renderList(onReorder: (ids: string[]) => Promise<string | undefined>) {
 
 const names = () => within(screen.getByRole("list")).getAllByRole("listitem").map((item) => item.textContent?.replace(/\s+/g, " ").trim());
 
-/** dnd-kit's keyboard sensor measures layout, which jsdom doesn't do, so give each item a real-looking box. */
+// fact: dnd-kit's keyboard sensor measures layout, which jsdom doesn't do.
 function giveItemsBoxes() {
   screen.getAllByRole("listitem").forEach((item, index) => {
     item.getBoundingClientRect = () => ({ x: 0, y: index * 60, top: index * 60, left: 0, bottom: index * 60 + 50, right: 300, width: 300, height: 50, toJSON: () => ({}) });
@@ -75,9 +75,7 @@ describe("SortableList ids", () => {
       <SortableList items={[{ id: "a" }]} itemLabel={() => "a"} onReorder={async () => undefined} renderItem={(item, handle) => <span>{handle}{item.id}</span>} />,
     )
     const describedBy = screen.getByRole("button").getAttribute("aria-describedby") ?? ""
-    // The library's own counter gives "DndDescribedBy-0", "-7"… which differ between server and browser.
     expect(describedBy).not.toMatch(/^DndDescribedBy-\d+$/)
-    // It points at the hidden instructions, which still exist.
     expect(document.getElementById(describedBy)).toHaveTextContent(/press Space/)
   })
 })

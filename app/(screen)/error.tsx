@@ -3,7 +3,6 @@
 import { useEffect } from "react";
 import { ErrorState } from "@/features/shell/ErrorState";
 
-/** The venue screen runs unattended, so it retries by itself every 10 seconds. */
 export default function ScreenError({ error, retry }: Readonly<{ error: unknown; retry: () => void }>) {
   useEffect(() => {
     const timer = setInterval(() => retry(), 10_000);

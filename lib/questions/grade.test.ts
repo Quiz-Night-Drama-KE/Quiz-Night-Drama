@@ -82,7 +82,6 @@ describe("gradeAnswer", () => {
     expect(gradeAnswer("3 counties", howMany).ok).toBe(true);
     expect(gradeAnswer("Three counties", howMany).ok).toBe(true);
     expect(gradeAnswer("13 counties", howMany).ok).toBe(false);
-    // Word answers that happen to contain a number still need the words.
     const named: Question = { type: "typeanswer", text: "Band?", answer: "Maroon 5", alts: [] };
     expect(gradeAnswer("5", named).ok).toBe(false);
   });

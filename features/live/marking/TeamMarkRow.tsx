@@ -14,13 +14,11 @@ type TeamMarkRowProps = {
   team: { id: string; name: string; avatar?: number; colour?: number };
   questionId: string;
   answer: GameAnswer | undefined;
-  /** What the question is worth: more than 1 shows a points choice instead of right/wrong. */
   maxPoints?: number;
   isPending: boolean;
   run: RunAction;
 };
 
-/** One team's answer to a marked question, with its mark. */
 export function TeamMarkRow({ gameId, team, questionId, answer, maxPoints = 1, isPending, run }: Readonly<TeamMarkRowProps>) {
   const isRight = isMarkedCorrect(answer);
   const changeMark = (nextIsRight: boolean) => run(() => setMark(gameId, team.id, questionId, nextIsRight));

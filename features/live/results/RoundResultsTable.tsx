@@ -7,12 +7,9 @@ import { cn } from "@/lib/utils";
 import { ResultMark } from "./ResultMark";
 import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 
-/** Rows the venue screen shows at once before paging. */
 export const SCREEN_PAGE_SIZE = 8;
-/** How long each page stays up on the venue screen. */
 export const SCREEN_PAGE_MS = 8000;
 
-/** The venue screen's top three ranks: a gold, silver and bronze of the brand palette. */
 const MEDALS: Record<number, string> = {
   1: "bg-butter-400 text-indigo-800 shadow-[0_0_0_3px_var(--color-screen-bg),0_0_0_5px_var(--butter-400)]",
   2: "bg-cyan-500 text-indigo-800",
@@ -21,11 +18,9 @@ const MEDALS: Record<number, string> = {
 
 type RoundResultsTableProps = {
   results: RoundResults;
-  /** "screen" is sized for a TV across the room and pages through long lists. */
   variant?: "screen" | "host";
 };
 
-/** One round's results: teams ranked by that round's score, with a mark per question. */
 export function RoundResultsTable({ results, variant = "host" }: Readonly<RoundResultsTableProps>) {
   const isScreen = variant === "screen";
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -91,7 +86,6 @@ export function RoundResultsTable({ results, variant = "host" }: Readonly<RoundR
             {rows.map((row, index) => (
               <tr
                 key={`${currentPage}:${row.teamId}`}
-                // On the TV, rows rise in from the bottom of the table up, so the top team lands last.
                 style={isScreen ? { animationDelay: `${(rows.length - 1 - index) * 110}ms` } : undefined}
                 className={cn(
                   "border-b border-(--result-line)",

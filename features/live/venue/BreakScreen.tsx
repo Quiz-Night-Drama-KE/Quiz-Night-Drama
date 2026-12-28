@@ -9,13 +9,8 @@ import { big } from "./venueStyles";
 import { VenueTeamChips } from "./VenueTeamChips";
 import { pluralSuffix } from "@/lib/format/plural";
 
-/** Teams shown at the break before a count of the rest, so the screen never scrolls. */
 const BREAK_TEAM_LIMIT = 24;
 
-/**
- * The venue screen between the last round and the winners: an empty podium waiting for its teams,
- * the promise of winners, and every team that played. Then the podium reveal, one place at a time.
- */
 export function BreakScreen({ view }: Readonly<{ view: VenueView }>) {
   if (view.reveal) {
     return <Finale view={view} />;

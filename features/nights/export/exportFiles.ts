@@ -1,10 +1,8 @@
 import { nightSheetNames, resultsFileName, toCsv } from "@/lib/nights/resultsSheet";
 import type { NightSheet } from "./exportActions";
 
-/** xlsx: one workbook with Results and Questions sheets per night. csv: the results, one file per night. */
 export type ExportFormat = "xlsx" | "csv";
 
-/** Saves a file through the browser. */
 function save(blob: Blob, fileName: string): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -16,7 +14,6 @@ function save(blob: Blob, fileName: string): void {
   URL.revokeObjectURL(url);
 }
 
-/** One workbook with Results and Questions sheets for each night. */
 export async function workbookBlob(sheets: NightSheet[]): Promise<Blob> {
   const { utils, write } = await import("xlsx");
   const book = utils.book_new();
@@ -29,15 +26,11 @@ export async function workbookBlob(sheets: NightSheet[]): Promise<Blob> {
   return new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
 }
 
-/** A night's CSV, with a byte-order mark so Excel reads accents correctly. */
+// fact: Excel only reads accents in a CSV that starts with a byte-order mark.
 export function csvBlob(sheet: NightSheet): Blob {
   return new Blob(["﻿", toCsv(sheet.rows)], { type: "text/csv;charset=utf-8" });
 }
 
-/**
- * Excel: one file, two sheets per night. CSV: one file per night, saved one after another (the browser
- * may ask to allow several downloads).
- */
 export async function saveResults(sheets: NightSheet[], format: ExportFormat): Promise<void> {
   if (format === "xlsx") {
     const name = sheets.length === 1 ? resultsFileName(sheets[0], "xlsx") : `Quiz Night Drama results (${sheets.length} nights).xlsx`;

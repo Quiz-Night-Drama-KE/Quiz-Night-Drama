@@ -10,7 +10,6 @@ import { cn } from "@/lib/utils"
 import { toIsoDate } from "@/lib/nights/dates"
 import { fromIso } from "./iso"
 
-/** Dates as "YYYY-MM-DD"; either end may be open. */
 export type DateRange = { from?: string; to?: string }
 
 const short = (iso: string) => fromIso(iso)!.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
@@ -22,7 +21,6 @@ export function describeRange({ from, to }: DateRange): string {
   return "All dates"
 }
 
-/** Two months side by side need room; phones get one. */
 function useIsWide() {
   return React.useSyncExternalStore(
     (onChange) => {
@@ -38,13 +36,11 @@ function useIsWide() {
 type DateRangePickerProps = {
   value: DateRange
   onValueChange: (value: DateRange) => void
-  /** Years to offer as one-tap filters, newest first, e.g. the years that have quizzes. */
   years?: string[]
   className?: string
   label?: string
 }
 
-/** Filter by a range of dates: quick picks, or any two days on the calendar. */
 function DateRangePicker({ value, onValueChange, years = [], className, label = "Date range" }: Readonly<DateRangePickerProps>) {
   const [isOpen, setIsOpen] = React.useState(false)
   const isSet = !!(value.from || value.to)

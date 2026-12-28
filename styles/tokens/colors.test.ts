@@ -5,7 +5,6 @@ const allCss = readFileSync("styles/tokens/colors.css", "utf8");
 const darkStart = allCss.indexOf('[data-theme="lights-down"]');
 
 const darkCss = allCss.slice(darkStart);
-/** Resolves a token (following var() chains) to a hex colour; the dark venue theme overrides the light one. */
 function colour(name: string, css = allCss): string {
   const value = new RegExp(`--${name}:\\s*([^;]+);`).exec(css)?.[1].trim();
   if (!value) throw new Error(`No token --${name}`);
@@ -21,7 +20,6 @@ function contrast(foreground: string, background: string): number {
   return (light + 0.05) / (dark + 0.05);
 }
 
-/** WCAG 2.2 AA: 4.5:1 for text, 3:1 for borders, focus rings and other UI parts. */
 describe("colour token contrast", () => {
   const text: [string, string][] = [
     ["color-text-primary", "color-bg-canvas"],
@@ -60,7 +58,6 @@ describe("colour token contrast", () => {
   });
 });
 
-/** The venue screen in its dark "lights down" theme. */
 describe("lights-down theme contrast", () => {
   const dark = (name: string) => colour(name, darkCss);
   const ratio = (foreground: string, background: string) => {

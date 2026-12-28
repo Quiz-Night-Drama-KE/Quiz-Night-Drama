@@ -9,10 +9,8 @@ import type { Json } from "@/lib/database.types";
 import { findDuplicate } from "@/lib/import/similarity";
 import { findNightRepeat, nightRepeatMessage, questionsInNight } from "@/lib/nights/nightRepeats";
 
-/** Fallback reason when AI flagged a question without saying why. */
 const MAY_HAVE_CHANGED = "The answer may have changed since this was written.";
 
-/** The copy's AI note for a question flagged as possibly out of date, shown in review with the suggested rewording. */
 function outOfDateCheck(reason: string, rewrite: Json | null) {
   return {
     verdict: "unsure" as const,
@@ -24,10 +22,6 @@ function outOfDateCheck(reason: string, rewrite: Json | null) {
   };
 }
 
-/**
- * Copies past questions into a round. The originals stay as they were. The copies start approved,
- * except ones AI flagged as possibly out of date: those wait for the host's review with the reason.
- */
 export async function addFromBank(
   nightId: string,
   roundId: string,
@@ -70,11 +64,9 @@ export async function addFromBank(
       error: `This round has room for ${Math.max(0, round.planned_count - have)} more. Choose fewer questions.`,
     };
   }
-  // Keep the order the host chose.
   const ordered = ids.data.flatMap((questionId) =>
     originals.filter((original) => original.id === questionId),
   );
-  // Never the same question twice in one night: not one already in a round, nor two of the picks.
   for (const [index, original] of ordered.entries()) {
     const repeat = findNightRepeat(original.text, inNight);
     if (repeat) return { error: `${nightRepeatMessage(repeat)}. Untick it and try again.` };
@@ -94,7 +86,6 @@ export async function addFromBank(
       options: original.options,
       answer: original.answer,
       topic: original.topic,
-      // Carry the measured difficulty over, so the host sees how it played before.
       times_played: original.times_played,
       times_correct: original.times_correct,
       status: original.is_time_sensitive ? "pending" : "approved",

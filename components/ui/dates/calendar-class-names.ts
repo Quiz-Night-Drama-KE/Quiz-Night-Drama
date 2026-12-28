@@ -9,7 +9,6 @@ type CalendarClassNamesOptions = {
   showWeekNumber: boolean | undefined
 }
 
-/** The Calendar's class for every part of react-day-picker, layered over the library's own defaults. */
 export function calendarClassNames({ captionLayout, buttonVariant, showWeekNumber }: CalendarClassNamesOptions): NonNullable<React.ComponentProps<typeof DayPicker>["classNames"]> {
   const defaultClassNames = getDefaultClassNames()
   return {

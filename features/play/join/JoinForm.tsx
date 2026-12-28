@@ -9,7 +9,6 @@ import { FormMessage } from "@/features/auth/form/FormMessage";
 import { joinGame, rejoinTeam, type JoinState } from "../actions";
 import { formatPin } from "@/lib/format/pin";
 
-/** A few of the team characters, tilted like stickers, so the first screen feels like a game night. */
 const CAST = [
   { avatar: 3, colour: 0, tilt: "-rotate-8" },
   { avatar: 7, colour: 2, tilt: "rotate-4 -translate-y-1" },
@@ -17,17 +16,14 @@ const CAST = [
   { avatar: 1, colour: 1, tilt: "rotate-6 -translate-y-0.5" },
 ];
 
-/** Join with the PIN on the venue screen (or from the QR code's link), then a team name. */
 export function JoinForm() {
   const pinFromLink = (useSearchParams().get("pin") ?? "").replace(/\D/g, "").slice(0, 6);
   const [joinState, joinAction, isJoining] = useActionState<JoinState, FormData>(joinGame, {});
   const [rejoinState, rejoinAction, isRejoining] = useActionState<JoinState, FormData>(rejoinTeam, {});
-  // Rejoining moves a team that's already playing onto this phone, with the code from its old phone.
   const [isRejoin, setIsRejoin] = useState(false);
   const state = isRejoin ? rejoinState : joinState;
   const isPending = isRejoin ? isRejoining : isJoining;
   const [pin, setPin] = useState(pinFromLink);
-  // An error clears once that field is edited; the next result brings its own.
   const [editedFor, setEditedFor] = useState<{ state: JoinState; field?: string }>({ state });
   const errorFor = (field: string) => (state.field === field && !(editedFor.state === state && editedFor.field === field) ? state.error : undefined);
   const edited = (field: string) => setEditedFor({ state, field });

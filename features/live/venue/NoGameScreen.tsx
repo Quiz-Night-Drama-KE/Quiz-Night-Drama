@@ -8,10 +8,6 @@ const STEPS = [
   { id: "join", content: <>The QR code and PIN appear here for teams to join</> },
 ];
 
-/**
- * The venue screen before a night starts. Laid out like the lobby that replaces it (a framed
- * panel where the QR code will be, a heading and numbered steps), so the TV looks ready, not empty.
- */
 export function NoGameScreen() {
   return (
     <div className="grid items-center gap-[clamp(1.5rem,min(4vw,6.4vh),4rem)] min-[860px]:grid-cols-[auto_1fr]">

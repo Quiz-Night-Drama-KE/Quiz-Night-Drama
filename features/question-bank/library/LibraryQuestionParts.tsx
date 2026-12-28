@@ -10,31 +10,26 @@ import { DIFFICULTIES } from "../picker/BankFilters";
 import type { LibraryItem } from "../types";
 import { plural } from "@/lib/format/plural";
 
-/** "4 answers, 62% correct" or "Not played yet". */
 export function playedLine(item: Pick<LibraryItem, "timesPlayed" | "percentCorrect">): string {
   if (!item.timesPlayed) return "Not played yet";
   const percent = item.percentCorrect === null ? "" : `, ${item.percentCorrect}% correct`;
   return `${plural(item.timesPlayed, "answer")}${percent}`;
 }
 
-/** "Wed 21 Oct 2026, The Arc", or "Not recorded" when there's no date. */
 export function lastUsedLine(item: Pick<LibraryItem, "lastUsedOn" | "lastUsedVenue">): string {
   if (!item.lastUsedOn) return "Not recorded";
   return [formatShortDate(item.lastUsedOn.slice(0, 10)), item.lastUsedVenue ?? ""].filter(Boolean).join(", ");
 }
 
-/** "Asked 3 times, 62% right", or "Not asked yet": what helps decide whether to reuse it. */
 export function askedSummary(item: Pick<LibraryItem, "timesPlayed" | "percentCorrect">): string {
   if (!item.timesPlayed) return "Not asked yet";
   const times = item.timesPlayed === 1 ? "Asked once" : `Asked ${item.timesPlayed} times`;
   return item.percentCorrect === null ? times : `${times}, ${item.percentCorrect}% right`;
 }
 
-/** The quiet line under a question: its answer, topic and play record, all one muted colour. */
 export function QuestionMeta({ item }: Readonly<{ item: LibraryItem }>) {
   return (
     <>
-      {/* The answer is what a host checks, so it leads, in the text colour; topic and play record stay quiet. */}
       <CorrectAnswer className="[&>span:last-child]:truncate">{item.answer}</CorrectAnswer>
       <span className="inline-flex items-center gap-1">
         <TagIcon aria-hidden className="size-4 shrink-0" />
@@ -45,7 +40,6 @@ export function QuestionMeta({ item }: Readonly<{ item: LibraryItem }>) {
   );
 }
 
-/** The "May be out of date" chip; selecting it shows why (a popover, so it works by touch and keyboard too). */
 export function OutOfDateChip({ reason }: Readonly<{ reason: string }>) {
   return (
     <Popover>
@@ -62,7 +56,6 @@ export function OutOfDateChip({ reason }: Readonly<{ reason: string }>) {
 
 type DetailsProps = { item: LibraryItem; open: boolean; onOpenChange: (open: boolean) => void };
 
-/** How a question has gone: how it was answered, when and where it was last used, and how hard it is. */
 export function QuestionDetailsDialog({ item, open, onOpenChange }: Readonly<DetailsProps>) {
   const facts: [string, string][] = [
     ["Played", playedLine(item)],

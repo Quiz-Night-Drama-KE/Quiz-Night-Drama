@@ -12,11 +12,6 @@ import { type DraftFieldsProps, DraftInput, QuestionPart } from "../editor/Quest
 
 const CLIP_LENGTHS = Array.from({ length: MUSIC_CLIP_SECONDS.max - MUSIC_CLIP_SECONDS.min + 1 }, (_, index) => MUSIC_CLIP_SECONDS.min + index);
 
-/**
- * Optional, folded away: a YouTube clip the app plays from the host's controls, instead of the host
- * playing the song from YouTube themselves. Pasting a link checks the video can play in the app,
- * pre-fills the song and artist from its title, and lets the host preview the exact snippet.
- */
 export function MusicClipFields({ ids, draft, update }: Readonly<Pick<DraftFieldsProps, "ids" | "draft" | "update">>) {
   const [found, setFound] = useState("");
   const [check, setCheck] = useState<YouTubeVideoCheck["status"] | null>(null);
@@ -24,7 +19,6 @@ export function MusicClipFields({ ids, draft, update }: Readonly<Pick<DraftField
   const videoId = youTubeIdFrom(draft.musicLink);
   const start = parseClipTime(draft.musicStart);
 
-  // An existing question's video is checked once on opening, without touching the answers the host wrote.
   const [openedWith] = useState(videoId);
   useEffect(() => {
     if (!openedWith) return;
@@ -52,12 +46,10 @@ export function MusicClipFields({ ids, draft, update }: Readonly<Pick<DraftField
       setCheck(video.status);
       if (video.status !== "playable") return;
       setFound(video.title);
-      // Only fill what the host hasn't written.
       update({ ...(draft.song.trim() ? {} : { song: video.song }), ...(draft.artist.trim() ? {} : { artist: video.artist }) });
     });
   };
 
-  // Open from the start only for a question that already has a clip; fixed once, as Base UI expects.
   const [startsOpen] = useState(() => !!draft.musicLink.trim());
   return (
     <Collapsible defaultOpen={startsOpen} className="group/clip grid gap-3">
@@ -99,7 +91,6 @@ export function MusicClipFields({ ids, draft, update }: Readonly<Pick<DraftField
             </div>
           </div>
           {!isLooking && <ClipCheck check={check} title={found} clip={videoId && start !== null ? { videoId, start, duration: draft.musicDuration } : null} />}
-          {/* YouTube couldn't be reached: the host can still check the clip there. */}
           {check === "unknown" && videoId && start !== null && (
             <a href={youTubeWatchUrl(videoId, start)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 justify-self-start text-sm font-bold text-link underline underline-offset-3">
               Check the clip on YouTube <ExternalLinkIcon aria-hidden className="size-3.5" />

@@ -1,18 +1,14 @@
 import { useEffect } from "react";
 import type { Decision } from "@/features/import/review";
 
-/** Keys that decide on the question on screen, unless the host is typing. */
 const SHORTCUTS: Record<string, Decision> = { k: "approve", l: "reject" };
 
 type ImportShortcuts = {
   onDecide: (decision: Decision) => void;
-  /** Off while AI is working on the question. */
   isPaused: boolean;
-  /** Keep is unavailable until the answer is fixed. */
   cannotKeep: boolean;
 };
 
-/** Lets the host keep (K) or leave out (L) the question on screen from the keyboard. */
 export function useImportShortcuts({ onDecide, isPaused, cannotKeep }: ImportShortcuts) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

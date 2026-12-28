@@ -11,10 +11,6 @@ import { deleteNights } from "../actions";
 import { nightQuestionCount, questionCountLabel } from "./nightCardParts";
 import type { Night } from "../queries";
 
-/**
- * A night's ⋮ menu: Duplicate (a new night with the same rounds and questions) and, for drafts, Delete.
- * Played and imported nights are kept as the record of what happened. The live night has no menu.
- */
 export function NightMenu({ night }: Readonly<{ night: Night }>) {
   const router = useRouter();
   const triggerRef = useRef<HTMLButtonElement>(null);

@@ -10,7 +10,6 @@ import { cn } from "@/lib/utils";
 import { flagMark } from "../actions";
 import { buzz, display, stageCard } from "../playStyles";
 
-/** A mark the team thinks is wrong goes to the host to settle. */
 function FlagMark({ questionId }: Readonly<{ questionId: string }>) {
   const [isOpen, setIsOpen] = useState(false);
   const [note, setNote] = useState("");
@@ -23,7 +22,6 @@ function FlagMark({ questionId }: Readonly<{ questionId: string }>) {
     );
   if (!isOpen) {
     return (
-      // The whole strip is the button: a tap anywhere along it opens the note, not just on the words.
       <Button
         variant="ghost"
         size="sm"
@@ -75,10 +73,6 @@ const TONES = {
   none: { card: "bg-ink-100", badge: "bg-white text-ink-700" },
 } as const;
 
-/**
- * Once the host shows a question's answer: right or wrong, flooded in its colour, with the team's answer
- * beside the correct one. Only this question's points show; standings wait for the end of the round.
- */
 export function ResultCard({
   result,
   myAnswer,
@@ -149,7 +143,6 @@ export function ResultCard({
           </dd>
         </div>
       </dl>
-      {/* Full marks can't be marked any better, so there is nothing to flag. */}
       {result.answered && !isRight && (
         <div className="w-full rounded-md bg-white/80 text-left has-[form]:px-2 has-[form]:py-1">
           <FlagMark questionId={result.questionId} />

@@ -6,7 +6,6 @@ import { TeamCodeButton } from "./TeamCodeButton";
 import { TeamLabel } from "./TeamLabel";
 import type { HostGame } from "../queries";
 
-/** Mid-game, folded into one quiet line: the teams, each with its code for a phone that died. */
 export function TeamsFold({ teams }: Readonly<{ teams: HostGame["teams"] }>) {
   if (!teams.length) return null;
   return (

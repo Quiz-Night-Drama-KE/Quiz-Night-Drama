@@ -39,7 +39,6 @@ describe("NightCard Go live", () => {
     const goLive = screen.getByRole("button", { name: "Go live" });
     expect(goLive).toBeDisabled();
     expect(goLive).toHaveAccessibleDescription(/^Add a round to get started\./);
-    // The reason is no longer printed on the card: the status chip says it, the button describes it.
     expect(screen.getByText("Add a round to get started.")).toHaveClass("sr-only");
     expect(screen.queryByRole("link", { name: "Fix it" })).not.toBeInTheDocument();
   });
@@ -69,7 +68,6 @@ describe("NightCard shared structure", () => {
     rerender(<NightCard night={{ ...base, imported: true, questionCount: 50, percentCorrect: 54 }} />);
     expect(screen.getByText("Imported")).toBeInTheDocument();
     expect(screen.queryByText("Played")).not.toBeInTheDocument();
-    // The Imported chip sits with the status, above the footer divider.
     const footer = container.querySelector(".border-t");
     expect(footer).not.toHaveTextContent("Imported");
     expect(footer).toHaveTextContent("50 questions, 54% right");

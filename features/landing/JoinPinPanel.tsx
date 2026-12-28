@@ -8,11 +8,6 @@ const PIN_LENGTH = 6;
 
 const subscribeToNothing = () => () => {};
 
-/**
- * The landing page's join box: type the PIN from the venue screen and go to /join with it filled in,
- * where the team picks a name and an avatar. A plain GET form, so it works before JavaScript loads.
- * Join gives a little wiggle once the PIN is complete.
- */
 export function JoinPinPanel() {
   const [pin, setPin] = useState("");
   const isComplete = pin.length === PIN_LENGTH;
@@ -20,14 +15,12 @@ export function JoinPinPanel() {
   const hasError = showError && !isComplete;
   const inputRef = useRef<HTMLInputElement>(null);
 
-  /** Digits go on the end: the field reformats as you type, so a caret mid-PIN would scramble the order. */
   const caretToEnd = () => {
     const input = inputRef.current;
     if (input) {
       requestAnimationFrame(() => input.setSelectionRange(input.value.length, input.value.length));
     }
   };
-  // Once hydrated, the inline message replaces the browser's own bubble; without JavaScript, required/pattern still guard.
   const isHydrated = useSyncExternalStore(subscribeToNothing, () => true, () => false);
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -75,7 +68,6 @@ export function JoinPinPanel() {
         <button
           type="submit"
          
-          // Re-mounting on completion replays the "ready" wiggle each time the sixth digit goes in.
           key={isComplete ? "ready" : "waiting"}
           className={cn(
             "inline-flex h-14 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-indigo-700 px-7 font-display text-lg font-extrabold text-white transition-[background-color,translate] duration-150 hover:bg-indigo-800 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-pink-500 active:translate-y-0.5 min-[860px]:h-16 min-[860px]:px-9",

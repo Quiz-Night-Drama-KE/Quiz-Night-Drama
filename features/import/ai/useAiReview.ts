@@ -11,14 +11,12 @@ import { checkFreshnessGroup } from "../checks/freshnessRequest";
 import { effectiveItems, isOutOfDate, questionsToCheckFreshness, type Review, type SetReview, hasNoAnswer } from "../review";
 import { suggestCurrentAnswer } from "../checks/suggestions";
 
-/** Requests in flight at once: quick, but well under the per-minute AI cap. */
 const CONCURRENCY = 2;
 
 export type AiStepKey = "freshness" | "review" | "missing" | "update";
 
 export type AiStep = { key: AiStepKey; label: string; done: number; total: number; status: "waiting" | "running" | "done" };
 
-/** The whole "Review all with AI" job: its steps, shown as a checklist, and what it couldn't do. */
 export type AiReviewProgress = { isRunning: boolean; hasRun: boolean; steps: AiStep[]; failed: number; error: string };
 
 const STEP_LABELS: Record<AiStepKey, string> = {
@@ -46,17 +44,9 @@ function batches<T>(items: T[], size: number): T[][] {
   return out;
 }
 
-/**
- * "Review all with AI", as one job the host watches but doesn't steer. In order, it checks every question for
- * an out-of-date answer, reviews the ones to look at and applies AI's fixes, fills any answer still missing, and
- * updates out-of-date answers to today's (adding the right choice when no option is right). Nothing is approved.
- * Running it again only redoes what didn't finish.
- */
 export function useAiReview(review: Review, setReview: SetReview) {
   const [progress, setProgress] = useState<AiReviewProgress>(IDLE);
   const isRunning = useRef(false);
-  // The review as the job changes it, so each step sees the previous step's results without waiting for a render.
-  // Set from the review on screen when the job starts.
   const latest = useRef(review);
 
   const update = (change: (current: Review) => Review) => {
@@ -67,7 +57,6 @@ export function useAiReview(review: Review, setReview: SetReview) {
     setProgress((current) => ({ ...current, steps: current.steps.map((step) => (step.key === key ? { ...step, ...patch } : step)) }));
   const tick = (key: AiStepKey, count: number) =>
     setProgress((current) => ({ ...current, steps: current.steps.map((step) => (step.key === key ? { ...step, done: step.done + count } : step)) }));
-  /** What the job couldn't do: how many questions, and AI's last reason. */
   const tally = useRef({ failed: 0, error: "" });
   const fail = (count: number, message?: string) => {
     tally.current.failed += count;
@@ -164,7 +153,6 @@ export function useAiReview(review: Review, setReview: SetReview) {
       } else if (!result || "error" in result) {
         fail(1, result?.error);
       }
-      // No answer found online: the question keeps its answer, which AI judged still possible.
       tick("update", 1);
     });
     setStep("update", { status: "done" });
@@ -181,7 +169,6 @@ export function useAiReview(review: Review, setReview: SetReview) {
       await reviewAndFix();
       await fillMissing();
       await updateOutOfDate();
-      // An answer AI updated to today's has dealt with its out-of-date flag.
       update((current) => ({
         ...current,
         aiReview: { ...current.aiReview, ...Object.fromEntries(Object.entries(current.aiFilled).filter(([, change]) => change === "update").map(([index]) => [index, { findings: [] }])) },

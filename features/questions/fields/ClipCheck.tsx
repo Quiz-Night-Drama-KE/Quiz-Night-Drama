@@ -9,16 +9,11 @@ import type { YouTubeVideoCheck } from "./musicActions";
 const TIP = "Lyric videos and audio uploads (often from a “Topic” channel) play best. Many official music videos only play on YouTube itself.";
 
 type ClipCheckProps = {
-  /** What YouTube said about the pasted video; null while nothing is pasted or it's being checked. */
   check: YouTubeVideoCheck["status"] | null;
   title: string;
   clip: { videoId: string; start: number; duration: number } | null;
 };
 
-/**
- * Under the link: whether the video can play in the app, with a tip only when it can't, and a preview
- * of exactly the snippet teams will hear, so the host can move the start time until it's right.
- */
 export function ClipCheck({ check, title, clip }: Readonly<ClipCheckProps>) {
   const [plays, setPlays] = useState(0);
   if (check === "blocked" || check === "missing") {
@@ -48,7 +43,6 @@ export function ClipCheck({ check, title, clip }: Readonly<ClipCheckProps>) {
         </span>
       </div>
       {plays > 0 && (
-        // Remounting on each play restarts the snippet; YouTube stops it at the end time.
         <iframe
           key={`${plays}-${clip.start}-${clip.duration}`}
           title="Snippet preview"

@@ -6,7 +6,6 @@ import type { Member } from "@/lib/account/members/members";
 import type { Invitation } from "./PendingInvitations";
 
 
-/** Everyone in the host's organization, owner first, then newest to join first. */
 export async function listMembers(host: Host): Promise<Member[] | null> {
   const { data, error } = await host.supabase.rpc("list_organization_members", { target_org_id: host.orgId });
   if (error) {
@@ -18,10 +17,8 @@ export async function listMembers(host: Host): Promise<Member[] | null> {
     .sort((a, b) => Number(b.role === "owner") - Number(a.role === "owner") || b.joinedAt.localeCompare(a.joinedAt));
 }
 
-/** How long an expired invitation stays listed, so the owner can see it lapsed and send it again. */
 const EXPIRED_SHOWN_DAYS = 30;
 
-/** Invitations not yet accepted, including ones that expired in the last 30 days. */
 export async function listInvitations(host: Host): Promise<Invitation[]> {
   const { data } = await host.supabase
     .from("invitations")

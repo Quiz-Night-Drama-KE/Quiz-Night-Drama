@@ -16,12 +16,10 @@ const AppLayout = (await import("./layout")).default;
 describe("App header", () => {
   it("centres the tabs on wide screens: logo left, tabs in the middle column, the avatar right (creating happens on each page)", async () => {
     render(<AppLayout>page</AppLayout>);
-    // The top tabs sit in the header; the phone tab bar is outside it.
     const navs = await screen.findAllByRole("navigation", { name: "Main" });
     const header = navs.map((nav) => nav.closest("header")).find(Boolean) as HTMLElement;
     expect(header.className).toContain("min-[860px]:grid-cols-[1fr_auto_1fr]");
     const children = [...header.children];
-    // The diamond links home, with the organization's name beside it.
     expect(children[0].querySelector("a")).toHaveAccessibleName("Quiz Night Drama, Nights");
     expect(children[0]).toHaveTextContent("Nairobi Quiz Co.");
     expect(children[1]).toHaveAccessibleName("Main");

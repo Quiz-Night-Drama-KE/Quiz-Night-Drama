@@ -10,21 +10,15 @@ import { fillRoundWithProgress } from "../review/fillProgress";
 import type { AllowanceNote } from "@/lib/ai/allowance";
 import type { PlannedRound } from "../queries";
 
-/** Rounds that still have room for questions. */
 export function roundsWithRoom(rounds: PlannedRound[]): PlannedRound[] {
   return rounds.filter((round) => round.questions.length < round.plannedCount);
 }
 
-/**
- * One button for a whole night: AI writes the missing questions for every round with room, one round
- * at a time, then the review window opens on everything waiting. Shown only while two or more rounds have room.
- */
 export function FillRoundsWithAi({ nightId, rounds, aiNote = null }: Readonly<{ nightId: string; rounds: PlannedRound[]; aiNote?: AllowanceNote | null }>) {
   const router = useRouter();
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [error, setError] = useState("");
   const open = roundsWithRoom(rounds);
-  // Used up: the round menus say so; a button that can't work would only confuse.
   if ((open.length < 2 || aiNote?.isUsedUp) && !progress) return null;
 
   const fill = async () => {

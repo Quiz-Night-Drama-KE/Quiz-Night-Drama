@@ -204,7 +204,6 @@ describe("HostControls", () => {
     expect(screen.getAllByText("close match")).toHaveLength(1);
     await userEvent.click(screen.getByRole("button", { name: "Brainiacs: marked right. Change it." }));
     await waitFor(() => expect(actions.setMark).toHaveBeenCalledWith("g", "a", "q1", false));
-    // The venue shows the check-in until the host reveals the round's results; only then can the night move on.
     expect(screen.queryByRole("button", { name: "Start the break" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Reveal the round results" }));
     await waitFor(() => expect(actions.showRoundResults).toHaveBeenCalledWith("g"));
@@ -245,7 +244,6 @@ describe("HostControls", () => {
     };
     const { rerender } = render(<HostControls game={game} joinUrl="" />);
     await userEvent.click(screen.getByRole("button", { name: "Deny mark" }));
-    // Leaving: the card can't be settled twice.
     await waitFor(() => expect(screen.getByRole("button", { name: "Award mark" })).toBeDisabled());
     rerender(<HostControls game={{ ...game, disputes: [{ ...game.disputes[0], status: "kept" }] }} joinUrl="" />);
     expect(screen.queryByText("Tana is longest in Kenya")).not.toBeInTheDocument();
@@ -313,9 +311,7 @@ describe("HostControls", () => {
       ],
     };
     render(<HostControls game={game} joinUrl="" />);
-    // Rankings lead; each question's marks fold away under Details.
     expect(screen.getByRole("button", { name: "Questions and marks (2)" })).toHaveAttribute("aria-expanded", "false");
-    // How many teams have answered the poll, so the host can wait or move on.
     expect(screen.getByText("The check-in poll: 1 of 2 teams answered")).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Check-in" })).not.toBeInTheDocument();
     const table = screen.getByRole("table");
@@ -361,7 +357,6 @@ describe("HostControls", () => {
   it("has no venue screen preview: the venue screen opens in its own tab", () => {
     render(<HostControls game={base} joinUrl="" />);
     expect(screen.queryByRole("button", { name: "Venue screen preview" })).not.toBeInTheDocument();
-    // In the lobby, only step 1 offers it: no second copy in the header.
     expect(screen.getAllByRole("link", { name: /Open the venue screen/ })).toHaveLength(1);
     expect(screen.getByRole("link", { name: /Open the venue screen/ })).toHaveAttribute("target", "_blank");
   });
@@ -402,12 +397,10 @@ describe("HostControls", () => {
         expect.stringContaining("1st runner-upCheetahs & Dolphins"),
         expect.stringContaining("WinnerBrainiacs"),
       ]);
-      // One button, for the next place only.
       expect(screen.queryByRole("button", { name: "Reveal 1st runner-up" })).not.toBeInTheDocument();
       expect(screen.getByText("0 of 3 revealed, ending with the winner.")).toBeInTheDocument();
       await userEvent.click(screen.getByRole("button", { name: "Reveal 2nd runner-up" }));
       await waitFor(() => expect(actions.revealPlace).toHaveBeenCalledWith("g", 3));
-      // Revealing the winner ends the quiz, so there's no separate button for it.
       expect(screen.queryByRole("button", { name: "End the quiz" })).not.toBeInTheDocument();
     });
 

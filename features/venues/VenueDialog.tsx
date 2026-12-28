@@ -67,16 +67,12 @@ function VenueForm({ venue, onSaved }: Readonly<VenueFormProps>) {
 }
 
 type VenueDialogProps = {
-  /** The venue to edit, or none to add one. */
   venue?: VenueRow;
-  /** Renders the button that opens the dialog. */
   renderTrigger: (open: () => void) => React.ReactNode;
 };
 
-/** Add or edit a venue. Closing with unsaved changes asks first (the app-wide guard). */
 export function VenueDialog({ venue, renderTrigger }: Readonly<VenueDialogProps>) {
   const [isOpen, setIsOpen] = useState(false);
-  // A new key each time it opens gives the form fresh values and no old errors.
   const [formKey, setFormKey] = useState(0);
   const open = () => {
     setFormKey((key) => key + 1);

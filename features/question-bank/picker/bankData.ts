@@ -16,11 +16,9 @@ import type { QuestionType } from "@/lib/questions/types";
 import { questionsUsedAtVenue } from "@/lib/nights/venueHistory";
 import type { BankItem } from "../types";
 
-/** Played or imported questions, and approved originals wherever they sit. */
 const isInLibrary = (row: Row): boolean =>
   !row.nights || row.nights.status === "played" || row.nights.imported || row.copied_from === null;
 
-/** How many matching past questions are considered per search (newest first). */
 const SEARCH_LIMIT = 250;
 
 type Row = {
@@ -46,10 +44,6 @@ type Row = {
   } | null;
 };
 
-/**
- * The organization's library questions matching the filters: from played or imported quizzes, plus
- * approved originals written in other nights or kept after leaving their round.
- */
 async function matchingRows(
   host: Host,
   nightId: string,
@@ -61,12 +55,10 @@ async function matchingRows(
       "id, night_id, type, text, body, options, answer, topic, times_played, times_correct, copied_from, is_time_sensitive, freshness_reason, nights!questions_night_id_fkey(title, night_date, venue, status, imported)",
     )
     .eq("org_id", host.orgId)
-    // A null night_id never equals anything, so questions kept outside any night are asked for by name.
+    // fact: In SQL a null night_id never equals or differs from anything, so it needs its own filter.
     .or(`night_id.is.null,night_id.neq.${nightId}`)
     .eq("status", "approved")
-    // Archived questions are never offered for new nights.
     .is("archived_at", null);
-  // "History" also finds "Kenyan History"; "Kenyan Music" also finds its category, Entertainment.
   if (filters.topic) query = query.or(topicFilter(filters.topic));
   if (filters.keyword) query = query.or(wordsFilter(filters.keyword));
   if (filters.type) query = query.eq("type", filters.type);
@@ -80,7 +72,6 @@ async function matchingRows(
   );
 }
 
-/** Past questions that can go in this night: matching the filters and never asked at its venue. */
 export async function searchBankQuestions(
   host: Host,
   nightId: string,
@@ -91,7 +82,6 @@ export async function searchBankQuestions(
     questionsUsedAtVenue(host.supabase, nightId),
     host.supabase.from("questions").select("text").eq("night_id", nightId),
   ]);
-  // Hide what this venue has heard and what this night already asks, in any round.
   const nightTexts = (nightRows ?? []).map((row) => row.text);
   const venueTexts = [...venueUses.map((use) => use.text), ...nightTexts];
   const candidates = rows.filter(

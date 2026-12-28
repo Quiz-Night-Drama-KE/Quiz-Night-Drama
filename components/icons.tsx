@@ -1,9 +1,3 @@
-/**
- * The app's icons: Phosphor (https://phosphoricons.com).
- * Interface icons are bold. Bigger moments (question-type tiles, empty states,
- * the floating + button) use the duotone versions exported at the bottom.
- * These come from Phosphor's server-safe build, so they work in server and client components alike.
- */
 import type { Icon as PhosphorIcon, IconProps } from "@phosphor-icons/react";
 import {
   ArchiveIcon as Archive,
@@ -49,7 +43,6 @@ import {
   MonitorIcon as Monitor,
   LockSimpleIcon as LockSimple,
   SquaresFourIcon as SquaresFour,
-  MoonIcon as Moon,
   MusicNotesIcon as MusicNotes,
   PencilSimpleIcon as PencilSimple,
   PlayIcon as Play,
@@ -64,7 +57,6 @@ import {
   SpeakerHighIcon as SpeakerHigh,
   SpeakerSlashIcon as SpeakerSlash,
   SquareIcon as Square,
-  SunIcon as Sun,
   TagIcon as Tag,
   TextBIcon as TextB,
   TextItalicIcon as TextItalic,
@@ -81,7 +73,6 @@ import {
   XCircleIcon as XCircle,
 } from "@phosphor-icons/react/dist/ssr";
 
-/** Any icon in this module. */
 export type AppIcon = (props: IconProps) => React.ReactElement;
 
 function withWeight(Glyph: PhosphorIcon, weight: IconProps["weight"], name: string): AppIcon {
@@ -92,9 +83,6 @@ function withWeight(Glyph: PhosphorIcon, weight: IconProps["weight"], name: stri
 
 const bold = (Glyph: PhosphorIcon, name: string) => withWeight(Glyph, "bold", name);
 const duotone = (Glyph: PhosphorIcon, name: string) => withWeight(Glyph, "duotone", name);
-
-// ---------- interface icons (bold) ----------
-// Named for what they do in the app, so a glyph can change without touching every file.
 
 export const HouseIcon = bold(House, "HouseIcon");
 export const LibraryIcon = bold(Books, "LibraryIcon");
@@ -124,8 +112,6 @@ export const ChevronUpIcon = bold(CaretUp, "ChevronUpIcon");
 export const SearchIcon = bold(MagnifyingGlass, "SearchIcon");
 export const Volume2Icon = bold(SpeakerHigh, "Volume2Icon");
 export const VolumeXIcon = bold(SpeakerSlash, "VolumeXIcon");
-export const SunIcon = bold(Sun, "SunIcon");
-export const MoonIcon = bold(Moon, "MoonIcon");
 export const SquareIcon = bold(Square, "SquareIcon");
 export const SquareCheckIcon = bold(CheckSquare, "SquareCheckIcon");
 export const SettingsIcon = bold(Gear, "SettingsIcon");
@@ -149,7 +135,6 @@ export const KeyIcon = bold(Key, "KeyIcon");
 export const MailIcon = bold(EnvelopeSimple, "MailIcon");
 export const OrganizationIcon = bold(Buildings, "OrganizationIcon");
 
-// Question types, in chips and lists.
 export const MousePointerClickIcon = bold(CursorClick, "MousePointerClickIcon");
 export const ArrowUpDownIcon = bold(ArrowsDownUp, "ArrowUpDownIcon");
 export const RulerIcon = bold(Ruler, "RulerIcon");
@@ -162,7 +147,6 @@ export const CardsViewIcon = bold(SquaresFour, "CardsViewIcon");
 export const DragHandleIcon = bold(DotsSixVertical, "DragHandleIcon");
 export const FiltersIcon = bold(SlidersHorizontal, "FiltersIcon");
 export const TagIcon = bold(Tag, "TagIcon");
-/** Row and item menus: three vertical dots. */
 export const EllipsisIcon = bold(DotsThreeVertical, "EllipsisIcon");
 export const DownloadIcon = bold(DownloadSimple, "DownloadIcon");
 export const BoldIcon = bold(TextB, "BoldIcon");
@@ -171,8 +155,6 @@ export const BulletListIcon = bold(ListBullets, "BulletListIcon");
 export const WarningIcon = bold(Warning, "WarningIcon");
 export const ErrorStateIcon = duotone(Warning, "ErrorStateIcon");
 export const NotFoundIcon = duotone(Question, "NotFoundIcon");
-
-// ---------- bigger moments (duotone) ----------
 
 export const QUESTION_TYPE_TILE_ICONS = {
   button: duotone(CursorClick, "ButtonTileIcon"),

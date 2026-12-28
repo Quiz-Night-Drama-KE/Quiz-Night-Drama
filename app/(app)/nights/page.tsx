@@ -11,21 +11,16 @@ import { ListSkeleton } from "@/components/ui/feedback/list-skeleton";
 import { parseNightsParams } from "@/features/nights/list/nightsParams";
 import { PageHeader } from "@/features/shell/PageHeader";
 
-/** AI drafting and checks (with web search) can take minutes; Vercel allows up to 300 seconds. */
 export const maxDuration = 300;
 
 export const metadata: Metadata = { title: "Nights – Quiz Night Drama" };
 
-/** Every quiz night in one list: upcoming (drafts), live and past, whether run in the app or imported. */
 async function Nights({ searchParams }: Readonly<{ searchParams: SearchParams }>) {
   const { filters, page, isPastTab } = parseNightsParams(await searchParams);
   const [drafts, past, years, running, venues] = await Promise.all([listDraftNights(), listPastNights(filters, page), listPastNightYears(), runningGameTitle(), listVenues()]);
-  // Filters narrow the lists, so "no nights yet" is only true with none filtered out.
   const hasNoNights = !drafts.length && !past.total && !filters.query.trim() && !filters.venue && !filters.dates.from && !filters.dates.to;
-  // A night needs a venue, so with none saved the first step is adding one, not a form that can't be finished.
   const hasVenue = venues.length > 0;
   if (hasNoNights) {
-    // The empty state's own button is the only one, so the header leaves it out.
     return (
       <>
       <NightsHeader />

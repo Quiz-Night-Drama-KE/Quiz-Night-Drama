@@ -15,7 +15,6 @@ describe("AccountMenu", () => {
     render(<AccountMenu email="rachel.kenyani@example.com" />);
     const button = screen.getByRole("button", { name: "Account: rachel.kenyani@example.com" });
     expect(button.querySelector("[data-initials]")).toHaveAttribute("data-initials", "RK");
-    // No visible text of its own, so nothing can clash with the label.
     expect(button).toHaveTextContent("");
   });
 
@@ -34,12 +33,9 @@ describe("AccountMenu", () => {
     expect(await screen.findByRole("menu")).toHaveTextContent("Signed in as");
     expect(screen.getByRole("menu")).toHaveTextContent("host@example.com");
     expect(screen.getByRole("menuitem", { name: "Account settings" })).toHaveAttribute("href", "/account");
-    // Team is a main tab now, so the menu leaves it out.
     expect(screen.queryByRole("menuitem", { name: "Team" })).not.toBeInTheDocument();
-    // Support is in the footer and the tour is in the help button, so neither is in this menu.
     expect(screen.queryByRole("menuitem", { name: /WhatsApp/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("menuitem", { name: "Take the tour" })).not.toBeInTheDocument();
-    // Venues moved to the main navigation.
     expect(screen.queryByRole("menuitem", { name: "Venues" })).not.toBeInTheDocument();
   });
 

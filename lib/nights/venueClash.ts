@@ -3,15 +3,10 @@ import "server-only";
 import type { Host } from "@/lib/auth/host";
 import { formatDay } from "./dates";
 
-/** The venue and date fields' errors for a clash: the date names the night already there, the venue offers the way out. */
 export async function venueClashErrors(host: Pick<Host, "supabase" | "orgId">, venue: string, nightDate: string, exceptNightId?: string): Promise<{ venue: string; night_date: string }> {
   return { night_date: await venueClashMessage(host, venue, nightDate, exceptNightId), venue: "Or pick another venue for this date." };
 }
 
-/**
- * Why a night can't go at this venue on this date: one quiz per venue per day, and the existing one is named so
- * the host can find it (a copy made earlier may carry an automatic title they don't recognise).
- */
 export async function venueClashMessage(host: Pick<Host, "supabase" | "orgId">, venue: string, nightDate: string, exceptNightId?: string): Promise<string> {
   const day = formatDay(nightDate);
   let query = host.supabase.from("nights").select("title, status").eq("org_id", host.orgId).eq("venue_key", venue.trim().toLowerCase()).eq("night_date", nightDate);

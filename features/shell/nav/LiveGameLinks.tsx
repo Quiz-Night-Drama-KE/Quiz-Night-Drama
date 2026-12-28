@@ -7,7 +7,6 @@ import { Tooltip } from "@/components/ui/popovers/tooltip";
 import type { RunningGameSummary } from "@/features/live/hostGameTypes";
 import { cn } from "@/lib/utils";
 
-/** The pulsing live dot: magenta, like the live chips elsewhere. */
 function LiveDot({ onDark = false }: Readonly<{ onDark?: boolean }>) {
   return (
     <span aria-hidden className="relative flex size-2.5 shrink-0">
@@ -21,11 +20,6 @@ export const isLivePage = (pathname: string) => pathname.startsWith("/live");
 
 type LiveGameLinksProps = Readonly<{ game: RunningGameSummary; layout: "header" | "strip" }>;
 
-/**
- * The running game, from any page. In the header from 860px: "Live" and its stage, the title on hover. On phones a
- * magenta bar under the header, so the whole app reads as in live mode. On the host controls themselves it isn't a
- * link (you're there): the strip offers the way back to Nights instead, since the tab bar steps aside.
- */
 export function LiveGameLinks({ game, layout }: LiveGameLinksProps) {
   const isHere = isLivePage(usePathname() ?? "");
   if (layout === "header") {
@@ -66,7 +60,6 @@ export function LiveGameLinks({ game, layout }: LiveGameLinksProps) {
     </>
   );
   return (
-    // min-w-0: as a flex item of the header, the strip would otherwise grow to its whole title and push the page sideways.
     <div className="-mx-4 flex min-w-0 basis-[calc(100%+2rem)] items-center gap-3 bg-magenta-700 px-4 min-[860px]:hidden">
       {isHere ? (
         <>

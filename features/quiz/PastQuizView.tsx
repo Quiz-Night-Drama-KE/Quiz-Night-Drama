@@ -5,7 +5,6 @@ import { PastQuizHeader } from "./PastQuizHeader";
 import { QuizQuestionList } from "./QuizQuestionList";
 import type { PastQuiz } from "./queries";
 
-/** A played night's questions and results, imported or run in the app; both are listed under Nights. */
 export function PastQuizView({ quiz }: Readonly<{ quiz: PastQuiz }>) {
   return (
     <>

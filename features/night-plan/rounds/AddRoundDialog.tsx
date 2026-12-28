@@ -10,16 +10,12 @@ type AddRoundDialogProps = {
   nightId: string;
   roundCount: number;
   topics: string[];
-  /** Topics the night's rounds already use. */
   usedTopics?: string[];
-  /** "slot": a dashed full-width row where the next round will go, at the end of the list. */
   appearance?: "button" | "slot";
 };
 
-/** An "Add round" button, or the slot after the last round, that opens the form in a dialog (a bottom sheet on phones). */
 export function AddRoundDialog({ nightId, roundCount, topics, usedTopics = [], appearance = "button" }: Readonly<AddRoundDialogProps>) {
   const [isOpen, setIsOpen] = useState(false);
-  // A new key each time it opens gives the form fresh values and no old errors.
   const [formKey, setFormKey] = useState(0);
   const open = () => {
     setFormKey((key) => key + 1);

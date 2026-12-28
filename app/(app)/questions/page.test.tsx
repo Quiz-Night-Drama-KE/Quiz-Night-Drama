@@ -43,9 +43,7 @@ const item = (id: string): LibraryItem => ({
 });
 const page = (over: Partial<LibraryPage>): LibraryPage => ({ items: [], total: 0, page: 1, pageCount: 1, ...over });
 
-/** Renders the page, running its async server component inside Suspense. */
 async function renderPage(params: Record<string, string> = {}) {
-  // The whole page, header included, is one Suspense part whose async server component is awaited by hand.
   const suspense = QuestionsPage({ searchParams: Promise.resolve(params) }) as ReactElement<{ children: ReactElement<Record<string, unknown>> & { type: (props: unknown) => Promise<ReactElement> } }>;
   expect(suspense.type).toBe(Suspense);
   const inner = suspense.props.children;

@@ -13,9 +13,7 @@ import { type Review, reviewChoices, startReview, type Upload } from "./review";
 import { ReviewStep } from "./reviewStep/ReviewStep";
 import { UploadStep } from "./upload/UploadStep";
 
-/** Import past quizzes: upload a spreadsheet, approve what needs a look, and it becomes a past quiz. */
 type ImportDialogProps = {
-  /** Replaces the default button, e.g. with a card; call `open` to start an import. */
   renderTrigger?: (open: () => void) => React.ReactNode;
   variant?: React.ComponentProps<typeof Button>["variant"];
 };
@@ -24,9 +22,7 @@ export function ImportDialog({ renderTrigger, variant }: Readonly<ImportDialogPr
   const [isOpen, setIsOpen] = useState(false);
   const [upload, setUpload] = useState<Upload>({ state: "idle" });
   const [review, setReview] = useState<Review | null>(null);
-  // The review as the file was first read, so undoing every choice counts as nothing to lose.
   const [freshReview, setFreshReview] = useState<Review | null>(null);
-  // Once imported nothing is left to lose, so closing the summary never asks about discarding.
   const [isImported, setIsImported] = useState(false);
   const hasReviewWork = !isImported && !!review && !!freshReview && valuesDiffer(reviewChoices(review), reviewChoices(freshReview));
 

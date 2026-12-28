@@ -1,6 +1,5 @@
 import type { CSSProperties } from "react";
 
-/** Outline doodles, 48-unit grid, drawn with currentColor. */
 const DOODLES = {
   question: (
     <>
@@ -49,13 +48,10 @@ type QuizDoodleProps = {
   name: DoodleName;
   className?: string;
   style?: CSSProperties;
-  /** Line weight on the 48-unit grid: 2 for glowing neon, 2.5 for ink outlines. */
   strokeWidth?: number;
-  /** A fill behind the lines, e.g. a pastel under an ink outline. */
   fill?: string;
 };
 
-/** One quiz doodle (question mark, star, trophy and so on), drawn in currentColor. Decorative. */
 export function QuizDoodle({ name, className, style, strokeWidth = 2.5, fill = "none" }: Readonly<QuizDoodleProps>) {
   return (
     <svg

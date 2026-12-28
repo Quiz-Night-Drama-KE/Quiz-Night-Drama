@@ -1,11 +1,7 @@
 export type SetupState = {
-  /** At least one venue. */
   hasVenue: boolean;
-  /** At least one imported past quiz. */
   hasImport: boolean;
-  /** More than one member, or an invitation still waiting. */
   hasTeam: boolean;
-  /** At least one night of any status. */
   hasNight: boolean;
 };
 

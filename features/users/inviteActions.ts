@@ -18,16 +18,10 @@ const INVITE_ERRORS: Record<string, string> = {
   TNI02: "An invitation was just sent to that address. Wait 10 minutes before sending another.",
 };
 
-/** Failures that are about the address typed, so they show on the email field. */
 const EMAIL_ERROR_CODES = new Set(["22023", "23505", "TNI02"]);
 
-/**
- * Invites someone to the organization as an admin. New people get a branded email with a link to set up
- * their account; people who already have an account see the invitation when they next log in.
- */
 export async function inviteMember(previous: InviteState, formData: FormData): Promise<InviteState> {
   const email = emailSchema.safeParse(formData.get("email") ?? "");
-  // Everyone the owner invites joins as an admin.
   const role = { data: "admin" as const };
   if (!email.success) return { errors: { email: email.error.issues[0].message } };
   const host = await getHost();
@@ -70,7 +64,6 @@ export async function inviteMember(previous: InviteState, formData: FormData): P
   return { sentCount: sent, message: `Invitation sent to ${email.data}.` };
 }
 
-/** Cancels a pending invitation. */
 export async function cancelInvitation(invitationId: string): Promise<{ error?: string }> {
   if (!z.uuid().safeParse(invitationId).success) return { error: "That invitation couldn’t be found." };
   const host = await getHost();

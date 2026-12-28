@@ -4,7 +4,6 @@ import type { Screenshot } from "./screenshots";
 
 type FrameProps = Readonly<{ shot: Screenshot; className?: string; priority?: boolean; sizes: string }>;
 
-/** The screenshot, or until it's captured, a plain screen naming what will be there. */
 function Screen({ shot, priority, sizes, className }: FrameProps) {
   if (!shot.src) {
     return (
@@ -31,7 +30,6 @@ function Screen({ shot, priority, sizes, className }: FrameProps) {
   );
 }
 
-/** A phone: ink bezel, rounded like the real thing, screen inset. */
 export function PhoneFrame({ className, ...props }: FrameProps) {
   return (
     <div className={cn("rounded-[2rem] border-(length:--outline-width) border-ink-900 bg-ink-900 p-1.5 shadow-overlay", className)}>
@@ -40,7 +38,6 @@ export function PhoneFrame({ className, ...props }: FrameProps) {
   );
 }
 
-/** The venue screen: a TV with an ink bezel and a short stand. */
 export function TvFrame({ className, ...props }: FrameProps) {
   return (
     <div className={cn("grid justify-items-center", className)}>
@@ -53,7 +50,6 @@ export function TvFrame({ className, ...props }: FrameProps) {
   );
 }
 
-/** A browser window, for the host's planning screens on a laptop. */
 export function BrowserFrame({ className, ...props }: FrameProps) {
   return (
     <div className={cn("overflow-hidden rounded-lg border-(length:--outline-width) border-ink-900 bg-white shadow-overlay", className)}>

@@ -18,10 +18,6 @@ function read(page: string, fallback: ViewMode): ViewMode {
   }
 }
 
-/**
- * List (the default) or cards for one page, remembered on this device. Every list on the page that uses the same
- * key follows the one switch. Before the browser has read the choice, the page's default shows.
- */
 export function useViewMode(page: string, fallback: ViewMode = "list"): [ViewMode, (mode: ViewMode) => void] {
   const mode = useSyncExternalStore(
     (onChange) => {
@@ -35,14 +31,12 @@ export function useViewMode(page: string, fallback: ViewMode = "list"): [ViewMod
     try {
       localStorage.setItem(storageKey(page), next)
     } catch {
-      // Not remembered, but the switch still works below.
     }
     listeners.forEach((listener) => listener())
   }
   return [mode, setMode]
 }
 
-/** The List / Cards switch, icons with spoken labels. */
 export function ViewToggle({ value, onChange, label = "View" }: Readonly<{ value: ViewMode; onChange: (mode: ViewMode) => void; label?: string }>) {
   return (
     <ToggleGroup

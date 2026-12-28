@@ -2,7 +2,6 @@ import Link from "next/link";
 import { NotFoundIcon } from "@/components/icons";
 import { buttonVariants } from "@/components/ui/button";
 
-/** A link to something that doesn't exist, or a quiz night that was deleted. */
 export default function NotFound() {
   return (
     <main className="mx-auto grid min-h-dvh max-w-[60ch] content-center justify-items-center gap-3 px-4 text-center">

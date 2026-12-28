@@ -1,13 +1,5 @@
-/**
- * WhatsApp's dark brand green (its web app's teal), not the bright #25D366: white on the bright
- * green is only 2:1, below WCAG's 3:1 for icons, while this is 4.9:1 and still reads as WhatsApp.
- */
 export const WHATSAPP_GREEN = "#008069";
 
-/**
- * WhatsApp's official glyph: the phone handset inside a speech bubble.
- * It draws in currentColor, so it can be white on the green button or green on a white one.
- */
 export function WhatsAppLogo({ className }: Readonly<{ className?: string }>) {
   return (
     <svg aria-hidden viewBox="0 0 24 24" fill="currentColor" className={className}>

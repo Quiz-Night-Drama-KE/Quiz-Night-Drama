@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 const { inOrder } = await import("./libraryQuery");
 
-/** A query that records the order calls made on it. */
 function recorder() {
   const calls: [string, boolean | undefined][] = [];
   const query = { order: (column: string, options?: { ascending: boolean }) => (calls.push([column, options?.ascending]), query) };

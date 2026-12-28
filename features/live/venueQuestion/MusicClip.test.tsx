@@ -25,7 +25,6 @@ describe("MusicClipPlayer (host's device)", () => {
     expect(playing).toHaveAttribute("src", expect.stringContaining("autoplay=1"));
 
     await userEvent.click(screen.getByRole("button", { name: "Replay clip" }));
-    // A fresh player, so the clip starts again from its start.
     expect(screen.getByTitle("Music clip")).not.toBe(playing);
   });
 

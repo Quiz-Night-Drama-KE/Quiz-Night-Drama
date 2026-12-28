@@ -24,7 +24,6 @@ export type Row = {
   nights: { night_date: string | null } | null;
 };
 
-/** A row as AI sees it: text, answer and the year it was asked. */
 export function forAi(row: Row): QuestionForAi {
   const question = fromQuestionColumns(row);
   return {
@@ -34,7 +33,6 @@ export function forAi(row: Row): QuestionForAi {
   };
 }
 
-/** Saves what AI said about each question's freshness: one update for all timeless ones, one per flagged one. */
 export async function saveFreshness(
   host: Host,
   rows: Row[],

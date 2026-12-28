@@ -14,7 +14,6 @@ async function workIn(orgId: string): Promise<void> {
   (await cookies()).set(ACTIVE_ORG_COOKIE, orgId, ORG_COOKIE_OPTIONS);
 }
 
-/** Switches the organization the host is working in. */
 export async function switchOrganization(orgId: string): Promise<{ error?: string }> {
   const host = await getHost();
   if (!host) return { error: "You’ve been signed out. Log in again." };
@@ -29,7 +28,6 @@ const RESPOND_ERRORS: Record<string, string> = {
   "22023": "This invitation has expired. Ask for a new one.",
 };
 
-/** Accepts (and switches to) or declines an invitation. */
 export async function respondToInvitation(invitationId: string, accept: boolean): Promise<{ error?: string }> {
   if (!z.uuid().safeParse(invitationId).success || typeof accept !== "boolean") return { error: "That invitation couldn’t be found." };
   const supabase = await createClient();

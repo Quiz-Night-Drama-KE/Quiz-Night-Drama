@@ -2,7 +2,6 @@
 
 import { ErrorState } from "@/features/shell/ErrorState";
 
-/** A team's phone hit an error: their answers are already saved on the server. */
 export default function PlayError({ error, retry }: Readonly<{ error: unknown; retry: () => void }>) {
   return (
     <ErrorState

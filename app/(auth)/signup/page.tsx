@@ -10,7 +10,6 @@ import { whatsAppDemoUrl } from "@/lib/site/contact";
 
 export const metadata: Metadata = { title: "Create your organization – Quiz Night Drama" };
 
-/** Sign-up is for quiz hosts starting their own organization; everyone else joins by invitation. */
 export default function SignUpPage() {
   if (!SIGN_UP_OPEN) {
     return (

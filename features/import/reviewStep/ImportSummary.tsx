@@ -11,7 +11,6 @@ type ImportSummaryProps = {
   leftOut: ImportItem[];
 };
 
-/** The breakdown before importing: ready as they were, approved after review, and what's left out (which the host can look through). */
 export function ImportSummary({ readyCount, reviewedApproved, leftOut }: Readonly<ImportSummaryProps>) {
   const rows = [
     { label: "Ready as they were", count: readyCount },
@@ -33,7 +32,6 @@ export function ImportSummary({ readyCount, reviewedApproved, leftOut }: Readonl
   );
 }
 
-/** The questions that won't come over, and why, behind a disclosure so the summary stays short. */
 export function LeftOutList({ leftOut }: Readonly<{ leftOut: ImportItem[] }>) {
   if (!leftOut.length) return null;
   return (

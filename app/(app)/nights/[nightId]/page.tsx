@@ -22,7 +22,6 @@ import { listTopics, listVenues } from "@/features/nights/queries";
 import { ListSkeleton } from "@/components/ui/feedback/list-skeleton";
 import { PRESET_TOPICS } from "@/lib/nights/topics";
 
-/** AI drafting and checks (with web search) can take minutes; Vercel allows up to 300 seconds. */
 export const maxDuration = 300;
 
 export const metadata: Metadata = { title: "Quiz night – Quiz Night Drama" };
@@ -37,7 +36,6 @@ async function NightPlanPage({ params }: Readonly<{ params: Params }>) {
   if (!plan) notFound();
   if (plan.status === "live") return <LiveNightView plan={plan} />;
   if (plan.status === "played") {
-    // Played nights (run in the app or imported) show their questions and results.
     const quiz = await getPastQuiz(nightId);
     if (!quiz) notFound();
     return <PastQuizView quiz={quiz} />;
@@ -67,7 +65,6 @@ async function NightPlanPage({ params }: Readonly<{ params: Params }>) {
             </h2>
             <div className="flex flex-wrap items-start justify-end gap-2">
               <FillRoundsWithAi nightId={plan.id} rounds={plan.rounds} aiNote={aiNote} />
-              {/* A long night keeps Add round in reach at the top too; a short one has just the slot below. */}
               {plan.rounds.length >= 4 && <AddRoundDialog nightId={plan.id} roundCount={plan.rounds.length} topics={topics} usedTopics={plan.rounds.map((round) => round.topic)} />}
             </div>
           </div>

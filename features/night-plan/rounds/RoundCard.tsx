@@ -26,12 +26,10 @@ type RoundCardProps = {
   onAddQuestion: () => void;
   onEditQuestion: (item: PlannedQuestion) => void;
   otherTopics?: string[];
-  /** Whether this round's questions are the ones open (one round at a time). */
   isQuestionsOpen?: boolean;
   onQuestionsOpenChange?: (isOpen: boolean) => void;
 };
 
-/** One round: progress towards its planned count, picking from the database first (AI fills the gaps), add question and its question list. */
 export function RoundCard({
   nightId,
   round,
@@ -52,7 +50,6 @@ export function RoundCard({
   const toReview = round.questions.filter((item) => item.status === "pending").length;
   return (
     <div className="rounded-xl surface-ink">
-      {/* On phones the buttons drop to their own row, so the topic and count keep the full width. */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 pr-4 pl-2">
         {roundHandle}
         <span
@@ -94,7 +91,6 @@ export function RoundCard({
         </div>
       </div>
       {toReview > 0 && (
-        // Only this round's waiting questions: each round shows its own count.
         <div className="px-4 pb-3">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <p className="flex flex-wrap items-center gap-x-1.5 text-sm">
@@ -108,7 +104,6 @@ export function RoundCard({
           </div>
         </div>
       )}
-      {/* Success needs no message: the review window opens on the new questions and the count above shows them. */}
       {aiMessage?.roundId === round.id && aiMessage.isError && (
         <div className="px-4 pb-3">
           <FormMessage>{aiMessage.text}</FormMessage>

@@ -36,7 +36,6 @@ describe("updateEmail", () => {
   });
 
   it("checks against the email as it is now, not the session's older copy, after a change", async () => {
-    // The session still says host@example.com, but the change to new@example.com went through.
     getUser.mockResolvedValue({ data: { user: { email: "new@example.com" } } });
     expect((await updateEmail({}, form("host@example.com"))).message).toMatch("Confirm the change");
     expect(await updateEmail({}, form("new@example.com"))).toEqual({ error: "That’s already your email address." });

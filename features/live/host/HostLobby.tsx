@@ -21,14 +21,9 @@ type HostLobbyProps = {
   isPending: boolean;
   onError: (message: string) => void;
   onStart: () => void;
-  /** Runs an action and tells other screens when it worked. */
   withNotify: (action: () => Promise<{ error?: string }>) => Promise<{ error?: string }>;
 };
 
-/**
- * The lobby: on the left, getting the room ready and the PIN, large enough to read out across the room; on the
- * right, the teams as cards in their own colours as they join.
- */
 export function HostLobby({ game, joinUrl, isPending, onError, onStart, withNotify }: Readonly<HostLobbyProps>) {
   const [copied, setCopied] = useState(false);
   const copyJoinLink = async () => {
@@ -77,7 +72,6 @@ export function HostLobby({ game, joinUrl, isPending, onError, onStart, withNoti
       <div className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border-2 border-ink-900 bg-white px-5 py-4 shadow-[0_6px_0_var(--magenta-700)]">
         <div>
           <p className="font-bold text-ink-600">Game PIN for tonight</p>
-          {/* Copying sits right by the PIN it shares, as an icon; New PIN is the one button on the side. */}
           <p className="flex items-center gap-1.5">
             <span className="font-display text-[clamp(2.6rem,5vw,4rem)] leading-none font-extrabold tracking-[0.06em] tabular-nums">{formatPin(game.pin)}</span>
             <Tooltip content={copied ? "Copied" : "Copy join link"}>

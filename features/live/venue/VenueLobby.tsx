@@ -6,10 +6,8 @@ import type { VenueView } from "../venueView/venue";
 import { big } from "./venueStyles";
 import { pluralSuffix } from "@/lib/format/plural";
 
-/** Team names that fit the lobby without scrolling; past this the newest show, with a count of the rest. */
 export const LOBBY_TEAM_LIMIT = 24;
 
-/** The lobby on the venue screen: QR code, how to join, PIN and teams so far. */
 export function VenueLobby({ view }: Readonly<{ view: VenueView }>) {
   const steps = [
     {
@@ -32,9 +30,7 @@ export function VenueLobby({ view }: Readonly<{ view: VenueView }>) {
     <div className="grid items-center gap-[clamp(1.5rem,min(4vw,6.4vh),4rem)] min-[860px]:grid-cols-[auto_1fr]">
       {view.qrSvg && (
         <figure className="grid justify-items-center gap-3 justify-self-center">
-          {/* Generated on our server by the qrcode library from the join URL: only path data, never user text. */}
           <div className="w-[clamp(180px,min(26vw,41.6vh),340px)] rounded-lg border-(length:--outline-width) border-(--color-outline) bg-white p-[clamp(0.6rem,min(1.2vw,1.92vh),1rem)] shadow-[0_var(--lift)_0_var(--pink-500)]">
-            {/* eslint-disable-next-line @next/next/no-img-element -- an inline SVG data URL, nothing to optimise */}
             <img
               src={`data:image/svg+xml;utf8,${encodeURIComponent(view.qrSvg)}`}
               alt="QR code to join this game"

@@ -16,18 +16,11 @@ type FilterApi = {
   not: (column: string, operator: string, value: null) => FilterApi;
 };
 
-/**
- * The organization's library questions that match the filters: every approved original, whether it
- * came from a played or imported quiz, was written in a night still being planned, or was taken out
- * of its round (night_id is then null). Pending questions and AI drafts the host rejected never join.
- */
 export function applyFilters<Query>(query: Query, host: Host, filters: BankFilters): Query {
   let filtered = (query as unknown as FilterApi)
     .eq("org_id", host.orgId)
     .eq("status", "approved")
-    // Each question once: copies reused into later nights point back to their original.
     .is("copied_from", null);
-  // Archived questions are hidden unless the host asks for them.
   filtered = filters.archived ? filtered.not("archived_at", "is", null) : filtered.is("archived_at", null);
   if (filters.topic) filtered = filtered.ilike("topic", likePattern(filters.topic));
   if (filters.keyword) filtered = filtered.or(wordsFilter(filters.keyword));
@@ -39,7 +32,6 @@ export function applyFilters<Query>(query: Query, host: Host, filters: BankFilte
 type Ordered = { order: (column: string, options?: { ascending: boolean }) => Ordered };
 export const newestFirst = <Query>(query: Query): Query => (query as unknown as Ordered).order("created_at", { ascending: false }).order("id") as unknown as Query;
 
-/** The Questions page's order, in the database. "Hardest" is a share of answers, so it's sorted after reading (see scannedIds). */
 export function inOrder<Query>(query: Query, sort: LibrarySort | undefined): Query {
   const ordered = query as unknown as Ordered;
   if (sort === "most-asked") return newestFirst(ordered.order("times_played", { ascending: false }) as unknown as Query);

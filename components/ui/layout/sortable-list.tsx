@@ -18,37 +18,24 @@ import { cn } from "@/lib/utils"
 
 type SortableListProps<Item extends { id: string }> = {
   items: Item[]
-  /** How screen readers name an item while it's dragged, e.g. "Round 2: Geography". */
   itemLabel: (item: Item) => string
-  /** Save the new order. Return an error message to put the old order back. */
   onReorder: (ids: string[]) => Promise<string | undefined>
-  /** position is 1-based and follows the order on screen, including mid-drag. */
   renderItem: (item: Item, handle: React.ReactElement, position: number) => React.ReactNode
   className?: string
   as?: "ol" | "ul"
 }
 
-/**
- * A list people can reorder by dragging any part of a row (press and hold on touch), or from the
- * keyboard: focus the handle, press Space, move with the arrow keys, press Space again.
- * The new order shows at once and is put back if saving fails.
- */
 function SortableList<Item extends { id: string }>({ items, itemLabel, onReorder, renderItem, className, as: List = "ol" }: Readonly<SortableListProps<Item>>) {
   const [order, setOrder] = React.useState(items)
   const [error, setError] = React.useState("")
-  // Server data wins whenever it changes (after a save, or someone else's edit).
   const [source, setSource] = React.useState(items)
   if (source !== items) {
     setSource(items)
     setOrder(items)
   }
 
-  // dnd-kit numbers its hidden instructions with a global counter, which differs between the server
-  // and the browser ("DndDescribedBy-7" vs "-0"); useId is the same on both, so hydration matches.
   const contextId = React.useId()
   const sensors = useSensors(
-    // The whole row drags. A mouse moves a few pixels first, so clicks inside items still work;
-    // a finger holds for a moment first, so swiping still scrolls the page.
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
@@ -108,8 +95,6 @@ function SortableList<Item extends { id: string }>({ items, itemLabel, onReorder
 
 function SortableItem({ id, label, children }: Readonly<{ id: string; label: string; children: (handle: React.ReactElement) => React.ReactNode }>) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id })
-  // Mouse and touch start a drag anywhere on the row; the keyboard only from the handle, so Space
-  // still works on buttons inside the row.
   const { onKeyDown, onMouseDown, onTouchStart } = (listeners ?? {}) as Pick<React.DOMAttributes<HTMLElement>, "onKeyDown" | "onMouseDown" | "onTouchStart">
   const handle = (
     <button

@@ -18,7 +18,6 @@ const { QuizNightBrowser: RealBrowser } = await import("./QuizNightBrowser");
 
 type Props = Parameters<typeof RealBrowser>[0];
 
-/** Played nights arrive as the server's page of Past; everything else is filtered here. */
 function QuizNightBrowser({ nights: all, past, ...rest }: Readonly<Omit<Props, "past"> & { past?: Props["past"] }>) {
   const items = all.filter((night) => night.status === "played");
   return <RealBrowser {...rest} nights={all.filter((night) => night.status !== "played")} past={past ?? { items, total: items.length, page: 1, pageCount: 1 }} />;
@@ -38,7 +37,6 @@ const titles = () =>
     .map((link) => link.textContent)
     .filter((text) => text !== "Resume");
 
-/** Opens the Past tab. */
 const openPast = () => userEvent.click(screen.getByRole("tab", { name: /^Past/ }));
 
 beforeEach(() => replace.mockClear());
@@ -57,7 +55,6 @@ describe("QuizNightBrowser", () => {
     const search = screen.getByRole("search", { name: "Search and filter your nights" });
     expect(within(search).getByRole("searchbox", { name: "Search by title or venue" })).toBeInTheDocument();
     expect(within(search).getByRole("button", { name: "Filters" })).toBeInTheDocument();
-    // The List / Cards switch waits in the Filters popover with venue and dates.
     expect(within(search).queryByRole("group", { name: "Show nights as" })).not.toBeInTheDocument();
     await userEvent.click(within(search).getByRole("button", { name: "Filters" }));
     expect(screen.getByRole("group", { name: "Show nights as" })).toBeInTheDocument();
@@ -254,7 +251,6 @@ describe("QuizNightBrowser selection and export", () => {
     await userEvent.click(await screen.findByRole("menuitem", { name: "Duplicate" }));
     const dialog = await screen.findByRole("dialog", { name: "Duplicate “Last Friday”" });
     expect(within(dialog).getByRole("combobox", { name: /Venue/ })).toHaveValue("Kilimani");
-    // A copy never shares the original's name.
     expect(within(dialog).getByLabelText(/Title/)).toHaveValue("Copy of Last Friday");
     expect(within(dialog).getByRole("button", { name: "Duplicate night" })).toBeInTheDocument();
   });

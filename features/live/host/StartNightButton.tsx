@@ -13,20 +13,12 @@ import { FormMessage } from "@/features/auth/form/FormMessage";
 import { DEFAULT_QUESTION_SECONDS, MAX_PLAYERS_PER_TEAM } from "@/lib/live/teamLimits";
 import { startGame } from "../actions";
 
-/**
- * Starts a ready night, then opens its host controls.
- * First asks how long teams get per question and, optionally, the players per team (any number of teams can join).
- */
 type StartNightButtonProps = {
   nightId: string;
-  /** Why the night can't go live yet ("" or missing when it can): the button is disabled and this explains why. */
   blocker?: string;
-  /** Where the reason shows: under the button (cards and rows), or in a tooltip on hover (the night's page). */
   showReason?: "text" | "tooltip";
-  /** Where to fix the blocker, when there is a page for it: shown as a link beside the reason (text mode). */
   fixHref?: string | null;
   size?: "sm" | "default";
-  /** The night's seconds per question, to start the dialog from (30 when not known). */
   questionSeconds?: number;
   className?: string;
 };
@@ -43,8 +35,6 @@ export function StartNightButton({ nightId, blocker = "", showReason = "text", f
     startTransition(async () => {
       const result = await startGame(nightId, limits);
       setError(result.error ?? "");
-      // Stay open, still "Going live…", until the host controls have loaded: closing first left a long, silent
-      // wait on the old page, tempting a second click. The push inside the transition keeps it pending.
       if (!result.error) router.push("/live/game");
     });
 
@@ -88,7 +78,6 @@ export function StartNightButton({ nightId, blocker = "", showReason = "text", f
             className="grid gap-4"
             onSubmit={(event) => {
               event.preventDefault();
-              // Any number of teams can join: hosts don't cap teams, only their size.
               start({ maxTeams: "", playersPerTeam, questionSeconds: seconds });
             }}
           >

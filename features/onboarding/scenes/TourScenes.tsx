@@ -3,7 +3,6 @@ import { CheckIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { MiniNightCard, Stage } from "./Stage";
 
-/** Step 1: the Nights tab and a night's card with Go live. */
 export function NightsScene() {
   return (
     <Stage tint="bg-indigo-50">
@@ -25,7 +24,6 @@ const QUESTIONS = [
   { text: "Who painted the Mona Lisa?", topic: "Art" },
 ];
 
-/** Step 2: the question bank, with the never-repeats promise. */
 export function QuestionsScene() {
   return (
     <Stage tint="bg-butter-50">
@@ -44,7 +42,6 @@ export function QuestionsScene() {
   );
 }
 
-/** Step 3: the venue screen on the TV, teams joining on their phones. */
 export function LiveScene() {
   return (
     <Stage tint="bg-pink-50">
@@ -78,7 +75,6 @@ const CROWD = [
   { avatar: 14, colour: 6 },
 ];
 
-/** Step 4: the teams cheering, and the setup checklist that comes next. */
 export function ReadyScene() {
   return (
     <Stage tint="bg-mint-50">

@@ -5,13 +5,11 @@ import type { QuestionType } from "./types";
 export const trim = (value: string) => value.trim();
 const NUMERIC = /^[-+]?(\d[\d,]*(\.\d+)?|\.\d+)$/;
 
-/** The number a typed answer stands for, as text, or "" when the answer isn't a plain number. */
 function numericText(answer: string): string {
   const text = trim(answer);
   return NUMERIC.test(text) && parseNumber(text) !== null ? text : "";
 }
 
-/** The answer of the draft's current type as text: what carries into a single-answer type. */
 export function primaryAnswer(draft: QuestionDraft): string {
   switch (draft.type) {
     case "button":
@@ -28,7 +26,6 @@ export function primaryAnswer(draft: QuestionDraft): string {
   }
 }
 
-/** Every option the draft offers, the correct ones first, for types that list options. */
 export function optionTexts(draft: QuestionDraft): string[] {
   switch (draft.type) {
     case "button":
@@ -44,7 +41,6 @@ export function optionTexts(draft: QuestionDraft): string[] {
 
 export const four = <T>(list: T[], blank: T): [T, T, T, T] => [0, 1, 2, 3].map((index) => list[index] ?? blank) as [T, T, T, T];
 
-/** Seeds the target's fields from the source draft. Fields the target doesn't use stay blank. */
 export function carryOver(from: QuestionDraft, to: QuestionType): QuestionDraft {
   const next = { ...emptyDraft(to), text: from.text };
   const answer = primaryAnswer(from);
@@ -73,7 +69,6 @@ export function carryOver(from: QuestionDraft, to: QuestionType): QuestionDraft 
     case "reorder":
       return { ...next, items: four(from.type === "button" || from.type === "checkbox" ? options : [], "") };
     case "music":
-      // A typed or chosen answer most likely names the song.
       return { ...next, song: answer, songAlts: from.type === "typeanswer" && filled(from.alts) ? from.alts : [""] };
     default:
       return next;
@@ -82,7 +77,6 @@ export function carryOver(from: QuestionDraft, to: QuestionType): QuestionDraft 
 
 export const filled = (list: string[]) => list.filter((entry) => trim(entry)).length;
 
-/** A true or false draft as the plain button draft it stands for, so it converts like one. */
 export function withoutTrueFalse(draft: QuestionDraft): QuestionDraft {
   if (!draft.trueFalse) return draft;
   const answer = draft.trueFalseAnswer;

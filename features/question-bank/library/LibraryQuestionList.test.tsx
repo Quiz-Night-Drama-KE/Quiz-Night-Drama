@@ -91,13 +91,11 @@ beforeEach(() => {
   actions.applyTimelessRewrite.mockResolvedValue({});
 });
 
-/** Opens a row's actions menu (named after the start of its question) and picks an item. */
 async function chooseAction(questionStart: string, action: string) {
   await userEvent.click(screen.getByRole("button", { name: `Actions for “${questionStart}”` }));
   await userEvent.click(await screen.findByRole("menuitem", { name: action }));
 }
 
-/** Opens the editor's type dropdown, waiting out the dialog's opening animation. */
 async function openTypeMenu(scope: { getByRole: typeof screen.getByRole } = screen) {
   const trigger = scope.getByRole("combobox", { name: "Question type" });
   await waitFor(async () => {
@@ -106,7 +104,6 @@ async function openTypeMenu(scope: { getByRole: typeof screen.getByRole } = scre
   });
 }
 
-/** Picks a question type from the editor's type dropdown. */
 async function chooseType(name: string, scope: { getByRole: typeof screen.getByRole } = screen) {
   await openTypeMenu(scope);
   await userEvent.click(await screen.findByRole("option", { name }));
@@ -286,7 +283,6 @@ describe("editing", () => {
     expect(await screen.findByText("Discard unsaved changes?")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Keep editing" }));
     expect(screen.getByRole("dialog", { name: "Edit question" })).toBeInTheDocument();
-    // Cancel is a deliberate choice: it discards without asking.
     await userEvent.click(within(screen.getByRole("dialog", { name: "Edit question" })).getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(screen.queryByText("Discard unsaved changes?")).not.toBeInTheDocument();

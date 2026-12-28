@@ -5,18 +5,12 @@ type Props = {
   name: string;
   avatar: number;
   colour: number;
-  /** Line under the team name, such as the night's title. */
   subtitle: string;
-  /** The team name's heading level: h1 when it's the page's title, h2 under another heading. */
   as?: "h1" | "h2";
   children?: React.ReactNode;
   className?: string;
 };
 
-/**
- * The team's card: their character big on a band of the team's colour, like a pass they hold all
- * night. Used while waiting in the lobby and when the game ends; in play the header shrinks to a row.
- */
 export function TeamHero({ name, avatar, colour, subtitle, as: Heading = "h1", children, className }: Readonly<Props>) {
   return (
     <section

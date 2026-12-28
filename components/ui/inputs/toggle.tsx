@@ -4,10 +4,6 @@ import { Toggle as TogglePrimitive } from "@base-ui/react/toggle"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
-/**
- * Pressable on/off controls. "tile" is a selectable card (question types);
- * "option" is a chunky answer button for team phones; "default" is a plain toggle.
- */
 const toggleVariants = cva(
   "group/toggle inline-flex cursor-pointer items-center gap-2 font-bold whitespace-nowrap transition-colors duration-(--duration-fast) outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring) disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {

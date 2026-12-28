@@ -15,9 +15,6 @@ import { type RoundFormState, roundSchema } from "./rounds/roundSchema";
 export type { RoundFormState };
 export type { ActionResult };
 
-// ---------- the night ----------
-
-
 export async function updateNight(nightId: string, previous: NewNightState, formData: FormData): Promise<NewNightState> {
   const parsed = newNightSchema.safeParse({
     venue: formData.get("venue") ?? "",
@@ -42,13 +39,11 @@ export async function updateNight(nightId: string, previous: NewNightState, form
 export async function deleteNight(nightId: string): Promise<ActionResult> {
   const host = await signedInHost();
   if (!host) return { error: SIGNED_OUT };
-  // Rounds and unapproved questions go with it; a draft night's approved questions stay in the library (database trigger).
   const { error } = await host.supabase.from("nights").delete().eq("id", id.parse(nightId)).eq("status", "draft");
   if (error) return { error: "The quiz night couldn’t be deleted. Try again." };
   revalidatePath("/nights");
   redirect("/nights");
 }
-// ---------- rounds ----------
 
 export async function addRound(nightId: string, previous: RoundFormState, formData: FormData): Promise<RoundFormState> {
   const parsed = roundSchema.safeParse({
@@ -63,7 +58,6 @@ export async function addRound(nightId: string, previous: RoundFormState, formDa
   if (!orgId) return { errors: { form: "This quiz night couldn’t be found." }, savedCount: previous.savedCount };
 
   const { data: existing } = await host.supabase.from("rounds").select("topic, position").eq("night_id", nightId).order("position");
-  // One round per topic, so the night doesn't repeat itself (mixed rounds like General Knowledge excepted).
   const clash = roundWithTopic(parsed.data.topic, (existing ?? []).map((round) => round.topic));
   if (clash) return { errors: { topic: `Round ${clash} is already ${parsed.data.topic.trim()}. Choose another topic.` }, savedCount: previous.savedCount };
   const last = existing?.at(-1);
@@ -74,7 +68,6 @@ export async function addRound(nightId: string, previous: RoundFormState, formDa
   return { savedCount: (previous.savedCount ?? 0) + 1 };
 }
 
-/** Changes a round's topic or size; its AI notes stay as they are. It can't shrink below the questions it already has. */
 export async function updateRound(nightId: string, roundId: string, previous: RoundFormState, formData: FormData): Promise<RoundFormState> {
   const parsed = roundSchema.safeParse({
     topic: formData.get("topic") ?? "",
@@ -93,7 +86,6 @@ export async function updateRound(nightId: string, roundId: string, previous: Ro
   if (parsed.data.planned_count < have) {
     return { errors: { planned_count: `This round already has ${have} questions. Delete some first to make it smaller.` }, savedCount: previous.savedCount };
   }
-  // The same one-topic-per-round rule as adding, not counting this round itself.
   const others = rounds.map((round) => (round.id === roundId ? "" : round.topic));
   const clash = roundWithTopic(parsed.data.topic, others);
   if (clash) return { errors: { topic: `Round ${clash} is already ${parsed.data.topic.trim()}. Choose another topic.` }, savedCount: previous.savedCount };
@@ -107,14 +99,12 @@ export async function updateRound(nightId: string, roundId: string, previous: Ro
 export async function removeRound(nightId: string, roundId: string): Promise<ActionResult> {
   const host = await signedInHost();
   if (!host) return { error: SIGNED_OUT };
-  // Unapproved questions go with it; approved ones stay in the library (database trigger).
   const { error } = await host.supabase.from("rounds").delete().eq("id", id.parse(roundId)).eq("night_id", id.parse(nightId));
   if (error) return { error: "The round couldn’t be removed. Try again." };
   refresh(nightId);
   return {};
 }
 
-/** Saves a night's round order after the host drags rounds around. */
 export async function reorderRounds(nightId: string, roundIds: string[]): Promise<ActionResult> {
   const parsed = z.object({ nightId: id, roundIds: z.array(id).min(1).max(50) }).safeParse({ nightId, roundIds });
   if (!parsed.success) return { error: "That order isn’t valid." };

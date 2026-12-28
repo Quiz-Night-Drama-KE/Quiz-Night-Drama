@@ -1,16 +1,13 @@
 import { z } from "zod";
 
-/** How many questions are checked for staleness per AI request in the backfill. */
 export const FRESHNESS_BATCH = 150;
 
-/** A past question sent to AI: its text, its answer as the host sees it, and the year it was asked, if known. */
 export type QuestionForAi = {
   text: string;
   answer: string;
   year: string | null;
 };
 
-/** A question whose answer has probably changed. "" means no rewording was possible / the answer stays the same. */
 export const datedSchema = z.object({
   n: z.number().int(),
   reason: z.string(),
@@ -20,10 +17,8 @@ export const datedSchema = z.object({
 
 export const freshnessSchema = z.object({ dated: z.array(datedSchema) });
 
-/** A suggested rewording that can't go stale. `answer` is "" when the original answer still fits. */
 export type TimelessRewrite = { question: string; answer: string };
 
-/** What AI concluded about one question. */
 export type Freshness = {
   isTimeSensitive: boolean;
   reason: string | null;
@@ -35,13 +30,11 @@ export const timelessRewriteSchema = z.object({
   answer: z.string().trim().max(300),
 });
 
-/** Reads a stored timeless_rewrite value, or null if it isn't one. */
 export function readTimelessRewrite(value: unknown): TimelessRewrite | null {
   const parsed = timelessRewriteSchema.safeParse(value);
   return parsed.success ? parsed.data : null;
 }
 
-/** The numbered question list, with answers and years, shared by the tagging and freshness prompts. */
 export function numberedQuestions(questions: QuestionForAi[]): string {
   return questions
     .map(
@@ -51,7 +44,6 @@ export function numberedQuestions(questions: QuestionForAi[]): string {
     .join("\n");
 }
 
-/** The out-of-date rules, shared by the tagging prompt and the backfill prompt. */
 export function freshnessRules(today: Date): string {
   return `Out-of-date check (today is ${today.toISOString().slice(0, 10)}):
 - List in "dated" only questions whose correct answer has probably changed since they were asked, or is likely to change within a year: current title holders, records, "latest", "current", charts, office holders, ages, populations, "how many so far" counts.
@@ -61,7 +53,6 @@ export function freshnessRules(today: Date): string {
 - Never invent facts. Leave questions you can't judge out of "dated".`;
 }
 
-/** Asks only which questions are out of date (for questions already sorted into topics). */
 export function freshnessPrompt(
   questions: QuestionForAi[],
   today: Date,
@@ -76,7 +67,6 @@ ${numberedQuestions(questions)}
 n = the question's number. Return an empty "dated" list if none are out of date.`;
 }
 
-/** Turns the model's "dated" list into a result per question (by index); questions not listed are timeless. */
 export function freshnessByIndex(
   count: number,
   dated: z.infer<typeof datedSchema>[],
@@ -104,7 +94,6 @@ export function freshnessByIndex(
   return results;
 }
 
-/** The database columns for a freshness result. */
 export function freshnessColumns(freshness: Freshness, checkedAt: string) {
   return {
     freshness_checked_at: checkedAt,
@@ -114,13 +103,8 @@ export function freshnessColumns(freshness: Freshness, checkedAt: string) {
   };
 }
 
-/** The review step only needs a reason per flagged question; rewrites wait for the library's own check. */
 export const staleReasonsSchema = z.object({ dated: z.array(z.object({ n: z.number().int(), reason: z.string() })) });
 
-/**
- * A quick out-of-date check for the import review: reasons only, no rewrites,
- * so the answer is short and comes back fast.
- */
 export function staleCheckPrompt(questions: QuestionForAi[], today: Date): string {
   return `These are past quiz questions a host is about to import (today is ${today.toISOString().slice(0, 10)}).
 
@@ -134,7 +118,6 @@ ${numberedQuestions(questions)}
 n = the question's number. Return an empty "dated" list if none are out of date.`;
 }
 
-/** Splits questions into groups AI can check at the same time (few enough to stay well under the 10-a-minute AI cap): at least `minSize` each, at most `maxGroups` groups. */
 export function freshnessGroups<T>(items: T[], minSize = 12, maxGroups = 4): T[][] {
   const size = Math.max(minSize, Math.ceil(items.length / maxGroups));
   const groups: T[][] = [];

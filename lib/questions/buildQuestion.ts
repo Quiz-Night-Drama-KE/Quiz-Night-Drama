@@ -6,7 +6,6 @@ import type { Question } from "./types";
 
 const trim = (value: string) => value.trim();
 
-/** The draft's current type as a question, unchecked. Unparsed range numbers become NaN. */
 export function buildQuestion(draft: QuestionDraft, text: string): Question {
   switch (draft.type) {
     case "button":
@@ -21,7 +20,6 @@ export function buildQuestion(draft: QuestionDraft, text: string): Question {
       return { type: "reorder", text, items: draft.items.map(trim).filter(Boolean) };
     case "range": {
       const value = parseNumber(draft.value) ?? Number.NaN;
-      // No range given: only the exact number counts (a year, a count, a record).
       const isExact = !trim(draft.min) && !trim(draft.max);
       const min = isExact ? value : (parseNumber(draft.min) ?? Number.NaN);
       const max = isExact ? value : (parseNumber(draft.max) ?? Number.NaN);
@@ -34,9 +32,7 @@ export function buildQuestion(draft: QuestionDraft, text: string): Question {
       const part = (answer: string, alts: string[]) => ({ answer: trim(answer), alts: alts.map(trim).filter(Boolean) });
       return {
         type: "music",
-        // Teams see the standard prompt when the host leaves the question blank.
         text: text || MUSIC_PROMPTS[draft.musicAsk],
-        // Optional: without a link, the host plays the music themselves.
         ...(youTubeIdFrom(draft.musicLink) ? { videoId: youTubeIdFrom(draft.musicLink) ?? "" } : {}),
         start: parseClipTime(draft.musicStart) ?? 0,
         duration: draft.musicDuration || DEFAULT_CLIP_SECONDS,

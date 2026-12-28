@@ -85,7 +85,6 @@ describe("BankDialog", () => {
         expect.objectContaining({ topic: undefined }),
       ),
     );
-    // No link away to the Questions page: leaving would lose the ticks.
     expect(within(dialog).queryByRole("link")).not.toBeInTheDocument();
     expect(within(dialog).getByText("0 of 2 chosen")).toBeInTheDocument();
 
@@ -249,7 +248,6 @@ describe("BankDialog out-of-date questions", () => {
     expect(
       await screen.findByText(/Miss Universe changes every year\./),
     ).toBeInTheDocument();
-    // Nothing to click: AI does it on its own.
     expect(within(dialog).queryByRole("button", { name: /Check for out-of-date|Sort with AI/ })).not.toBeInTheDocument();
   });
 });

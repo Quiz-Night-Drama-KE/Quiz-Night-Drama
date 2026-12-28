@@ -27,9 +27,7 @@ const tabsListVariants = cva(
   {
     variants: {
       variant: {
-        /** Pill switcher: outlined pills, the chosen one filled in ink. Pills wrap rather than push a phone sideways. */
         default: "max-w-full flex-wrap gap-2",
-        /** Underlined tabs across the top of a section. */
         line: "w-full gap-1 overflow-x-auto border-b border-(--color-border-subtle)",
       },
     },

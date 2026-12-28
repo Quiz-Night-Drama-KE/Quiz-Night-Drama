@@ -10,7 +10,6 @@ const NOTICES: Record<string, string> = {
   deleted: "Your organization and account have been deleted.",
 };
 
-/** Explains why someone landed back on sign-in, from ?error= in the URL. Wrap it in <Suspense>. */
 export function UrlNotice() {
   const error = useSearchParams().get("error");
   return <FormMessage>{error ? NOTICES[error] : undefined}</FormMessage>;

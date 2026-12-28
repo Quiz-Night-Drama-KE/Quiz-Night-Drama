@@ -8,11 +8,9 @@ const question = (
   lastUsedOn: string | null = null,
 ): BankQuestion => ({ id, nightId, text, lastUsedOn });
 
-/** A repeatable stand-in for Math.random. */
 function seeded(seed: number) {
   let state = seed;
   return () => {
-    // mulberry32
     state = (state + 0x6d2b79f5) | 0;
     let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
     mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;

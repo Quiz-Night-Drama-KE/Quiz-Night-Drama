@@ -83,7 +83,6 @@ describe("draftFromQuestion", () => {
     expect("question" in result).toBe(true);
     if (!("question" in result)) return;
     if (question.type === "button" && result.question.type === "button") {
-      // The editor lists the correct answer first; saving shuffles again.
       expect(result.question.answer).toBe(question.answer);
       const byText = (a: string, b: string) => a.localeCompare(b);
       expect([...result.question.options].sort(byText)).toEqual([...question.options].sort(byText));

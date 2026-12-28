@@ -26,7 +26,6 @@ describe("question storage", () => {
     expect(fromQuestionColumns({ type: "button", text: "?", body: null, options: ["A", "B"], answer: { value: "A" } })).toBeNull();
     expect(fromQuestionColumns({ type: "range", text: "?", body: null, options: null, answer: { value: "tall" } })).toBeNull();
     expect(fromQuestionColumns({ type: "mystery", text: "?", body: null, options: null, answer: {} })).toBeNull();
-    // Info slides and polls were removed: an old row reads as no question.
     expect(fromQuestionColumns({ type: "info", text: "Happy hour", body: "2-for-1", options: null, answer: {} })).toBeNull();
     expect(fromQuestionColumns({ type: "typeanswer", text: "?", body: null, options: null, answer: "Nairobi" })).toBeNull();
   });

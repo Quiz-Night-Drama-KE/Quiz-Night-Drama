@@ -6,7 +6,6 @@ import { searchBank } from "./actions";
 import { getBankOverview } from "../tagging/overviewActions";
 import type { BankItem, BankOverview } from "../types";
 
-/** Loads the topic list once, then the matching past questions whenever the filters change (typing waits a moment). */
 export function useBankSearch(nightId: string, filters: BankFilters) {
   const [overview, setOverview] = useState<BankOverview | null>(null);
   const [results, setResults] = useState<{ items: BankItem[]; nightTexts: string[] } | null>(null);
@@ -20,8 +19,6 @@ export function useBankSearch(nightId: string, filters: BankFilters) {
   }, []);
 
   useEffect(() => {
-    // Loading data when the dialog opens is the point of this effect.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadOverview();
   }, [loadOverview]);
 

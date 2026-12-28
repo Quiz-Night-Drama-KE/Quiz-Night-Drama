@@ -7,7 +7,6 @@ import { Toggle } from "@/components/ui/inputs/toggle";
 import { TRUE_FALSE_OPTIONS } from "@/lib/questions/kinds";
 import { attentionFor, attentionInputProps, type DraftFieldsProps, DraftInput, flaggedAt, QuestionPart, replaceAt } from "../editor/QuestionPart";
 
-/** Button questions: one correct answer and three wrong ones. */
 export function ButtonFields({ ids, draft, update, aiFor, attention }: Readonly<DraftFieldsProps>) {
   const correctNote = attentionFor(ids, attention, "correct");
   const wrongNote = attentionFor(ids, attention, "wrong");
@@ -35,7 +34,6 @@ export function ButtonFields({ ids, draft, update, aiFor, attention }: Readonly<
   );
 }
 
-/** Checkbox questions: four options, each marked correct or wrong. */
 export function CheckboxFields({ ids, draft, update, aiFor, attention }: Readonly<DraftFieldsProps>) {
   const note = attentionFor(ids, attention, "options");
   const texts = draft.checkboxOptions.map((option) => option.text);
@@ -67,7 +65,6 @@ export function CheckboxFields({ ids, draft, update, aiFor, attention }: Readonl
   );
 }
 
-/** Typed answers: the answer, plus other answers that also count. */
 export function TypeAnswerFields({ ids, draft, update, aiFor, attention }: Readonly<DraftFieldsProps>) {
   const note = attentionFor(ids, attention, "correct");
   return (
@@ -95,7 +92,6 @@ export function TypeAnswerFields({ ids, draft, update, aiFor, attention }: Reado
   );
 }
 
-/** True or false: the options are fixed, so the host only picks which one is right. */
 export function TrueFalseFields({ draft, update }: Readonly<DraftFieldsProps>) {
   return (
     <QuestionPart tone="correct" label="Correct answer" hint="Teams see True and False">

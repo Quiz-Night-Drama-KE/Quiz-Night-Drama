@@ -10,12 +10,10 @@ type EditRoundDialogProps = {
   round: PlannedRound;
   roundNumber: number;
   usedTopics: string[];
-  /** Null when closed; "count" opens on the number of questions, to make room for more. */
   openOn: "all" | "count" | null;
   onClose: () => void;
 };
 
-/** Change a round's topic or size, with the same form as adding one. */
 export function EditRoundDialog({ nightId, round, roundNumber, usedTopics, openOn, onClose }: Readonly<EditRoundDialogProps>) {
   const have = round.questions.length;
   return (

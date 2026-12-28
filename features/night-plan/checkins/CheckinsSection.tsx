@@ -20,10 +20,6 @@ const TONES: { value: CheckinTone; label: string }[] = [
 
 type CheckinsSectionProps = { nightId: string; tone: CheckinTone; rounds: PlannedRound[] };
 
-/**
- * The quick "How's it going?" check-in after each round, as teams will see it: a tone for the
- * built-in set (or none), and any round's check-in rewritten for tonight's crowd.
- */
 export function CheckinsSection({ nightId, tone, rounds }: Readonly<CheckinsSectionProps>) {
   const router = useRouter();
   const [shownTone, setShownTone] = useState(tone);
@@ -95,7 +91,6 @@ export function CheckinsSection({ nightId, tone, rounds }: Readonly<CheckinsSect
                   </Button>
                 </div>
                 <p className="font-bold text-ink-900">{checkin.question}</p>
-                {/* The phone's coloured A–D tiles, smaller: a preview of what teams will see. */}
                 <ol aria-label="Answers" className="grid gap-x-6 gap-y-2 text-[0.95rem] text-ink-900 min-[641px]:grid-cols-2">
                   {checkin.answers.map((answer, index) => (
                     <li key={`${index}-${answer}`} className="flex items-center gap-2.5">

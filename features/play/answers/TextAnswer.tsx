@@ -10,7 +10,6 @@ function placeholderFor(question: CurrentQuestion): string {
   return `Your number${unit}`;
 }
 
-/** Typed answer or number-range question: a single input, locked in (final) on submit. */
 export function TextAnswer({ question, onSave, disabled = false }: Readonly<AnswerProps>) {
   const [text, setText] = useState("");
   return (
@@ -30,7 +29,6 @@ export function TextAnswer({ question, onSave, disabled = false }: Readonly<Answ
         enterKeyHint="done"
         className="h-(--control-height) scroll-mb-24 text-lg"
         onFocus={(event) => {
-          // Keep the box and Submit above the phone keyboard once it opens.
           const field = event.currentTarget;
           setTimeout(() => field.scrollIntoView?.({ block: "center", behavior: "smooth" }), 300);
         }}

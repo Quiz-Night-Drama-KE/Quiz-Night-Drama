@@ -8,7 +8,6 @@ import { switchOrganization } from "@/features/organizations/actions";
 import type { OrganizationChoice } from "@/features/organizations/types";
 import { ROLE_LABELS } from "@/lib/account/identity/identity";
 
-/** "Switch organization" in the avatar menu, for people in more than one. */
 export function OrganizationSwitcher({ organizations, activeId }: Readonly<{ organizations: OrganizationChoice[]; activeId: string }>) {
   const [isPending, startTransition] = useTransition();
   const confirmLeave = useConfirmLeave();

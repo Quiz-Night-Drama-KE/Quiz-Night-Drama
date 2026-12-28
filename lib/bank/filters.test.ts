@@ -10,7 +10,6 @@ describe("wordsFilter", () => {
 
   it("keeps commas, quotes and wildcards from breaking the filter", () => {
     const filter = wordsFilter('50% "off", (now)');
-    // Inside quotes PostgREST reads \\ as one backslash, so the LIKE pattern gets \% (a literal %).
     expect(filter.startsWith(String.raw`text.ilike."%50\\% \"off\", (now)%"`)).toBe(true);
   });
 });

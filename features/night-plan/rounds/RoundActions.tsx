@@ -31,18 +31,14 @@ type RoundActionsProps = {
   nightId: string;
   round: PlannedRound;
   roundNumber: number;
-  /** Questions the round still has room for. */
   left: number;
   fillingRoundId: string | null;
-  /** Today's AI allowance, when it's low or used up: said under "With AI". */
   aiNote?: AllowanceNote | null;
   onFillWithAi: () => void;
   onAddQuestion: () => void;
-  /** The other rounds' topics, which an edit can't take. */
   otherTopics?: string[];
 };
 
-/** A round's buttons: Add questions (with AI, by hand, or from your library), or Add more questions once it's full; Edit and Remove behind ⋮. */
 export function RoundActions({
   nightId,
   round,
@@ -61,7 +57,6 @@ export function RoundActions({
   const menuRef = useRef<HTMLButtonElement>(null);
   return (
     <div className="flex flex-wrap items-center gap-2 max-[640px]:w-full">
-      {/* One way in: Add questions, then how. While AI writes, the button shows its progress. */}
       {left > 0 && (
         <BankDialog
           nightId={nightId}
@@ -110,7 +105,6 @@ export function RoundActions({
           )}
         />
       )}
-      {/* Full: a quiet way to make room, so the round can grow after its first fill. */}
       {left === 0 && (
         <Button size="sm" variant="outline" onClick={() => setEditOn("count")}>
           <PlusIcon aria-hidden />

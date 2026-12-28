@@ -1,6 +1,5 @@
 import type { Checkin } from "./checkins";
 
-/** Playful: light and Kenyan-flavoured, for a night out. */
 export const PLAYFUL_CHECKINS: Checkin[] = [
   {
     question: "How’s the quiz treating you so far?",
@@ -52,7 +51,6 @@ export const PLAYFUL_CHECKINS: Checkin[] = [
   },
 ];
 
-/** Workplace: friendly and office-safe, for corporate gigs and team socials. */
 export const WORKPLACE_CHECKINS: Checkin[] = [
   { question: "How’s the quiz going so far?", answers: ["Smooth sailing", "Getting there", "Needs a coffee break", "We’re here for the snacks"] },
   { question: "How did that last round feel?", answers: ["Nailed it", "Mostly confident", "Educated guesses", "Let’s not talk about it"] },

@@ -22,7 +22,6 @@ type ReviewCardProps = {
   onMove: (step: number) => void;
 };
 
-/** One question waiting to be decided: its text, answer and any AI check. Approving is moving on, so only "Leave out this question" is here. */
 export function ReviewCard({
   nightId,
   item,

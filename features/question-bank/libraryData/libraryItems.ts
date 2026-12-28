@@ -27,7 +27,6 @@ export type Row = {
   nights: { title: string; night_date: string | null; venue: string | null; status: string; imported: boolean } | null;
 };
 
-/** When and where each of these questions was last asked. */
 export async function lastUses(host: Host, ids: string[]): Promise<Map<string, { on: string; venue: string | null }>> {
   const last = new Map<string, { on: string; venue: string | null }>();
   if (!ids.length) return last;

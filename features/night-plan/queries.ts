@@ -16,10 +16,6 @@ export type PlannedQuestion = {
   source: "import" | "ai" | "manual";
   question: Question;
   aiCheck: AiCheck | null;
-  /**
-   * Set when AI judged the question possibly out of date, read from its own columns so it
-   * survives a later "Check with AI" (which replaces ai_check).
-   */
   outOfDate?: { reason: string; rewrite: TimelessRewrite | null } | null;
 };
 
@@ -29,7 +25,6 @@ export type PlannedRound = {
   topic: string;
   plannedCount: number;
   aiNotes: string;
-  /** The host's own check-in after this round, or null for the built-in one. */
   checkin: Checkin | null;
   questions: PlannedQuestion[];
 };
@@ -40,21 +35,16 @@ export type NightPlan = {
   title: string;
   venue: string;
   nightDate: string;
-  /** How long teams get per question on this night. */
   questionSeconds: number;
-  /** Double points on the last question. */
   finalBonus: boolean;
-  /** The built-in check-ins between rounds, or none. */
   checkinTone: CheckinTone;
   status: string;
   rounds: PlannedRound[];
   pending: PlannedQuestion[];
-  /** Rows whose stored content isn't a valid question. Shown so they aren't silently lost. */
   unreadableCount: number;
   readiness: NightReadiness;
 };
 
-/** A night with its rounds and questions, or null if it doesn't exist or isn't the host's (RLS). */
 export async function getNightPlan(nightId: string): Promise<NightPlan | null> {
   await connection();
   const supabase = await createClient();
@@ -107,7 +97,6 @@ export async function getNightPlan(nightId: string): Promise<NightPlan | null> {
     id: night.id,
     orgId: night.org_id,
     title: night.title,
-    // Only imported quizzes have no venue, and they aren't planned here.
     venue: night.venue ?? "",
     nightDate: night.night_date,
     questionSeconds: night.question_seconds,

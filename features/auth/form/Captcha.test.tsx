@@ -155,7 +155,6 @@ describe("Captcha", () => {
       render(<Captcha resetOn={{}} onReadyChange={onReadyChange} />);
       document.head.querySelector<HTMLScriptElement>("script[src*='turnstile']")!.onerror?.(new Event("error"));
       await vi.waitFor(() => expect(onReadyChange).toHaveBeenCalledWith(true));
-      // The failure is logged on purpose; clear it so the no-console-errors check passes.
       expect(console.error).toHaveBeenCalledWith(new Error("Turnstile didn't load."));
       vi.mocked(console.error).mockClear();
     });

@@ -1,11 +1,6 @@
-/** The most rows Supabase returns from one request (`max_rows` in supabase/config.toml). */
 export const PAGE_SIZE = 1000;
 
-/**
- * Reads every row of a query (or the first `max`), a page at a time, since Supabase silently stops
- * at 1000 rows even when a larger limit is asked for. The query must have a stable order.
- * Returns null if any page fails.
- */
+// fact: Supabase silently stops at 1000 rows per request, even when a larger limit is asked for.
 export async function selectAllPages<Row>(
   page: (from: number, to: number) => PromiseLike<{ data: Row[] | null; error: unknown }>,
   max = Number.POSITIVE_INFINITY,

@@ -20,14 +20,11 @@ type Field = "topic" | "planned_count";
 type AddRoundFormProps = {
   nightId: string;
   topics: string[];
-  /** Topics the night's rounds already use: left out of the suggestions (mixed ones like General Knowledge stay). */
   usedTopics?: string[];
-  /** Set to edit this round instead of adding one; `focusCount` starts on the number of questions. */
   editing?: { roundId: string; topic: string; plannedCount: number; focusCount?: boolean };
   onSaved: () => void;
 };
 
-/** Topic and number of questions for a new round. Notes for AI are asked for when the host writes questions with AI. Shown inside AddRoundDialog. */
 export function AddRoundForm({
   nightId,
   topics,
@@ -57,12 +54,10 @@ export function AddRoundForm({
   useUnsavedChanges(useFormDirty(formRef, { resetKey: state.savedCount }));
   const [savedFor, setSavedFor] = useState(state.savedCount);
   if (savedFor !== state.savedCount) {
-    // A round was just added: close the dialog (the next one starts empty).
     setSavedFor(state.savedCount);
     setTopic("");
     queueMicrotask(onSaved);
   }
-  // Topics created here show straight away; once a round uses one, it's offered org-wide from then on.
   const [createdTopics, setCreatedTopics] = useState<string[]>([]);
   const topicOptions = [...new Set([...topics, ...createdTopics])]
     .filter((option) => roundWithTopic(option, usedTopics) === null)

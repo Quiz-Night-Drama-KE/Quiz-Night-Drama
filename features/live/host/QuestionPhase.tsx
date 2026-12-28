@@ -24,7 +24,6 @@ type QuestionPhaseProps = {
   run: RunAction;
 };
 
-/** The round in progress: the latest question and its answer for the host, who's still answering, and the one next step. */
 export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf, run }: Readonly<QuestionPhaseProps>) {
   const round = game.rounds.find((entry) => entry.number === roundIndex)!;
   const revealed = round.questions.filter((item) => item.position < game.shown);
@@ -35,11 +34,8 @@ export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf, r
   const waitingTeams = latest ? game.teams.filter((team) => !answerOf(team.id, latest.id)) : [];
   const allTeamsAnswered = game.teams.length > 0 && answeredCount === game.teams.length;
   const remaining = useCountdown(game.secondsLeft, latest?.id ?? null);
-  // Time running out only stops answers. The host reveals the answer when the room is ready,
-  // or early once every team has locked in.
   const isTimeUp = remaining === null || remaining === 0;
   const wait = isTimeUp || game.leaderboardShown ? "" : ` in ${remaining}s`;
-  // The answer appears after the same short drumroll the venue screen plays.
   const stage = useAnswerReveal(latest?.id ?? null, game.leaderboardShown);
   const isRevealing = isPending || stage === "revealing";
 
@@ -75,8 +71,6 @@ export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf, r
     </span>
   );
 
-  // After each scored question the host reveals its answer (a drumroll, then the answer), then moves on.
-  // End round only after the last question: marking mid-round would drop the questions not yet asked.
   const action = isRevealing ? (
     <Button disabled>
       <LoaderCircleIcon aria-hidden className="animate-spin" />
@@ -113,13 +107,11 @@ export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf, r
               </div>
             )}
           </div>
-          {/* Only the host sees this before the reveal. */}
           <CorrectAnswer className="text-[1.05rem]">{describeAnswer(latest.question)}</CorrectAnswer>
           {latest.question.type === "music" &&
             (latest.question.videoId ? (
               <MusicClipPlayer key={latest.id} videoId={latest.question.videoId} start={latest.question.start} duration={latest.question.duration} />
             ) : (
-              // No clip saved: the host plays it from YouTube on their own device.
               <p className="flex items-start gap-2 rounded-md border border-ink-200 bg-ink-50 p-3 text-sm text-ink-900">
                 <MusicIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
                 <span>

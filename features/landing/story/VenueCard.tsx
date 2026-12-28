@@ -7,10 +7,6 @@ const ANSWERS = [
   { text: "Saturn", colour: "bg-butter-200", isRight: false },
 ];
 
-/**
- * A sample of the venue screen for the hosts' section: a question, four answers, the timer and the teams that
- * answered. LandingMotion swings it in and lights the right answer. Decorative: the section's text says the same.
- */
 export function VenueCard() {
   return (
     <div aria-hidden data-venue-card className="w-full max-w-[28rem] rotate-3 rounded-[1.75rem] border-[3px] border-ink-900 bg-ink-900 p-6 text-white shadow-[0_10px_0_var(--magenta-700)] min-[480px]:p-7">

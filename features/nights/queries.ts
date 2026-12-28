@@ -9,11 +9,8 @@ import { NO_VENUE, PAST_PAGE_SIZE, type NightFilterState } from "./list/nightsPa
 
 export type Night = Pick<Database["public"]["Tables"]["nights"]["Row"], "id" | "title" | "venue" | "night_date" | "status"> & {
   imported?: boolean;
-  /** Only loaded for drafts, for the card's progress label. */
   readiness?: NightReadiness;
-  /** Only loaded for past quizzes. */
   questionCount?: number;
-  /** Past quizzes with recorded results: the share of answers that were right. */
   percentCorrect?: number | null;
 };
 
@@ -23,12 +20,6 @@ export type PastNightsPage = { items: Night[]; total: number; page: number; page
 
 const EMPTY_PAST: PastNightsPage = { items: [], total: 0, page: 1, pageCount: 1 };
 
-/**
- * One page of played nights run in the app, newest first, matching the search and filters. Imported
- * quizzes aren't nights the host ran: their questions live in the Questions library only. Question
- * counts and the share of answers right are summed in the database (`past_night_summaries`), and the
- * database returns only this page. A page past the end falls back to the last one.
- */
 export async function listPastNights(filters: NightFilterState, requestedPage: number): Promise<PastNightsPage> {
   await connection();
   const host = await getHost();
@@ -50,7 +41,6 @@ export async function listPastNights(filters: NightFilterState, requestedPage: n
   let page = Math.max(1, requestedPage);
   let rows = await load(page);
   if (!rows.length && page > 1) {
-    // Past the last page (a stale link, or nights were removed): show the first page instead.
     page = 1;
     rows = await load(page);
   }
@@ -68,7 +58,6 @@ export async function listPastNights(filters: NightFilterState, requestedPage: n
   return { items, total, page, pageCount: Math.max(1, Math.ceil(total / PAST_PAGE_SIZE)) };
 }
 
-/** The years that have played nights, newest first, for the date filter's one-tap years. */
 export async function listPastNightYears(): Promise<string[]> {
   await connection();
   const host = await getHost();
@@ -83,7 +72,6 @@ export async function listPastNightYears(): Promise<string[]> {
   return years;
 }
 
-/** Nights still being planned, plus the one live right now, soonest first, with how close each is to going live. */
 export async function listDraftNights(): Promise<Night[]> {
   await connection();
   const host = await getHost();
@@ -105,7 +93,6 @@ export async function listDraftNights(): Promise<Night[]> {
   });
 }
 
-/** The organization's saved venues, for the venue picker in the night form. */
 export async function listVenues(): Promise<VenueOption[]> {
   await connection();
   const host = await getHost();
@@ -114,7 +101,6 @@ export async function listVenues(): Promise<VenueOption[]> {
   return data ?? [];
 }
 
-/** Every topic the organization has used for a round, so a topic created once is offered from then on. */
 export async function listTopics(): Promise<string[]> {
   await connection();
   const host = await getHost();

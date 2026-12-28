@@ -1,17 +1,11 @@
 import { cn } from "@/lib/utils";
 
 type AnswerFieldProps = {
-  /** What teams type, said inside the empty field. */
   placeholder: string;
-  /** A number's unit, shown at the end of the field. */
   unit?: string | null;
   isNumber?: boolean;
 };
 
-/**
- * An empty answer box on the venue screen, with a blinking caret: teams see at a glance that this
- * question is typed out on their phones, not picked from choices. Decorative; the words say it.
- */
 export function AnswerField({ placeholder, unit = null, isNumber = false }: Readonly<AnswerFieldProps>) {
   return (
     <div

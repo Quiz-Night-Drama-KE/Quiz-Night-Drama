@@ -7,7 +7,6 @@ import { selectAllPages } from "@/lib/supabase/selectAllPages";
 import { catchUpQuestions, countUnchecked } from "./topicTagging";
 import type { BankOverview } from "../types";
 
-/** The organization's topics (with how many past questions each) and how many still have no topic. */
 export async function getBankOverview(): Promise<
   BankOverview | { error: string }
 > {
@@ -15,7 +14,6 @@ export async function getBankOverview(): Promise<
   if (!host) return { error: SIGNED_OUT };
   const [{ data: topicCounts, error: topicsError }, { count: untagged }, nights, unchecked] =
     await Promise.all([
-      // Grouped in the database: no need to read every question to find the topics.
       host.supabase.rpc("question_topic_counts", { topics_org_id: host.orgId }),
       host.supabase
         .from("questions")
@@ -47,7 +45,6 @@ export async function getBankOverview(): Promise<
     ),
   ].sort((a, b) => b.localeCompare(a));
   if (topicsError) return { error: "Couldn't load your topics. Try again." };
-  // Leftovers (questions from before sorting worked, or past a batch limit) are sorted in the background.
   if ((untagged ?? 0) > 0 || unchecked > 0) after(() => catchUpQuestions(host));
   return {
     topics: (topicCounts ?? []).map((row) => ({ name: row.name, count: row.question_count })).sort((a, b) => a.name.localeCompare(b.name)),

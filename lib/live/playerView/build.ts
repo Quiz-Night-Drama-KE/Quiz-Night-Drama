@@ -12,11 +12,9 @@ const valueOf = (payload: unknown): string | string[] | null => {
 function displayAnswer(value: string | string[] | null, isReorder: boolean): string {
   if (value === null || value === "" || (Array.isArray(value) && !value.length)) return "(blank)";
   if (!Array.isArray(value)) return value;
-  // Music answers are [song, artist]; leave out a part left blank or not asked.
   return isReorder ? value.join(" → ") : value.filter(Boolean).join(", ") || "(blank)";
 }
 
-/** Builds a team's view from player_game_data, or null when the data isn't valid. */
 export function buildPlayerView(raw: unknown): PlayerView | null {
   const parsed = rawSchema.safeParse(raw);
   if (!parsed.success) return null;
@@ -57,7 +55,6 @@ export function buildPlayerView(raw: unknown): PlayerView | null {
             text: question.text,
             myAnswer: displayAnswer(valueOf(answer?.payload), question.type === "reorder"),
             isCorrect: answer?.correct === true,
-            // Older games have no points: a right answer is worth 1.
             points: answer?.points ?? (answer?.correct === true ? 1 : 0),
             maxPoints: maxPointsOf(stored) * (question.multiplier ?? 1),
             correctAnswer: stored ? describeAnswer(stored) : "",
@@ -75,11 +72,9 @@ export function buildPlayerView(raw: unknown): PlayerView | null {
     venue: game.venue ?? "",
     phase: game.phase,
     team: { id: team.id, name: team.name, avatar: team.avatar ?? 0, colour: team.colour ?? 0, code: team.code ?? null },
-    // Mid-round, the latest result has the up-to-date score; otherwise add up the marked rounds.
     score: result?.score ?? marked.reduce((sum, round) => sum + round.score, 0),
     result: result ?? null,
     checkinChoice: checkinChoice ?? null,
-    // Filled in by the session from the game's own list; the built-in set until then.
     checkin: game.phase === "marking" ? checkinFor(game.id, game.currentRound) : null,
     round:
       game.phase === "lobby"

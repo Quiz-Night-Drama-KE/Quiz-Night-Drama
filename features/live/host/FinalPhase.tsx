@@ -38,18 +38,15 @@ function PodiumCard({ place, isOnScreen }: Readonly<{ place: PodiumPlace; isOnSc
   );
 }
 
-/** The break: the podium for the host only, revealed one place at a time; revealing the winner ends the quiz. */
 export function FinalPhase({ game, isPending, run }: Readonly<{ game: HostGame; isPending: boolean; run: RunAction }>) {
   const openDisputes = game.disputes.filter((dispute) => dispute.status === "open");
   const places = podium(game.standings);
-  // Podium order on the card set: 2nd runner-up, 1st runner-up, winner.
   const podiumOrder = [...places].reverse();
   const nextPlace = game.revealStep === null ? places.at(-1) : places.find((place) => place.place === (game.revealStep ?? 0) - 1);
   const isRevealedOnScreen = (place: PodiumPlace) => game.revealStep !== null && place.place >= game.revealStep;
   const revealedCount = places.filter(isRevealedOnScreen).length;
 
   const isOver = game.phase === "closed";
-  // The winner is on screen but saving the results failed: the host can try saving again.
   const isUnsaved = !isOver && game.revealStep === 1;
 
   const onScreenPlace = places.find((place) => place.place === game.revealStep);
@@ -125,7 +122,6 @@ export function FinalPhase({ game, isPending, run }: Readonly<{ game: HostGame; 
           Settle {openDisputes.length} flagged mark{pluralSuffix(openDisputes.length)} below to unlock the final scores.
         </Notice>
       ) : (
-        // Only the host sees these until each place is revealed, from the bottom of the podium up.
         <ol aria-label="Podium" className="grid gap-2 min-[620px]:grid-cols-3">
           {podiumOrder.map((place) => (
             <PodiumCard key={place.place} place={place} isOnScreen={isRevealedOnScreen(place)} />

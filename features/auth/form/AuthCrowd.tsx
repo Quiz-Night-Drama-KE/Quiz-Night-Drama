@@ -1,9 +1,5 @@
 import { TeamAvatar } from "@/components/brand/TeamAvatar";
 
-/**
- * Avatar and team colour pairs, alternating warm and cool so every brand colour shows.
- * Phones show the first seven; laptops show all eight, so the crowd spans the card.
- */
 const CROWD = [
   { avatar: 3, colour: 0 },
   { avatar: 11, colour: 3 },
@@ -14,10 +10,8 @@ const CROWD = [
   { avatar: 1, colour: 4 },
   { avatar: 9, colour: 7 },
 ];
-/** Phones have room for seven. */
 const PHONE_CROWD_SIZE = 7;
 
-/** A row of team avatars peeking over the sign-in card, like teams waiting for the night to start. Decorative. */
 export function AuthCrowd() {
   return (
     <div aria-hidden className="relative z-0 -mb-2 flex justify-center -space-x-3">

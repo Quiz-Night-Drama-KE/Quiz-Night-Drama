@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialogs/dialog";
 import { BankPicker, type BankPickerProps } from "./BankPicker";
 
-/** "Pick from your questions": fill a round from earlier quizzes, by hand or by shuffle, without AI. */
 export function BankDialog(
   props: Readonly<BankPickerProps & { disabled?: boolean; renderTrigger?: (open: () => void) => React.ReactNode }>,
 ) {

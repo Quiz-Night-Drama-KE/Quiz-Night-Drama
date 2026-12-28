@@ -17,15 +17,10 @@ import {
   ReadyScene,
 } from "./scenes/TourScenes";
 
-/**
- * Remembered per account, so every new account sees the tour once, even in a browser
- * where someone else already closed it.
- */
 export function tourDismissedKey(userId: string): string {
   return `qnd:welcome-tour-dismissed:${userId}`;
 }
 
-/** One idea per step, in the order a host meets them, each with a picture of the screen it describes. */
 export const TOUR_STEPS = [
   {
     title: "Nights",
@@ -49,18 +44,15 @@ export const TOUR_STEPS = [
   },
 ] as const;
 
-/** Counts "Take the tour" requests from the account menu, so each one starts the tour afresh at step 1. */
 let replayCount = 0;
 const replayListeners = new Set<() => void>();
 
-/** Opens the tour again at its first step (the account menu's "Take the tour"). */
 export function replayTour(userId: string) {
   replayCount += 1;
   undismiss(tourDismissedKey(userId));
   replayListeners.forEach((listener) => listener());
 }
 
-/** Test hook: forget earlier replays. */
 export function resetTourForTests() {
   replayCount = 0;
 }
@@ -78,10 +70,6 @@ function useReplayCount(): number {
   );
 }
 
-/**
- * The welcome tour: a pop-up that opens once for a new host, one picture and one sentence per step.
- * Closing it any way (Get started, X, Escape) remembers the choice; the account menu replays it.
- */
 export function WelcomeTour({ userId }: Readonly<{ userId: string }>) {
   const key = tourDismissedKey(userId);
   const isDismissed = useIsDismissed(key);
@@ -90,7 +78,6 @@ export function WelcomeTour({ userId }: Readonly<{ userId: string }>) {
   return (
     <Dialog open={!isDismissed} onOpenChange={(open) => !open && close()}>
       <DialogContent className="min-[860px]:w-[min(480px,calc(100vw-1.5rem))]">
-        {/* A replay remounts the steps, so it starts again at step 1. */}
         <TourSteps key={replays} onClose={close} />
       </DialogContent>
     </Dialog>
@@ -114,7 +101,6 @@ function TourSteps({ onClose }: Readonly<{ onClose: () => void }>) {
         </div>
         <current.Scene />
       </div>
-      {/* Progress on the left; Back (after step 1), then the way forward, on the right where the thumb is. */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="flex items-center gap-2.5">
           <p className="text-sm text-ink-600" aria-live="polite">

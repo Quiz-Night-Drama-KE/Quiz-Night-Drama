@@ -30,7 +30,6 @@ function InvitationRow({ invitation, canManage, now }: Readonly<{ invitation: In
       formData.set("email", invitation.email);
       const result = await inviteMember({}, formData);
       setFeedback(result);
-      // A fresh link for another seven days: show its new date, or clear Expired.
       if (!result.error) router.refresh();
     });
   return (
@@ -81,10 +80,8 @@ function InvitationRow({ invitation, canManage, now }: Readonly<{ invitation: In
   );
 }
 
-/** People invited who haven't joined yet, expired invitations included, with Send again and Cancel in a menu. */
 export function PendingInvitations({ invitations, manageable }: Readonly<{ invitations: Invitation[]; manageable: Role[] }>) {
   const pager = usePagination(invitations);
-  // One clock for the whole list, so every row agrees on what has expired.
   const [now] = useState(() => new Date().toISOString());
   if (!invitations.length) return null;
   return (

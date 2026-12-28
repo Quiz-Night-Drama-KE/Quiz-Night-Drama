@@ -5,14 +5,8 @@ import type { AuthField, AuthFormState } from "../schema";
 
 type AuthAction = (previous: AuthFormState, formData: FormData) => Promise<AuthFormState>;
 
-/**
- * Runs an auth server action and manages its errors: validate on submit,
- * move focus to the first field with an error, and clear each error as the
- * person starts fixing it.
- */
 export function useAuthForm(action: AuthAction) {
   const [state, formAction, isPending] = useActionState(action, {});
-  // Fields the person has started fixing, for this result only: a new submission starts fresh.
   const [clearedFor, setClearedFor] = useState<{ result: AuthFormState; fields: Set<AuthField> }>({
     result: state,
     fields: new Set(),

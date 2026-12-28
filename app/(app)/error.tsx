@@ -2,7 +2,6 @@
 
 import { ErrorState } from "@/features/shell/ErrorState";
 
-/** A host page failed: the navigation stays, and nothing they saved is lost. */
 export default function HostError({ error, retry }: Readonly<{ error: unknown; retry: () => void }>) {
   return (
     <ErrorState

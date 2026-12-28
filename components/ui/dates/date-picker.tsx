@@ -13,7 +13,6 @@ const formatDay = (iso: string) =>
 
 type DatePickerProps = {
   id: string
-  /** Submitted with the surrounding form, as "YYYY-MM-DD". */
   name?: string
   value: string
   onValueChange: (value: string) => void
@@ -22,7 +21,6 @@ type DatePickerProps = {
   describedBy?: string
 }
 
-/** A field that opens a calendar. Replaces the browser's date input, which differs on every device. */
 function DatePicker({ id, name, value, onValueChange, placeholder = "Pick a date", invalid, describedBy }: Readonly<DatePickerProps>) {
   const [isOpen, setIsOpen] = React.useState(false)
   return (

@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { StepChecklist } from "@/components/ui/feedback/step-checklist";
 import type { FillProgress } from "./fillProgress";
 
-/** The fill's checklist, with the seconds AI has been writing ticking on its step. */
 export function FillRunning({ progress }: Readonly<{ progress: FillProgress }>) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {

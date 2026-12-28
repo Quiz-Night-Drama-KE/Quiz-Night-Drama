@@ -1,14 +1,12 @@
 import { TrophyTileIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
-/** Runner-ups either side of the winner, as on the venue screen. */
 const STEPS = [
   { place: 2, height: "h-14", delay: "motion-safe:delay-150" },
   { place: 1, height: "h-20", delay: "" },
   { place: 3, height: "h-10", delay: "motion-safe:delay-300" },
 ];
 
-/** A small empty podium, echoing the venue screen's break: the reveal still to come. */
 export function MiniPodium() {
   return (
     <div aria-hidden className="grid w-56 grid-cols-3 items-end gap-2">

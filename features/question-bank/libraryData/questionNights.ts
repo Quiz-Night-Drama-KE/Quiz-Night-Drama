@@ -14,13 +14,8 @@ export type QuestionNight = {
 
 type NightRow = { night_id: string | null; nights: { id: string; title: string; night_date: string | null; status: string; imported: boolean } | null };
 
-/** Live first, then played and imported nights, then drafts; newest first within each. */
 const RANK = { live: 0, played: 1, draft: 2 } as const;
 
-/**
- * The nights that hold these questions or copies of them, so the host sees what a delete touches
- * before confirming. Null when the lookup failed.
- */
 export async function questionNights(questionIds: string[]): Promise<QuestionNight[] | null> {
   const parsed = bulkIds.safeParse(questionIds);
   if (!parsed.success) return [];

@@ -8,7 +8,6 @@ const TONE_LABELS: Record<CheckinTone, string> = { playful: "Playful", workplace
 
 type NightPlanTabsProps = { roundCount: number; checkinTone: CheckinTone; rounds: ReactNode; checkins: ReactNode };
 
-/** A night's rounds and its check-ins, on tabs, so a long list of rounds doesn't bury the check-ins. */
 export function NightPlanTabs({ roundCount, checkinTone, rounds, checkins }: Readonly<NightPlanTabsProps>) {
   return (
     <Tabs defaultValue="rounds" className="mt-6 gap-4">

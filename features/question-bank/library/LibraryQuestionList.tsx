@@ -20,7 +20,6 @@ import { plural } from "@/lib/format/plural";
 type Props = {
   items: LibraryItem[];
   topics: string[];
-  /** Every question matching the filters, across pages: what "Select all" offers. */
   total?: number;
   filters?: BankFilters;
 };
@@ -28,10 +27,6 @@ type Props = {
 
 type BulkBarProps = { ids: string[]; isArchivedView: boolean; onClear: () => void; onNotice: (notice: string) => void };
 
-/**
- * What can be done to the selected questions: Mark as up to date, Check with AI (asks again whether
- * the answers may have changed), Restore (archived ones), and Delete for good after one confirmation. Then Clear.
- */
 function BulkActions({ ids, isArchivedView, onClear, onNotice }: Readonly<BulkBarProps>) {
   const router = useRouter();
   const [isConfirmingDelete, setConfirmingDelete] = useState(false);
@@ -48,7 +43,6 @@ function BulkActions({ ids, isArchivedView, onClear, onNotice }: Readonly<BulkBa
     return result;
   };
 
-  /** Runs one bulk action; on success, `describe` can say what happened before the selection clears. */
   const run = <Result extends object>(which: "keep" | "check" | "restore", action: () => Promise<Result | { error: string }>, describe?: (result: Result) => string) =>
     startWork(async () => {
       setWorking(which);
@@ -104,24 +98,20 @@ function BulkActions({ ids, isArchivedView, onClear, onNotice }: Readonly<BulkBa
   );
 }
 
-/** What "Check with AI" found, in a sentence. */
 export function checkedSummary(result: { checked: number; flagged: number; leftOver: number }): string {
   const found = result.flagged ? `${result.flagged} may be out of date` : "all look up to date";
   const more = result.leftOver ? ` Select the other ${result.leftOver} and check again.` : "";
   return `Checked ${plural(result.checked, "question")}: ${found}.${more}`;
 }
 
-/** This page of past questions, each editable in a dialog and selectable, page by page or all at once, for bulk actions. */
 export function LibraryQuestionList({ items, topics, total = items.length, filters = {} }: Readonly<Props>) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
-  // Set by "Select all N questions": every match across pages, not just this one.
   const [allIds, setAllIds] = useState<string[] | null>(null);
   const [selectAllProblem, setSelectAllProblem] = useState("");
   const [notice, setNotice] = useState("");
   const [isSelectingAll, startSelectAll] = useTransition();
   const editing = items.find((item) => item.id === editingId) ?? null;
-  // Only what is still on this page counts, so a page change or a refresh never leaves hidden selections.
   const selected = items.filter((item) => selectedIds.has(item.id));
   const areAllSelected = !!allIds || selected.length === items.length;
   const bulkIds = allIds ?? selected.map((item) => item.id);

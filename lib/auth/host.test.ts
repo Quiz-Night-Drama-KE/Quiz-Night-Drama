@@ -36,7 +36,6 @@ describe("getHost", () => {
     expect(await getHost()).toBeNull();
     expect(findMemberships).toHaveBeenCalledTimes(3);
     expect(console.error).toHaveBeenCalledWith("Couldn't load the user's organization", "", "TypeError: fetch failed");
-    // Expected here: clear it so the global "no console.error" guard doesn't fail the test.
     vi.mocked(console.error).mockClear();
   });
 });

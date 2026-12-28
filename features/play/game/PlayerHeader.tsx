@@ -2,10 +2,6 @@ import { TeamAvatar } from "@/components/brand/TeamAvatar";
 import type { PlayerView } from "@/lib/live/playerView";
 import { TeamCode } from "../join/TeamCode";
 
-/**
- * During play: the team in one row and the team code for switching phones, ruled off from the game below.
- * No score: points wait for the round results on the venue screen, so the surprise holds.
- */
 export function PlayerHeader({ view }: Readonly<{ view: PlayerView }>) {
   return (
     <div className="grid gap-2 border-b-2 border-ink-900/10 pb-3">

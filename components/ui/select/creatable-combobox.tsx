@@ -11,21 +11,17 @@ import {
   ComboboxList,
 } from "@/components/ui/select/combobox"
 
-/** Marks the "Create …" row, so it can't collide with a real option. */
 const CREATE = "\u0000create:"
 
 const normalize = (value: string) => value.trim().toLowerCase()
 
 type CreatableComboboxProps = {
   id: string
-  /** Submitted with the surrounding form. */
   name: string
   options: string[]
-  /** Secondary text shown beside an option, keyed by the option. */
   descriptions?: Record<string, string>
   value: string
   onValueChange: (value: string) => void
-  /** Called when the person creates a new option, so it can be offered again later. */
   onCreate?: (value: string) => void
   placeholder?: string
   createLabel?: (value: string) => string
@@ -33,10 +29,6 @@ type CreatableComboboxProps = {
   describedBy?: string
 }
 
-/**
- * Search a list, pick an option, or type something new and create it.
- * Replaces the browser's <datalist>, which looks different on every device.
- */
 function CreatableCombobox({
   id,
   name,
@@ -77,7 +69,6 @@ function CreatableCombobox({
         inputValue={query}
         onInputValueChange={(text) => {
           setQuery(text)
-          // Typing a value counts too, so the form never loses what was typed.
           onValueChange(text.trim())
         }}
         itemToStringLabel={(item: string) => (item.startsWith(CREATE) ? item.slice(CREATE.length) : item)}

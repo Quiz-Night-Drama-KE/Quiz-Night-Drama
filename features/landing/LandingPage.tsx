@@ -13,16 +13,11 @@ import { Splash } from "./story/Splash";
 import { JoinPinPanel } from "./JoinPinPanel";
 
 
-/** The public front door for this first iteration: players join a game; hosts log in or book a demo. */
 export function LandingPage() {
   return (
     <div className="relative flex min-h-dvh flex-col bg-white text-ink-900 [--color-focus-ring:var(--pink-500)]">
-      {/* Behind the hero is How to play's first stage colour, so leaving the hero (it shrinks into a card) flows into the story. */}
       <main id="main" className="flex-1 bg-indigo-100">
-        {/* Warm paper; the logo is a quiet ink signature, the headline and the teams carry the page.
-            One task first (join), one way in for hosts (top right), one line on what this is. */}
         <div data-hero className="relative isolate flex min-h-dvh origin-top flex-col overflow-hidden bg-white">
-          {/* The symbol, faded into the paper's bottom-right corner; it turns a little as you scroll. */}
           <DiamondMark tone="current" className="landing-diamond pointer-events-none absolute -z-10 h-[min(70vh,42rem,100vw)] w-auto text-ink-900 opacity-[0.07]" />
 
           <header className="flex items-center justify-between gap-3 px-5 py-5 min-[860px]:px-12 min-[860px]:py-7">
@@ -38,7 +33,6 @@ export function LandingPage() {
              
               className="inline-flex min-h-11 shrink-0 items-center rounded-pill border border-ink-900 px-5 font-display font-bold max-[419px]:px-4 transition-colors hover:bg-ink-900 hover:text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-pink-500"
             >
-              {/* Narrow phones: the short label, so the logo and the button share one row. */}
               <span className="max-[419px]:sr-only">Host log in</span>
               <span aria-hidden className="min-[420px]:hidden">Log in</span>
             </Link>
@@ -54,7 +48,6 @@ export function LandingPage() {
                 Live quiz nights for venues. The questions play on the big screen; each team answers on one phone.
               </p>
             </div>
-            {/* Phones keep the join form alone on screen. */}
             <div className="max-[859px]:hidden">
               <TeamCards />
             </div>

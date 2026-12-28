@@ -1,6 +1,5 @@
 import { vi } from "vitest";
 
-/** One query a server action made: its table, what it did and the filters it applied. */
 export type FakeQuery = {
   table: string;
   action: "select" | "insert" | "update" | "delete" | "upsert";
@@ -13,10 +12,6 @@ type Handler = (query: FakeQuery) => Result | undefined;
 
 const CHAIN = ["eq", "neq", "in", "gte", "lte", "is", "not", "order", "limit", "ilike", "or", "range"] as const;
 
-/**
- * A stand-in for the Supabase client in server action tests. Every query is
- * recorded in `queries`; `respond` decides what each one returns (default: no rows).
- */
 export function fakeSupabase(respond: Handler = () => undefined) {
   const queries: FakeQuery[] = [];
   const rpc = vi.fn(async (_name: string, _args: unknown) => ({
@@ -48,5 +43,4 @@ export function fakeSupabase(respond: Handler = () => undefined) {
   return { supabase: { from, rpc } as never, queries, rpc };
 }
 
-/** True when the query filtered `column` by `value` with eq. */
 export const hasEq = (query: FakeQuery, column: string, value: unknown) => query.filters.some(([method, col, val]) => method === "eq" && col === column && val === value);

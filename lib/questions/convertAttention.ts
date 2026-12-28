@@ -3,7 +3,6 @@ import type { QuestionDraft } from "./draft";
 import { filled, optionTexts, trim } from "./convertCarryOver";
 import type { QuestionType } from "./types";
 
-/** What the converted draft still lacks, in the host's words. */
 export function missingParts(draft: QuestionDraft): Attention[] {
   switch (draft.type) {
     case "button":
@@ -29,7 +28,6 @@ export function missingParts(draft: QuestionDraft): Attention[] {
   }
 }
 
-/** Parts that were carried over but need a second look because their meaning changed. */
 export function doubtfulParts(from: QuestionDraft, to: QuestionType): Attention[] {
   if (to === "reorder" && (from.type === "button" || from.type === "checkbox") && filled(optionTexts(from)) > 0) {
     return [{ field: "items", message: "These came from the options. Put them in the correct order." }];

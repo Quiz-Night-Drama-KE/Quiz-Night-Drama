@@ -6,7 +6,6 @@ import { fromQuestionColumns } from "@/lib/questions/storage";
 import type { Question } from "@/lib/questions/types";
 import { createClient } from "@/lib/supabase/server";
 
-/** The most questions one quiz page shows; real quizzes have well under this. */
 const MAX_QUESTIONS = 500;
 
 export type PastQuiz = {
@@ -16,21 +15,15 @@ export type PastQuiz = {
   nightDate: string;
   imported: boolean;
   questionCount: number;
-  /** Played in the app with teams, so there are results to download; imports have none. */
   hasTeamResults: boolean;
-  /** Every question, numbered in quiz order. */
   questions: { id: string; number: number; question: Question | null; difficulty: ReturnType<typeof measuredDifficulty> }[];
-  /** The whole quiz, from recorded results (Quiz.com exports and closed nights). */
   summary: {
-    /** Share of answers that were right, or null when there are no results. */
     percentCorrect: number | null;
     difficulty: Record<Difficulty, number>;
-    /** Teams or players who answered the most-played question. */
     players: number;
   };
 };
 
-/** A played quiz with all its questions, or null if it isn't the host's (RLS) or isn't played. */
 export async function getPastQuiz(nightId: string): Promise<PastQuiz | null> {
   await connection();
   const supabase = await createClient();

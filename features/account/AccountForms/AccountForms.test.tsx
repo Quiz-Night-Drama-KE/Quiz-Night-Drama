@@ -28,7 +28,6 @@ describe("AccountForms", () => {
 
   it("summarises who is signed in and where", () => {
     render(<AccountForms {...props} />);
-    // Their team avatar, the same one as on the Team page.
     expect(document.querySelector("svg")).not.toBeNull();
     expect(screen.getAllByText("Owner").length).toBeGreaterThan(0);
   });
@@ -80,7 +79,6 @@ describe("AccountForms", () => {
   it("changes the email, showing the current one", async () => {
     render(<AccountForms {...props}  initialTab="sign-in" />);
     expect(screen.getByLabelText("Current email")).toHaveValue("host@example.com");
-    // Paste rather than type key by key: same change for the guard, far less work under full-suite load.
     await userEvent.click(screen.getByLabelText("New email"));
     await userEvent.paste("new@example.com");
     await userEvent.click(screen.getByRole("button", { name: "Change email" }));
@@ -111,7 +109,6 @@ describe("AccountForms", () => {
       render(<AccountForms {...props} email="new@example.com" emailChangeStep="done" />);
       expect(section("Email address")).toHaveTextContent("Email changed");
       expect(section("Email address")).toHaveTextContent("You now sign in with new@example.com.");
-      // The note and the form share the right-hand column, note first.
       const note = screen.getByText("Email changed").closest("[data-slot=notice]")!;
       const form = within(section("Email address")).getByLabelText("New email").closest("form")!;
       expect(note.parentElement).toBe(form.parentElement);
@@ -220,7 +217,6 @@ describe("AccountForms", () => {
     render(
       <UnsavedChangesProvider>
         <AccountForms {...props} />
-        { }
         <a href="/plan" onClick={(event) => { event.preventDefault(); followed(); }}>
           Plan
         </a>
@@ -229,7 +225,6 @@ describe("AccountForms", () => {
     const name = screen.getByLabelText(/^Name/);
     await userEvent.type(name, "!");
     await userEvent.click(screen.getByRole("link", { name: "Plan" }));
-    // Generous waits: this test types a lot, and the full suite runs many files at once.
     expect(await screen.findByRole("alertdialog", { name: "Discard unsaved changes?" }, { timeout: 10000 })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Keep editing" }));
     expect(followed).not.toHaveBeenCalled();
@@ -245,7 +240,6 @@ describe("AccountForms", () => {
     render(
       <UnsavedChangesProvider>
         <AccountForms {...props} />
-        { }
         <a href="/plan" onClick={(event) => { event.preventDefault(); followed(); }}>
           Plan
         </a>
@@ -254,7 +248,6 @@ describe("AccountForms", () => {
     await userEvent.type(screen.getByLabelText(/^Name/), " K");
     await userEvent.click(within(section("Profile")).getByRole("button", { name: "Save" }));
     await within(section("Profile")).findByRole("status");
-    // The save is settled once Save turns back off; only then is leaving expected to be quiet.
     await waitFor(() => expect(within(section("Profile")).getByRole("button", { name: "Save" })).toBeDisabled());
     await userEvent.click(screen.getByRole("link", { name: "Plan" }));
     await waitFor(() => expect(followed).toHaveBeenCalledOnce());

@@ -10,20 +10,16 @@ import styles from "./finale.module.css";
 import { big } from "./venueStyles";
 import { pluralSuffix } from "@/lib/format/plural";
 
-/** How long each place's drum roll lasts. Only the winner gets one: the runners-up are revealed straight away, so the roll stays special. */
 export const DRUM_ROLL_MS: Record<PodiumPlace["place"], number> = { 3: 0, 2: 0, 1: 6000 };
 
-/** The sticks' beat per place: the closer to the winner, the faster the roll. */
 const BEAT_MS: Record<PodiumPlace["place"], number> = { 3: 190, 2: 140, 1: 95 };
 
-/** The line the drum roll builds, word by word, over its length. */
 const BUILD_UP: Record<PodiumPlace["place"], string> = {
   3: "In third place…",
   2: "In second place…",
   1: "And the winner is…",
 };
 
-/** The drum roll: a drawn drum in a pulsing spotlight while the place's line builds up word by word. */
 function DrumRoll({ place }: Readonly<{ place: PodiumPlace["place"] }>) {
   const words = BUILD_UP[place].split(" ");
   const wordGap = (DRUM_ROLL_MS[place] * 0.7) / words.length;
@@ -39,7 +35,6 @@ function DrumRoll({ place }: Readonly<{ place: PodiumPlace["place"] }>) {
         <Drum beatMs={BEAT_MS[place]} className={cn("relative", place === 1 ? "w-[clamp(9rem,min(22vw,30vh),17rem)]" : "w-[clamp(8rem,min(18vw,25vh),14rem)]")} />
       </div>
       <p aria-hidden className={cn(big, place === 1 ? "text-[clamp(2.2rem,min(5.5vw,8.8vh),5rem)]" : "text-[clamp(1.8rem,min(4.2vw,6.7vh),3.8rem)]")}>
-        {/* The space sits between the words: inside an animated inline-block it collapses ("Andthewinner"). */}
         {words.map((word, index) => (
           <Fragment key={word}>
             {index > 0 && " "}
@@ -53,7 +48,6 @@ function DrumRoll({ place }: Readonly<{ place: PodiumPlace["place"] }>) {
   );
 }
 
-/** The revealed place: its teams and their mascots zoom in; the winner gets the trophy and a burst of confetti. */
 function Revealed({ place }: Readonly<{ place: VenuePodiumPlace }>) {
   const isWinner = place.place === 1;
   return (
@@ -87,7 +81,6 @@ function Revealed({ place }: Readonly<{ place: VenuePodiumPlace }>) {
   );
 }
 
-/** One podium place on the venue screen: its drum roll, then the reveal. */
 export function PlaceReveal({ place, isRevealed }: Readonly<{ place: VenuePodiumPlace; isRevealed: boolean }>) {
   return isRevealed ? <Revealed place={place} /> : <DrumRoll place={place.place} />;
 }

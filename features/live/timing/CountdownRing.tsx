@@ -4,9 +4,7 @@ import { cn } from "@/lib/utils";
 import { useCountdown } from "./useCountdown";
 
 type CountdownRingProps = {
-  /** Whole seconds left, or null for no clock. */
   remaining: number | null;
-  /** The night's seconds per question: a full ring. */
   total: number;
   size?: "sm" | "md" | "lg";
   className?: string;
@@ -21,7 +19,6 @@ const SIZES = {
 const RADIUS = 44;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-/** Mint while there's plenty of time, butter in the last third, red in the last 5 seconds. */
 export function countdownTone(remaining: number, total: number): "plenty" | "hurry" | "last" | "up" {
   if (remaining <= 0) return "up";
   if (remaining <= 5) return "last";
@@ -30,11 +27,6 @@ export function countdownTone(remaining: number, total: number): "plenty" | "hur
 
 const TONE_COLOUR = { plenty: "var(--mint-400)", hurry: "var(--butter-400)", last: "var(--red-700)", up: "var(--red-700)" } as const;
 
-/**
- * The question clock: a ring that drains as time runs out, with the seconds in the middle. Each second
- * the number pops in; in the last 5 it turns red, pulses and shakes; at zero it reads "Time's up".
- * Same component on the venue screen, the host's controls and the phones.
- */
 export function CountdownRing({ remaining, total, size = "md", className }: Readonly<CountdownRingProps>) {
   if (remaining === null) return null;
   const tone = countdownTone(remaining, total);
@@ -70,7 +62,6 @@ export function CountdownRing({ remaining, total, size = "md", className }: Read
       {tone === "last" && <span aria-hidden className="absolute inset-[12%] rounded-full bg-red-50 motion-safe:animate-ping" />}
       <span
         aria-hidden
-        // A new key each second replays the pop.
         key={remaining}
         className={cn(
           "relative font-display leading-none font-extrabold tabular-nums motion-safe:animate-in motion-safe:zoom-in-75 motion-safe:fade-in-0 motion-safe:duration-300",
@@ -85,13 +76,10 @@ export function CountdownRing({ remaining, total, size = "md", className }: Read
 }
 
 type QuestionClockProps = Omit<CountdownRingProps, "remaining"> & {
-  /** Seconds left when the server last said, or null when no question is open. */
   secondsLeft: number | null;
-  /** The question on screen: a new one restarts the clock. */
   questionId: string | null;
 };
 
-/** The ring, ticking every second between server updates. */
 export function QuestionClock({ secondsLeft, questionId, ...ring }: Readonly<QuestionClockProps>) {
   const remaining = useCountdown(secondsLeft, questionId);
   return <CountdownRing remaining={remaining} {...ring} />;

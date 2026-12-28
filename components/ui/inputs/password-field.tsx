@@ -16,12 +16,10 @@ type PasswordFieldProps = Omit<FormFieldProps, "id" | "children" | "footer" | "d
   label?: React.ReactNode
   autoComplete: "current-password" | "new-password"
   placeholder?: string
-  /** Rules shown under the field and ticked off while typing. */
   rules?: readonly PasswordRule[]
   onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void
 }
 
-/** A labelled password input with a show/hide toggle and an optional live rules checklist. */
 export function PasswordField({ name = "password", id = "password", label = "Password", hint, hintClassName, error, required, labelAction, fieldClassName, autoComplete, placeholder, rules, onChange }: Readonly<PasswordFieldProps>) {
   const [isVisible, setIsVisible] = React.useState(false)
   const [value, setValue] = React.useState("")

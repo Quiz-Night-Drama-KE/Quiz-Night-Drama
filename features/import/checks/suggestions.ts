@@ -20,10 +20,6 @@ const filledSchema = z.object({
   ),
 });
 
-/**
- * Suggests answers for imported questions that have none, so "Approve all remaining"
- * can fill them in. The host sees which answers came from AI before importing.
- */
 export async function suggestMissingAnswers(
   questions: MissingAnswer[],
 ): Promise<{ error?: string; answers?: (QuestionSpec | null)[] }> {
@@ -77,10 +73,6 @@ const currentAnswerInputSchema = z.object({
 
 const currentAnswerSchema = z.object({ answer: z.string(), is_confident: z.boolean(), source_url: z.string() });
 
-/**
- * For a question whose answer has changed since it was played ("Who is the reigning Miss Universe?"):
- * what's the correct answer today? null when AI isn't confident, so it never guesses.
- */
 export async function suggestCurrentAnswer(question: {
   text: string;
   answer: string;
@@ -105,7 +97,6 @@ Set is_confident to false, with answer "", if the search doesn't confirm today's
   if ("error" in result) return { error: result.error };
   const current = result.data.answer.replaceAll(/\s+/g, " ").trim().slice(0, 200);
   if (!result.data.is_confident || !current) return { answer: null };
-  // Prefer a page the search actually cited; fall back to the one AI named.
   const named = result.data.source_url.trim();
   const source = result.sources?.find((cited) => cited.url === named) ?? result.sources?.[0] ?? (/^https?:\/\//.test(named) ? { title: new URL(named).hostname, url: named } : undefined);
   return { answer: current, ...(source ? { source } : {}) };

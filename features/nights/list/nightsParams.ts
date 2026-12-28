@@ -4,18 +4,15 @@ type RawParams = Record<string, string | string[] | undefined>;
 
 export type NightFilterState = { query: string; venue?: string; dates: DateRange };
 
-/** The venue filter's value for nights with no venue (imports often have none). */
 export const NO_VENUE = "__none";
 
 export const NO_NIGHT_FILTERS: NightFilterState = { query: "", dates: {} };
 
-/** Past nights shown per page. */
 export const PAST_PAGE_SIZE = 10;
 
 const first = (value: string | string[] | undefined): string | undefined => (Array.isArray(value) ? value[0] : value);
 const isoDate = (value: string | undefined) => (value && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) ? value : undefined);
 
-/** The Nights page's search, filters and page of past nights from its address. Anything unreadable is ignored. */
 export function parseNightsParams(params: RawParams): { filters: NightFilterState; page: number; isPastTab: boolean } {
   const page = Number.parseInt(first(params.page) ?? "1", 10);
   const safePage = Number.isFinite(page) && page > 0 ? page : 1;
@@ -30,7 +27,6 @@ export function parseNightsParams(params: RawParams): { filters: NightFilterStat
   };
 }
 
-/** The address of a filtered page of past nights; defaults are left out so the URL stays short. */
 export function nightsHref(filters: NightFilterState, page = 1): string {
   const query = new URLSearchParams();
   if (filters.query.trim()) query.set("q", filters.query.trim());

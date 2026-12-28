@@ -24,7 +24,6 @@ const SORTS: [LibrarySort | "newest", string][] = [
   ["az", "A to Z"],
 ];
 
-/** "1 question" / "24 questions", with "match" when filtered. */
 export function totalLabel(total: number, isFiltered: boolean): string {
   const what = plural(total, "question");
   return isFiltered ? `${what} match` : what;
@@ -32,11 +31,6 @@ export function totalLabel(total: number, isFiltered: boolean): string {
 
 const viewOf = (filters: BankFilters): View => (filters.archived ? "archived" : filters.outOfDate ? "outdated" : "all");
 
-/**
- * The Questions page's controls: All, May be out of date and Archived as tabs with their counts, then search,
- * then one Filters button holding Sort, Topic and Difficulty, with each filter that's on shown as a chip that removes it. They live in the address (so a
- * filtered list can be bookmarked or shared and Back works), and the server returns the matching page.
- */
 export function LibraryFilters({ filters, topics, total, counts }: Readonly<Props>) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -60,7 +54,6 @@ export function LibraryFilters({ filters, topics, total, counts }: Readonly<Prop
         <TabsList aria-label="Which questions">
           <TabsTrigger value="all">All ({counts.all})</TabsTrigger>
           <TabsTrigger value="outdated">May be out of date ({counts.outOfDate})</TabsTrigger>
-          {/* Questions are deleted now, not archived: the tab stays only while older archived ones are left to restore or delete. */}
           {(counts.archived > 0 || filters.archived) && <TabsTrigger value="archived">Archived ({counts.archived})</TabsTrigger>}
         </TabsList>
       </Tabs>

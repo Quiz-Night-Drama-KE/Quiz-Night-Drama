@@ -14,7 +14,6 @@ import { email as emailSchema } from "../schema";
 export function SignInForm() {
   const { state, formAction, isPending, formRef, errorFor, clearError } = useAuthForm(signIn);
   const captcha = useCaptchaReady();
-  // A mistyped email is caught on leaving the field, before a submit spends the human check.
   const [emailHint, setEmailHint] = useState<string | undefined>();
 
   return (
@@ -42,7 +41,6 @@ export function SignInForm() {
         error={errorFor("password")}
         onChange={clearError("password")}
       />
-      {/* One row under the password, so tabbing goes password → keep signed in → forgot password. */}
       <div className="-my-2 flex flex-wrap items-center justify-between gap-x-4">
         <label htmlFor="remember" title="Leave unticked on a shared computer" className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm text-ink-900">
           <Checkbox id="remember" name="remember" value="on" />

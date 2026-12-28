@@ -7,11 +7,9 @@ import { cn } from "@/lib/utils"
 
 type SearchFieldProps = Omit<React.ComponentProps<typeof Input>, "type" | "id"> & {
   id: string
-  /** Says what's searched, e.g. "Search by name". */
   label: string
 }
 
-/** The labelled search box above a list: a visible label, a search icon and a search input. */
 function SearchField({ id, label, className, ...props }: Readonly<SearchFieldProps>) {
   return (
     <div className={cn("grid min-w-0 gap-1", className)}>

@@ -15,7 +15,6 @@ const ANSWER_COMPONENTS: Record<CurrentQuestion["type"], ComponentType<AnswerPro
   music: MusicAnswer,
 };
 
-/** Picks the answer control for the question type. */
 export function AnswerControl(props: Readonly<AnswerProps>) {
   const Answer = ANSWER_COMPONENTS[props.question.type];
   return <Answer {...props} />;

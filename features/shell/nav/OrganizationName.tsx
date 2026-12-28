@@ -1,6 +1,5 @@
 import { OrganizationIcon } from "@/components/icons";
 
-/** The organization the host is working in, beside the diamond in the signed-in header. */
 export function OrganizationName({ name }: Readonly<{ name: string }>) {
   return (
     <p className="flex min-w-0 items-center gap-2 border-l border-ink-200 pl-3 text-ink-900">

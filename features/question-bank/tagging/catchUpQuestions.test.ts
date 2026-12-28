@@ -8,7 +8,6 @@ vi.mock("@/lib/ai/usage", () => ({ withAiAllowance: vi.fn(async (_h: unknown, _o
 
 const { catchUpQuestions } = await import("./topicTagging");
 
-/** A Supabase stand-in where every untagged/unchecked lookup finds questions, and counts the lookups. */
 function hostWithLeftovers() {
   const lookups = { count: 0 };
   const query: Record<string, unknown> = {};
@@ -26,7 +25,6 @@ describe("catchUpQuestions", () => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     await Promise.all([catchUpQuestions(host), catchUpQuestions(host)]);
     const afterBoth = lookups.count;
-    // The second call returned straight away: a single run makes the same lookups.
     await catchUpQuestions(host);
     expect(lookups.count - afterBoth).toBe(afterBoth);
     expect(consoleError).toHaveBeenCalledWith("Couldn't sort questions into topics", "AI is busy.");

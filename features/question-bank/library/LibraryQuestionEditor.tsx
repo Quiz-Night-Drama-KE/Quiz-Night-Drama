@@ -19,7 +19,6 @@ import type { LibraryItem } from "../types";
 
 type EditorBodyProps = { item: LibraryItem; topics: string[]; onDone: () => void };
 
-/** The editor's contents for one question: text, answer or options, and topic. */
 function EditorBody({ item, topics, onDone }: Readonly<EditorBodyProps>) {
   const ids = useId();
   const router = useRouter();
@@ -31,7 +30,6 @@ function EditorBody({ item, topics, onDone }: Readonly<EditorBodyProps>) {
   const [problem, setProblem] = useState("");
   const [isPending, startTransition] = useTransition();
   const noAi = () => undefined;
-  // The shared draft state, with the last problem cleared whenever the host changes something.
   const withProblemCleared =
     <Args extends unknown[]>(change: (...args: Args) => unknown) =>
     (...args: Args) => {
@@ -100,7 +98,6 @@ function EditorBody({ item, topics, onDone }: Readonly<EditorBodyProps>) {
 
 type LibraryQuestionEditorProps = { item: LibraryItem | null; topics: string[]; onClose: () => void };
 
-/** Edit a past question in a dialog (a bottom sheet on phones); closing with unsaved changes asks first. */
 export function LibraryQuestionEditor({ item, topics, onClose }: Readonly<LibraryQuestionEditorProps>) {
   return (
     <Dialog open={!!item} onOpenChange={(open) => !open && onClose()}>

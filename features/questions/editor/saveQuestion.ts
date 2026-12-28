@@ -18,10 +18,8 @@ type Host = NonNullable<Awaited<ReturnType<typeof signedInHost>>>;
 const saveQuestionInput = z.object({
   nightId: id,
   roundId: id,
-  /** Present when editing an existing question. */
   questionId: id.optional(),
   question: questionSchema,
-  /** Set when the host has seen the "already asked at this venue" warning and wants it anyway. */
   allowVenueRepeat: z.boolean().optional(),
 });
 
@@ -33,10 +31,8 @@ export type SaveQuestionInput = {
   allowVenueRepeat?: boolean;
 };
 
-/** A new question that was already asked at this night's venue. The host can still save it on purpose. */
 export type VenueRepeat = { text: string; usedOn: string };
 
-/** A similar question already asked at this night's venue, if any. */
 async function findVenueRepeat(
   host: Host,
   nightId: string,
@@ -50,7 +46,6 @@ async function findVenueRepeat(
   return repeat ? used.find((entry) => entry.text === repeat) : undefined;
 }
 
-/** Adds a host-written question at the end of its round. */
 async function insertQuestion(
   host: Host,
   nightId: string,
@@ -78,20 +73,14 @@ async function insertQuestion(
     round_id: roundId,
     topic: round?.topic.trim().slice(0, 80) ?? null,
     position: count ?? 0,
-    // Questions the host writes are approved; AI and imported ones wait for review.
     status: "approved",
     source: "manual",
   });
   return error ? { error: "The question couldn’t be saved. Try again." } : {};
 }
 
-/** What a question repeats: one in this night (never allowed), or one this venue has heard (allowed on purpose). */
 export type RepeatCheck = { nightRepeat?: string; venueRepeat?: VenueRepeat };
 
-/**
- * Checks a question as soon as the host has written it, before the answers: the same check Save makes,
- * so the warning shows under the question instead of after Save.
- */
 export async function checkForRepeat(input: { nightId: string; text: string; questionId?: string }): Promise<RepeatCheck> {
   const parsed = z.object({ nightId: id, text: z.string().trim().min(8).max(500), questionId: id.optional() }).safeParse(input);
   if (!parsed.success) return {};
@@ -122,7 +111,6 @@ export async function saveQuestion(
   const host = await signedInHost();
   if (!host) return { error: SIGNED_OUT };
 
-  // Never the same question twice in one night, in any round: there's no reason to allow it.
   const repeat = findNightRepeat(question.text, await questionsInNight(host.supabase, nightId), questionId);
   if (repeat) return { nightRepeat: `${nightRepeatMessage(repeat)}. Ask something else.` };
 
@@ -131,7 +119,6 @@ export async function saveQuestion(
     if (venueRepeat) return { venueRepeat };
   }
 
-  // The editor lists the correct option first; shuffle so it isn't always option A.
   if (question.type === "button" && !isTrueFalseOptions(question.options))
     question = { ...question, options: shuffled(question.options) };
   const columns = toQuestionColumns(question);
