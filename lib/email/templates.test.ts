@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const TEMPLATES_DIR = join(__dirname, "..", "..", "supabase", "templates");
-const LOGO_URL = "https://pdkwzzurvtijtcwsksio.supabase.co/storage/v1/object/public/email-assets/wordmark.png";
+const LOGO_URL = "https://pdkwzzurvtijtcwsksio.supabase.co/storage/v1/object/public/slide-images/logo-white-v2.png";
 
 describe("auth email templates", () => {
   const templates = readdirSync(TEMPLATES_DIR).filter((name) => name.endsWith(".html"));
