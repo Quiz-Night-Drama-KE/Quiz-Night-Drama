@@ -21,7 +21,7 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
         Skip to content
       </a>
       <header className="sticky top-0 z-30 flex flex-wrap items-center gap-3 border-b border-ink-200 bg-white px-4 py-2 min-[860px]:grid min-[860px]:grid-cols-[1fr_auto_1fr] min-[860px]:gap-4 min-[860px]:px-(--page-gutter) min-[860px]:py-2.5">
-        <div className="flex min-w-0 items-center gap-3 justify-self-start">
+        <div className="flex min-w-0 flex-1 items-center gap-3 justify-self-start">
           <Link href="/nights" aria-label="Quiz Night Drama, Nights" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring)">
             <DiamondMark className="h-11 w-auto" />
           </Link>
@@ -32,7 +32,7 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
         <Suspense fallback={<TopNavLinks pathname="" />}>
           <TopNav />
         </Suspense>
-        <div className="ml-auto flex items-center gap-3 justify-self-end min-[860px]:col-start-3 min-[860px]:ml-0 min-[860px]:gap-4">
+        <div className="ml-auto flex shrink-0 items-center gap-3 justify-self-end min-[860px]:col-start-3 min-[860px]:ml-0 min-[860px]:gap-4">
           <Suspense fallback={null}>
             <LiveGameStatus layout="header" />
           </Suspense>

@@ -35,7 +35,8 @@ describe("LiveGameLinks", () => {
   it("on phones: a live bar, with the way back to Nights while on the host controls", () => {
     pathname = "/live/game";
     render(<LiveGameLinks game={game} layout="strip" />);
-    expect(screen.getByText(/Live: Thursday quiz,/)).toBeInTheDocument();
+    expect(screen.getByText("Live: Thursday quiz")).toHaveClass("truncate");
+    expect(screen.getByText("Round 2 of 4")).toHaveClass("shrink-0");
     expect(screen.getByRole("link", { name: "Nights" })).toHaveAttribute("href", "/nights");
   });
 });

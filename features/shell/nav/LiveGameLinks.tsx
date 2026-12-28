@@ -54,13 +54,15 @@ export function LiveGameLinks({ game, layout }: LiveGameLinksProps) {
   const label = (
     <>
       <LiveDot onDark />
-      <span className="min-w-0 truncate">
-        Live: {game.title}, <span className="tabular-nums">{game.stage}</span>
+      <span className="min-w-0 truncate">Live: {game.title}</span>
+      <span className="shrink-0 tabular-nums">
+        <span className="sr-only">, </span>
+        {game.stage}
       </span>
     </>
   );
   return (
-    <div className="-mx-4 flex min-w-0 basis-[calc(100%+2rem)] items-center gap-3 bg-magenta-700 px-4 min-[860px]:hidden">
+    <div className="-mx-4 -mb-2 flex min-w-0 basis-[calc(100%+2rem)] items-center gap-3 bg-magenta-700 px-4 min-[860px]:hidden">
       {isHere ? (
         <>
           <p className={bar}>{label}</p>

@@ -111,9 +111,9 @@ export function HelpButton({ userId, setup, className }: Readonly<HelpButtonProp
         aria-expanded={isOpen}
         aria-label={hasBadge ? `Help, ${done}/${SETUP_STEP_COUNT} setup steps done` : "Help"}
         onClick={() => (isOpen ? close() : setChoice(true))}
-        className="relative grid size-14 place-items-center rounded-full border-[3px] border-ink-900 bg-(--color-action-primary-bg) text-(--color-action-primary-fg) shadow-[0_3px_0_var(--ink-900)] transition-transform hover:scale-105 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+        className="relative grid size-11 place-items-center rounded-full border-[3px] border-ink-900 bg-(--color-action-primary-bg) text-(--color-action-primary-fg) shadow-[0_3px_0_var(--ink-900)] transition-transform hover:scale-105 min-[860px]:size-14 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
       >
-        {isOpen ? <XIcon aria-hidden className="size-6" /> : <CircleHelpIcon aria-hidden className="size-7" />}
+        {isOpen ? <XIcon aria-hidden className="size-5 min-[860px]:size-6" /> : <CircleHelpIcon aria-hidden className="size-6 min-[860px]:size-7" />}
         {hasBadge && (
           <span aria-hidden className="absolute -top-1.5 -left-2 grid h-6 min-w-9 place-items-center rounded-pill border-2 border-ink-900 bg-white px-1 text-xs font-bold text-indigo-700">
             {done}/{SETUP_STEP_COUNT}

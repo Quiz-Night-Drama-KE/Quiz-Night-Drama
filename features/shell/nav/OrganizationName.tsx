@@ -3,9 +3,9 @@ import { OrganizationIcon } from "@/components/icons";
 export function OrganizationName({ name }: Readonly<{ name: string }>) {
   return (
     <p className="flex min-w-0 items-center gap-2 border-l border-ink-200 pl-3 text-ink-900">
-      <OrganizationIcon aria-hidden className="size-5 shrink-0 text-ink-600" />
+      <OrganizationIcon aria-hidden className="size-5 shrink-0 text-ink-600 max-[359px]:hidden" />
       <span className="sr-only">Organization: </span>
-      <span className="truncate font-display text-base font-extrabold max-[480px]:max-w-[9rem]">{name}</span>
+      <span className="truncate font-display text-base font-extrabold">{name}</span>
     </p>
   );
 }
