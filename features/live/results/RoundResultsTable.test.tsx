@@ -39,6 +39,13 @@ describe("RoundResultsTable", () => {
     expect(within(cheetahs).getAllByRole("cell").map((cell) => cell.textContent)).toEqual(["2", "wrong", "–no answer", "correct", "1", "6"]);
   });
 
+  it("scrolls inside its own area on the host's phone, not on the venue screen", () => {
+    const { rerender } = render(<RoundResultsTable results={results} />);
+    expect(screen.getByRole("region", { name: "Round 2 scores" })).toHaveClass("relative", "overflow-x-auto");
+    rerender(<RoundResultsTable results={results} variant="screen" />);
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
+  });
+
   it("hides the total after the final round", () => {
     render(<RoundResultsTable results={{ ...results, isFinalRound: true, rows: results.rows.map((row) => ({ ...row, total: null })) }} />);
     expect(screen.queryByRole("columnheader", { name: "Total" })).not.toBeInTheDocument();

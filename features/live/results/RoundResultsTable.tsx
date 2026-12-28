@@ -45,13 +45,17 @@ export function RoundResultsTable({ results, variant = "host" }: Readonly<RoundR
   return (
     <div
       className={cn(
-        "grid gap-3",
+        "grid grid-cols-[minmax(0,1fr)] gap-3",
         isScreen
           ? "[--result-muted:var(--color-screen-muted)] [--result-line:var(--color-screen-line)]"
           : "[--result-muted:var(--color-ink-600)] [--result-line:var(--color-ink-100)]",
       )}
     >
-      <div className={cn(!isPaging && pageCount > 1 && "max-h-[60vh] overflow-y-auto rounded-lg")} tabIndex={!isPaging && pageCount > 1 ? 0 : undefined}>
+      <div
+        {...(isScreen ? {} : { role: "region", "aria-label": `Round ${results.roundNumber + 1} scores` })}
+        className={cn(!isScreen && "relative overflow-x-auto overscroll-x-contain rounded-sm focus-visible:outline-2 focus-visible:outline-(--color-focus-ring)", !isPaging && pageCount > 1 && "max-h-[60vh] overflow-y-auto rounded-lg")}
+        tabIndex={!isScreen || (!isPaging && pageCount > 1) ? 0 : undefined}
+      >
         <table className={cn("w-full border-collapse tabular-nums", isScreen ? "text-[clamp(1.05rem,min(1.9vw,3.04vh),1.75rem)]" : "text-sm")}>
           <caption className="sr-only">
             Round {results.roundNumber + 1} results{results.topic && `: ${results.topic}`}, ranked by this round’s score
@@ -107,7 +111,7 @@ export function RoundResultsTable({ results, variant = "host" }: Readonly<RoundR
                     row.rank
                   )}
                 </td>
-                <th scope="row" className={cn(cell, "max-w-0 text-left font-semibold")}>
+                <th scope="row" className={cn(cell, "max-w-0 text-left font-semibold", !isScreen && "min-w-28")}>
                   {isScreen ? (
                     <span className="flex min-w-0 items-center gap-[0.5em]">
                       <TeamAvatar avatar={row.avatar} colour={row.colour} className="size-[1.8em] shrink-0" />

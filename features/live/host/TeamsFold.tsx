@@ -18,7 +18,7 @@ export function TeamsFold({ teams }: Readonly<{ teams: HostGame["teams"] }>) {
         <ChevronDownIcon aria-hidden className="size-4 shrink-0 transition-transform group-data-open:rotate-180" />
       </CollapsibleTrigger>
       <CollapsibleContent>
-        <ul className="grid border-t border-ink-200 px-4 py-2">
+        <ul className="grid grid-cols-[minmax(0,1fr)] border-t border-ink-200 px-4 py-2">
           {teams.map((team) => (
             <li key={team.id} className="flex items-center justify-between gap-2 border-b border-ink-100 py-1.5 last:border-b-0">
               <TeamLabel team={team} />

@@ -57,7 +57,7 @@ export function DisputeCard({ dispute, team, where, question, theirAnswer, onSet
         if (isLeaving && event.target === event.currentTarget) onSettled?.(true);
       }}
       className={cn(
-        "grid gap-3 rounded-lg border bg-white p-4",
+        "grid grid-cols-[minmax(0,1fr)] gap-3 rounded-lg border bg-white p-4",
         isOpen ? "border-warning/40 shadow-[inset_4px_0_0_var(--color-warning)]" : "border-ink-200",
         isLeaving && "pointer-events-none animate-out fill-mode-forwards fade-out-0 slide-out-to-right-12 duration-(--duration-slow)",
       )}

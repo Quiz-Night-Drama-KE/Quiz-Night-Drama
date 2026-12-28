@@ -13,6 +13,7 @@ import { TeamCodeButton } from "./TeamCodeButton";
 import { TeamLabel } from "./TeamLabel";
 import type { HostGame } from "../queries";
 import { plural } from "@/lib/format/plural";
+import { cn } from "@/lib/utils";
 import { teamColourFill } from "@/components/brand/TeamAvatar";
 
 type HostLobbyProps = {
@@ -46,34 +47,34 @@ export function HostLobby({ game, joinUrl, isPending, onError, onStart, withNoti
         </Button>
       }
     >
-      <div className="grid items-start gap-6 min-[860px]:grid-cols-2 min-[860px]:gap-8">
-      <div className="grid gap-4">
-      <ol aria-label="Get the room ready" className="grid gap-3">
-        <li className="flex flex-wrap items-center gap-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 min-[860px]:grid-cols-2 min-[860px]:gap-8">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+      <ol aria-label="Get the room ready" className="grid grid-cols-[minmax(0,1fr)] gap-3">
+        <li className="flex items-center gap-3">
           <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full border-2 border-ink-900 bg-white font-display text-sm font-extrabold text-ink-900">
             1
           </span>
-          <a href="/screen" target="_blank" rel="noopener" className={buttonVariants({ variant: "outline", size: "sm" })}>
+          <a href="/screen" target="_blank" rel="noopener" className={cn(buttonVariants({ variant: "outline", size: "sm" }), "min-w-0 shrink text-left whitespace-normal")}>
             <MonitorIcon aria-hidden />
             <span className="sr-only">Step 1: </span>Open the venue screen on the TV
             <ExternalLinkIcon aria-hidden />
             <span className="sr-only">(opens in a new tab)</span>
           </a>
         </li>
-        <li className="flex flex-wrap items-center gap-3">
+        <li className="flex items-center gap-3">
           <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full border-2 border-ink-900 bg-white font-display text-sm font-extrabold text-ink-900">
             2
           </span>
-          <span className="font-bold">
+          <span className="min-w-0 font-bold">
             <span className="sr-only">Step 2: </span>Teams scan the QR code or enter the PIN
           </span>
         </li>
       </ol>
-      <div className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border-2 border-ink-900 bg-white px-5 py-4 shadow-[0_6px_0_var(--magenta-700)]">
+      <div className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border-2 border-ink-900 bg-white px-4 py-4 min-[400px]:px-5 shadow-[0_6px_0_var(--magenta-700)]">
         <div>
           <p className="font-bold text-ink-600">Game PIN for tonight</p>
           <p className="flex items-center gap-1.5">
-            <span className="font-display text-[clamp(2.6rem,5vw,4rem)] leading-none font-extrabold tracking-[0.06em] tabular-nums">{formatPin(game.pin)}</span>
+            <span className="font-display text-[clamp(2.1rem,11vw,2.6rem)] leading-none font-extrabold tracking-[0.06em] whitespace-nowrap min-[860px]:text-[clamp(2.6rem,5vw,4rem)] tabular-nums">{formatPin(game.pin)}</span>
             <Tooltip content={copied ? "Copied" : "Copy join link"}>
               <Button variant="ghost" size="icon-sm" aria-label={copied ? "Join link copied" : "Copy join link"} onClick={copyJoinLink}>
                 {copied ? <CheckIcon aria-hidden className="text-success" /> : <CopyIcon aria-hidden />}
@@ -114,19 +115,19 @@ export function HostLobby({ game, joinUrl, isPending, onError, onStart, withNoti
         </Popover>
       </p>
       </div>
-      <div className="grid gap-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <h2 className="font-display text-lg font-extrabold">
         Teams ({game.maxTeams ? `${game.teams.length} of ${game.maxTeams}` : game.teams.length})
       </h2>
       {game.teams.length ? (
-        <ul className="grid gap-3">
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">
           {game.teams.map((team) => (
             <li
               key={team.id}
               className="flex items-center justify-between gap-2 rounded-xl border-2 border-ink-900 bg-white py-2 ps-3 pe-2 font-bold"
               style={{ boxShadow: `0 4px 0 ${teamColourFill(team.colour)}` }}
             >
-              <TeamLabel team={team} className="gap-2.5 [&>svg]:size-8 [&>*:first-child]:size-8" />
+              <TeamLabel team={team} className="gap-2.5 [&>*:last-child]:line-clamp-2 [&>*:last-child]:whitespace-normal [&>svg]:size-8 [&>*:first-child]:size-8" />
               <span className="flex shrink-0 items-center gap-1">
                 <TeamCodeButton teamId={team.id} teamName={team.name} />
                 <ConfirmDialog

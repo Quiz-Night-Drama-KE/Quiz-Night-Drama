@@ -42,7 +42,7 @@ export function MarkingPhase({ game, round, isPending, onStep, answerOf, run }: 
   const nextLabel = isLastRound ? "Start the break" : `Start round ${round.number + 2}: ${game.rounds[game.currentRound + 1]?.topic ?? ""}`;
 
   const questions = (
-    <ol className="grid gap-2">
+    <ol className="grid grid-cols-[minmax(0,1fr)] gap-2">
       {scored.map((item, index) => {
         const right = game.teams.filter((team) => isMarkedCorrect(answerOf(team.id, item.id))).length;
         return (
@@ -66,7 +66,7 @@ export function MarkingPhase({ game, round, isPending, onStep, answerOf, run }: 
                   </span>
                 </span>
               </CollapsibleTrigger>
-              <CollapsibleContent className="grid gap-1.5 border-t border-ink-100 px-3 py-2.5">
+              <CollapsibleContent className="grid grid-cols-[minmax(0,1fr)] gap-1.5 border-t border-ink-100 px-3 py-2.5">
                 {game.teams.map((team) => (
                   <TeamMarkRow
                     key={team.id}

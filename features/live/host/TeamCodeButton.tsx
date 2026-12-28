@@ -23,7 +23,7 @@ export function TeamCodeButton({ teamId, teamName }: Readonly<{ teamId: string; 
     >
       <PopoverTrigger render={<Button variant="ghost" size="sm" aria-label={`Team code for ${teamName}`} />}>
         <KeyIcon aria-hidden />
-        Team code
+        <span className="max-[480px]:sr-only">Team code</span>
       </PopoverTrigger>
       <PopoverContent align="end" className="grid w-72 gap-3">
         <PopoverTitle>{teamName}’s team code</PopoverTitle>

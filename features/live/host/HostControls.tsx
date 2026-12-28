@@ -47,16 +47,16 @@ export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinU
   const answerOf: AnswerOf = (teamId, questionId) => game.answers.find((answer) => answer.teamId === teamId && answer.questionId === questionId);
 
   return (
-    <div className="grid gap-4">
-      <header className="grid gap-3">
-        <div className="flex items-start justify-between gap-3">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+      <header className="grid grid-cols-[minmax(0,1fr)] gap-3">
+        <div className="flex items-start justify-between gap-3 max-[640px]:flex-col max-[640px]:gap-1.5">
           <div className="grid min-w-0 gap-0.5">
-            <h1 className="font-display text-[1.4rem] leading-tight font-extrabold min-[860px]:text-[1.65rem]">{game.title}</h1>
+            <h1 className="font-display text-[1.4rem] leading-tight font-extrabold wrap-break-word min-[860px]:text-[1.65rem]">{game.title}</h1>
             <p className="text-sm text-ink-600">
               PIN <b className="text-ink-900 tabular-nums">{formatPin(game.pin)}</b>, {game.teams.length} team{pluralSuffix(game.teams.length)}
             </p>
           </div>
-          <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-1 max-[640px]:w-full max-[640px]:justify-between">
             {game.phase !== "lobby" && (
               <a href="/screen" target="_blank" rel="noopener" className={buttonVariants({ variant: "outline", size: "sm" })}>
                 <MonitorIcon aria-hidden className="size-4" />
@@ -65,7 +65,7 @@ export function HostControls({ game, joinUrl }: Readonly<{ game: HostGame; joinU
               </a>
             )}
             {game.phase !== "closed" && (
-              <Button variant="ghost-destructive" size="sm" onClick={() => setIsEndDialogOpen(true)}>
+              <Button variant="ghost-destructive" size="sm" className="max-[640px]:px-1" onClick={() => setIsEndDialogOpen(true)}>
                 End without saving
               </Button>
             )}

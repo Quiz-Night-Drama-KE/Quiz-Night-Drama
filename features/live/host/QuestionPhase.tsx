@@ -93,8 +93,8 @@ export function QuestionPhase({ game, roundIndex, isPending, onStep, answerOf, r
   return (
     <StepPanel label="Current question" onScreen={onScreen} status={status} action={action}>
       {latest && (
-        <div className="grid gap-3">
-          <div className="flex items-start gap-4">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
+          <div className="flex items-start gap-4 max-[480px]:flex-col max-[480px]:gap-2">
             <p className="min-w-0 flex-1 text-lg leading-snug">{latest.question.text}</p>
             {!game.leaderboardShown && (
               <div className="flex shrink-0 items-center gap-2">

@@ -80,6 +80,16 @@ describe("HostControls", () => {
     await waitFor(() => expect(actions.advance).toHaveBeenCalledWith("g", "startRound"));
   });
 
+  it("fits the lobby on a phone: long team names wrap, and the code button keeps its name without its text", () => {
+    const longName = "The Incredible Know-It-Owls XI";
+    render(<HostControls game={{ ...base, teams: [{ id: "a", name: longName }] }} joinUrl="" />);
+    expect(screen.getByRole("region", { name: "Lobby" })).toHaveClass("grid-cols-[minmax(0,1fr)]");
+    expect(screen.getByText(longName).closest("ul")).toHaveClass("grid-cols-[minmax(0,1fr)]");
+    expect(screen.getByText("Team code")).toHaveClass("max-[480px]:sr-only");
+    expect(screen.getByRole("button", { name: `Team code for ${longName}` })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Open the venue screen on the TV/ })).toHaveClass("whitespace-normal");
+  });
+
   it("shows the host's team limits in the lobby", async () => {
     render(<HostControls game={{ ...base, teams, maxTeams: 12, playersPerTeam: 6 }} joinUrl="" />);
     expect(screen.getByRole("heading", { name: "Teams (2 of 12)" })).toBeInTheDocument();
