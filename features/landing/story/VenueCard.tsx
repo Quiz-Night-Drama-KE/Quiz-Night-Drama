@@ -1,8 +1,8 @@
 import { TeamAvatar } from "@/components/brand/TeamAvatar";
 
 const ANSWERS = [
-  { text: "Mercury", colour: "bg-indigo-100", isRight: true },
-  { text: "Jupiter", colour: "bg-pink-200", isRight: false },
+  { text: "Mercury", colour: "bg-indigo-100", isRight: false },
+  { text: "Jupiter", colour: "bg-pink-200", isRight: true },
   { text: "Earth", colour: "bg-mint-200", isRight: false },
   { text: "Saturn", colour: "bg-butter-200", isRight: false },
 ];

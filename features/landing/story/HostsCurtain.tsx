@@ -7,7 +7,7 @@ import { VenueCard } from "./VenueCard";
 
 export function HostsCurtain() {
   return (
-    <section aria-labelledby="hosts-title" data-curtain className="relative bg-magenta-100 text-ink-900">
+    <section aria-labelledby="hosts-title" data-curtain className="relative overflow-x-clip bg-magenta-100 text-ink-900">
       <div className="mx-auto grid min-h-[80dvh] max-w-[80rem] grid-cols-[minmax(0,1fr)] content-center items-center gap-14 px-5 py-20 min-[860px]:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] min-[860px]:px-10">
         <div className="grid gap-8">
           <h2 id="hosts-title" className="max-w-[10ch] font-display text-[clamp(2.6rem,7vw,5.6rem)] leading-[0.92] font-extrabold tracking-[-0.04em]">
