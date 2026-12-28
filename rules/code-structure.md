@@ -15,7 +15,6 @@
 ## Dead and duplicate code
 
 - Delete unused exports, files and parameters, including ones only a test still uses. *Why: dead code is read, maintained and, for server actions, callable by anyone.*
-- `features/landing/host/HostLandingPage.tsx` is unused on purpose, for when the app is sold to other hosts. Leave it. *Why: the next cleanup would delete it.*
 - Search `lib/` and `components/ui` before writing a helper. Shared ones include `lib/format/plural`, `lib/format/pin` and `formatDay`/`toIsoDate` in `lib/nights/dates`. *Why: copies drift apart.*
 
 ## When to extract
