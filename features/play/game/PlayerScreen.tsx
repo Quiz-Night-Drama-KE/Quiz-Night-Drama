@@ -17,8 +17,8 @@ import { useNewQuestionCue } from "./useNewQuestionCue";
 import { usePlayerView } from "./usePlayerView";
 import type { PlayerView } from "@/lib/live/playerView";
 
-/** The page's pastel for each stage: white while waiting, cream for questions, mint once a round is marked, white again while the winners are revealed and once the game ends. */
-const STAGE_TINT = { lobby: "bg-white", question: "bg-cream-100", marking: "bg-mint-100", final: "bg-white" } as const;
+/** The page's pastel for each stage: white while waiting, lilac for questions, mint once a round is marked, white again while the winners are revealed and once the game ends. */
+const STAGE_TINT = { lobby: "bg-white", question: "bg-lilac-50", marking: "bg-mint-100", final: "bg-white" } as const;
 
 function StageTint({ stage }: Readonly<{ stage: keyof typeof STAGE_TINT }>) {
   return <div aria-hidden className={`fixed inset-0 -z-10 transition-colors duration-700 ${STAGE_TINT[stage]}`} />;

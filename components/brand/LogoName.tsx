@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { cn } from "@/lib/utils";
 
-/** "colour" is the gradient; "white" and "ink" are the one-colour versions, for strong backgrounds and for cream or white. */
+/** "colour" is the gradient; "white" and "ink" are the one-colour versions, for strong backgrounds and for lilac or white. */
 export type LogoTone = "colour" | "white" | "ink";
 
 /** The logo's blue to violet to pink. */

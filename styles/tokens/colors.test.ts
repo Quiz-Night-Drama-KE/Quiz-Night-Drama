@@ -44,12 +44,18 @@ describe("colour token contrast", () => {
     ["color-type-typeanswer-fg", "color-type-typeanswer-bg"],
     ["color-type-music-fg", "color-type-music-bg"],
     ["color-brand-badge-fg", "color-brand-badge"],
+    ["color-text-primary", "lilac-50"],
+    ["color-text-secondary", "lilac-50"],
+    ["color-link", "lilac-50"],
+    ["color-danger-fg", "lilac-50"],
+    ["color-success-fg", "lilac-50"],
+    ["color-action-accent-bg", "lilac-50"],
   ];
   it.each(text)("%s on %s is at least 4.5:1", (foreground, background) => {
     expect(contrast(foreground, background)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it.each([["color-border-control", "color-bg-canvas"], ["color-focus-ring", "color-bg-canvas"]])("%s on %s is at least 3:1", (foreground, background) => {
+  it.each([["color-border-control", "color-bg-canvas"], ["color-focus-ring", "color-bg-canvas"], ["color-focus-ring", "lilac-50"]])("%s on %s is at least 3:1", (foreground, background) => {
     expect(contrast(foreground, background)).toBeGreaterThanOrEqual(3);
   });
 });

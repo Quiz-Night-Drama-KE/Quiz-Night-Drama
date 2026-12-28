@@ -6,14 +6,14 @@ import { AuthStage } from "./AuthStage";
 import { HomeLink } from "./HomeLink";
 
 /**
- * The frame round every sign-in page, on warm cream. Phones: the ink logo above the form. Wider screens: a night
+ * The frame round every sign-in page, on soft lilac. Phones: the ink logo above the form. Wider screens: a night
  * stage beside the form, with the white logo, three teams that just joined and glowing quiz doodles, ending in a
  * scalloped edge. The form still fits without scrolling.
  * The form sits on a card with a crowd of team avatars peeking over it.
  */
 export function AuthShell({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <div className="relative grid min-h-dvh grid-rows-[auto_1fr] bg-cream-100 min-[860px]:grid-cols-[44%_1fr] min-[860px]:grid-rows-1">
+    <div className="relative grid min-h-dvh grid-rows-[auto_1fr] bg-lilac-50 min-[860px]:grid-cols-[44%_1fr] min-[860px]:grid-rows-1">
       <header className="flex justify-center px-5 pt-6 pb-2 [@media(max-height:700px)]:pt-3 min-[860px]:sticky min-[860px]:top-0 min-[860px]:h-dvh min-[860px]:flex-col min-[860px]:items-center min-[860px]:justify-center min-[860px]:z-10 min-[860px]:isolate min-[860px]:gap-10 min-[860px]:bg-ink-900 min-[860px]:p-10">
         <div className="hidden min-[860px]:contents">
           <AuthStage />

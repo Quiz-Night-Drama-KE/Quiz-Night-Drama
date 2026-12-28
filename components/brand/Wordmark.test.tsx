@@ -8,7 +8,7 @@ describe("Wordmark", () => {
     expect(screen.getByRole("img", { name: "Quiz Night Drama" })).toBeInTheDocument();
   });
 
-  it("draws in solid ink for cream and white backgrounds, with no gradient", () => {
+  it("draws in solid ink for lilac and white backgrounds, with no gradient", () => {
     render(<Wordmark tone="ink" />);
     const logo = screen.getByRole("img", { name: "Quiz Night Drama" });
     expect(logo.querySelector("linearGradient")).toBeNull();

@@ -19,7 +19,7 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
     // Asks before leaving any editor with unsaved changes (links, Back, closing the tab).
     <UnsavedChangesProvider>
     {/* One content width for every page, centred, with room either side on laptops; the header lines up with it. */}
-    <div className="group flex min-h-dvh flex-col bg-cream-100 [--page-gutter:max(2rem,calc((100%-var(--page-width))/2+2rem))] [--page-width:1120px]">
+    <div className="group flex min-h-dvh flex-col bg-lilac-50 [--page-gutter:max(2rem,calc((100%-var(--page-width))/2+2rem))] [--page-width:1120px]">
       {/* Keyboard and screen reader users jump past the header; it shows only when focused. */}
       <a href="#main" className="sr-only z-50 rounded-md bg-white px-4 py-2 font-bold text-indigo-700 shadow-raised focus:not-sr-only focus:fixed focus:top-2 focus:left-2 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus-ring)">
         Skip to content

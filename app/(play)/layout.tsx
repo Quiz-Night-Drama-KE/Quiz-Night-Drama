@@ -2,7 +2,7 @@ import type { Viewport } from "next";
 import { SiteFooter } from "@/features/shell/SiteFooter";
 
 /** Players' phones: "cover" lets the safe-area padding below clear the notch and home indicator. */
-export const viewport: Viewport = { themeColor: "#f8f3ea", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#faf7fe", viewportFit: "cover" };
 
 /**
  * Player pages: no account, no app navigation, just the team and the game, sized for one hand on a
