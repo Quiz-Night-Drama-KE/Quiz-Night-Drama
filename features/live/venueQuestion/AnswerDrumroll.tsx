@@ -7,6 +7,7 @@ export function AnswerDrumroll({ className }: Readonly<{ className?: string }>) 
   return (
     <div
       role="status"
+      data-keep-in-view
       className={cn(
         "flex items-center gap-[0.6em] justify-self-start rounded-2xl border-(length:--outline-width) border-ink-900 bg-butter-200 font-display font-extrabold text-ink-900 motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:fade-in-0",
         "px-[clamp(1rem,min(2vw,3.2vh),1.8rem)] py-[clamp(0.7rem,1.5vh,1.2rem)] text-[clamp(1.4rem,min(3vw,4.8vh),2.8rem)] shadow-[0_6px_0_var(--ink-900)]",

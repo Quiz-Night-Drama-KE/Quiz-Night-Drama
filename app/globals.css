@@ -178,6 +178,9 @@
   html:has([data-site-footer]) {
     background-color: var(--ink-900);
   }
+  html:has([data-venue-screen]) {
+    font-size: max(100%, min(calc(100vw / 120), calc(100vh / 67.5)));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -28,8 +28,8 @@ function RevealStep({ latest, revealed, rankings }: Readonly<{ latest: PodiumPla
   if (showRankings && rankings) return <FinalRankings rankings={rankings} />;
   const onPodium = isRevealed ? revealed : revealed.filter((place) => place.place !== latest.place);
   return (
-    <div className="grid min-h-[70vh] content-between justify-items-center gap-[clamp(1rem,3vh,2rem)]">
-      <div className="grid min-h-[45vh] place-items-center">
+    <div className="grid min-h-[min(70vh,47rem)] content-between justify-items-center gap-[clamp(1rem,3vh,2rem)]">
+      <div className="grid min-h-[min(45vh,30rem)] place-items-center">
         <PlaceReveal place={latest} isRevealed={isRevealed} />
       </div>
       <Podium revealed={onPodium} pending={isRevealed ? null : latest.place} isEntering={latest.place === 3} />

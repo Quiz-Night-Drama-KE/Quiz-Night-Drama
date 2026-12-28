@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { Volume2Icon, VolumeXIcon } from "@/components/icons";
 import { Toggle } from "@/components/ui/inputs/toggle";
+import { FitToScreen } from "./FitToScreen";
 import { ScreenContent } from "./ScreenContent";
 import { useGameEvents } from "../useGameEvents";
 import { useVenueSound } from "../sound/useVenueSound";
@@ -38,6 +39,7 @@ export function VenueScreen() {
   return (
     <div
       data-theme="light"
+      data-venue-screen
       className={`${ticketStyles.stage} flex h-dvh flex-col overflow-hidden text-(--color-screen-fg)`}
     >
       <header data-theme="lights-down" className="flex items-center gap-4 px-[clamp(1rem,min(3vw,4.8vh),2.5rem)] py-3">
@@ -62,13 +64,9 @@ export function VenueScreen() {
 
       <div className="flex min-h-0 flex-1 px-[clamp(0.75rem,min(3vw,4.8vh),2.5rem)] pb-[clamp(0.75rem,min(3vw,4.8vh),2.5rem)]">
         <div className={`${ticketStyles.ticket} flex min-h-0 flex-1`}>
-         
-          <main
-            className="mx-auto grid min-h-0 w-full max-w-375 flex-1 [align-content:safe_center] overflow-hidden px-[clamp(2rem,min(5vw,8vh),5rem)] py-[clamp(1.5rem,5vh,4rem)]"
-            aria-live="polite"
-          >
+          <FitToScreen contentKey={`${view?.phase}:${view?.round?.number}:${view?.question?.number}`}>
             <ScreenContent view={view} />
-          </main>
+          </FitToScreen>
         </div>
       </div>
 

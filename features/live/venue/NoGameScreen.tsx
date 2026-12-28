@@ -12,7 +12,7 @@ export function NoGameScreen() {
   return (
     <div className="grid items-center gap-[clamp(1.5rem,min(4vw,6.4vh),4rem)] min-[860px]:grid-cols-[auto_1fr]">
       <figure className="grid justify-items-center gap-3 justify-self-center">
-        <div className="grid aspect-square w-[clamp(180px,min(26vw,41.6vh),340px)] place-items-center rounded-lg border-(length:--outline-width) border-dashed border-(--color-screen-line) bg-(--color-screen-surface)">
+        <div className="grid aspect-square w-[clamp(180px,min(26vw,41.6vh),21.25rem)] place-items-center rounded-lg border-(length:--outline-width) border-dashed border-(--color-screen-line) bg-(--color-screen-surface)">
           <span className="grid size-[38%] place-items-center rounded-full bg-pink-500 shadow-[0_0_0_6px_var(--color-screen-bg),0_0_0_9px_var(--indigo-700)]">
             <MonitorIcon aria-hidden className="size-1/2 text-ink-900" />
           </span>

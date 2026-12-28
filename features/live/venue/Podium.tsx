@@ -18,7 +18,7 @@ export function Podium({
 }: Readonly<{ revealed?: VenuePodiumPlace[]; pending?: PodiumPlace["place"] | null; isEntering?: boolean; className?: string }>) {
   const isEmpty = revealed.length === 0 && pending === null;
   return (
-    <div className={cn("grid w-[clamp(280px,min(56vw,80vh),760px)] grid-cols-3 items-end gap-[clamp(0.5rem,1.2vw,1rem)]", className)}>
+    <div className={cn("grid w-[clamp(280px,min(56vw,80vh),47.5rem)] grid-cols-3 items-end gap-[clamp(0.5rem,1.2vw,1rem)]", className)}>
       {PODIUM_STEPS.map((step) => {
         const place = revealed.find((entry) => entry.place === step.place);
         const isPending = pending === step.place;

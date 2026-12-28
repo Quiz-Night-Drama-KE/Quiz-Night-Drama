@@ -47,12 +47,12 @@ export function QuestionScreen({
       <h1
         className={cn(
           big,
-          "max-w-[44ch] text-pretty",
+          "text-pretty",
           question.text.length > 160
-            ? "text-[clamp(1.3rem,min(2.5vw,4vh),2.6rem)]"
+            ? "max-w-[80ch] text-[clamp(1.3rem,min(2.5vw,4vh),2.6rem)]"
             : question.text.length > 90
-              ? "text-[clamp(1.4rem,min(2.9vw,4.6vh),3rem)]"
-              : "text-[clamp(1.5rem,min(3.4vw,5.2vh),3.4rem)]",
+              ? "max-w-[60ch] text-[clamp(1.4rem,min(2.9vw,4.6vh),3rem)]"
+              : "max-w-[44ch] text-[clamp(1.5rem,min(3.4vw,5.2vh),3.4rem)]",
         )}
       >
         {question.text}
@@ -83,7 +83,7 @@ export function QuestionScreen({
                 {isOrderRevealed ? index + 1 : LETTERS[index]}
               </span>
               <span className="sr-only">{isOrderRevealed ? `${index + 1}.` : `${LETTERS[index]}.`} </span>
-              {tile}
+              <span className="min-w-0 wrap-anywhere">{tile}</span>
             </li>
           ))}
         </ol>
@@ -114,7 +114,8 @@ export function QuestionScreen({
       {question.answer && isRevealed && (
         <div
           role="status"
-          className="flex flex-wrap items-baseline gap-x-4 gap-y-1 justify-self-start rounded-2xl border-(length:--outline-width) border-ink-900 bg-mint-200 px-[clamp(1rem,min(2vw,3.2vh),1.8rem)] py-[clamp(0.7rem,1.5vh,1.2rem)] text-ink-900 shadow-[0_6px_0_var(--ink-900)] motion-safe:animate-in motion-safe:zoom-in-90 motion-safe:fade-in-0 motion-safe:duration-500"
+          data-keep-in-view
+          className="scroll-my-4 flex flex-wrap items-baseline gap-x-4 gap-y-1 justify-self-start rounded-2xl border-(length:--outline-width) border-ink-900 bg-mint-200 px-[clamp(1rem,min(2vw,3.2vh),1.8rem)] py-[clamp(0.7rem,1.5vh,1.2rem)] text-ink-900 shadow-[0_6px_0_var(--ink-900)] motion-safe:animate-in motion-safe:zoom-in-90 motion-safe:fade-in-0 motion-safe:duration-500"
         >
           <span className="font-display text-[clamp(1rem,min(1.6vw,2.56vh),1.4rem)] font-bold">Answer</span>
           <span className="font-display text-[clamp(1.6rem,min(3.4vw,5.44vh),3.2rem)] leading-tight font-extrabold">{question.answer}</span>

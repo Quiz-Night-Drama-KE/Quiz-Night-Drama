@@ -30,7 +30,7 @@ export function VenueLobby({ view }: Readonly<{ view: VenueView }>) {
     <div className="grid items-center gap-[clamp(1.5rem,min(4vw,6.4vh),4rem)] min-[860px]:grid-cols-[auto_1fr]">
       {view.qrSvg && (
         <figure className="grid justify-items-center gap-3 justify-self-center">
-          <div className="w-[clamp(180px,min(26vw,41.6vh),340px)] rounded-lg border-(length:--outline-width) border-(--color-outline) bg-white p-[clamp(0.6rem,min(1.2vw,1.92vh),1rem)] shadow-[0_var(--lift)_0_var(--pink-500)]">
+          <div className="w-[clamp(180px,min(26vw,41.6vh),21.25rem)] rounded-lg border-(length:--outline-width) border-(--color-outline) bg-white p-[clamp(0.6rem,min(1.2vw,1.92vh),1rem)] shadow-[0_var(--lift)_0_var(--pink-500)]">
             <img
               src={`data:image/svg+xml;utf8,${encodeURIComponent(view.qrSvg)}`}
               alt="QR code to join this game"
