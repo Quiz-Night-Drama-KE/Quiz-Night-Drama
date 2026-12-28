@@ -1,8 +1,10 @@
 import { headers } from "next/headers";
 import { DiamondMark } from "@/components/brand/DiamondMark";
 import { LogoName } from "@/components/brand/LogoName";
+import { FullPageLoadOnly } from "./FullPageLoadOnly";
 
-const ONCE_PER_SESSION = `try{if(sessionStorage.getItem("landing-splash")){document.currentScript.previousElementSibling.hidden=true}else{sessionStorage.setItem("landing-splash","1")}}catch(e){}`;
+const STORAGE_KEY = "landing-splash";
+const ONCE_PER_SESSION = `try{if(sessionStorage.getItem("${STORAGE_KEY}")){document.currentScript.previousElementSibling.hidden=true}else{sessionStorage.setItem("${STORAGE_KEY}","1")}}catch(e){}`;
 
 async function cspNonce(): Promise<string | undefined> {
   const policy = (await headers()).get("content-security-policy") ?? "";
@@ -12,7 +14,7 @@ async function cspNonce(): Promise<string | undefined> {
 export async function Splash() {
   const nonce = await cspNonce();
   return (
-    <>
+    <FullPageLoadOnly storageKey={STORAGE_KEY}>
       <div aria-hidden suppressHydrationWarning className="landing-splash pointer-events-none fixed inset-0 z-[90]">
         <div className="landing-splash-curtain absolute inset-0 bg-indigo-100" style={{ animationDelay: "1.5s" }} />
         <div className="landing-splash-curtain absolute inset-0 bg-pink-200" style={{ animationDelay: "1.38s" }} />
@@ -31,6 +33,6 @@ export async function Splash() {
         </div>
       </div>
       <script nonce={nonce} dangerouslySetInnerHTML={{ __html: ONCE_PER_SESSION }} />
-    </>
+    </FullPageLoadOnly>
   );
 }
