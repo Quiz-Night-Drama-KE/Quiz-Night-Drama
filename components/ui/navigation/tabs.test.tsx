@@ -36,4 +36,21 @@ describe("Tabs", () => {
 
     expect(screen.getByRole("tab", { name: "Past rounds" })).toHaveFocus();
   });
+
+  it("keeps every tab on one line and scrolls sideways when they don't fit", () => {
+    render(<RoundTabs />);
+    expect(screen.getByRole("tablist")).toHaveClass("overflow-x-auto", "group-data-horizontal/tabs:contain-inline-size");
+    expect(screen.getByRole("tablist")).not.toHaveClass("flex-wrap");
+    expect(screen.getByRole("tab", { name: "Past rounds" })).toHaveClass("shrink-0", "whitespace-nowrap");
+  });
+
+  it("scrolls a half-hidden tab into view when it is chosen", async () => {
+    render(<RoundTabs />);
+    const list = screen.getByRole("tablist");
+    const past = screen.getByRole("tab", { name: "Past rounds" });
+    list.getBoundingClientRect = () => new DOMRect(0, 0, 200, 40);
+    past.getBoundingClientRect = () => new DOMRect(150, 0, 100, 40);
+    await userEvent.click(past);
+    expect(list.scrollLeft).toBeGreaterThanOrEqual(50);
+  });
 });

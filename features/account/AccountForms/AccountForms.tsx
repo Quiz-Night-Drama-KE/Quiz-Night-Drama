@@ -45,7 +45,7 @@ export function AccountForms({ displayName, email, pendingEmail, emailChangeStep
   const canSaveName = name.isDirty && nameValue.trim() !== "" && nameValue.trim() !== saved.name;
 
   return (
-    <div className="grid">
+    <div className="grid grid-cols-[minmax(0,1fr)]">
       <div className="mb-6 grid gap-3 rounded-xl surface-ink p-4 min-[860px]:flex min-[860px]:items-center min-[860px]:gap-4 min-[860px]:p-5">
         <div className="flex min-w-0 flex-1 items-center gap-3 min-[860px]:gap-4">
           <TeamAvatar {...avatarFor(userId)} className="size-14 shrink-0 ring-[2.5px] ring-ink-900 min-[860px]:size-16" />
