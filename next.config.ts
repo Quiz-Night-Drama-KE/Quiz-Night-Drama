@@ -47,9 +47,9 @@ const nextConfig: NextConfig = {
 };
 
 export default withSentryConfig(nextConfig, {
-  org: "quiz-night-drama",
+  org: "kenyani-projects",
 
-  project: "javascript-nextjs",
+  project: "quiz-night-drama",
 
   silent: !process.env.CI,
 
