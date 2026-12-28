@@ -321,6 +321,7 @@ describe("PlayerScreen", () => {
     expect(result).not.toHaveTextContent("3rd of 8");
     expect(screen.queryByLabelText("Answer to question 2")).not.toBeInTheDocument();
     await userEvent.click(within(result).getByRole("button", { name: "Flag this mark" }));
+    expect(screen.getByRole("button", { name: "Send flag" }).closest("form")).toHaveClass("p-4");
     await userEvent.type(screen.getByLabelText("What’s wrong with the mark?"), "Spelling of the band");
     await userEvent.click(screen.getByRole("button", { name: "Send flag" }));
     await waitFor(() => expect(flagMark).toHaveBeenCalledWith(latest.id, "Spelling of the band"));

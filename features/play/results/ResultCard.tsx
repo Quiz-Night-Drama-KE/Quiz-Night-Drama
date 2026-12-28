@@ -18,7 +18,7 @@ function FlagMark({ questionId }: Readonly<{ questionId: string }>) {
   );
   if (status === "sent")
     return (
-      <p className="text-sm text-ink-900">Flag sent. The host will check it.</p>
+      <p className="px-4 py-3 text-sm text-ink-900">Flag sent. The host will check it.</p>
     );
   if (!isOpen) {
     return (
@@ -34,7 +34,7 @@ function FlagMark({ questionId }: Readonly<{ questionId: string }>) {
   }
   return (
     <form
-      className="grid gap-2"
+      className="grid gap-3 p-4"
       onSubmit={async (event) => {
         event.preventDefault();
         setStatus("sending");
@@ -144,7 +144,7 @@ export function ResultCard({
         </div>
       </dl>
       {result.answered && !isRight && (
-        <div className="w-full rounded-md bg-white/80 text-left has-[form]:px-2 has-[form]:py-1">
+        <div className="w-full rounded-md bg-white/80 text-left">
           <FlagMark questionId={result.questionId} />
         </div>
       )}
