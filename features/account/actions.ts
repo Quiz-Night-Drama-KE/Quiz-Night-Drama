@@ -9,6 +9,7 @@ import { CAPTCHA_FAILED, CAPTCHA_MESSAGE, captchaToken } from "@/features/auth/f
 import { HOME_PATH } from "@/lib/auth/routes";
 import type { FormResult } from "@/lib/actions/common";
 import { ACTIVE_ORG_COOKIE, getHost } from "@/lib/auth/host";
+import { isLeakedPassword, LEAKED_PASSWORD_MESSAGE } from "@/lib/auth/leakedPassword";
 import { removeOrganizationImages } from "@/lib/storage/organizationImages";
 import { hasPassword } from "@/lib/account/signInMethod/signInMethod";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -59,6 +60,7 @@ export async function updatePassword(previous: FormState, formData: FormData): P
   if (password !== String(formData.get("confirm") ?? "")) return { error: "The two passwords don’t match." };
   const host = await getHost();
   if (!host?.email) return { error: SIGNED_OUT };
+  if (await isLeakedPassword(parsed.data)) return { error: LEAKED_PASSWORD_MESSAGE };
   const { data: account } = await host.supabase.auth.getUser();
   if (!hasPassword(account.user)) return setFirstPassword(host, account.user!.id, parsed.data, previous);
   const current = String(formData.get("current_password") ?? "");

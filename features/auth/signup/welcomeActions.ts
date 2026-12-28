@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { fieldErrors } from "@/lib/actions/common";
 import { ACTIVE_ORG_COOKIE } from "@/lib/auth/host";
+import { isLeakedPassword, LEAKED_PASSWORD_MESSAGE } from "@/lib/auth/leakedPassword";
 import { createClient } from "@/lib/supabase/server";
 import { HOME_PATH } from "@/lib/auth/routes";
 import { type AuthField, type AuthFormState, welcomeSchema } from "../schema";
@@ -17,6 +18,8 @@ export async function completeInvitation(_previous: AuthFormState, formData: For
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   if (!data) return { errors: { form: "Your invitation link has expired. Ask for a new one." } };
+
+  if (await isLeakedPassword(parsed.data.password)) return { errors: { password: LEAKED_PASSWORD_MESSAGE } };
 
   const { error: profileError } = await supabase.auth.updateUser({ password: parsed.data.password, data: { display_name: parsed.data.name } });
   if (profileError) return { errors: { form: "Your details couldn’t be saved. Try again." } };

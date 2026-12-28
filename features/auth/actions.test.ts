@@ -15,6 +15,8 @@ const mocks = vi.hoisted(() => ({
   signUpOpen: true,
 }));
 
+const leaked = vi.hoisted(() => ({ isLeakedPassword: vi.fn(async (_password: string) => false) }));
+vi.mock("@/lib/auth/leakedPassword", () => ({ ...leaked, LEAKED_PASSWORD_MESSAGE: "in a data leak" }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({ cookies: async () => mocks.cookieStore, headers: async () => mocks.headers }));
 vi.mock("next/navigation", () => ({
@@ -89,6 +91,13 @@ describe("signIn", () => {
 
 describe("signUp", () => {
   const valid = { name: "Sam", organization: "Quiz Co", email: "s@q.co", password: "abcdefg1" };
+
+  it("refuses a leaked password before creating the account", async () => {
+    leaked.isLeakedPassword.mockResolvedValueOnce(true);
+    const result = await signUp({}, form(valid));
+    expect(result).toEqual({ errors: { password: "in a data leak" }, email: "s@q.co" });
+    expect(mocks.auth.signUp).not.toHaveBeenCalled();
+  });
 
   it("is closed by invitation when sign-up is off", async () => {
     mocks.signUpOpen = false;

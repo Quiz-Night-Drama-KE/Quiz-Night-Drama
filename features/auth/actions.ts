@@ -4,6 +4,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { fieldErrors } from "@/lib/actions/common";
 import { SITE_URL } from "@/lib/site/seo";
+import { isLeakedPassword, LEAKED_PASSWORD_MESSAGE } from "@/lib/auth/leakedPassword";
 import { SIGN_UP_OPEN } from "@/lib/auth/signUp";
 import { SESSION_ONLY_COOKIE } from "@/lib/supabase/sessionLifetime";
 import { createClient } from "@/lib/supabase/server";
@@ -73,6 +74,10 @@ export async function signUp(_previous: AuthFormState, formData: FormData): Prom
     return { errors: fieldErrors<AuthField | "form">(parsed.error.issues), email: text(formData, "email") };
   }
 
+  if (await isLeakedPassword(parsed.data.password)) {
+    return { errors: { password: LEAKED_PASSWORD_MESSAGE }, email: parsed.data.email };
+  }
+
   const supabase = await createClient();
   const { error } = await supabase.auth.signUp({
     email: parsed.data.email,
@@ -124,6 +129,9 @@ export async function updatePassword(_previous: AuthFormState, formData: FormDat
   const { data } = await supabase.auth.getClaims();
   if (!data) {
     return { errors: { form: "Your reset link has expired. Ask for a new one." } };
+  }
+  if (await isLeakedPassword(parsed.data.password)) {
+    return { errors: { password: LEAKED_PASSWORD_MESSAGE } };
   }
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error?.code === "same_password") {

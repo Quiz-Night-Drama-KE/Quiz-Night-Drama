@@ -5,6 +5,8 @@ const updateUser = vi.fn();
 const getUser = vi.fn();
 const signInWithPassword = vi.fn();
 const updateUserById = vi.fn();
+const leaked = vi.hoisted(() => ({ isLeakedPassword: vi.fn(async (_password: string) => false) }));
+vi.mock("@/lib/auth/leakedPassword", () => ({ ...leaked, LEAKED_PASSWORD_MESSAGE: "in a data leak" }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
@@ -43,6 +45,15 @@ describe("updatePassword", () => {
   it("still asks for the current password once the account has one", async () => {
     getUser.mockResolvedValue({ data: { user: withPassword } });
     expect(await updatePassword({}, form({ password: "trivia2026", confirm: "trivia2026" }))).toEqual({ error: "Enter your current password." });
+    expect(updateUser).not.toHaveBeenCalled();
+  });
+
+  it("refuses a leaked password, for a change and for a first password", async () => {
+    for (const user of [withPassword, googleOnly]) {
+      getUser.mockResolvedValue({ data: { user } });
+      leaked.isLeakedPassword.mockResolvedValueOnce(true);
+      expect(await updatePassword({}, form({ current_password: "old", password: "trivia2026", confirm: "trivia2026" }))).toEqual({ error: "in a data leak" });
+    }
     expect(updateUser).not.toHaveBeenCalled();
   });
 
