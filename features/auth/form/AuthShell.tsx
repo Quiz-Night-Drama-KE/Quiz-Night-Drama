@@ -3,6 +3,7 @@ import { StackedLogo } from "@/components/brand/StackedLogo";
 import { TeamCards } from "@/components/brand/TeamCards";
 import { AuthCrowd } from "./AuthCrowd";
 import { AuthStage } from "./AuthStage";
+import { HomeLink } from "./HomeLink";
 
 /**
  * The frame round every sign-in page, on warm cream. Phones: the ink logo above the form. Wider screens: a night
@@ -12,11 +13,12 @@ import { AuthStage } from "./AuthStage";
  */
 export function AuthShell({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <div className="grid min-h-dvh grid-rows-[auto_1fr] bg-cream-100 min-[860px]:grid-cols-[44%_1fr] min-[860px]:grid-rows-1">
+    <div className="relative grid min-h-dvh grid-rows-[auto_1fr] bg-cream-100 min-[860px]:grid-cols-[44%_1fr] min-[860px]:grid-rows-1">
       <header className="flex justify-center px-5 pt-6 pb-2 [@media(max-height:700px)]:pt-3 min-[860px]:sticky min-[860px]:top-0 min-[860px]:h-dvh min-[860px]:flex-col min-[860px]:items-center min-[860px]:justify-center min-[860px]:z-10 min-[860px]:isolate min-[860px]:gap-10 min-[860px]:bg-ink-900 min-[860px]:p-10">
         <div className="hidden min-[860px]:contents">
           <AuthStage />
         </div>
+        <HomeLink />
         <Link href="/" aria-label="Quiz Night Drama, home" className="inline-flex rounded-sm">
           <StackedLogo tone="ink" className="text-[2.2rem] min-[860px]:hidden [@media(max-height:700px)]:text-[1.8rem]" />
           <StackedLogo tone="white" className="hidden min-[860px]:inline-grid min-[860px]:text-[min(3rem,3.6vw)]" />
